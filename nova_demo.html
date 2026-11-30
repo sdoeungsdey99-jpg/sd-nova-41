@@ -571,9 +571,7 @@ CUSTOMER PRIVACY:
         } catch (err) {
           console.error('Gemini API Error:', err);
           setTypingIndicator(false);
-          // Fallback with graceful notice
-          const fallback = generateSmartFallbackResponse(text);
-          addNovaBubble(`${fallback}\n\n*(💡 សម្គាល់៖ ការតភ្ជាប់ Gemini API មានបញ្ហា: ${err.message})*`);
+          addNovaBubble(`⚠️ **ការតភ្ជាប់ Gemini មានបញ្ហា:** \`${err.message}\`\n\nសូមលោកគ្រូជួយពិនិត្យមើល API Key ឬសាកល្បងម្ដងទៀតបាទ!`);
         }
       } else {
         // Smart Local Diagnostic Engine
@@ -585,9 +583,15 @@ CUSTOMER PRIVACY:
       }
     }
 
-    // Direct Gemini API Call with System Instruction
+    // Robust Gemini API Call with Auto-Endpoint Failover
     async function callGeminiAPI(userQuery, apiKey) {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+      const endpoints = [
+        `https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${apiKey}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
+        `https://generativelanguage.googleapis.com/v1/models/gemini-1.5-pro:generateContent?key=${apiKey}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`
+      ];
 
       // Build conversation contents cleanly
       const contents = [];
@@ -606,36 +610,72 @@ CUSTOMER PRIVACY:
         parts: [{ text: userQuery }]
       });
 
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          system_instruction: {
-            parts: [{ text: BOSTAR_SYSTEM_INSTRUCTION }]
-          },
-          contents: contents,
-          generationConfig: {
-            temperature: 0.4,
-            topP: 0.8,
-            maxOutputTokens: 200
-          }
-        })
-      });
+      let lastError = null;
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error?.message || `HTTP ${response.status}`);
+      for (const endpoint of endpoints) {
+        try {
+          const bodyPayload = {
+            system_instruction: {
+              parts: [{ text: BOSTAR_SYSTEM_INSTRUCTION }]
+            },
+            contents: contents,
+            generationConfig: {
+              temperature: 0.4,
+              topP: 0.8,
+              maxOutputTokens: 250
+            }
+          };
+
+          const response = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(bodyPayload)
+          });
+
+          if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            
+            // If system_instruction was rejected on v1, retry with prompt injection
+            if (errorData.error?.message?.toLowerCase().includes('system_instruction')) {
+              const altContents = [
+                {
+                  role: 'user',
+                  parts: [{ text: `[ច្បាប់បញ្ជា BostarGroup - ឆ្លើយខ្លី ១ ទៅ ៣ ឃ្លា ចំសំណួរ]\n${BOSTAR_SYSTEM_INSTRUCTION}\n\n[សំណួរ]\n${userQuery}` }]
+                }
+              ];
+              const altRes = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: altContents, generationConfig: { maxOutputTokens: 250 } })
+              });
+              if (altRes.ok) {
+                const altData = await altRes.json();
+                const answer = altData.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (answer) {
+                  conversationHistory.push({ role: 'user', text: userQuery });
+                  conversationHistory.push({ role: 'model', text: answer.trim() });
+                  return answer.trim();
+                }
+              }
+            }
+
+            lastError = new Error(errorData.error?.message || `HTTP ${response.status}`);
+            continue; // Try next endpoint candidate
+          }
+
+          const data = await response.json();
+          const answer = data.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (answer) {
+            conversationHistory.push({ role: 'user', text: userQuery });
+            conversationHistory.push({ role: 'model', text: answer.trim() });
+            return answer.trim();
+          }
+        } catch (e) {
+          lastError = e;
+        }
       }
 
-      const data = await response.json();
-      const answer = data.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!answer) throw new Error('ពុំមានចម្លើយពី Gemini ឡើយ');
-
-      // Save to memory
-      conversationHistory.push({ role: 'user', text: userQuery });
-      conversationHistory.push({ role: 'model', text: answer });
-
-      return answer.trim();
+      throw lastError || new Error('ពុំអាចភ្ជាប់ទៅកាន់ Gemini API បានឡើយ');
     }
 
     // Advanced Natural Language Understanding & Diagnostic Engine
