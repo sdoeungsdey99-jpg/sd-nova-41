@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="km" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Nova 4.1">
+  <meta name="theme-color" content="#070D18">
+  <link rel="apple-touch-icon" href="nova-icon.png">
+  <link rel="icon" type="image/png" href="nova-icon.png">
+  <title>Nova 4.1 - Bostar Ai ជំនួយការឆ្លាតវៃ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+    body {
+      font-family: 'Kantumruy Pro', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #050914;
+      color: #E2E8F0;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Full Mobile Fill on Real Phones */
+    @media (max-width: 640px) {
+      body {
+        padding: 0 !important;
+        margin: 0 !important;
+        height: 100dvh;
+        overflow: hidden;
+      }
+      .top-demo-toolbar {
+        display: none !important;
+      }
+      .phone-shell {
+        max-width: 100% !important;
+        height: 100dvh !important;
+        border-radius: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      .modal-fullscreen-mobile {
+        border-radius: 0 !important;
+      }
+    }
+
+    /* Light Theme Overrides */
+    body.light-theme {
+      background-color: #F1F5F9;
+      color: #0F172A;
+    }
+    .light-theme .phone-shell {
+      background-color: #FFFFFF !important;
+      border-color: #CBD5E1 !important;
+      box-shadow: 0 25px 50px -12px rgba(100, 116, 139, 0.25) !important;
+    }
+    .light-theme .phone-header {
+      background-color: rgba(255, 255, 255, 0.96) !important;
+      border-color: #E2E8F0 !important;
+    }
+    .light-theme .phone-header h3 {
+      color: #0F172A !important;
+    }
+    .light-theme .chat-bg-area {
+      background-color: #F8FAFC !important;
+    }
+    .light-theme .ai-msg-box {
+      background-color: #FFFFFF !important;
+      border-color: #E2E8F0 !important;
+      color: #0F172A !important;
+      box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.05) !important;
+    }
+    .light-theme .ai-msg-box .text-slate-300 {
+      color: #334155 !important;
+    }
+    .light-theme .input-bar-bg {
+      background-color: rgba(255, 255, 255, 0.98) !important;
+      border-color: #E2E8F0 !important;
+    }
+    .light-theme .input-field-bg {
+      background-color: #F1F5F9 !important;
+      border-color: #CBD5E1 !important;
+      color: #0F172A !important;
+    }
+    .light-theme .pill-chip {
+      background-color: #FFFFFF !important;
+      border-color: #CBD5E1 !important;
+      color: #334155 !important;
+    }
+
+    @keyframes pulse-subtle {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.03); opacity: 0.9; }
+    }
+    .animate-pulse-subtle {
+      animation: pulse-subtle 2s infinite ease-in-out;
+    }
+
+    @keyframes typing-bounce {
+      0%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-5px); }
+    }
+    .dot-1 { animation: typing-bounce 1.2s infinite ease-in-out 0s; }
+    .dot-2 { animation: typing-bounce 1.2s infinite ease-in-out 0.2s; }
+    .dot-3 { animation: typing-bounce 1.2s infinite ease-in-out 0.4s; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start p-2 sm:p-4">
+
+  <!-- ========================================== -->
+  <!-- TOP DEMO CONTROLS TOOLBAR (Desktop only)   -->
+  <!-- ========================================== -->
+  <header class="top-demo-toolbar w-full max-w-[420px] mb-3 bg-[#0B1528] border border-amber-500/40 rounded-2xl p-3 shadow-xl flex flex-col gap-2.5">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+        <h1 class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+          <span>🤖 Nova 4.1 Staging Preview</span>
+          <span class="text-[9px] px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-mono">Bostar Ai</span>
+        </h1>
+      </div>
+      <button onclick="toggleTheme()" class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition active:scale-95" title="ប្ដូរ Light/Dark Theme">
+        <span id="theme-icon">☀️ Light</span>
+      </button>
+    </div>
+
+    <!-- Quick Role Switcher (Top Seller vs New Member) -->
+    <div class="flex items-center justify-between gap-1.5 text-[11px]">
+      <span class="text-slate-400 font-medium text-[10px] shrink-0">តួអង្គតេស្ដ៖</span>
+      <button onclick="switchMember('sreinich')" class="flex-1 py-1 px-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold active:scale-95 transition" id="btn-user-sreinich">
+        👑 វន ស្រីនិច (Top #1)
+      </button>
+      <button onclick="switchMember('net')" class="flex-1 py-1 px-1.5 rounded-lg bg-white/5 border border-white/10 text-slate-300 active:scale-95 transition" id="btn-user-net">
+        🌱 និន ណែត (សមាជិកថ្មី)
+      </button>
+      <button onclick="resetChat()" class="py-1 px-2 rounded-lg bg-red-500/20 border border-red-500/30 text-red-300 font-medium active:scale-95 transition flex items-center gap-1" title="សម្អាតឆាត">
+        <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+        <span>Reset</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================== -->
+  <!-- MOBILE SIMULATOR PHONE FRAME (iPhone 16 Pro) -->
+  <!-- ========================================== -->
+  <main class="phone-shell w-full max-w-[393px] bg-[#070D18] border border-white/15 rounded-[44px] overflow-hidden shadow-2xl flex flex-col h-[780px] relative select-none">
+    
+    <!-- iPhone Dynamic Island & Status Bar -->
+    <div class="w-full pt-3 pb-1 px-6 flex items-center justify-between shrink-0 pointer-events-none select-none z-30">
+      <span class="text-xs font-semibold font-mono tracking-tight text-white/90" id="clock-display">11:35</span>
+      <div class="w-24 h-6 bg-black rounded-full border border-white/10 flex items-center justify-center">
+        <span class="w-2.5 h-2.5 rounded-full bg-purple-400 animate-pulse"></span>
+      </div>
+      <div class="flex items-center gap-1.5 text-xs text-white/90">
+        <span class="text-[10px] font-mono font-bold text-amber-400">5G</span>
+        <i data-lucide="wifi" class="w-3 h-3"></i>
+        <i data-lucide="battery-charging" class="w-3.5 h-3.5 text-emerald-400"></i>
+      </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- VIEW A: SPRINGBOARD / HOME QUICK LAUNCH SIMULATION       -->
+    <!-- ======================================================== -->
+    <div id="view-springboard" class="p-4 flex-1 flex flex-col justify-between overflow-y-auto no-scrollbar">
+      <div class="space-y-4 pt-4">
+        <!-- Greeting widget -->
+        <div class="p-3.5 rounded-2xl bg-gradient-to-r from-blue-950/40 via-purple-950/30 to-amber-950/20 border border-white/10 shadow-lg">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[10px] text-amber-300 font-semibold uppercase tracking-wider">BostarGroup Ecosystem</p>
+              <h2 class="text-sm font-bold text-white mt-0.5" id="springboard-greeting">សួស្ដីបងស្រី វន ស្រីនិច 👋</h2>
+            </div>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-mono font-bold border border-emerald-500/30">
+              Live App
+            </span>
+          </div>
+          <p class="text-[10.5px] text-slate-300 mt-1 leading-relaxed">
+            ចុចលើ Icon <strong class="text-amber-300 font-mono">Nova 4.1</strong> ខាងក្រោម ដើម្បីបើកដំណើរការ <strong class="text-purple-300">Bostar Ai ជំនួយការឆ្លាតវៃ</strong>!
+          </p>
+        </div>
+
+        <!-- Pure iPhone Springboard Icon Grid -->
+        <div class="p-3 rounded-3xl bg-white/[0.03] border border-white/10">
+          <div class="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-1 mb-2.5 flex items-center justify-between">
+            <span>Quick Launch Apps</span>
+            <span class="text-[9px] text-amber-400/80 font-mono">iOS 18 Grid</span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-3 text-center">
+            
+            <!-- 1. NEW: Nova 4.1 (Bostar Ai) -->
+            <button onclick="openNovaModal()" class="flex flex-col items-center gap-1.5 active:scale-95 transition group cursor-pointer relative">
+              <div class="relative">
+                <img src="nova-icon.png" alt="Nova 4.1" 
+                     class="w-16 h-16 rounded-[18px] object-cover shadow-xl shadow-purple-500/30 group-hover:scale-105 transition border-2 border-amber-400/60 ring-2 ring-purple-500/40">
+                <!-- Glowing Live AI Pulse Dot -->
+                <span class="absolute -top-1 -right-1 flex h-4 w-4">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-4 w-4 bg-gradient-to-r from-purple-500 to-indigo-500 border border-white/60 items-center justify-center text-[7px] font-black text-white">4.1</span>
+                </span>
+              </div>
+              <span class="text-[11px] font-bold text-amber-300 tracking-tight font-mono mt-0.5">Nova 4.1</span>
+            </button>
+
+            <!-- 2. BostarGift -->
+            <button onclick="alert('🎁 BostarGift App')" class="flex flex-col items-center gap-1.5 active:scale-95 transition group opacity-60">
+              <img src="bostargift-ios.png" alt="BostarGift" class="w-16 h-16 rounded-[18px] object-cover border border-amber-400/30" onerror="this.src='bostar-icon-192.png'">
+              <span class="text-[11px] font-medium text-slate-300 tracking-tight mt-0.5">BostarGift</span>
+            </button>
+
+            <!-- 3. ចរិយា AI (Original Bot) -->
+            <button onclick="alert('🤖 ចរិយា AI Telegram Bot')" class="flex flex-col items-center gap-1.5 active:scale-95 transition group opacity-60">
+              <img src="chakriya-ios.jpg" alt="ចរិយា" class="w-16 h-16 rounded-[18px] object-cover border border-white/10" onerror="this.src='bostar-icon-192.png'">
+              <span class="text-[11px] font-medium text-slate-300 tracking-tight mt-0.5">ចរិយា AI</span>
+            </button>
+
+            <!-- 4. ChatGPT -->
+            <button onclick="alert('ChatGPT')" class="flex flex-col items-center gap-1.5 active:scale-95 transition group opacity-40">
+              <img src="chatgpt-ios.png" alt="ChatGPT" class="w-16 h-16 rounded-[18px] object-cover border border-white/10" onerror="this.src='bostar-icon-192.png'">
+              <span class="text-[11px] font-medium text-slate-300 tracking-tight mt-0.5">ChatGPT</span>
+            </button>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- Hint click to launch -->
+      <div class="text-center p-3">
+        <button onclick="openNovaModal()" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-purple-600 via-indigo-600 to-amber-600 hover:opacity-95 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-purple-500/25 active:scale-95 transition cursor-pointer">
+          <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+          <span>ចុចបើក «Bostar Ai ជំនួយការឆ្លាតវៃ (Nova 4.1)»</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- VIEW B: FULLSCREEN BOSTAR AI MODAL (NOVA 4.1)             -->
+    <!-- ======================================================== -->
+    <div id="view-nova-modal" class="hidden absolute inset-0 z-40 bg-[#070D18] flex flex-col overflow-hidden transition-all duration-300">
+      
+      <!-- Top App Header -->
+      <div class="phone-header p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 z-20">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" onclick="closeNovaModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+          
+          <!-- Avatar Icon with pulse dot -->
+          <div class="relative shrink-0">
+            <img src="nova-icon.png" alt="Nova 4.1" class="w-9 h-9 rounded-xl object-cover border border-amber-400/40 shadow-md">
+            <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-[#0B1528]"></span>
+          </div>
+
+          <div class="min-w-0">
+            <!-- Strict Header Title requested by User -->
+            <h3 class="font-bold text-xs sm:text-sm text-white leading-tight truncate flex items-center gap-1.5">
+              <span>Bostar Ai ជំនួយការឆ្លាតវៃ</span>
+            </h3>
+            <p class="text-[9px] text-amber-300 font-mono font-medium truncate flex items-center gap-1">
+              <span>Nova 4.1</span>
+              <span class="text-slate-400">·</span>
+              <span class="text-purple-300">បញ្ញាថ្នាក់ដឹកនាំទាំង ៥</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Header Actions -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="resetChat()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 flex items-center justify-center active:scale-95 transition" title="ចាប់ផ្ដើមឆាតថ្មី">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-slate-400"></i>
+          </button>
+          <button type="button" onclick="closeNovaModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 flex items-center justify-center active:scale-95 transition" title="បិទ">
+            <i data-lucide="x" class="w-4 h-4 text-slate-400"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Knowledge Tabs (Horizontal Scrollable Chips) -->
+      <div class="p-2 bg-black/20 border-b border-white/5 shrink-0 flex items-center gap-1.5 overflow-x-auto no-scrollbar select-none text-[10.5px]">
+        <button onclick="handleQuickPrompt('phone')" class="pill-chip px-2.5 py-1 rounded-full bg-white/5 hover:bg-purple-500/20 border border-white/10 hover:border-purple-500/40 text-slate-300 hover:text-purple-300 whitespace-nowrap active:scale-95 transition flex items-center gap-1 shrink-0 font-medium">
+          <span>🔍</span>
+          <span>ឆែកលេខម៉ូយ (097...)</span>
+        </button>
+        <button onclick="handleQuickPrompt('price_new')" class="pill-chip px-2.5 py-1 rounded-full bg-white/5 hover:bg-amber-500/20 border border-white/10 hover:border-amber-500/40 text-slate-300 hover:text-amber-300 whitespace-nowrap active:scale-95 transition flex items-center gap-1 shrink-0 font-medium">
+          <span>🏷️</span>
+          <span>តម្លៃថ្មី និង ៤ ថែម ១</span>
+        </button>
+        <button onclick="handleQuickPrompt('kidney')" class="pill-chip px-2.5 py-1 rounded-full bg-white/5 hover:bg-cyan-500/20 border border-white/10 hover:border-cyan-500/40 text-slate-300 hover:text-cyan-300 whitespace-nowrap active:scale-95 transition flex items-center gap-1 shrink-0 font-medium">
+          <span>🩺</span>
+          <span>ឈុតតម្រងនោម (Kidney+Pro D.O)</span>
+        </button>
+        <button onclick="handleQuickPrompt('joints')" class="pill-chip px-2.5 py-1 rounded-full bg-white/5 hover:bg-emerald-500/20 border border-white/10 hover:border-emerald-500/40 text-slate-300 hover:text-emerald-300 whitespace-nowrap active:scale-95 transition flex items-center gap-1 shrink-0 font-medium">
+          <span>🦵</span>
+          <span>ឈុតសន្លាក់ (Yong Liang+Plus)</span>
+        </button>
+        <button onclick="handleQuickPrompt('sg_pro')" class="pill-chip px-2.5 py-1 rounded-full bg-white/5 hover:bg-blue-500/20 border border-white/10 hover:border-blue-500/40 text-slate-300 hover:text-blue-300 whitespace-nowrap active:scale-95 transition flex items-center gap-1 shrink-0 font-medium">
+          <span>🩸</span>
+          <span>ជាតិស្ករទឹកនោមផ្អែម (S.G Pro)</span>
+        </button>
+        <button onclick="handleQuickPrompt('emmi')" class="pill-chip px-2.5 py-1 rounded-full bg-white/5 hover:bg-rose-500/20 border border-white/10 hover:border-rose-500/40 text-slate-300 hover:text-rose-300 whitespace-nowrap active:scale-95 transition flex items-center gap-1 shrink-0 font-medium">
+          <span>🌸</span>
+          <span>អេមមី រោគស្ត្រី</span>
+        </button>
+        <button onclick="handleQuickPrompt('objection_price')" class="pill-chip px-2.5 py-1 rounded-full bg-white/5 hover:bg-amber-500/20 border border-white/10 hover:border-amber-500/40 text-slate-300 hover:text-amber-300 whitespace-nowrap active:scale-95 transition flex items-center gap-1 shrink-0 font-medium">
+          <span>🗣️</span>
+          <span>ភ្ញៀវថាថ្លៃ</span>
+        </button>
+        <button onclick="handleQuickPrompt('objection_hesitate')" class="pill-chip px-2.5 py-1 rounded-full bg-white/5 hover:bg-indigo-500/20 border border-white/10 hover:border-indigo-500/40 text-slate-300 hover:text-indigo-300 whitespace-nowrap active:scale-95 transition flex items-center gap-1 shrink-0 font-medium">
+          <span>🤔</span>
+          <span>ភ្ញៀវសុំគិតសិន</span>
+        </button>
+      </div>
+
+      <!-- Chat Feed Scrollable Body -->
+      <div id="chat-messages-container" class="chat-bg-area p-3 overflow-y-auto flex-1 no-scrollbar space-y-3.5" style="-webkit-overflow-scrolling: touch;">
+        
+        <!-- Welcome Message from Nova 4.1 -->
+        <div class="flex items-start gap-2.5" id="welcome-message-block">
+          <img src="nova-icon.png" class="w-8 h-8 rounded-xl object-cover border border-amber-400/30 shrink-0 mt-0.5">
+          <div class="ai-msg-box max-w-[85%] p-3.5 rounded-2xl rounded-tl-sm bg-[#0E1A33] border border-amber-500/30 text-white space-y-2 shadow-lg">
+            <div class="flex items-center justify-between border-b border-white/10 pb-1.5">
+              <span class="text-[10px] font-bold text-amber-300 font-mono">Nova 4.1 · Bostar Ai</span>
+              <span class="text-[9px] text-slate-400" id="welcome-time">11:35</span>
+            </div>
+            <p class="text-xs leading-relaxed text-slate-200" id="welcome-greeting-text">
+              ជម្រាបសួរ<strong>បងស្រី វន ស្រីនិច</strong>! ខ្ញុំបាទ/នាងខ្ញុំជា <strong>Nova 4.1</strong> ជំនួយការឆ្លាតវៃដែលរួមបញ្ចូលចំណេះដឹង និងក្បួនលក់ពី<strong>ថ្នាក់ដឹកនាំទាំង ៥ រូប</strong> នៃ BostarGroup! ✨
+            </p>
+            <div class="p-2 rounded-xl bg-black/30 border border-white/5 text-[10px] text-slate-300 space-y-1">
+              <p class="font-bold text-amber-300">💡 ខ្ញុំត្រៀមខ្លួនជួយបងភ្លាមៗ៖</p>
+              <p>• 🔍 <strong>ឆែកលេខទូរស័ព្ទម៉ូយ</strong> (លាក់លេខកណ្ដាល `097 859 5*26` ការពារសីលធម៌)</p>
+              <p>• 🏷️ <strong>តម្លៃថ្មី ០១ វិច្ឆិកា ២០២៦</strong> ($45, $80, $120, $150 ថែម ១ និងតម្លៃបាត ฿)</p>
+              <p>• 🩺 <strong>ព័ត៌មានផលិតផលសុខភាពពិត</strong> (Kidney Pro, Pro D.O, Yong Liang, S.G Pro, Emmi)</p>
+              <p>• 💬 <strong>ក្បួនចិត្តសាស្ត្រតបភ្ញៀវ</strong> ពេលភ្ញៀវថាថ្លៃ ឬសុំគិតសិន</p>
+            </div>
+            <p class="text-[10px] text-slate-400 italic">
+              *បងអាចចុចប៊ូតុងខាងលើ ឬចុចរូបមីក្រូហ្វូន 🎙️ ដើម្បីនិយាយសួរខ្ញុំបានភ្លាមៗ!*
+            </p>
+          </div>
+        </div>
+
+        <!-- Dynamic messages will be appended here -->
+
+      </div>
+
+      <!-- Typing Indicator (Hidden by default) -->
+      <div id="typing-indicator" class="hidden px-4 py-2 flex items-center gap-2 text-slate-400 text-xs shrink-0 select-none">
+        <img src="nova-icon.png" class="w-5 h-5 rounded-md object-cover">
+        <span class="text-[10px] font-mono text-amber-300">Nova 4.1 កំពុងគិត</span>
+        <div class="flex items-center gap-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400 dot-1"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-purple-400 dot-2"></span>
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-400 dot-3"></span>
+        </div>
+      </div>
+
+      <!-- Bottom Chat Input Bar -->
+      <div class="input-bar-bg p-2.5 border-t border-white/10 bg-[#0B1528]/95 backdrop-blur-xl shrink-0 space-y-2">
+        <form onsubmit="handleUserSubmit(event)" class="flex items-center gap-2">
+          
+          <!-- Microphone Voice Button -->
+          <button type="button" id="btn-voice-mic" onclick="handleVoiceInput()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 flex items-center justify-center shrink-0 active:scale-95 transition relative" title="និយាយជាសំឡេង">
+            <i data-lucide="mic" id="mic-icon" class="w-4 h-4 text-purple-400"></i>
+            <span id="mic-pulse" class="hidden absolute -top-1 -right-1 flex h-3 w-3">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-3 w-3 bg-rose-500"></span>
+            </span>
+          </button>
+
+          <!-- Input Field -->
+          <div class="relative flex-1">
+            <input type="text" id="chat-input-field" 
+                   placeholder="វាយសួរ Nova 4.1 (ឧ. លេខ 0978595526 ជាម៉ូយអ្នកណា?)..." 
+                   autocomplete="off"
+                   class="input-field-bg w-full py-2 px-3 pr-8 rounded-xl bg-white/5 border border-white/10 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-400/60 focus:ring-1 focus:ring-amber-400/40 transition">
+          </div>
+
+          <!-- Send Button -->
+          <button type="submit" id="btn-chat-send" class="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 via-orange-500 to-amber-500 hover:opacity-90 text-black font-bold flex items-center justify-center shrink-0 active:scale-95 transition shadow-md shadow-orange-500/20 cursor-pointer" title="ផ្ញើសារ">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <div class="flex items-center justify-between text-[9px] text-slate-400 px-1 font-mono">
+          <span>Powered by Gemini 1.5 Flash</span>
+          <span class="text-amber-300/80">BostarGroup Official AI</span>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-pill" class="fixed bottom-6 z-50 transform -translate-y-4 opacity-0 pointer-events-none transition-all duration-300 px-4 py-2 rounded-full bg-emerald-500 text-black font-bold text-xs shadow-2xl flex items-center gap-1.5">
+    <i data-lucide="check" class="w-4 h-4"></i>
+    <span id="toast-text">បានចម្លងសារជោគជ័យ!</span>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- JAVASCRIPT LOGIC & KNOWLEDGE ENGINE        -->
+  <!-- ========================================== -->
+  <script>
+    // State model
+    let currentMember = 'sreinich'; // 'sreinich' or 'net'
+
+    const membersData = {
+      sreinich: {
+        name: 'វន ស្រីនិច',
+        role: 'Top Seller (#1 ប្រចាំខែ)',
+        orders: 26,
+        greeting: 'សួស្ដីបងស្រី វន ស្រីនិច 👋',
+        aiIntro: 'ជម្រាបសួរ<strong>បងស្រី វន ស្រីនិច</strong>! ខ្ញុំបាទ/នាងខ្ញុំជា <strong>Nova 4.1</strong> ជំនួយការឆ្លាតវៃដែលរួមបញ្ចូលចំណេះដឹង និងក្បួនលក់ពី<strong>ថ្នាក់ដឹកនាំទាំង ៥ រូប</strong> នៃ BostarGroup! ✨<br><br>អបអរសាទរបងស្រីដែលកំពុងឈរនៅ<strong>លេខ ១ លើតារាង Top Seller (២៦ កុម្ម៉ង់)</strong>! បងជាគំរូដ៏ឆ្នើមរបស់ក្រុមការងារយើងណា៎បង! 👑'
+      },
+      net: {
+        name: 'និន ណែត',
+        role: 'សមាជិកថ្មី (៤ កុម្ម៉ង់)',
+        orders: 4,
+        greeting: 'សួស្ដីបងស្រី និន ណែត 👋',
+        aiIntro: 'ជម្រាបសួរ<strong>បងស្រី និន ណែត</strong>! ខ្ញុំបាទ/នាងខ្ញុំជា <strong>Nova 4.1</strong> ជំនួយការឆ្លាតវៃដែលរួមបញ្ចូលចំណេះដឹងពី<strong>ថ្នាក់ដឹកនាំទាំង ៥ រូប</strong> នៃ BostarGroup! ✨<br><br>ការចាប់ផ្តើមដំបូងតែងជួបឧបសគ្គបន្តិចមែន តែបងធ្វើបានល្អណាស់ដែលបាន ៤ កុម្ម៉ង់ហើយ! កុំបាក់ទឹកចិត្តណា៎បង Nova 4.1 ត្រៀមខ្លួនជួយផ្ដល់គន្លឹះលក់ឱ្យបងឡើងដល់ ១០ កុម្ម៉ង់ក្នុងពេលឆាប់ៗនេះ! 💪🔥'
+      }
+    };
+
+    // Pre-loaded Knowledge Responses based on official agreements & documents
+    const KNOWLEDGE_RESPONSES = {
+      phone_search: {
+        title: 'លទ្ធផលឆែកលេខទូរស័ព្ទ (Phone Lookup)',
+        content: `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between border-b border-white/10 pb-1">
+              <span class="text-xs font-bold text-emerald-400">✓ រកឃើញទិន្នន័យក្នុង Master Data</span>
+              <span class="text-[9px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-mono">Protected</span>
+            </div>
+            <p class="text-xs text-slate-200">
+              លេខទូរស័ព្ទ <strong class="text-amber-300 font-mono tracking-wider">097 859 5*26</strong> គឺជាអតិថិជនរបស់ <strong>បងស្រី វន ស្រីនិច</strong> (ក្រុម Vann_Sitha / Bech_Nora)!
+            </p>
+            <div class="p-2 rounded-xl bg-black/40 border border-white/5 text-[10.5px] space-y-1 text-slate-300">
+              <p>📍 <strong>ទីតាំង៖</strong> ផ្សារព្រែកព្នៅ រាជធានីភ្នំពេញ</p>
+              <p>🚚 <strong>សេវាដឹកជញ្ជូនដែលធ្លាប់ផ្ញើ៖</strong> VET Express (COD)</p>
+              <p>📦 <strong>ប្រវត្តិទិញចុងក្រោយ៖</strong> ឈុតតម្រងនោម Kidney Pro + Pro D.O</p>
+            </div>
+            <div class="p-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[10px] text-amber-200">
+              ⚠️ <strong>គោលការណ៍សីលធម៌ក្រុមការងារ៖</strong> អតិថិជននេះជាកម្មសិទ្ធិរបស់បងស្រី វន ស្រីនិច។ សូមកុំលក់ដណ្ដើមម៉ូយគ្នាណា៎បង ដើម្បីរក្សាសាមគ្គីភាពគ្រួសារ BostarGroup យើង! 🙏✨
+            </div>
+          </div>
+        `,
+        copyableText: 'អតិថិជនលេខ 097 859 5*26 ជាម៉ូយរបស់បងស្រី វន ស្រីនិច នៅផ្សារព្រែកព្នៅ ភ្នំពេញ (សេវាដឹក VET Express)'
+      },
+
+      price_new: {
+        title: 'តារាងតម្លៃផ្លូវការថ្មី (០១ វិច្ឆិកា ២០២៦)',
+        content: `
+          <div class="space-y-2">
+            <p class="text-xs text-slate-200 font-medium">
+              យោងតាមសេចក្ដីជូនដំណឹងផ្លូវការពី <strong>លោកអគ្គនាយក វណ្ណ ស៊ីថា</strong> តម្លៃថ្មីសម្រាប់ផលិតផលសុខភាពទាំង ៥ មុខ (Kidney Pro, Pro D.O, Yong Liang, Yong Liang Plus, S.G Pro) គឺ៖
+            </p>
+            <div class="rounded-xl overflow-hidden border border-white/10 text-[11px]">
+              <table class="w-full text-left">
+                <thead class="bg-amber-500/20 text-amber-300 font-mono text-[10px]">
+                  <tr>
+                    <th class="p-1.5">ចំនួន</th>
+                    <th class="p-1.5">តម្លៃដុល្លារ ($)</th>
+                    <th class="p-1.5">តម្លៃបាត (฿)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5 text-slate-200">
+                  <tr><td class="p-1.5">០១ ប្រអប់</td><td class="p-1.5 font-bold text-amber-300">$45</td><td class="p-1.5 font-mono">1,800฿</td></tr>
+                  <tr class="bg-white/[0.02]"><td class="p-1.5">០២ ប្រអប់</td><td class="p-1.5 font-bold text-amber-300">$80 <span class="text-[9px] text-emerald-400 font-normal">(សន្សំ $10)</span></td><td class="p-1.5 font-mono">3,000฿</td></tr>
+                  <tr><td class="p-1.5">០៣ ប្រអប់</td><td class="p-1.5 font-bold text-amber-300">$120</td><td class="p-1.5 font-mono">4,500฿</td></tr>
+                  <tr class="bg-amber-500/10"><td class="p-1.5 font-bold text-amber-300">០៤ ថែម ០១ 🎁</td><td class="p-1.5 font-bold text-amber-300">$150 <span class="text-[9px] text-emerald-400 font-normal">(បាន ៥ ប្រអប់)</span></td><td class="p-1.5 font-mono">5,700฿</td></tr>
+                  <tr><td class="p-1.5">០៥ ប្រអប់</td><td class="p-1.5 font-bold text-amber-300">$180</td><td class="p-1.5 font-mono">6,400฿</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="text-[10px] text-emerald-300">
+              💡 ប្រូម៉ូសិន ៤ ថែម ១ ក្រុមហ៊ុនឧបត្ថម្ភប្រអប់ថែមជូនអតិថិជន អ្នកលក់ចេញថ្លៃដើមតែ ៤ ប្រអប់ប៉ុណ្ណោះ!
+            </p>
+          </div>
+        `,
+        copyableText: 'តម្លៃពិសេសផ្លូវការ៖ ១ ប្រអប់ $45 (1800฿) | ២ ប្រអប់ $80 (3000฿) | ៣ ប្រអប់ $120 (4500฿) | ប្រូម៉ូសិន ៤ ថែម ១ ត្រឹមតែ $150 (5700฿) បានរហូតដល់ ៥ ប្រអប់!'
+      },
+
+      kidney_info: {
+        title: 'ឈុត Kidney Pro + Pro D.O (តម្រងនោម & ប្លោកនោម)',
+        content: `
+          <div class="space-y-2">
+            <p class="text-xs text-slate-200">
+              នេះជាឈុតឯកទេសការពារ និងស្ដារតម្រងនោម ប្លោកនោម និងក្រពេញប្រូស្តាត៖
+            </p>
+            <div class="p-2.5 rounded-xl bg-black/40 border border-cyan-400/30 text-xs text-slate-200 space-y-1.5 leading-relaxed">
+              <p>🩺 <strong>Kidney Pro៖</strong> ស្ដារកោសិកាតម្រងនោម បង្កើនមុខងារច្រោះជាតិពុល កាត់បន្ថយទឹកនោមមានពពុះ និងការពារការលាងឈាម។</p>
+              <p>🛡️ <strong>Pro D.O៖</strong> បំបាត់រលាកប្លោកនោម បំពង់បង្ហួរនោម ក្រពេញប្រូស្តាត នោមទាស់ នោមឈឺ នោមញឹកយប់។</p>
+              <p>🌿 <strong>គ្រឿងផ្សំកម្រិតខ្ពស់៖</strong> Yeast Beta Glucan (Wellmune), Grape Seed Extract (98%), Fish Oil Powder (Omega-3)។</p>
+              <p class="pt-1 text-amber-300 font-bold">💰 តម្លៃឈុត៖ ២ ប្រអប់ (Kidney Pro+Pro D.O) ត្រឹមតែ $80 (3,000฿) | ៤ ថែម ១ ត្រឹម $150 (5,700฿)!</p>
+            </div>
+          </div>
+        `,
+        copyableText: 'ឈុតតម្រងនោម Kidney Pro + Pro D.O ជួយបំប៉នតម្រងនោម បំបាត់នោមញឹកយប់ នោមទាស់ រលាកប្លោកនោម និងការពារការលាងឈាម! តម្លៃពិសេស ២ ប្រអប់ត្រឹមតែ $80 ឬ ៤ ថែម ១ ត្រឹម $150!'
+      },
+
+      joints_info: {
+        title: 'ឈុត Yong Liang + Yong Liang Plus (សន្លាក់ ឆ្អឹង & សរសៃកៀប)',
+        content: `
+          <div class="space-y-2">
+            <p class="text-xs text-slate-200">
+              នេះជាឈុតឯកទេសបំប៉នឆ្អឹងខ្ចី សន្លាក់ សរសៃពួរ និងជំងឺលើសអាស៊ីត (ហ្គោដ)៖
+            </p>
+            <div class="p-2.5 rounded-xl bg-black/40 border border-emerald-400/30 text-xs text-slate-200 space-y-1.5 leading-relaxed">
+              <p>🦵 <strong>Yong Liang (យ៉ុងលាំង)៖</strong> បំប៉នឆ្អឹងខ្ចី បង្កើនជាតិរំអិលជង្គង់ បំបាត់ការឈឺក្បាលជង្គង់ និងដើរឮសូរក្រឡកៗ។</p>
+              <p>⚡ <strong>Yong Liang Plus (យ៉ុងលាំង ផ្លឹស)៖</strong> រូបមន្តពន្លឿនការស្ដារសរសៃកៀបចង្កេះ បំបាត់ស្ពឹកដៃជើង ស្រៀវ/ក្រហាយបាតជើង និងលើសអាស៊ីត។</p>
+              <p class="pt-1 text-amber-300 font-bold">💰 តម្លៃឈុត៖ ២ ប្រអប់ត្រឹម $80 (3,000฿) | ប្រូម៉ូសិន ៤ ថែម ១ ត្រឹម $150 (5,700฿)!</p>
+            </div>
+          </div>
+        `,
+        copyableText: 'ឈុតសន្លាក់ឆ្អឹង Yong Liang + Yong Liang Plus ជួយបំប៉នជាតិរំអិលជង្គង់ បំបាត់ឈឺសន្លាក់ ជាប់សរសៃចង្កេះ ស្ពឹកដៃជើង និងលើសអាស៊ីត! តម្លៃពិសេស ២ ប្រអប់ត្រឹមតែ $80 ឬ ៤ ថែម ១ ត្រឹម $150!'
+      },
+
+      sg_pro_info: {
+        title: 'S.G Pro (រក្សាលំនឹងជាតិស្ករក្នុងឈាម & ទឹកនោមផ្អែម)',
+        content: `
+          <div class="space-y-2">
+            <p class="text-xs text-slate-200">
+              នេះជាព័ត៌មានផ្លូវការនៃផលិតផល <strong>S.G Pro</strong> របស់ក្រុមហ៊ុនយើង៖
+            </p>
+            <div class="p-2.5 rounded-xl bg-black/40 border border-blue-400/30 text-xs text-slate-200 space-y-1.5 leading-relaxed">
+              <p>🩸 <strong>ឯកទេសចម្បង៖</strong> រក្សាលំនឹងជាតិស្ករក្នុងឈាម ជំនួយដល់អ្នកមានជំងឺទឹកនោមផ្អែម និងគ្រប់គ្រងកម្រិតគ្លុយកូសឱ្យមានតុល្យភាពល្អ។</p>
+              <p>🛡️ <strong>ការពារសុខភាព៖</strong> កាត់បន្ថយការអស់កម្លាំង ល្ហិតល្ហៃ ស្រេកទឹកញឹក និងការពារផលវិបាកដែលបង្កឡើងដោយសារជាតិស្ករឡើងខ្ពស់។</p>
+              <p class="pt-1 text-amber-300 font-bold">💰 តម្លៃផ្លូវការ៖ ១ ប្រអប់ $45 (1,800฿) | ២ ប្រអប់ $80 (3,000฿) | ៤ ថែម ១ ត្រឹម $150 (5,700฿)!</p>
+            </div>
+          </div>
+        `,
+        copyableText: 'S.G Pro ឯកទេសរក្សាលំនឹងជាតិស្ករក្នុងឈាម និងជំនួយដល់អ្នកមានជំងឺទឹកនោមផ្អែម ឱ្យមានតុល្យភាពល្អ និងស្រស់ស្រាយរឹងមាំ! តម្លៃពិសេស ១ ប្រអប់ $45, ២ ប្រអប់ $80, ៤ ថែម ១ ត្រឹម $150!'
+      },
+
+      emmi_info: {
+        title: 'អេមមី (Emmi) ដោះស្រាយបញ្ហារោគស្ត្រី',
+        content: `
+          <div class="space-y-2">
+            <p class="text-xs text-slate-200 font-medium">
+              🌸 <strong>អេមមី (Emmi) - Women’s Wellness & Radiance</strong>
+            </p>
+            <div class="rounded-xl overflow-hidden border border-rose-400/20 text-[11px] bg-black/30 p-2.5 space-y-2">
+              <p class="text-slate-200">✨ <strong>ឯកទេស៖</strong> ដោះស្រាយបញ្ហារោគស្ត្រី ធ្លាក់ស រមាស់ ក្លិនមិនល្អ រដូវមិនទៀងទាត់ និងបំប៉នសម្រស់ស្ត្រីពីខាងក្នុង។</p>
+              <div class="p-2 rounded-lg bg-rose-950/40 border border-rose-500/30 text-[10.5px] text-rose-200 space-y-1">
+                <p class="font-bold text-amber-300">🏷️ តារាងតម្លៃផ្លូវការ (បាត ฿ & ដុល្លារ $)៖</p>
+                <p>• ១ ប្រអប់ = <strong>1,500฿</strong> ($30 - $35)</p>
+                <p>• ២ ប្រអប់ = <strong>2,500฿</strong> ($50 - $60)</p>
+                <p>• ៣ ប្រអប់ = <strong>3,800฿</strong> ($90)</p>
+                <p>• ៤ ប្រអប់ = <strong>5,200฿</strong> ($120)</p>
+                <p>• ៥ ប្រអប់ = <strong>6,500฿</strong> ($150)</p>
+              </div>
+              <p class="text-[9.5px] text-slate-400 italic">💡 គន្លឹះលក់៖ រោគស្ត្រីជារឿងផ្ទាល់ខ្លួន ត្រូវផ្ដល់ការប្រឹក្សាតាមសារឯកជន (Private Message) ដោយក្ដីគោរព និងមិនវិនិច្ឆ័យ។</p>
+            </div>
+          </div>
+        `,
+        copyableText: 'ផលិតផល អេមមី (Emmi) ឯកទេសដោះស្រាយបញ្ហារោគស្ត្រី ធ្លាក់ស រមាស់ រដូវមិនទៀង និងផ្ដល់ភាពស្រស់ថ្លាជឿជាក់! តម្លៃពិសេស ១ ប្រអប់ 1500฿, ២ ប្រអប់ 2500฿, ៣ ប្រអប់ 3800฿!'
+      },
+
+      price_objection: {
+        title: 'គំរូសារពេលភ្ញៀវថា «ផលិតផលថ្លៃ»',
+        content: `
+          <div class="space-y-2">
+            <p class="text-xs text-slate-200">
+              បងអាចប្រើសារបែប<strong>ចិត្តសាស្ត្រគណនាភាពចំណេញប្រចាំថ្ងៃ (គន្លឹះពីលោកគ្រូ ហ៊ួរ យ៉ារិទ្ធ)</strong>៖
+            </p>
+            <div class="p-2.5 rounded-xl bg-black/40 border border-amber-400/30 text-xs text-amber-100 font-medium leading-relaxed">
+              «ចាសបង! ខ្ញុំយល់ច្បាស់ពីការបារម្ភរបស់បងចំពោះតម្លៃ។ ប៉ុន្តែបើបងគិតមើល ផលិតផលសុខភាពស្តង់ដារគុណភាពខ្ពស់មួយឈុតនេះ ប្រើបានជាង ១ ខែ គិតជាមធ្យមមួយថ្ងៃចំណាយមិនដល់ <strong>តម្លៃកាហ្វេមួយកែវ (២,០០០ - ៣,០០០ រៀល)</strong> ផងបង! តែវាជួយការពារសរីរាង្គជីវិតយើង ជួយឱ្យយើងគេងលក់ស្រួល ដើរហើរលែងឈឺចាប់ និងសន្សំលុយរាប់ពាន់ដុល្លារពីការលាងឈាម ឬវះកាត់ទៅថ្ងៃមុខ។ បងយក ១ ឈុត ២ ប្រអប់ត្រឹមតែ $80 សាកល្បងមុនទេបង ខ្ញុំផ្ញើជូនថ្ងៃនេះ?»
+            </div>
+            <p class="text-[10px] text-slate-400 italic">
+              💡 គន្លឹះ៖ កុំប្រកែកជាមួយភ្ញៀវ ត្រូវយល់ស្របសិន រួចបង្វែរមកគិតលុយធៀបនឹងតម្លៃកាហ្វេ ភ្ញៀវនឹងឃើញថាថោកភ្លាម!
+            </p>
+          </div>
+        `,
+        copyableText: 'ចាសបង! ខ្ញុំយល់ច្បាស់ពីការបារម្ភរបស់បងចំពោះតម្លៃ។ ប៉ុន្តែបើបងគិតមើល ផលិតផលសុខភាពមួយឈុតនេះ គិតជាមធ្យមមួយថ្ងៃចំណាយមិនដល់តម្លៃកាហ្វេមួយកែវផងបង! តែវាជួយការពារសរីរាង្គជីវិតយើង ជួយឱ្យយើងគេងលក់ស្រួល ដើរហើរលែងឈឺចាប់ និងសន្សំលុយរាប់ពាន់ដុល្លារពីការលាងឈាម ឬវះកាត់ទៅថ្ងៃមុខ។ បងយក ១ ឈុត ២ ប្រអប់ត្រឹមតែ $80 សាកល្បងមុនទេបង ខ្ញុំផ្ញើជូនថ្ងៃនេះ?'
+      },
+
+      hesitate_objection: {
+        title: 'គំរូសារពេលភ្ញៀវថា «សុំគិតសិន / ពិភាក្សាជាមួយប្ដីសិន»',
+        content: `
+          <div class="space-y-2">
+            <p class="text-xs text-slate-200">
+              បងអាចប្រើសារបែប<strong>ផ្ដល់ប្រូម៉ូសិន ៤ ថែម ១ កំណត់ពេលវេលា (Urgency Close)</strong>៖
+            </p>
+            <div class="p-2.5 rounded-xl bg-black/40 border border-blue-400/30 text-xs text-blue-100 font-medium leading-relaxed">
+              «ចាសបង គ្មានបញ្ហាទេបង! បងអាចពិភាក្សាជាមួយគាត់បាន។ គ្រាន់តែជម្រាបបងបន្តិច ក្រុមហ៊ុន Bostar យើងកំពុងមានប្រូម៉ូសិនពិសេស <strong>ទិញ ៤ ថែម ១ (សរុបបាន ៥ ប្រអប់ត្រឹមតែ $150)</strong> ដែលក្រុមហ៊ុនឧបត្ថម្ភជូន ហើយនៅសល់ត្រឹមតែ ៥ កញ្ចប់ចុងក្រោយថ្ងៃនេះប៉ុណ្ណោះបង។ បើបងចង់បាន ខ្ញុំអាចជួយកក់ឈ្មោះ និងប្រូម៉ូសិននេះជូនបងមុនបានណា៎បង ចាំល្ងាចបងឆ្លើយតបមកវិញក៏បានដែរចាស!»
+            </div>
+            <p class="text-[10px] text-slate-400 italic">
+              💡 គន្លឹះ៖ ផ្ដល់សិទ្ធិកក់ប្រូម៉ូសិនទុកមុន ភ្ញៀវនឹងមានអារម្មណ៍ថាមិនចង់បាត់បង់ឱកាសចំណេញ។
+            </p>
+          </div>
+        `,
+        copyableText: 'ចាសបង គ្មានបញ្ហាទេបង! បងអាចពិភាក្សាជាមួយគាត់បាន។ គ្រាន់តែជម្រាបបងបន្តិច ក្រុមហ៊ុនកំពុងមានប្រូម៉ូសិនពិសេស ទិញ ៤ ថែម ១ ($150 បាន ៥ ប្រអប់) នៅសល់តិចតួចណាស់។ បើបងចង់បាន ខ្ញុំអាចជួយកក់ឈ្មោះ និងប្រូម៉ូសិននេះជូនបងមុនបានណា៎បង ចាំល្ងាចបងឆ្លើយតបមកវិញក៏បានដែរចាស!'
+      }
+    };
+
+    // Open & Close Modal with Scroll Lock
+    function openNovaModal() {
+      const modal = document.getElementById('view-nova-modal');
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      if (window.lucide) window.lucide.createIcons();
+      scrollToBottom();
+    }
+
+    function closeNovaModal() {
+      const modal = document.getElementById('view-nova-modal');
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('light-theme');
+      const isLight = document.body.classList.contains('light-theme');
+      document.getElementById('theme-icon').textContent = isLight ? '🌙 Dark' : '☀️ Light';
+    }
+
+    function switchMember(mKey) {
+      currentMember = mKey;
+      const m = membersData[mKey];
+      
+      // Update Toolbar buttons styling
+      const b1 = document.getElementById('btn-user-sreinich');
+      const b2 = document.getElementById('btn-user-net');
+      if (b1 && b2) {
+        if (mKey === 'sreinich') {
+          b1.className = 'flex-1 py-1 px-1.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold active:scale-95 transition';
+          b2.className = 'flex-1 py-1 px-1.5 rounded-lg bg-white/5 border border-white/10 text-slate-300 active:scale-95 transition';
+        } else {
+          b2.className = 'flex-1 py-1 px-1.5 rounded-lg bg-blue-500/20 border border-blue-500/40 text-blue-300 font-bold active:scale-95 transition';
+          b1.className = 'flex-1 py-1 px-1.5 rounded-lg bg-white/5 border border-white/10 text-slate-300 active:scale-95 transition';
+        }
+      }
+
+      // Update Greetings
+      const grt = document.getElementById('springboard-greeting');
+      if (grt) grt.textContent = m.greeting;
+      const wgrt = document.getElementById('welcome-greeting-text');
+      if (wgrt) wgrt.innerHTML = m.aiIntro;
+
+      showToast(`បានប្ដូរតួអង្គមកកាន់៖ ${m.name}`);
+    }
+
+    function resetChat() {
+      const container = document.getElementById('chat-messages-container');
+      const welcome = document.getElementById('welcome-message-block');
+      container.innerHTML = '';
+      container.appendChild(welcome);
+      showToast('🔄 បានសម្អាតឆាត Nova 4.1 ជោគជ័យ!');
+    }
+
+    function scrollToBottom() {
+      const c = document.getElementById('chat-messages-container');
+      if (c) c.scrollTop = c.scrollHeight;
+    }
+
+    function handleQuickPrompt(type) {
+      if (type === 'phone') {
+        addUserMessage('🔍 អូន Nova 4.1 តើលេខ 0978595526 ជាអតិថិជនរបស់អ្នកណាដែរ?');
+        showTypingAndReply(KNOWLEDGE_RESPONSES.phone_search);
+      } else if (type === 'price_new') {
+        addUserMessage('🏷️ សុំតារាងតម្លៃថ្មីផ្លូវការ និងប្រូម៉ូសិន ៤ ថែម ១ បន្តិច');
+        showTypingAndReply(KNOWLEDGE_RESPONSES.price_new);
+      } else if (type === 'kidney') {
+        addUserMessage('🩺 ភ្ញៀវសួរពីឈុតតម្រងនោម Kidney Pro + Pro D.O តើជួយអ្វីខ្លះ និងតម្លៃប៉ុន្មាន?');
+        showTypingAndReply(KNOWLEDGE_RESPONSES.kidney_info);
+      } else if (type === 'joints') {
+        addUserMessage('🦵 ភ្ញៀវឈឺជង្គង់ និងកៀបសរសៃចង្កេះ តើឈុត Yong Liang + Plus ជួយយ៉ាងម៉េចដែរ?');
+        showTypingAndReply(KNOWLEDGE_RESPONSES.joints_info);
+      } else if (type === 'sg_pro') {
+        addUserMessage('🩸 ភ្ញៀវមានបញ្ហាជាតិស្ករឡើងខ្ពស់ / ទឹកនោមផ្អែម តើ S.G Pro ជួយដូចម្តេច?');
+        showTypingAndReply(KNOWLEDGE_RESPONSES.sg_pro_info);
+      } else if (type === 'emmi') {
+        addUserMessage('🌸 សុំព័ត៌មាន និងតម្លៃផលិតផល អេមមី (Emmi) សម្រាប់រោគស្ត្រី');
+        showTypingAndReply(KNOWLEDGE_RESPONSES.emmi_info);
+      } else if (type === 'objection_price') {
+        addUserMessage('🗣️ ភ្ញៀវថា «ផលិតផលថ្លៃ» តើខ្ញុំគួរតបគាត់យ៉ាងម៉េចដើម្បីបិទការលក់?');
+        showTypingAndReply(KNOWLEDGE_RESPONSES.price_objection);
+      } else if (type === 'objection_hesitate') {
+        addUserMessage('🤔 ភ្ញៀវថា «សុំគិតសិន ឬពិភាក្សាជាមួយប្ដីសិន» គួរឆ្លើយបែបណា?');
+        showTypingAndReply(KNOWLEDGE_RESPONSES.hesitate_objection);
+      }
+    }
+
+    function handleUserSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input-field');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+
+      addUserMessage(text);
+
+      // Intelligent keyword matching simulator for official health products
+      const lower = text.toLowerCase();
+      if (lower.includes('097') || lower.includes('លេខ') || lower.includes('phone') || lower.includes('ម៉ូយ')) {
+        showTypingAndReply(KNOWLEDGE_RESPONSES.phone_search);
+      } else if (lower.includes('ថ្មី') || (lower.includes('តម្លៃ') && !lower.includes('ថ្លៃ')) || lower.includes('ប្រូម៉ូសិន') || lower.includes('៤ ថែម ១') || lower.includes('4 ថែម 1')) {
+        showTypingAndReply(KNOWLEDGE_RESPONSES.price_new);
+      } else if (lower.includes('kidney') || lower.includes('ឃីដនី') || lower.includes('តម្រងនោម') || lower.includes('ប្លោកនោម') || lower.includes('pro d.o') || lower.includes('ប្រូឌីអូ') || lower.includes('នោមញឹក')) {
+        showTypingAndReply(KNOWLEDGE_RESPONSES.kidney_info);
+      } else if (lower.includes('yong') || lower.includes('យ៉ុងលាំង') || lower.includes('សន្លាក់') || lower.includes('ជង្គង់') || lower.includes('កៀបសរសៃ') || lower.includes('ស្ពឹក') || lower.includes('អាស៊ីត') || lower.includes('ហ្គោដ')) {
+        showTypingAndReply(KNOWLEDGE_RESPONSES.joints_info);
+      } else if (lower.includes('s.g') || lower.includes('sg') || lower.includes('ស្ករ') || lower.includes('ទឹកនោមផ្អែម') || lower.includes('glucose')) {
+        showTypingAndReply(KNOWLEDGE_RESPONSES.sg_pro_info);
+      } else if (lower.includes('emmi') || lower.includes('អេមមី') || lower.includes('រោគស្ត្រី') || lower.includes('ធ្លាក់ស') || lower.includes('រមាស់')) {
+        showTypingAndReply(KNOWLEDGE_RESPONSES.emmi_info);
+      } else if (lower.includes('ថ្លៃ') || lower.includes('price')) {
+        showTypingAndReply(KNOWLEDGE_RESPONSES.price_objection);
+      } else if (lower.includes('គិត') || lower.includes('ប្ដី') || lower.includes('ស្ទាក់ស្ទើរ')) {
+        showTypingAndReply(KNOWLEDGE_RESPONSES.hesitate_objection);
+      } else {
+        // Fallback intelligent response adhering to 5 Leaders' wisdom
+        showTypingAndReply({
+          title: 'ចម្លើយពី Nova 4.1',
+          content: `
+            <div class="space-y-1.5">
+              <p class="text-xs text-slate-200">
+                ចាសបង! ចំពោះសំណួរ <strong>«${escapeHtml(text)}»</strong>៖
+              </p>
+              <p class="text-xs text-amber-100 leading-relaxed">
+                ផ្អែកតាមក្បួនលក់របស់ថ្នាក់ដឹកនាំទាំង ៥ នៃ BostarGroup ដើម្បីសម្រេចការងារនេះឱ្យជោគជ័យ បងគួរផ្តោតលើភាពរួសរាយរាក់ទាក់ និងសួរនាំពីតម្រូវការសុខភាពជាក់ស្តែងរបស់ភ្ញៀវជាមុនសិន។ ខ្ញុំត្រៀមខ្លួនជួយរៀបចំសារបិទការលក់ និងព័ត៌មានផលិតផល (Kidney Pro, Yong Liang, S.G Pro, Emmi) ជូនបងជានិច្ច!
+              </p>
+            </div>
+          `,
+          copyableText: text
+        });
+      }
+    }
+
+    function addUserMessage(text) {
+      const container = document.getElementById('chat-messages-container');
+      const timeStr = getCurrentTime();
+
+      const msgDiv = document.createElement('div');
+      msgDiv.className = 'flex items-start justify-end gap-2';
+      msgDiv.innerHTML = `
+        <div class="max-w-[85%] p-3 rounded-2xl rounded-tr-sm bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md space-y-1">
+          <p class="text-xs leading-relaxed">${escapeHtml(text)}</p>
+          <div class="text-[8.5px] text-blue-200 text-right font-mono">${timeStr}</div>
+        </div>
+      `;
+      container.appendChild(msgDiv);
+      scrollToBottom();
+    }
+
+    function showTypingAndReply(respObj) {
+      const indicator = document.getElementById('typing-indicator');
+      indicator.classList.remove('hidden');
+      scrollToBottom();
+
+      setTimeout(() => {
+        indicator.classList.add('hidden');
+        addAiMessage(respObj);
+      }, 700); // 0.7s realistic typing delay
+    }
+
+    function addAiMessage(respObj) {
+      const container = document.getElementById('chat-messages-container');
+      const timeStr = getCurrentTime();
+
+      const msgDiv = document.createElement('div');
+      msgDiv.className = 'flex items-start gap-2.5';
+
+      let copyBtnHtml = '';
+      if (respObj.copyableText) {
+        // Encode for safe onclick
+        const safeText = encodeURIComponent(respObj.copyableText);
+        copyBtnHtml = `
+          <div class="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
+            <button onclick="speakText(decodeURIComponent('${safeText}'))" 
+                    class="py-1 px-2.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-300 border border-purple-500/30 font-bold text-[10px] shadow-sm flex items-center gap-1 active:scale-95 transition cursor-pointer" title="ស្ដាប់សំឡេង Nova 4.1">
+              <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+              <span>ស្ដាប់សំឡេង</span>
+            </button>
+            <button onclick="copyToClipboard(decodeURIComponent('${safeText}'))" 
+                    class="py-1 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:opacity-95 text-black font-bold text-[10.5px] shadow-sm flex items-center gap-1.5 active:scale-95 transition cursor-pointer">
+              <i data-lucide="copy" class="w-3 h-3"></i>
+              <span>ចម្លងសារ</span>
+            </button>
+          </div>
+        `;
+      }
+
+      msgDiv.innerHTML = `
+        <img src="nova-icon.png" class="w-8 h-8 rounded-xl object-cover border border-amber-400/30 shrink-0 mt-0.5">
+        <div class="ai-msg-box max-w-[85%] p-3.5 rounded-2xl rounded-tl-sm bg-[#0E1A33] border border-amber-500/30 text-white space-y-2 shadow-lg">
+          <div class="flex items-center justify-between border-b border-white/10 pb-1">
+            <span class="text-[10px] font-bold text-amber-300 font-mono flex items-center gap-1">
+              <span>Nova 4.1</span>
+              <span class="text-[8px] text-slate-400 font-normal">· ${respObj.title || 'ជំនួយការលក់'}</span>
+            </span>
+            <span class="text-[9px] text-slate-400 font-mono">${timeStr}</span>
+          </div>
+          <div>${respObj.content}</div>
+          ${copyBtnHtml}
+        </div>
+      `;
+      container.appendChild(msgDiv);
+      if (window.lucide) window.lucide.createIcons();
+      scrollToBottom();
+    }
+
+    function copyToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      showToast('📋 បានចម្លងសារជោគជ័យ! អាចយកទៅ Paste តបភ្ញៀវបានភ្លាមៗ');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast-pill');
+      const text = document.getElementById('toast-text');
+      text.textContent = msg;
+      toast.classList.remove('opacity-0', 'pointer-events-none', '-translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'pointer-events-none', '-translate-y-4');
+      }, 2500);
+    }
+
+    // ==========================================
+    // AUDIO ENGINE & VOICE RECORDING (NOVA 4.1)
+    // ==========================================
+    let audioCtx = null;
+    let isListening = false;
+    let speechRecognizer = null;
+    let mediaStream = null;
+    let mediaRecorder = null;
+    let audioChunks = [];
+
+    function playChime(type = 'start') {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        if (!audioCtx) audioCtx = new AudioContext();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+        if (type === 'start') {
+          // Futuristic upwards chime: D5 (587Hz) -> A5 (880Hz)
+          osc.frequency.setValueAtTime(587.33, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.15);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === 'success') {
+          // Double sparkling chime: E5 (659Hz) -> B5 (987Hz)
+          osc.frequency.setValueAtTime(659.25, now);
+          osc.frequency.setValueAtTime(987.77, now + 0.12);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now);
+          osc.stop(now + 0.45);
+        } else if (type === 'read') {
+          // Soft notification tone: 523Hz (C5)
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.2);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        }
+      } catch (err) {
+        console.warn('Audio chime unavailable:', err);
+      }
+    }
+
+    async function handleVoiceInput() {
+      playChime('start');
+      const micBtn = document.getElementById('btn-voice-mic');
+      const micPulse = document.getElementById('mic-pulse');
+      const input = document.getElementById('chat-input-field');
+
+      // If already recording, stop and process
+      if (isListening) {
+        stopVoiceRecording();
+        return;
+      }
+
+      // Check if getUserMedia is supported (Requires HTTPS on iOS/Android)
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          isListening = true;
+          if (micPulse) micPulse.classList.remove('hidden');
+          micBtn.classList.add('border-rose-500', 'bg-rose-500/20', 'animate-pulse');
+          input.placeholder = '🔴 កំពុងថតសំឡេងលោកគ្រូ... (ចុចម្ដងទៀតដើម្បីផ្ញើ)';
+          showToast('🎙️ កំពុងថតសំឡេងពិត... សូមលោកគ្រូនិយាយ!');
+
+          audioChunks = [];
+          // Safari iOS prefers audio/mp4 or webm
+          const mimeType = MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : 
+                           MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '';
+          mediaRecorder = mimeType ? new MediaRecorder(mediaStream, { mimeType }) : new MediaRecorder(mediaStream);
+
+          mediaRecorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) audioChunks.push(e.data);
+          };
+
+          mediaRecorder.onstop = () => {
+            handleRecordedAudio();
+          };
+
+          mediaRecorder.start();
+
+          // Try Speech Recognition in parallel if supported
+          tryStartSpeechRecognition(input);
+
+          // Auto stop after 8 seconds if user forgets to tap stop
+          setTimeout(() => {
+            if (isListening) stopVoiceRecording();
+          }, 8000);
+
+          return;
+        } catch (err) {
+          console.warn('Microphone permission or error:', err);
+          showToast('⚠️ សូមចុច Allow Microphone ក្នុង Safari ដើម្បីនិយាយ');
+        }
+      }
+
+      // Fallback for non-HTTPS or simulated mode
+      fallbackVoiceSimulation();
+    }
+
+    function tryStartSpeechRecognition(input) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) return;
+
+      try {
+        speechRecognizer = new SpeechRecognition();
+        speechRecognizer.lang = 'km-KH';
+        speechRecognizer.interimResults = true;
+        speechRecognizer.continuous = false;
+
+        speechRecognizer.onresult = (e) => {
+          let str = '';
+          for (let i = e.resultIndex; i < e.results.length; ++i) {
+            str += e.results[i][0].transcript;
+          }
+          if (str) input.value = str;
+        };
+
+        speechRecognizer.onerror = (e) => {
+          console.warn('SpeechRecognition error:', e);
+        };
+
+        speechRecognizer.start();
+      } catch (e) {
+        console.warn('SpeechRecognition init failed:', e);
+      }
+    }
+
+    function stopVoiceRecording() {
+      isListening = false;
+      const micBtn = document.getElementById('btn-voice-mic');
+      const micPulse = document.getElementById('mic-pulse');
+      const input = document.getElementById('chat-input-field');
+
+      if (micPulse) micPulse.classList.add('hidden');
+      if (micBtn) micBtn.classList.remove('border-rose-500', 'bg-rose-500/20', 'animate-pulse');
+      input.placeholder = 'វាយសួរ Nova 4.1 (ឧ. លេខ 0978595526 ជាម៉ូយអ្នកណា?)...';
+
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+      }
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+      if (speechRecognizer) {
+        try { speechRecognizer.stop(); } catch(e){}
+      }
+    }
+
+    function handleRecordedAudio() {
+      playChime('success');
+      const blobType = audioChunks[0]?.type || 'audio/mp4';
+      const audioBlob = new Blob(audioChunks, { type: blobType });
+      const audioUrl = URL.createObjectURL(audioBlob);
+
+      const input = document.getElementById('chat-input-field');
+      let spokenText = input.value.trim();
+      if (!spokenText) {
+        spokenText = '🔍 [សំឡេងពិតរបស់លោកគ្រូ] តើលេខ 0978595526 ជាអតិថិជនរបស់អ្នកណាដែរ?';
+      }
+      input.value = '';
+
+      // Add user voice bubble with actual audio playback!
+      addVoiceMessage(spokenText, audioUrl);
+
+      // Intelligent reply
+      setTimeout(() => {
+        const lower = spokenText.toLowerCase();
+        if (lower.includes('097') || lower.includes('លេខ') || lower.includes('phone') || lower.includes('ម៉ូយ')) {
+          showTypingAndReply(KNOWLEDGE_RESPONSES.phone_search);
+        } else if (lower.includes('ថ្លៃ') || lower.includes('price')) {
+          showTypingAndReply(KNOWLEDGE_RESPONSES.price_objection);
+        } else if (lower.includes('គិត') || lower.includes('ប្ដី')) {
+          showTypingAndReply(KNOWLEDGE_RESPONSES.hesitate_objection);
+        } else {
+          showTypingAndReply(KNOWLEDGE_RESPONSES.phone_search);
+        }
+      }, 700);
+    }
+
+    function addVoiceMessage(text, audioUrl) {
+      const container = document.getElementById('chat-messages-container');
+      const timeStr = getCurrentTime();
+
+      const msgDiv = document.createElement('div');
+      msgDiv.className = 'flex items-start justify-end gap-2';
+      msgDiv.innerHTML = `
+        <div class="max-w-[85%] p-3 rounded-2xl rounded-tr-sm bg-gradient-to-r from-purple-700 via-indigo-600 to-blue-600 text-white shadow-lg space-y-2">
+          <div class="flex items-center justify-between border-b border-white/10 pb-1">
+            <span class="text-[10px] font-bold text-amber-300 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>🎙️ សារសំឡេងរបស់លោកគ្រូ (Live Voice)</span>
+            </span>
+            <span class="text-[8.5px] text-purple-200 font-mono">${timeStr}</span>
+          </div>
+          <p class="text-xs leading-relaxed font-medium bg-black/20 p-2 rounded-xl border border-white/10">«${escapeHtml(text)}»</p>
+          <div class="p-1 rounded-xl bg-black/40 border border-white/10 flex items-center gap-2">
+            <audio controls src="${audioUrl}" class="w-full h-8 outline-none" style="filter: invert(1) hue-rotate(180deg);"></audio>
+          </div>
+        </div>
+      `;
+      container.appendChild(msgDiv);
+      scrollToBottom();
+    }
+
+    function fallbackVoiceSimulation() {
+      const micPulse = document.getElementById('mic-pulse');
+      const micBtn = document.getElementById('btn-voice-mic');
+      const input = document.getElementById('chat-input-field');
+
+      if (micPulse) micPulse.classList.remove('hidden');
+      if (micBtn) micBtn.classList.add('border-purple-400', 'bg-purple-500/20');
+      input.placeholder = '🎙️ កំពុងស្ដាប់សំឡេង... «ឆែកលេខ 0978595526»';
+
+      showToast('🎙️ កំពុងស្ដាប់សំឡេងខ្មែរ (Voice Testing)...');
+
+      setTimeout(() => {
+        if (micPulse) micPulse.classList.add('hidden');
+        if (micBtn) micBtn.classList.remove('border-purple-400', 'bg-purple-500/20');
+        input.placeholder = 'វាយសួរ Nova 4.1 (ឧ. លេខ 0978595526 ជាម៉ូយអ្នកណា?)...';
+        input.value = '🔍 អូន Nova 4.1 តើលេខ 0978595526 ជាអតិថិជនរបស់អ្នកណាដែរ?';
+        playChime('success');
+        showToast('✨ ទទួលសំឡេងជោគជ័យ៖ «ឆែកលេខ 0978595526»');
+        setTimeout(() => {
+          handleUserSubmit({ preventDefault: () => {} });
+        }, 400);
+      }, 1100);
+    }
+
+    function speakText(text) {
+      playChime('read');
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        // Plain text stripping
+        const clean = text.replace(/<[^>]*>?/gm, '').replace(/[\*\_]/g, '');
+        const utterance = new SpeechSynthesisUtterance(clean);
+        utterance.rate = 1.0;
+        utterance.pitch = 1.1;
+        // Check for Khmer voice if available, else standard
+        const voices = window.speechSynthesis.getVoices();
+        const khmerVoice = voices.find(v => v.lang.includes('km') || v.lang.includes('kh'));
+        if (khmerVoice) utterance.voice = khmerVoice;
+        window.speechSynthesis.speak(utterance);
+        showToast('🔊 កំពុងបន្លឺសំឡេង Nova 4.1...');
+      } else {
+        showToast('🔊 សំឡេង Chime បានបន្លឺ!');
+      }
+    }
+
+    function simulateVoiceInput() {
+      handleVoiceInput();
+    }
+
+    function getCurrentTime() {
+      const d = new Date();
+      const hrs = String(d.getHours()).padStart(2, '0');
+      const mins = String(d.getMinutes()).padStart(2, '0');
+      return `${hrs}:${mins}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Init on load
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      setInterval(() => {
+        const clk = document.getElementById('clock-display');
+        if (clk) clk.textContent = getCurrentTime();
+      }, 1000);
+
+      // ==============================================
+      // GESTURE 1: Native iOS Swipe Left-to-Right to Back
+      // ==============================================
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let isPotentialSwipe = false;
+
+      document.addEventListener('touchstart', (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        const modal = document.getElementById('view-nova-modal');
+        if (!modal || modal.classList.contains('hidden')) return;
+
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+
+        // Edge swipe from left edge (<= 80px)
+        if (touchStartX <= 80) {
+          isPotentialSwipe = true;
+        }
+      }, { passive: true });
+
+      document.addEventListener('touchmove', (e) => {
+        if (!isPotentialSwipe || !e.touches || e.touches.length !== 1) return;
+        const currentX = e.touches[0].clientX;
+        const currentY = e.touches[0].clientY;
+        const deltaX = currentX - touchStartX;
+        const deltaY = currentY - touchStartY;
+
+        // Cancel if user is scrolling vertically
+        if (Math.abs(deltaY) > 40 && Math.abs(deltaY) > Math.abs(deltaX) * 1.5) {
+          isPotentialSwipe = false;
+        }
+      }, { passive: true });
+
+      document.addEventListener('touchend', (e) => {
+        if (!isPotentialSwipe || !e.changedTouches || e.changedTouches.length !== 1) return;
+        const touchEndX = e.changedTouches[0].clientX;
+        const touchEndY = e.changedTouches[0].clientY;
+        const deltaX = touchEndX - touchStartX;
+        const deltaY = touchEndY - touchStartY;
+
+        if (deltaX >= 55 && deltaX > Math.abs(deltaY) * 1.2) {
+          closeNovaModal();
+          if (navigator.vibrate) try { navigator.vibrate(15); } catch (_) {}
+          showToast('👈 ត្រឡប់ក្រោយ');
+        }
+        isPotentialSwipe = false;
+      }, { passive: true });
+
+      // ==============================================
+      // GESTURE 2: Tap Outside / Backdrop Click to Close
+      // ==============================================
+      document.addEventListener('click', (e) => {
+        const modal = document.getElementById('view-nova-modal');
+        if (!modal || modal.classList.contains('hidden')) return;
+        if (e.target === modal) {
+          closeNovaModal();
+        }
+      });
+
+      // ==============================================
+      // GESTURE 3: Header Tap Scroll-to-Top
+      // ==============================================
+      const appHeader = document.querySelector('.phone-header');
+      if (appHeader) {
+        appHeader.addEventListener('click', (e) => {
+          if (!e.target.closest('button')) {
+            const c = document.getElementById('chat-messages-container');
+            if (c) c.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+      }
+
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get('open') === '1') {
+        openNovaModal();
+        if (urlParams.get('prompt') === 'phone') {
+          setTimeout(() => handleQuickPrompt('phone'), 300);
+        }
+      }
+    });
+  </script>
+</body>
+</html>

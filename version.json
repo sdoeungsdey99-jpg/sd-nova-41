@@ -1,0 +1,5 @@
+{
+  "version": "67.63",
+  "buildTime": "2026-11-20T14:45:00+07:00",
+  "notes": "v67.63: Edge swipe to back, header tap scroll-to-top, closeAllModals integration, scroll lock, and strict #B*** order filtering (excluding #4***)"
+}

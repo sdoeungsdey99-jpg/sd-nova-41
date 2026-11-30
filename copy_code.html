@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google Apps Script Code Copier - Version 3.7</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Kantumruy Pro", system-ui, -apple-system, sans-serif;
+      background: #0b1329;
+      color: #f8fafc;
+      margin: 0;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+    }
+    .card {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      padding: 28px;
+      max-width: 820px;
+      width: 100%;
+      box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(12px);
+    }
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34d399;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    p.desc {
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.5;
+      margin: 0 0 16px 0;
+    }
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .btn-copy {
+      flex: 1 1 240px;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #ffffff;
+      border: none;
+      padding: 14px 20px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+      box-shadow: 0 8px 20px -4px rgba(249, 115, 22, 0.45);
+      font-family: inherit;
+    }
+    .btn-copy:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px -4px rgba(249, 115, 22, 0.55);
+    }
+    .btn-select {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #e2e8f0;
+      padding: 14px 20px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .btn-select:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .status-banner {
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+    .status-success {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+    .code-preview-wrap {
+      position: relative;
+      margin-top: 14px;
+    }
+    .code-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: #94a3b8;
+      margin-bottom: 6px;
+      font-family: "JetBrains Mono", monospace;
+    }
+    textarea.code-area {
+      width: 100%;
+      height: 380px;
+      background: #050a18;
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 14px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      resize: vertical;
+      white-space: pre;
+    }
+    .guide-box {
+      margin-top: 18px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 12.5px;
+      color: #94a3b8;
+      line-height: 1.7;
+    }
+    .guide-box strong { color: #e2e8f0; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header-badge">✓ Version 3.7 - Strict Blank for Cambodia (Col O)</div>
+    <h1>📋 ចម្លងកូដ Google Apps Script (Version 3.7)</h1>
+    <p class="desc">កូដនេះបានកែសម្រួល៖ ជួរ O (Price) ត្រូវទុកទំនេរស្អាត ("") ដាច់ខាត ១០០% សម្រាប់ការលក់នៅកម្ពុជា ($ និង ៛) ដោយមិនឱ្យមានលេខបាតលេចឡើងឡើយ។ ជួរ O នេះបំពេញតែពេលណាទីតាំងនៅប្រទេសថៃប៉ុណ្ណោះ។</p>
+
+    <div class="btn-row">
+      <button class="btn-copy" onclick="copyFullScript()">
+        <span>📋 ចុចទីនេះដើម្បី Copy កូដទាំងអស់ (1-Click)</span>
+      </button>
+      <button class="btn-select" onclick="selectAndFocus()">
+        <span>🔍 Select All ក្នុងប្រអប់</span>
+      </button>
+    </div>
+
+    <div id="status-box" class="status-banner status-success">
+      <span>✓ បានចម្លងកូដទាំងអស់ចូល Clipboard រួចរាល់! បងអាចយកទៅ Paste ក្នុង Apps Script បានភ្លាម។</span>
+    </div>
+
+    <div class="code-preview-wrap">
+      <div class="code-label">
+        <span>Google-Apps-Script / Code.gs (Version 3.7)</span>
+        <span id="line-count">1350+ lines</span>
+      </div>
+      <textarea id="script-code" class="code-area" readonly>/**
+ * ==============================================================================
+ * SD Dashboard &amp; Personal Sales / Daily Expenses Sync Webhook
+ * ==============================================================================
+ * សុវត្ថិភាពខ្ពស់ ១០០% មិនប៉ះពាល់រូបមន្តចាស់ និងការពារទិន្នន័យ manual tracking
+ * 
+ * គោលការណ៍សុវត្ថិភាពទាំង ៤៖
+ * 1. ពិនិត្យភាពស្ទួន (Deduplication) តាម Order ID (អនុញ្ញាតលេខទូរស័ព្ទដដែលសម្រាប់អតិថិជនទិញម្តងទៀត)
+ * 2. ថែរក្សារូបមន្តស្វ័យប្រវត្តិ (No., Total $, Stock Cost, Profit)
+ * 3. មិនប៉ះពាល់ជួរឈរដែលកត់ត្រាដោយដៃ (COD Status = បានដាក់ការកុម្មង់, Payment Date, Note)
+ * 4. បង្កើត Record_ID (REC-XXXX) ស្វ័យប្រវត្តិសម្រាប់ AppSheet ស្គាល់
+ * 5. បំប្លែងកាលបរិច្ឆេទជា Date Object ពិតប្រាកដ ការពារបញ្ហា Invalid Date លើ Google Sheet
+ * ==============================================================================
+ */
+
+/**
+ * ដំណើរការមុខងារនេះ ១ ដង (ចុច Run) ដើម្បីឱ្យ Google សួរទាមទារសិទ្ធិ (Authorize) ចូលទៅកាន់ Google Sheets ដទៃទៀត
+ */
+function authorizeExternalSheets() {
+  DriveApp.getRootFolder();
+  var bostarTrackId = &#x27;1yTLq_EepGZfxv_lR8cmTeWWVULgP6ADUkB6uZX2eNA4&#x27;;
+  try {
+    var ss = SpreadsheetApp.openById(bostarTrackId);
+    Logger.log(&#x27;ជោគជ័យក្នុងការតភ្ជាប់ទៅកាន់តារាង BostarTrack៖ &#x27; + ss.getName());
+  } catch (e) {
+    Logger.log(&#x27;Authorize error: &#x27; + e);
+  }
+}
+
+function doGet(e) {
+  return ContentService.createTextOutput(JSON.stringify({
+    status: &#x27;ok&#x27;,
+    version: &#x27;3.7-cambodia-blank-strict&#x27;,
+    message: &#x27;SD Dashboard Webhook is live and ready! 🚀&#x27;
+  })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  // រង់ចាំ lock រយៈពេលរហូតដល់ 30 វិនាទី ដើម្បីការពារការបញ្ជូនទិន្នន័យជាន់គ្នា (Concurrency Safety)
+  var success = lock.tryLock(30000);
+  if (!success) {
+    return ContentService.createTextOutput(JSON.stringify({
+      status: &#x27;error&#x27;,
+      message: &#x27;Server is busy, could not obtain lock.&#x27;
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+
+  try {
+    if (!e || !e.postData || !e.postData.contents) {
+      return ContentService.createTextOutput(JSON.stringify({
+        status: &#x27;error&#x27;,
+        message: &#x27;No data payload received&#x27;
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    var payload = JSON.parse(e.postData.contents);
+    var action = payload.action;
+    var data = payload.data;
+    var bostarTrackId = &#x27;1yTLq_EepGZfxv_lR8cmTeWWVULgP6ADUkB6uZX2eNA4&#x27;;
+    var templateSheetId = &#x27;1a7aqCSKWRGKuBiV8BoaNlJFT9Uarfx9ijoV5hLH-Beg&#x27;;
+    var targetSheetId = (payload.sheetId &amp;&amp; String(payload.sheetId).length &gt; 15) ? String(payload.sheetId).trim() : bostarTrackId;
+    if (targetSheetId === templateSheetId) {
+      targetSheetId = bostarTrackId;
+    }
+    var ss = SpreadsheetApp.openById(targetSheetId);
+
+    if (action === &#x27;add_order&#x27;) {
+      // 1. បញ្ចូលទៅក្នុង Sheet ផ្ទាល់ខ្លួនរបស់សមាជិក (Personal Sales)
+      var result = insertPersonalSalesOrder(ss, data);
+
+      // 2. Dual-Sync: បញ្ចូលទៅកាន់ Master Data នៃ BostarTrack (1yTLq_EepGZfxv_lR8cmTeWWVULgP6ADUkB6uZX2eNA4) ស្វ័យប្រវត្តិ
+      // បញ្ជាដាច់ខាត៖ Master Data ទទួលតែពីការកុម្ម៉ង់ថ្មី (isDockOrder / syncToBostarTrack === true) ប៉ុណ្ណោះ ហាម Telegram Mode
+      var bostarTrackId = &#x27;1yTLq_EepGZfxv_lR8cmTeWWVULgP6ADUkB6uZX2eNA4&#x27;;
+      var syncToBostarTrack = (payload.syncToBostarTrack === true) || (data.syncToBostarTrack === true);
+      if (syncToBostarTrack &amp;&amp; targetSheetId !== bostarTrackId) {
+        try {
+          var bostarSs = SpreadsheetApp.openById(bostarTrackId);
+          if (result &amp;&amp; result.orderId) {
+            data.orderId = result.orderId;
+          }
+          insertPersonalSalesOrder(bostarSs, data);
+        } catch (btErr) {
+          Logger.log(&#x27;BostarTrack Dual Sync Warn: &#x27; + btErr);
+        }
+      }
+
+      return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
+    } else if (action === &#x27;update_order&#x27; || action === &#x27;update_personal_sales&#x27;) {
+      var result = updatePersonalSalesOrder(ss, data);
+      var bostarTrackId = &#x27;1yTLq_EepGZfxv_lR8cmTeWWVULgP6ADUkB6uZX2eNA4&#x27;;
+      var syncToBostarTrack = (payload.syncToBostarTrack !== false) &amp;&amp; (data.syncToBostarTrack !== false);
+      if (syncToBostarTrack &amp;&amp; targetSheetId !== bostarTrackId) {
+        try {
+          var bostarSs = SpreadsheetApp.openById(bostarTrackId);
+          updatePersonalSalesOrder(bostarSs, data);
+        } catch (btErr) {
+          Logger.log(&#x27;BostarTrack Dual Sync Update Warn: &#x27; + btErr);
+        }
+      }
+      return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
+    } else if (action === &#x27;add_expense&#x27; || action === &#x27;update_expense&#x27; || action === &#x27;delete_expense&#x27;) {
+      // សុវត្ថិភាពខ្ពស់បំផុត៖ ហាមដាច់ខាតមិនឱ្យកត់ត្រា ឬកែប្រែចំណាយចូល BostarTrack, Sheet គំរូដើម ឬពេលគ្មាន Sheet ID ផ្ទាល់ខ្លួន
+      if (!payload.sheetId || String(payload.sheetId).trim().length &lt; 15 || String(payload.sheetId).trim() === bostarTrackId || String(payload.sheetId).trim() === templateSheetId) {
+        return ContentService.createTextOutput(JSON.stringify({
+          status: &#x27;error&#x27;,
+          message: &#x27;ហាមដាច់ខាតមិនអនុញ្ញាតឱ្យកត់ត្រាចំណាយចូល BostarTrack, Sheet គំរូដើម ឬគ្មាន Sheet ID ផ្ទាល់ខ្លួនឡើយ!&#x27;
+        })).setMimeType(ContentService.MimeType.JSON);
+      }
+      var result;
+      if (action === &#x27;add_expense&#x27;) {
+        result = insertDailyExpense(ss, data);
+      } else if (action === &#x27;update_expense&#x27;) {
+        result = updateDailyExpense(ss, data);
+      } else {
+        result = deleteDailyExpense(ss, data);
+      }
+      return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
+    } else if (action === &#x27;sync_attendance&#x27;) {
+      var result = syncBostarAttendance(ss, data);
+      return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
+    } else if (action === &#x27;update_cod_status&#x27;) {
+      var result = updateCodStatus(ss, data);
+      return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
+    } else if (action === &#x27;add_or_update_report&#x27; || action === &#x27;sync_daily_report&#x27;) {
+      var result = insertOrUpdateDailyReport(ss, data);
+      return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
+    } else if (action === &#x27;update_bank_balance&#x27; || action === &#x27;update_bank_account&#x27;) {
+      var result = updateBankAccountBalance(ss, data);
+      return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
+    } else {
+      return ContentService.createTextOutput(JSON.stringify({
+        status: &#x27;error&#x27;,
+        message: &#x27;Unknown action: &#x27; + action
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({
+      status: &#x27;error&#x27;,
+      message: err.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * ជំនួយការបំប្លែង String ទៅជា JavaScript Date Object ពិតប្រាកដ
+ * ការពារដាច់ខាតកុំឱ្យលោតសញ្ញា Invalid Date លើ Google Sheet Data Validation
+ */
+function parseToDateObj(dateStr) {
+  if (!dateStr) return new Date();
+  if (dateStr instanceof Date) return dateStr;
+  var str = String(dateStr).trim();
+
+  // ទម្រង់ DD/MM/YYYY ឬ D/M/YYYY
+  var dmMatch = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (dmMatch) {
+    var day = parseInt(dmMatch[1], 10);
+    var month = parseInt(dmMatch[2], 10) - 1; // 0-indexed month
+    var year = parseInt(dmMatch[3], 10);
+    return new Date(year, month, day, 12, 0, 0);
+  }
+
+  // ទម្រង់ ISO YYYY-MM-DD
+  var isoMatch = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (isoMatch) {
+    var iYear = parseInt(isoMatch[1], 10);
+    var iMonth = parseInt(isoMatch[2], 10) - 1;
+    var iDay = parseInt(isoMatch[3], 10);
+    return new Date(iYear, iMonth, iDay, 12, 0, 0);
+  }
+
+  return new Date();
+}
+
+function formatToYmdString(dateVal) {
+  if (!dateVal) return &#x27;&#x27;;
+  var dateObj = parseToDateObj(dateVal);
+  return Utilities.formatDate(dateObj, &#x27;Asia/Phnom_Penh&#x27;, &#x27;yyyy-MM-dd&#x27;);
+}
+
+/**
+ * ស្វែងរក Sheet គោលដៅ (Personal Sales ឬ Master Data) ដោយមិនប្រកាន់អក្សរធំ-តូច
+ */
+function getTargetSalesSheet(ss) {
+  // 1. អាទិភាពចម្បងបង្អស់៖ រកមើលផ្ទាំង &quot;Personal Sales&quot; ជាមុនសិន
+  var ps = ss.getSheetByName(&#x27;Personal Sales&#x27;) || ss.getSheetByName(&#x27;Personal sales&#x27;) || ss.getSheetByName(&#x27;personal sales&#x27;);
+  if (ps) return ps;
+
+  // 2. អាទិភាពបន្ទាប់ (សម្រាប់ BostarTrack)៖ រកមើល &quot;Master Data&quot;
+  var md = ss.getSheetByName(&#x27;Master Data&#x27;) || ss.getSheetByName(&#x27;Master data&#x27;) || ss.getSheetByName(&#x27;master data&#x27;);
+  if (md) return md;
+
+  var sheets = ss.getSheets();
+  for (var i = 0; i &lt; sheets.length; i++) {
+    var name = sheets[i].getName().trim().toLowerCase();
+    if (name.indexOf(&#x27;personal&#x27;) !== -1 || name.indexOf(&#x27;sales&#x27;) !== -1) {
+      return sheets[i];
+    }
+  }
+  return sheets[0];
+}
+
+/**
+ * បញ្ចូលការកុម្ម៉ង់ចូលផ្ទាំង Personal Sales ឬ Master Data ដោយសុវត្ថិភាព ១០០%
+ * បំពេញតម្លៃលេខផ្ទាល់ (Direct Value) ជួរ N, R, T និងកត់ត្រា Reward QTY ជួរ V
+ */
+function insertPersonalSalesOrder(ss, order) {
+  var sheet = getTargetSalesSheet(ss);
+  if (!sheet) {
+    return { status: &#x27;error&#x27;, message: &#x27;Target sales tab not found in spreadsheet!&#x27; };
+  }
+
+  // 1. ស្វែងរកជួរដេកទាំងអស់ដើម្បីពិនិត្យភាពស្ទួន Order ID (Col E)
+  var dataRange = sheet.getDataRange();
+  var values = dataRange.getValues();
+  var numRows = values.length;
+  var lastCol = sheet.getLastColumn();
+
+  var newOrderId = String(order.orderId || &#x27;&#x27;).trim();
+
+  // ប្រភេទការលក់៖ &#x27;standard&#x27; (ស្តុកក្រុមហ៊ុន), &#x27;reward&#x27; (លក់រង្វាន់), &#x27;return&#x27; (លក់អីវ៉ាន់ត្រឡប់)
+  var orderType = String(order.orderType || (order.isReward ? &#x27;reward&#x27; : (order.isReturn ? &#x27;return&#x27; : &#x27;standard&#x27;))).toLowerCase();
+
+  var maxRecNum = 0;
+  var maxBNum = 0; // តាមដានលេខ #B*** ខ្ពស់បំផុតក្នុង Sheet
+  var isBOrderClash = false; // ប្រសិនបើជា #B*** ជាន់លេខគ្នាដោយសារសមាជិក ២ នាក់ Submit ដំណាលគ្នា
+  var lastDataRow = 1; // តាមដានជួរចុងក្រោយបង្អស់ដែលមានទិន្នន័យ
+  var targetRow = -1; // ជួរដេកដែលត្រូវបំពេញ
+
+  // ស្វែងរកការកំណត់រចនាសម្ព័ន្ធជួរឈរ (Smart 26-column vs 24-column layout detector)
+  var headerVals = sheet.getRange(1, 1, 1, Math.min(Math.max(lastCol, 26), 35)).getValues()[0];
+  var headerStr = headerVals.map(function(h) { return String(h || &#x27;&#x27;).trim().toLowerCase(); }).join(&#x27; | &#x27;);
+  var hasEmmiOrSg = headerStr.indexOf(&#x27;emmi&#x27;) !== -1 || headerStr.indexOf(&#x27;s.g&#x27;) !== -1 || headerStr.indexOf(&#x27;sg&#x27;) !== -1;
+  var col12H = String(headerVals[11] || &#x27;&#x27;).trim().toLowerCase();
+  var col14H = String(headerVals[13] || &#x27;&#x27;).trim().toLowerCase();
+  var isNew26Col = (lastCol &gt;= 25) || hasEmmiOrSg || (col14H.indexOf(&#x27;free&#x27;) !== -1) || (col12H.indexOf(&#x27;free&#x27;) === -1 &amp;&amp; col12H !== &#x27;&#x27;);
+
+  for (var r = 1; r &lt; numRows; r++) { // រាប់ពីជួរទី ២ (Index 1) ក្រោម Header
+    var rowDate = values[r][0]; // Col A
+    var existingOrderId = String(values[r][4] || &#x27;&#x27;).trim(); // Col E
+    var existingRecId = String(values[r][isNew26Col ? 25 : 23] || values[r][25] || values[r][23] || values[r][22] || &#x27;&#x27;).trim(); // Col Z / X / W
+
+    // តាមដានលេខ REC-XXXX ខ្ពស់បំផុត
+    var matchRec = existingRecId.match(/REC-(\d+)/i);
+    if (matchRec) {
+      var recVal = parseInt(matchRec[1], 10);
+      if (recVal &gt; maxRecNum) maxRecNum = recVal;
+    }
+
+    // តាមដានលេខ #B*** ខ្ពស់បំផុតក្នុង Sheet
+    var matchB = existingOrderId.match(/^#?B(\d+)$/i);
+    if (matchB) {
+      var bVal = parseInt(matchB[1], 10);
+      if (bVal &gt; maxBNum) maxBNum = bVal;
+    }
+
+    // ពិនិត្យភាពស្ទួនតាម Order ID (អនុវត្តត្រឹមតែការកុម្ម៉ង់ចេញពីក្រុមហ៊ុន &#x27;standard&#x27; ប៉ុណ្ណោះ, លក់រង្វាន់ ឬអីវ៉ាន់ត្រឡប់អនុញ្ញាតលេខចាស់ ឬគ្មានលេខបាន)
+    if (orderType === &#x27;standard&#x27; &amp;&amp; newOrderId &amp;&amp; existingOrderId &amp;&amp; newOrderId.toLowerCase() === existingOrderId.toLowerCase()) {
+      var isBOrder = /^#?B\d+$/i.test(newOrderId);
+      if (isBOrder) {
+        // ប្រសិនបើជា #B*** ជាន់លេខគ្នាដោយសារសមាជិក ២ នាក់ Submit ក្នុងវិនាទីតែមួយ កូដនឹង auto-bump មិនឱ្យខូចឡើយ
+        isBOrderClash = true;
+      } else {
+        return { 
+          status: &#x27;duplicate&#x27;, 
+          message: &#x27;Order ID &#x27; + newOrderId + &#x27; មានរួចហើយក្នុងជួរទី &#x27; + (r + 1),
+          row: r + 1 
+        };
+      }
+    }
+
+    // ពិនិត្យភាពស្ទួនតាម Phone + Seller + Date (ការពារករណីអ្នកលក់ចុច Submit ២ ដង ឬបញ្ចូលជាន់គ្នា)
+    var cleanNewPhone = String(order.phone || &#x27;&#x27;).replace(/[\s\-\(\)]/g, &#x27;&#x27;);
+    var cleanRowPhone = String(values[r][6] || &#x27;&#x27;).replace(/[\s\-\(\)]/g, &#x27;&#x27;);
+    var cleanNewSeller = String(order.seller || &#x27;&#x27;).trim().toLowerCase();
+    var cleanRowSeller = String(values[r][3] || &#x27;&#x27;).trim().toLowerCase();
+    var orderDateYmd = formatToYmdString(order.date);
+    var rowDateYmd = formatToYmdString(rowDate);
+
+    if (cleanNewPhone &amp;&amp; cleanRowPhone &amp;&amp; cleanNewPhone.length &gt;= 8 &amp;&amp; cleanNewPhone === cleanRowPhone &amp;&amp;
+        cleanNewSeller &amp;&amp; cleanRowSeller &amp;&amp; cleanNewSeller === cleanRowSeller &amp;&amp;
+        orderDateYmd &amp;&amp; rowDateYmd &amp;&amp; orderDateYmd === rowDateYmd) {
+      // ប្រសិនបើជួរចាស់គ្មានលេខ Order ID តែជួរថ្មីមានលេខ Order ID ➔ Update បំពេញលេខ Order ID លើជួរចាស់ដដែល
+      if (!existingOrderId &amp;&amp; newOrderId) {
+        sheet.getRange(r + 1, 5).setValue(newOrderId);
+        return { 
+          status: &#x27;updated&#x27;, 
+          message: &#x27;បាន Update លេខ Order ID &#x27; + newOrderId + &#x27; លើជួរទី &#x27; + (r + 1),
+          row: r + 1 
+        };
+      }
+      return { 
+        status: &#x27;duplicate&#x27;, 
+        message: &#x27;Order របស់អ្នកលក់ &#x27; + values[r][3] + &#x27; (ទូរស័ព្ទ &#x27; + cleanNewPhone + &#x27;) មានរួចហើយក្នុងជួរទី &#x27; + (r + 1),
+        row: r + 1 
+      };
+    }
+
+    // តាមដានជួរចុងក្រោយបង្អស់ដែលមានទិន្នន័យពិតប្រាកដ (ទោះបី Col A គ្មាន Date ឬជាប់ Merge ក៏ស្គាល់)
+    var rCust = values[r][2];
+    var rPhone = values[r][6];
+    var hasRealContent = (existingOrderId &amp;&amp; existingOrderId !== &#x27;&#x27;) ||
+                         (rCust &amp;&amp; String(rCust).trim() !== &#x27;&#x27;) ||
+                         (rPhone &amp;&amp; String(rPhone).trim() !== &#x27;&#x27;) ||
+                         (rowDate &amp;&amp; String(rowDate).trim() !== &#x27;&#x27;);
+
+    if (hasRealContent) {
+      lastDataRow = r + 1; // 1-indexed row number
+    }
+  }
+
+  // ជួរថ្មីដែលត្រូវបញ្ចូល គឺបន្ទាប់ពីជួរចុងក្រោយបង្អស់ដែលមានទិន្នន័យជានិច្ច (Strictly Append to Bottom)
+  targetRow = lastDataRow + 1;
+
+  // បង្កើត Record_ID ថ្មីបន្តបន្ទាប់ (ឧ. REC-0503)
+  var nextRecNum = maxRecNum + 1;
+  var formattedRecId = &#x27;REC-&#x27; + (&#x27;0000&#x27; + nextRecNum).slice(-4);
+
+  // គណនាចំនួនប្រអប់គិតថ្លៃដើម (Paid Boxes ONLY) ដោយមិនរាប់បញ្ចូលប្រអប់ថែម Free ឡើយ
+  var stdBoxes = Number(order.qtyYL || 0) + Number(order.qtyYLP || 0) + 
+                 Number(order.qtyKN || 0) + Number(order.qtyPDO || 0) + 
+                 Number(order.qtySGP || order.qtySG || 0);
+  var emmiBoxes = Number(order.qtyEmmi || 0);
+  var paidBoxes = stdBoxes + emmiBoxes;
+  var freeQty = Number(order.freeQty || 0);
+  var totalBoxes = paidBoxes + freeQty;
+  var rewardQty = Number(order.rewardQty || order.totalBoxQty || totalBoxes || 0);
+
+  // គណនាតម្លៃដើម (Stock Cost) តាមប្រភេទការលក់៖
+  // - អាទិភាពទី ១៖ យកតម្លៃថ្លៃដើមដែលគណនាត្រឹមត្រូវផ្ទាល់ពី App (order.stockCost)
+  // - អាទិភាពទី ២ (Fallback)៖
+  //   * ស្តុកក្រុមហ៊ុន (Standard) = (stdBoxes * $24.00) + (emmiBoxes * $19.00) (មិនគិតប្រអប់ Free ឡើយ!)
+  //   * លក់រង្វាន់ (Reward) = (rewardQty || totalBoxes) * $5.00
+  //   * លក់អីវ៉ាន់ត្រឡប់ (Return) = $0.00
+  var stockCost = 0;
+  if (order.stockCost !== undefined &amp;&amp; order.stockCost !== null &amp;&amp; order.stockCost !== &#x27;&#x27;) {
+    stockCost = Number(order.stockCost);
+  } else {
+    if (orderType === &#x27;reward&#x27;) {
+      stockCost = (rewardQty || totalBoxes) * 5.0;
+    } else if (orderType === &#x27;return&#x27;) {
+      stockCost = 0;
+    } else {
+      stockCost = (stdBoxes * 24.0) + (emmiBoxes * 19.0);
+    }
+  }
+
+  // តម្លៃលក់សរុប Col N (Total USD)
+  var totalAmountUSD = Number(order.totalAmount || 0);
+
+  // ថ្លៃដឹកជញ្ជូន Col O (Ship Fee)
+  var shipFee = Number(order.shipFee || 0);
+
+  // ប្រាក់ចំណេញសុទ្ធ Col T (Profit)
+  var profitVal = (order.profit !== undefined &amp;&amp; order.profit !== null &amp;&amp; order.profit !== &#x27;&#x27;) 
+    ? Number(order.profit) 
+    : Math.max(0, Math.round((totalAmountUSD - stockCost - shipFee) * 100) / 100);
+
+  // រូបមន្ត No. បន្តបន្ទាប់
+  var prevRow = targetRow - 1;
+  var formulaNo = &#x27;=IF(OR(A&#x27; + targetRow + &#x27;=&quot;&quot;, A&#x27; + targetRow + &#x27;=A&#x27; + prevRow + &#x27;), B&#x27; + prevRow + &#x27;+1, 1)&#x27;;
+
+  // បំប្លែង Date Object ពិតប្រាកដ និងកំណត់ Format dd/MM/yyyy ការពារ Invalid Error
+  var dateObj = parseToDateObj(order.date);
+
+  // បំពេញទិន្នន័យចូលក្រឡាជួរនីមួយៗ (Direct Values ជួរ N, R, T)
+  sheet.getRange(targetRow, 1).setValue(dateObj).setNumberFormat(&#x27;dd/MM/yyyy&#x27;); // Col A: Date Object
+  sheet.getRange(targetRow, 2).setFormula(formulaNo); // Col B: No. (Formula)
+  sheet.getRange(targetRow, 3).setValue(order.customer || &#x27;&#x27;); // Col C: FB Name
+  sheet.getRange(targetRow, 4).setValue(order.seller || &#x27;សមាជិក Bostar&#x27;); // Col D: Seller
+  
+  // Col E: Order ID (បើលក់រង្វាន់ ទុកទំនេរ; បើធម្មតា ឬត្រឡប់ ដាក់លេខ Order)
+  // ប្រសិនបើជាការកុម្ម៉ង់ថ្មី ហើយគ្មានលេខ Order ID ឬលេខទទេ ឬមានជាន់លេខ #B*** ➔ Auto-Generate #B*** បន្តបន្ទាប់
+  var finalOrderId = order.orderId || &#x27;&#x27;;
+  if (orderType === &#x27;reward&#x27;) {
+    finalOrderId = &#x27;&#x27;;
+  } else if (!finalOrderId || finalOrderId === &#x27;#&#x27; || finalOrderId === &#x27;កំពុងទាញលេខ...&#x27; || isBOrderClash) {
+    var nextBNum = maxBNum + 1;
+    finalOrderId = &#x27;#B&#x27; + (nextBNum &lt; 1000 ? (&#x27;00&#x27; + nextBNum).slice(-3) : nextBNum);
+  }
+  sheet.getRange(targetRow, 5).setValue(finalOrderId);
+
+  sheet.getRange(targetRow, 6).setValue(order.location || &#x27;&#x27;); // Col F: Location
+  sheet.getRange(targetRow, 7).setValue(order.phone || &#x27;&#x27;); // Col G: Phone
+
+  // ផលិតផល H, I, J, K, L, M, N (Qty)
+  // - ពេលលក់រង្វាន់ ឬលក់អីវ៉ាន់ត្រឡប់ ទុកនៅទំនេរ (&quot;&quot;) ដើម្បីកុំឱ្យច្រឡំជាមួយស្តុកធម្មតា
+  // - ពេលស្តុកក្រុមហ៊ុន បំពេញតាមមុខទំនិញពិត
+  if (isNew26Col) {
+    if (orderType === &#x27;reward&#x27; || orderType === &#x27;return&#x27;) {
+      sheet.getRange(targetRow, 8).setValue(&#x27;&#x27;);  // Col H: YL
+      sheet.getRange(targetRow, 9).setValue(&#x27;&#x27;);  // Col I: YLP
+      sheet.getRange(targetRow, 10).setValue(&#x27;&#x27;); // Col J: KN
+      sheet.getRange(targetRow, 11).setValue(&#x27;&#x27;); // Col K: P D.O
+      sheet.getRange(targetRow, 12).setValue(&#x27;&#x27;); // Col L: Emmi
+      sheet.getRange(targetRow, 13).setValue(&#x27;&#x27;); // Col M: S.G
+      sheet.getRange(targetRow, 14).setValue(&#x27;&#x27;); // Col N: Free
+    } else {
+      sheet.getRange(targetRow, 8).setValue(Number(order.qtyYL || 0));
+      sheet.getRange(targetRow, 9).setValue(Number(order.qtyYLP || 0));
+      sheet.getRange(targetRow, 10).setValue(Number(order.qtyKN || 0));
+      sheet.getRange(targetRow, 11).setValue(Number(order.qtyPDO || 0));
+      sheet.getRange(targetRow, 12).setValue(Number(order.qtyEmmi || 0));                // Col L: Emmi
+      sheet.getRange(targetRow, 13).setValue(Number(order.qtySGP || order.qtySG || 0)); // Col M: S.G
+      sheet.getRange(targetRow, 14).setValue(Number(order.freeQty || 0));               // Col N: Free
+    }
+
+    // ពិនិត្យមើលថាតើជាការលក់នៅប្រទេសថៃ ឬនៅកម្ពុជា (ផ្អែកលើទីតាំង Location, ការដឹកជញ្ជូន Delivery ឬរូបិយប័ណ្ណ THB ដាច់ខាត)
+    var orderLoc = String(order.location || &#x27;&#x27;).trim();
+    var orderDeliv = String(order.deliveryMethod || order.delivery || &#x27;&#x27;).trim();
+    var orderCurrency = String(order.currency || &#x27;&#x27;).toUpperCase();
+    var isThaiOrder = (orderCurrency === &#x27;THB&#x27;) ||
+                      (orderLoc.indexOf(&#x27;ថៃ&#x27;) !== -1 || orderLoc.toLowerCase().indexOf(&#x27;thai&#x27;) !== -1) ||
+                      (orderDeliv.toLowerCase().indexOf(&#x27;thai&#x27;) !== -1);
+
+    // កំណត់តម្លៃជួរ O (Price)៖
+    // - បើភ្ញៀវនៅ ប្រទេសថៃ (គិតជាបាត ฿) ➔ បំពេញតម្លៃប្រាក់បាតនៅជួរ O (ឧ. 3000 ឬ 3400)
+    // - បើភ្ញៀវនៅ ប្រទេសកម្ពុជា (គិតជា $ ឬ ៛) ➔ ជួរ O ត្រូវទុកទំនេរ (&quot;&quot;) មិនបាច់បំពេញអ្វីទាំងអស់ (ព្រោះជួរ P មានដុល្លារស្រាប់)
+    var colPriceValue = &#x27;&#x27;;
+    if (isThaiOrder) {
+      var rawBaht = (order.thaiBaht !== undefined &amp;&amp; order.thaiBaht !== null &amp;&amp; String(order.thaiBaht).trim() !== &#x27;&#x27;) ? order.thaiBaht : order.price;
+      colPriceValue = (rawBaht !== undefined &amp;&amp; rawBaht !== null &amp;&amp; String(rawBaht).trim() !== &#x27;&#x27;) ? Number(rawBaht) : &#x27;&#x27;;
+    } else {
+      colPriceValue = &#x27;&#x27;;
+    }
+
+    if (colPriceValue !== &#x27;&#x27;) {
+      sheet.getRange(targetRow, 15).setValue(colPriceValue).setNumberFormat(&#x27;#,##0&#x27;); // Col O: Price (Baht)
+    } else {
+      sheet.getRange(targetRow, 15).setValue(&#x27;&#x27;); // Col O: ទុកទំនេរសម្រាប់កម្ពុជា
+    }
+    sheet.getRange(targetRow, 16).setValue(totalAmountUSD).setNumberFormat(&#x27;$#,##0.00&#x27;); // Col P: Total $
+    sheet.getRange(targetRow, 17).setValue(shipFee).setNumberFormat(&#x27;$#,##0.00&#x27;); // Col Q: Ship Fee
+    sheet.getRange(targetRow, 18).setValue(order.deliveryMethod || &#x27;VET(COD)&#x27;); // Col R: Delivery
+    sheet.getRange(targetRow, 19).setValue(order.codStatus || &#x27;បានដាក់ការកុម្មង់&#x27;); // Col S: COD Status
+    sheet.getRange(targetRow, 20).setValue(stockCost).setNumberFormat(&#x27;$#,##0.00&#x27;); // Col T: Stock Cost
+    if (order.paymentDate) {
+      sheet.getRange(targetRow, 21).setValue(order.paymentDate); // Col U: Payment Date
+    } else {
+      sheet.getRange(targetRow, 21).setValue(&#x27;&#x27;);
+    }
+    sheet.getRange(targetRow, 22).setValue(profitVal).setNumberFormat(&#x27;$#,##0.00&#x27;); // Col V: Profit
+    sheet.getRange(targetRow, 23).setValue(order.note || &#x27;&#x27;); // Col W: Note
+
+    if (orderType === &#x27;reward&#x27;) {
+      sheet.getRange(targetRow, 24).setValue(totalBoxes); // Col X: Reward QTY
+    } else {
+      sheet.getRange(targetRow, 24).setValue(&#x27;&#x27;);
+    }
+    sheet.getRange(targetRow, 25).setValue(&#x27;&#x27;); // Col Y: ទំនេរ
+    sheet.getRange(targetRow, 26).setValue(formattedRecId); // Col Z: Record_ID
+  } else {
+    if (orderType === &#x27;reward&#x27; || orderType === &#x27;return&#x27;) {
+      sheet.getRange(targetRow, 8).setValue(&#x27;&#x27;);  // Col H: YL
+      sheet.getRange(targetRow, 9).setValue(&#x27;&#x27;);  // Col I: YLP
+      sheet.getRange(targetRow, 10).setValue(&#x27;&#x27;); // Col J: KN
+      sheet.getRange(targetRow, 11).setValue(&#x27;&#x27;); // Col K: P D.O
+      sheet.getRange(targetRow, 12).setValue(&#x27;&#x27;); // Col L: Free
+    } else {
+      sheet.getRange(targetRow, 8).setValue(Number(order.qtyYL || 0));
+      sheet.getRange(targetRow, 9).setValue(Number(order.qtyYLP || 0));
+      sheet.getRange(targetRow, 10).setValue(Number(order.qtyKN || 0));
+      sheet.getRange(targetRow, 11).setValue(Number(order.qtyPDO || 0));
+      sheet.getRange(targetRow, 12).setValue(Number(order.freeQty || 0));
+    }
+
+    if (colPriceValue !== &#x27;&#x27;) {
+      sheet.getRange(targetRow, 13).setValue(colPriceValue).setNumberFormat(&#x27;#,##0&#x27;); // Col M: Price (Baht)
+    } else {
+      sheet.getRange(targetRow, 13).setValue(&#x27;&#x27;); // Col M: ទុកទំនេរសម្រាប់កម្ពុជា
+    }
+    sheet.getRange(targetRow, 14).setValue(totalAmountUSD).setNumberFormat(&#x27;$#,##0.00&#x27;); // Col N: Total $
+    sheet.getRange(targetRow, 15).setValue(shipFee).setNumberFormat(&#x27;$#,##0.00&#x27;); // Col O: Ship Fee
+    sheet.getRange(targetRow, 16).setValue(order.deliveryMethod || &#x27;VET(COD)&#x27;); // Col P: Delivery
+    sheet.getRange(targetRow, 17).setValue(order.codStatus || &#x27;បានដាក់ការកុម្មង់&#x27;); // Col Q: COD Status
+    sheet.getRange(targetRow, 18).setValue(stockCost).setNumberFormat(&#x27;$#,##0.00&#x27;); // Col R: Stock Cost
+    if (order.paymentDate) {
+      sheet.getRange(targetRow, 19).setValue(order.paymentDate); // Col S: Payment Date
+    } else {
+      sheet.getRange(targetRow, 19).setValue(&#x27;&#x27;);
+    }
+    sheet.getRange(targetRow, 20).setValue(profitVal).setNumberFormat(&#x27;$#,##0.00&#x27;); // Col T: Profit
+    sheet.getRange(targetRow, 21).setValue(order.note || &#x27;&#x27;); // Col U: Note
+
+    if (orderType === &#x27;reward&#x27;) {
+      sheet.getRange(targetRow, 22).setValue(totalBoxes); // Col V: Reward QTY
+    } else {
+      sheet.getRange(targetRow, 22).setValue(&#x27;&#x27;);
+    }
+    sheet.getRange(targetRow, 23).setValue(&#x27;&#x27;); // Col W: ទំនេរ
+    sheet.getRange(targetRow, 24).setValue(formattedRecId); // Col X: Record_ID
+  }
+
+  return {
+    status: &#x27;success&#x27;,
+    action: &#x27;add_order&#x27;,
+    row: targetRow,
+    recordId: formattedRecId,
+    orderId: finalOrderId
+  };
+}
+
+/**
+ * កែសម្រួលការកុម្ម៉ង់ក្នុង Personal Sales (ឈ្មោះ, លេខទូរស័ព្ទ, ទីតាំង, ចំនួនប្រអប់, តម្លៃ, COD...)
+ * រក្សារូបមន្តចាស់ Col B (No.) មិនឱ្យខូច
+ */
+function updatePersonalSalesOrder(ss, order) {
+  var sheet = getTargetSalesSheet(ss);
+  if (!sheet) {
+    return { status: &#x27;error&#x27;, message: &#x27;Target sales tab not found in spreadsheet!&#x27; };
+  }
+
+  var dataRange = sheet.getDataRange();
+  var values = dataRange.getValues();
+  var numRows = values.length;
+  var lastCol = sheet.getLastColumn();
+
+  // ស្វែងរកការកំណត់រចនាសម្ព័ន្ធជួរឈរ (Smart 26-column vs 24-column layout detector)
+  var headerVals = sheet.getRange(1, 1, 1, Math.min(Math.max(lastCol, 26), 35)).getValues()[0];
+  var headerStr = headerVals.map(function(h) { return String(h || &#x27;&#x27;).trim().toLowerCase(); }).join(&#x27; | &#x27;);
+  var hasEmmiOrSg = headerStr.indexOf(&#x27;emmi&#x27;) !== -1 || headerStr.indexOf(&#x27;s.g&#x27;) !== -1 || headerStr.indexOf(&#x27;sg&#x27;) !== -1;
+  var col12H = String(headerVals[11] || &#x27;&#x27;).trim().toLowerCase();
+  var col14H = String(headerVals[13] || &#x27;&#x27;).trim().toLowerCase();
+  var isNew26Col = (lastCol &gt;= 25) || hasEmmiOrSg || (col14H.indexOf(&#x27;free&#x27;) !== -1) || (col12H.indexOf(&#x27;free&#x27;) === -1 &amp;&amp; col12H !== &#x27;&#x27;);
+
+  var targetRecordId = String(order.recordId || &#x27;&#x27;).trim();
+  var targetOrderId = String(order.orderId || &#x27;&#x27;).trim();
+  var targetRowIndex = (order.rowIndex !== undefined &amp;&amp; order.rowIndex !== null) ? Number(order.rowIndex) : -1;
+
+  var matchedRow = -1;
+
+  // 1. ស្វែងរកតាម Record_ID (Col 26 / Z សម្រាប់ 26-col, ឬ Col 24 / X, Col 23 / W)
+  if (targetRecordId) {
+    for (var r = 1; r &lt; numRows; r++) {
+      var existingRecId = String(values[r][25] || values[r][23] || values[r][22] || &#x27;&#x27;).trim();
+      if (existingRecId &amp;&amp; targetRecordId.toLowerCase() === existingRecId.toLowerCase()) {
+        matchedRow = r + 1;
+        break;
+      }
+    }
+  }
+
+  // 2. បើមិនឃើញ រកតាម Order ID (Col 5 / E)
+  if (matchedRow === -1 &amp;&amp; targetOrderId) {
+    for (var r = 1; r &lt; numRows; r++) {
+      var existingOrderId = String(values[r][4] || &#x27;&#x27;).trim();
+      if (existingOrderId &amp;&amp; targetOrderId.toLowerCase() === existingOrderId.toLowerCase()) {
+        matchedRow = r + 1;
+        break;
+      }
+    }
+  }
+
+  // 3. បើនៅតែមិនឃើញ ពិនិត្យតាម rowIndex ប្រសិនបើផ្ញើមក
+  if (matchedRow === -1 &amp;&amp; targetRowIndex &gt; 0 &amp;&amp; targetRowIndex &lt; numRows) {
+    var checkRow = targetRowIndex + 1;
+    if (checkRow &lt;= numRows) {
+      matchedRow = checkRow;
+    }
+  }
+
+  // 4. បើនៅតែមិនឃើញ រកតាម Date + Phone ឬ Date + Customer
+  if (matchedRow === -1 &amp;&amp; order.date) {
+    var orderDateStr = String(order.date).trim();
+    var targetPhone = String(order.phone || &#x27;&#x27;).replace(/\D/g, &#x27;&#x27;);
+    for (var r = 1; r &lt; numRows; r++) {
+      var rDateVal = values[r][0];
+      var rDateStr = (rDateVal instanceof Date) ? Utilities.formatDate(rDateVal, &#x27;Asia/Phnom_Penh&#x27;, &#x27;dd/MM/yyyy&#x27;) : String(rDateVal || &#x27;&#x27;).trim();
+      var rPhone = String(values[r][6] || &#x27;&#x27;).replace(/\D/g, &#x27;&#x27;);
+      var rCust = String(values[r][2] || &#x27;&#x27;).trim();
+
+      if (rDateStr === orderDateStr) {
+        if (targetPhone &amp;&amp; rPhone &amp;&amp; rPhone === targetPhone) {
+          matchedRow = r + 1;
+          break;
+        }
+        if (order.customer &amp;&amp; rCust &amp;&amp; rCust.toLowerCase() === String(order.customer).toLowerCase().trim()) {
+          matchedRow = r + 1;
+          break;
+        }
+      }
+    }
+  }
+
+  if (matchedRow &lt;= 0) {
+    return {
+      status: &#x27;not_found&#x27;,
+      message: &#x27;រកមិនឃើញការកុម្ម៉ង់លេខ &#x27; + (targetOrderId || targetRecordId) + &#x27; ក្នុងតារាង Personal Sales ឡើយ!&#x27;
+    };
+  }
+
+  // កែប្រែទិន្នន័យ (Inputs តែប៉ុណ្ណោះ រក្សារូបមន្ត)
+  if (order.date) {
+    var dateObj = parseToDateObj(order.date);
+    sheet.getRange(matchedRow, 1).setValue(dateObj).setNumberFormat(&#x27;dd/MM/yyyy&#x27;); // Col A: Date
+  }
+  if (order.customer !== undefined) sheet.getRange(matchedRow, 3).setValue(order.customer); // Col C: FB Name
+  if (order.seller !== undefined &amp;&amp; order.seller) sheet.getRange(matchedRow, 4).setValue(order.seller); // Col D: Seller
+  if (order.orderId !== undefined &amp;&amp; order.orderId) sheet.getRange(matchedRow, 5).setValue(order.orderId); // Col E: Order ID
+  if (order.location !== undefined) sheet.getRange(matchedRow, 6).setValue(order.location); // Col F: Location
+  if (order.phone !== undefined) sheet.getRange(matchedRow, 7).setValue(order.phone); // Col G: Phone
+
+  // ផលិតផល &amp; ទិន្នន័យហិរញ្ញវត្ថុ
+  var stdBoxes = Number(order.qtyYL || 0) + Number(order.qtyYLP || 0) + 
+                 Number(order.qtyKN || 0) + Number(order.qtyPDO || 0) + 
+                 Number(order.qtySGP || order.qtySG || 0);
+  var emmiBoxes = Number(order.qtyEmmi || 0);
+  var paidBoxes = stdBoxes + emmiBoxes;
+  var freeQty = Number(order.freeQty || 0);
+  var totalBoxes = paidBoxes + freeQty;
+  var rewardQty = Number(order.rewardQty || order.totalBoxQty || totalBoxes || 0);
+
+  var orderType = String(order.orderType || (order.isReward ? &#x27;reward&#x27; : (order.isReturn ? &#x27;return&#x27; : &#x27;standard&#x27;))).toLowerCase();
+  var stockCost = 0;
+  if (order.stockCost !== undefined &amp;&amp; order.stockCost !== null &amp;&amp; order.stockCost !== &#x27;&#x27;) {
+    stockCost = Number(order.stockCost);
+  } else {
+    if (orderType === &#x27;reward&#x27;) {
+      stockCost = (rewardQty || totalBoxes) * 5.0;
+    } else if (orderType === &#x27;return&#x27;) {
+      stockCost = 0;
+    } else {
+      stockCost = (stdBoxes * 24.0) + (emmiBoxes * 19.0);
+    }
+  }
+
+  var totalAmountUSD = Number(order.totalAmount || 0);
+  var shipFee = Number(order.shipFee || 0);
+  var profitVal = (order.profit !== undefined &amp;&amp; order.profit !== null &amp;&amp; order.profit !== &#x27;&#x27;) 
+    ? Number(order.profit) 
+    : Math.max(0, Math.round((totalAmountUSD - stockCost - shipFee) * 100) / 100);
+
+  // ពិនិត្យមើលថាតើជាការលក់នៅប្រទេសថៃ ឬនៅកម្ពុជា
+  var updLoc = String(order.location !== undefined ? order.location : (values[matchedRow - 1][5] || &#x27;&#x27;)).trim();
+  var updDeliv = String(order.delivery !== undefined ? order.delivery : (order.deliveryMethod || values[matchedRow - 1][17] || &#x27;&#x27;)).trim();
+  var isThaiOrderUpd = (String(order.currency || &#x27;&#x27;).toUpperCase() === &#x27;THB&#x27;) ||
+                       (updLoc.indexOf(&#x27;ថៃ&#x27;) !== -1 || updLoc.toLowerCase().indexOf(&#x27;thai&#x27;) !== -1) ||
+                       (updDeliv.toLowerCase().indexOf(&#x27;thai&#x27;) !== -1);
+
+  var updPriceVal = &#x27;&#x27;;
+  if (isThaiOrderUpd) {
+    var rawP = (order.thaiBaht !== undefined &amp;&amp; order.thaiBaht !== null &amp;&amp; String(order.thaiBaht).trim() !== &#x27;&#x27;) ? order.thaiBaht : order.price;
+    updPriceVal = (rawP !== undefined &amp;&amp; rawP !== null &amp;&amp; String(rawP).trim() !== &#x27;&#x27;) ? Number(rawP) : &#x27;&#x27;;
+  } else {
+    updPriceVal = &#x27;&#x27;;
+  }
+
+  if (isNew26Col) {
+    if (order.qtyYL !== undefined) sheet.getRange(matchedRow, 8).setValue(order.qtyYL &gt; 0 ? Number(order.qtyYL) : &#x27;&#x27;);
+    if (order.qtyYLP !== undefined) sheet.getRange(matchedRow, 9).setValue(order.qtyYLP &gt; 0 ? Number(order.qtyYLP) : &#x27;&#x27;);
+    if (order.qtyKN !== undefined) sheet.getRange(matchedRow, 10).setValue(order.qtyKN &gt; 0 ? Number(order.qtyKN) : &#x27;&#x27;);
+    if (order.qtyPDO !== undefined) sheet.getRange(matchedRow, 11).setValue(order.qtyPDO &gt; 0 ? Number(order.qtyPDO) : &#x27;&#x27;);
+    if (order.qtyEmmi !== undefined) sheet.getRange(matchedRow, 12).setValue(order.qtyEmmi &gt; 0 ? Number(order.qtyEmmi) : &#x27;&#x27;); // Col L: Emmi
+    if (order.qtySGP !== undefined || order.qtySG !== undefined) sheet.getRange(matchedRow, 13).setValue((Number(order.qtySGP || order.qtySG || 0) &gt; 0) ? Number(order.qtySGP || order.qtySG) : &#x27;&#x27;); // Col M: S.G
+    if (order.freeQty !== undefined) sheet.getRange(matchedRow, 14).setValue(order.freeQty &gt; 0 ? Number(order.freeQty) : &#x27;&#x27;);
+
+    if (updPriceVal !== &#x27;&#x27;) {
+      sheet.getRange(matchedRow, 15).setValue(updPriceVal).setNumberFormat(&#x27;#,##0&#x27;);
+    } else {
+      sheet.getRange(matchedRow, 15).setValue(&#x27;&#x27;);
+    }
+    if (order.totalAmount !== undefined &amp;&amp; order.totalAmount !== null) sheet.getRange(matchedRow, 16).setValue(Number(order.totalAmount));
+    if (order.shipFee !== undefined &amp;&amp; order.shipFee !== null) sheet.getRange(matchedRow, 17).setValue(Number(order.shipFee));
+    if (order.delivery !== undefined || order.deliveryMethod !== undefined) sheet.getRange(matchedRow, 18).setValue(order.delivery || order.deliveryMethod || &#x27;&#x27;);
+    if (order.codStatus !== undefined &amp;&amp; order.codStatus) sheet.getRange(matchedRow, 19).setValue(order.codStatus);
+    sheet.getRange(matchedRow, 20).setValue(stockCost);
+    if (order.paymentDate !== undefined) sheet.getRange(matchedRow, 21).setValue(order.paymentDate);
+    sheet.getRange(matchedRow, 22).setValue(profitVal);
+    if (order.note !== undefined) sheet.getRange(matchedRow, 23).setValue(order.note);
+  } else {
+    if (order.qtyYL !== undefined) sheet.getRange(matchedRow, 8).setValue(order.qtyYL &gt; 0 ? Number(order.qtyYL) : &#x27;&#x27;);
+    if (order.qtyYLP !== undefined) sheet.getRange(matchedRow, 9).setValue(order.qtyYLP &gt; 0 ? Number(order.qtyYLP) : &#x27;&#x27;);
+    if (order.qtyKN !== undefined) sheet.getRange(matchedRow, 10).setValue(order.qtyKN &gt; 0 ? Number(order.qtyKN) : &#x27;&#x27;);
+    if (order.qtyPDO !== undefined) sheet.getRange(matchedRow, 11).setValue(order.qtyPDO &gt; 0 ? Number(order.qtyPDO) : &#x27;&#x27;);
+    if (order.freeQty !== undefined) sheet.getRange(matchedRow, 12).setValue(order.freeQty &gt; 0 ? Number(order.freeQty) : &#x27;&#x27;);
+
+    if (updPriceVal !== &#x27;&#x27;) {
+      sheet.getRange(matchedRow, 13).setValue(updPriceVal).setNumberFormat(&#x27;#,##0&#x27;);
+    } else {
+      sheet.getRange(matchedRow, 13).setValue(&#x27;&#x27;);
+    }
+    if (order.totalAmount !== undefined &amp;&amp; order.totalAmount !== null) sheet.getRange(matchedRow, 14).setValue(Number(order.totalAmount));
+    if (order.shipFee !== undefined &amp;&amp; order.shipFee !== null) sheet.getRange(matchedRow, 15).setValue(Number(order.shipFee));
+    if (order.delivery !== undefined || order.deliveryMethod !== undefined) sheet.getRange(matchedRow, 16).setValue(order.delivery || order.deliveryMethod || &#x27;&#x27;);
+    if (order.codStatus !== undefined &amp;&amp; order.codStatus) sheet.getRange(matchedRow, 17).setValue(order.codStatus);
+    sheet.getRange(matchedRow, 18).setValue(stockCost);
+    if (order.paymentDate !== undefined) sheet.getRange(matchedRow, 19).setValue(order.paymentDate);
+    sheet.getRange(matchedRow, 20).setValue(profitVal);
+    if (order.note !== undefined) sheet.getRange(matchedRow, 21).setValue(order.note);
+  }
+
+  return {
+    status: &#x27;success&#x27;,
+    message: &#x27;បានកែសម្រួលការកុម្ម៉ង់ #&#x27; + (targetOrderId || targetRecordId) + &#x27; លើជួរទី &#x27; + matchedRow + &#x27; ជោគជ័យ! ✅&#x27;,
+    row: matchedRow,
+    recordId: targetRecordId,
+    orderId: targetOrderId
+  };
+}
+
+/**
+ * ធ្វើបច្ចុប្បន្នភាព COD Status ក្នុងផ្ទាំង Personal Sales ផ្ទាល់ (1st, 2nd, 3rd, បានទូទាត់...)
+ */
+function updateCodStatus(ss, data) {
+  var sheet = getTargetSalesSheet(ss);
+  if (!sheet) {
+    return { status: &#x27;error&#x27;, message: &#x27;Target sales tab not found in spreadsheet!&#x27; };
+  }
+
+  var dataRange = sheet.getDataRange();
+  var values = dataRange.getValues();
+  var numRows = values.length;
+  var lastCol = sheet.getLastColumn();
+
+  var headerVals = sheet.getRange(1, 1, 1, Math.min(Math.max(lastCol, 26), 35)).getValues()[0];
+  var headerStr = headerVals.map(function(h) { return String(h || &#x27;&#x27;).trim().toLowerCase(); }).join(&#x27; | &#x27;);
+  var hasEmmiOrSg = headerStr.indexOf(&#x27;emmi&#x27;) !== -1 || headerStr.indexOf(&#x27;s.g&#x27;) !== -1 || headerStr.indexOf(&#x27;sg&#x27;) !== -1;
+  var col12H = String(headerVals[11] || &#x27;&#x27;).trim().toLowerCase();
+  var col14H = String(headerVals[13] || &#x27;&#x27;).trim().toLowerCase();
+  var isNew26Col = (lastCol &gt;= 25) || hasEmmiOrSg || (col14H.indexOf(&#x27;free&#x27;) !== -1) || (col12H.indexOf(&#x27;free&#x27;) === -1 &amp;&amp; col12H !== &#x27;&#x27;);
+
+  var targetRecordId = String(data.recordId || &#x27;&#x27;).trim();
+  var targetOrderId = String(data.orderId || &#x27;&#x27;).trim();
+  var newStatus = String(data.codStatus || &#x27;&#x27;).trim();
+
+  if (!newStatus) {
+    return { status: &#x27;error&#x27;, message: &#x27;No new codStatus provided!&#x27; };
+  }
+
+  var matchedRow = -1;
+  // 1. ស្វែងរកតាម Record_ID (Col 26 / Z សម្រាប់ 26-col)
+  if (targetRecordId) {
+    for (var r = 1; r &lt; numRows; r++) {
+      var existingRecId = String(values[r][isNew26Col ? 25 : 23] || values[r][25] || values[r][23] || values[r][22] || &#x27;&#x27;).trim();
+      if (existingRecId &amp;&amp; targetRecordId.toLowerCase() === existingRecId.toLowerCase()) {
+        matchedRow = r + 1;
+        break;
+      }
+    }
+  }
+
+  // 2. បើមិនឃើញ រកតាម Order ID (Col 5 / E)
+  if (matchedRow === -1 &amp;&amp; targetOrderId) {
+    for (var r = 1; r &lt; numRows; r++) {
+      var existingOrderId = String(values[r][4] || &#x27;&#x27;).trim();
+      if (existingOrderId &amp;&amp; targetOrderId.toLowerCase() === existingOrderId.toLowerCase()) {
+        matchedRow = r + 1;
+        break;
+      }
+    }
+  }
+
+  // Fallback 1: Match by Date and Amount in Personal Sales
+  if (matchedRow &lt;= 0 &amp;&amp; data.date &amp;&amp; data.amount) {
+    var targetDate = String(data.date).trim();
+    var targetAmt = Number(data.amount);
+    for (var r = numRows - 1; r &gt;= 1; r--) {
+      var rowDate = String(values[r][0] || &#x27;&#x27;).trim();
+      var rowAmt = Number(values[r][isNew26Col ? 15 : 13] || 0);
+      if (rowDate.includes(targetDate) &amp;&amp; Math.abs(rowAmt - targetAmt) &lt; 0.05) {
+        matchedRow = r + 1;
+        break;
+      }
+    }
+  }
+
+  if (matchedRow &gt; 0) {
+    var codStatusCol = isNew26Col ? 19 : 17; // Col S (19) in 26-col, Col Q (17) in 24-col
+    sheet.getRange(matchedRow, codStatusCol).setValue(newStatus);
+    if (newStatus === &#x27;បានទូទាត់&#x27; || newStatus === &#x27;ទូទាត់រួច&#x27;) {
+      var payDateCol = isNew26Col ? 21 : 19; // Col U (21) in 26-col, Col S (19) in 24-col
+      var payDateVal = data.paymentDate || Utilities.formatDate(new Date(), &#x27;Asia/Phnom_Penh&#x27;, &#x27;dd/MM/yyyy&#x27;);
+      sheet.getRange(matchedRow, payDateCol).setValue(payDateVal);
+    }
+    return {
+      status: &#x27;success&#x27;,
+      message: &#x27;Updated COD status to &#x27; + newStatus + &#x27; at row &#x27; + matchedRow,
+      row: matchedRow,
+      codStatus: newStatus
+    };
+  }
+
+  // Fallback 2: Check Bank &amp; Cash Balance sheet (Pending COD section)
+  var bankSheet = ss.getSheetByName(&#x27;Bank &amp; Cash Balance&#x27;) || ss.getSheetByName(&#x27;Bank &amp; Cash&#x27;);
+  if (bankSheet) {
+    var bVals = bankSheet.getDataRange().getValues();
+    var bMatchRow = -1;
+    for (var br = 0; br &lt; bVals.length; br++) {
+      var bNo = String(bVals[br][0] || &#x27;&#x27;).trim();
+      var bDate = String(bVals[br][1] || &#x27;&#x27;).trim();
+      var bAmt = Number(bVals[br][5] || 0);
+      if ((targetOrderId &amp;&amp; bNo === targetOrderId) || (data.date &amp;&amp; bDate.includes(data.date) &amp;&amp; Math.abs(bAmt - Number(data.amount)) &lt; 0.05)) {
+        bMatchRow = br + 1;
+        break;
+      }
+    }
+    if (bMatchRow &gt; 0) {
+      bankSheet.getRange(bMatchRow, 7).setValue(newStatus); // Col G (7) is status in Bank &amp; Cash Balance
+      return { status: &#x27;success&#x27;, message: &#x27;Updated COD status in Bank sheet at row &#x27; + bMatchRow, row: bMatchRow, codStatus: newStatus };
+    }
+  }
+
+  return { status: &#x27;not_found&#x27;, message: &#x27;Order &#x27; + (targetOrderId || targetRecordId) + &#x27; not found for status update&#x27; };
+}
+
+/**
+ * បញ្ចូលការចំណាយចូលផ្ទាំង Daily Expenses
+ */
+function insertDailyExpense(ss, exp) {
+  var sheet = ss.getSheetByName(&#x27;Daily Expenses&#x27;);
+  if (!sheet) {
+    return { status: &#x27;error&#x27;, message: &#x27;Tab &quot;Daily Expenses&quot; not found!&#x27; };
+  }
+
+  // ស្វែងរកជួរដេកទំនេរដំបូង (Sequential First Empty Row) ការពារកុំឱ្យរំលងជួរទទេ
+  var dataRange = sheet.getDataRange();
+  var values = dataRange.getValues();
+  var numRows = values.length;
+  var targetRow = -1;
+
+  for (var r = 1; r &lt; numRows; r++) {
+    var rowDate = values[r][0];
+    var rowDesc = values[r][1];
+    var rowAmt = values[r][3];
+    // បើ Col A, Col B និង Col D សុទ្ធតែទំនេរ នោះជាជួរទំនេរដំបូងពិតប្រាកដ
+    if ((!rowDate || String(rowDate).trim() === &#x27;&#x27;) &amp;&amp; 
+        (!rowDesc || String(rowDesc).trim() === &#x27;&#x27;) &amp;&amp; 
+        (rowAmt === &#x27;&#x27; || rowAmt === null || rowAmt === undefined)) {
+      targetRow = r + 1;
+      break;
+    }
+  }
+
+  // ប្រសិនបើគ្មានជួរទំនេរកណ្តាលទេ គឺដាក់នៅចុងទិន្នន័យ
+  if (targetRow === -1) {
+    targetRow = numRows + 1;
+  }
+
+  // បំប្លែង Date Object ពិតប្រាកដ និងកំណត់ Format dd/MM/yyyy សុទ្ធ
+  // ការពារដាច់ខាតកុំឱ្យលោតសញ្ញា Invalid Date ដោយសារជាប់ម៉ោង HH:mm លើ Data Validation របស់ Google Sheet
+  var dateObj = parseToDateObj(exp.date);
+  sheet.getRange(targetRow, 1).setValue(dateObj).setNumberFormat(&#x27;dd/MM/yyyy&#x27;); // Col A: Date
+
+  sheet.getRange(targetRow, 2).setValue(exp.description || &#x27;&#x27;); // Col B: Description
+  sheet.getRange(targetRow, 3).setValue(exp.category || &#x27;ហូបចុក &amp; ប្រចាំថ្ងៃ&#x27;); // Col C: Category
+  sheet.getRange(targetRow, 4).setValue(Number(exp.amount || 0)); // Col D: Amount ($)
+
+  // ប្រសិនបើមានបញ្ជាក់ម៉ោង (Time) ដាក់ចូលក្នុង Col E (Note) ដើម្បីកុំឱ្យខូច Data Validation នៃ Col A
+  var noteText = exp.note || &#x27;&#x27;;
+  if (exp.time) {
+    noteText = noteText ? (exp.time + &#x27; - &#x27; + noteText) : (&#x27;ម៉ោង &#x27; + exp.time);
+  }
+  if (noteText) {
+    sheet.getRange(targetRow, 5).setValue(noteText); // Col E: Note
+  }
+
+  return {
+    status: &#x27;success&#x27;,
+    action: &#x27;add_expense&#x27;,
+    version: &#x27;2.0-sequential&#x27;,
+    row: targetRow,
+    amount: exp.amount
+  };
+}
+
+/**
+ * Update an existing Daily Expense row
+ */
+function updateDailyExpense(ss, exp) {
+  var sheet = ss.getSheetByName(&#x27;Daily Expenses&#x27;);
+  if (!sheet) {
+    return { status: &#x27;error&#x27;, message: &#x27;Tab &quot;Daily Expenses&quot; not found!&#x27; };
+  }
+  var dataRange = sheet.getDataRange();
+  var values = dataRange.getValues();
+  var targetRow = -1;
+
+  if (exp.rowIndex &amp;&amp; exp.rowIndex &gt; 0 &amp;&amp; exp.rowIndex &lt; values.length) {
+    var checkRow = exp.rowIndex + 1;
+    if (checkRow &lt;= values.length) {
+      targetRow = checkRow;
+    }
+  }
+
+  if (targetRow === -1 || (exp.origDesc &amp;&amp; String(values[targetRow - 1][1] || &#x27;&#x27;).trim() !== String(exp.origDesc).trim())) {
+    for (var r = 1; r &lt; values.length; r++) {
+      var rDesc = String(values[r][1] || &#x27;&#x27;).trim();
+      var rAmt = Number(values[r][3] || 0);
+      if (exp.origDesc &amp;&amp; rDesc.toLowerCase() === String(exp.origDesc).toLowerCase().trim()) {
+        if (!exp.origAmount || Math.abs(rAmt - Number(exp.origAmount)) &lt; 0.05) {
+          targetRow = r + 1;
+          break;
+        }
+      }
+    }
+  }
+
+  if (targetRow === -1) {
+    return { status: &#x27;not_found&#x27;, message: &#x27;រកមិនឃើញចំណាយត្រូវកែប្រែឡើយ!&#x27; };
+  }
+
+  if (exp.date) {
+    var dateObj = parseToDateObj(exp.date);
+    sheet.getRange(targetRow, 1).setValue(dateObj).setNumberFormat(&#x27;dd/MM/yyyy&#x27;);
+  }
+  if (exp.description) sheet.getRange(targetRow, 2).setValue(exp.description);
+  if (exp.category) sheet.getRange(targetRow, 3).setValue(exp.category);
+  if (exp.amount !== undefined &amp;&amp; exp.amount !== null) sheet.getRange(targetRow, 4).setValue(Number(exp.amount));
+
+  var noteText = exp.note || &#x27;&#x27;;
+  if (exp.time &amp;&amp; noteText.indexOf(exp.time) === -1) {
+    noteText = exp.time + &#x27; - &#x27; + noteText;
+  }
+  if (noteText) sheet.getRange(targetRow, 5).setValue(noteText);
+
+  return { status: &#x27;success&#x27;, action: &#x27;update_expense&#x27;, row: targetRow };
+}
+
+/**
+ * Delete an existing Daily Expense row
+ */
+function deleteDailyExpense(ss, exp) {
+  var sheet = ss.getSheetByName(&#x27;Daily Expenses&#x27;);
+  if (!sheet) {
+    return { status: &#x27;error&#x27;, message: &#x27;Tab &quot;Daily Expenses&quot; not found!&#x27; };
+  }
+  var dataRange = sheet.getDataRange();
+  var values = dataRange.getValues();
+  var targetRow = -1;
+
+  if (exp.rowIndex &amp;&amp; exp.rowIndex &gt; 0 &amp;&amp; exp.rowIndex &lt; values.length) {
+    var checkRow = exp.rowIndex + 1;
+    if (checkRow &lt;= values.length) {
+      targetRow = checkRow;
+    }
+  }
+
+  if (targetRow === -1 || (exp.description &amp;&amp; String(values[targetRow - 1][1] || &#x27;&#x27;).trim() !== String(exp.description).trim())) {
+    for (var r = 1; r &lt; values.length; r++) {
+      var rDesc = String(values[r][1] || &#x27;&#x27;).trim();
+      var rAmt = Number(values[r][3] || 0);
+      if (exp.description &amp;&amp; rDesc.toLowerCase() === String(exp.description).toLowerCase().trim()) {
+        if (!exp.amount || Math.abs(rAmt - Number(exp.amount)) &lt; 0.05) {
+          targetRow = r + 1;
+          break;
+        }
+      }
+    }
+  }
+
+  if (targetRow === -1) {
+    return { status: &#x27;not_found&#x27;, message: &#x27;រកមិនឃើញចំណាយត្រូវលុបឡើយ!&#x27; };
+  }
+
+  sheet.deleteRow(targetRow);
+  return { status: &#x27;success&#x27;, action: &#x27;delete_expense&#x27;, row: targetRow };
+}
+
+/**
+ * ==============================================================================
+ * SYNC ATTENDANCE TO BOSTARTRACK (Tab &quot;Check in&quot;)
+ * គោលបំណង៖ Check-in និង Check-out ក្នុងជួរតែមួយ (Single Row per User per Day)
+ * Sheet: 1yTLq_EepGZfxv_lR8cmTeWWVULgP6ADUkB6uZX2eNA4
+ * ==============================================================================
+ */
+function syncBostarAttendance(ss, data) {
+  var bostarTrackId = &#x27;1yTLq_EepGZfxv_lR8cmTeWWVULgP6ADUkB6uZX2eNA4&#x27;;
+  var targetSs = null;
+  try {
+    targetSs = SpreadsheetApp.openById(bostarTrackId);
+  } catch (e) {
+    targetSs = ss || SpreadsheetApp.getActiveSpreadsheet();
+  }
+
+  var sheet = targetSs.getSheetByName(&#x27;Check in&#x27;);
+  if (!sheet) {
+    sheet = targetSs.getSheetByName(&#x27;Check In&#x27;) || targetSs.getSheetByName(&#x27;Attendance&#x27;);
+  }
+  if (!sheet) {
+    sheet = targetSs.insertSheet(&#x27;Check in&#x27;);
+    sheet.appendRow([
+      &#x27;Date&#x27;, &#x27;Staff ID&#x27;, &#x27;Staff Name&#x27;, &#x27;Role&#x27;, &#x27;Check-in Time&#x27;, &#x27;Check-out Time&#x27;, 
+      &#x27;Work Duration&#x27;, &#x27;Status&#x27;, &#x27;Late Mins&#x27;, &#x27;Location&#x27;, &#x27;Reason&#x27;, &#x27;Motivational Note&#x27;, 
+      &#x27;Timestamp&#x27;, &#x27;Check-out Status&#x27;, &#x27;Check-out Location&#x27;, &#x27;Check-out Note&#x27;
+    ]);
+  }
+
+  var actionType = data.type || (data.checkOutTime ? &#x27;out&#x27; : &#x27;in&#x27;);
+  var targetDate = data.date || Utilities.formatDate(new Date(), &#x27;Asia/Phnom_Penh&#x27;, &#x27;yyyy-MM-dd&#x27;);
+  var staffId = String(data.staffId || &#x27;&#x27;).replace(/^(ID:\s*)+/i, &#x27;&#x27;).trim() || &#x27;BG-001&#x27;;
+  var staffName = data.staffName || &#x27;Bostar Member&#x27;;
+  var role = data.role || &#x27;សមាជិកក្រុម BostarGroup&#x27;;
+
+  // Read existing rows to locate today&#x27;s row for this staffId
+  var lastRow = sheet.getLastRow();
+  var matchRowIndex = -1;
+
+  if (lastRow &gt; 1) {
+    var checkCount = Math.min(lastRow - 1, 500);
+    var dateStaffRange = sheet.getRange(2, 1, checkCount, 2).getValues();
+    for (var i = 0; i &lt; dateStaffRange.length; i++) {
+      var rDate = dateStaffRange[i][0];
+      var rDateStr = &#x27;&#x27;;
+      if (rDate instanceof Date) {
+        rDateStr = Utilities.formatDate(rDate, &#x27;Asia/Phnom_Penh&#x27;, &#x27;yyyy-MM-dd&#x27;);
+      } else {
+        rDateStr = String(rDate).trim();
+      }
+      var rStaffId = String(dateStaffRange[i][1]).replace(/^(ID:\s*)+/i, &#x27;&#x27;).trim();
+
+      // Normalize date format (YYYY-MM-DD)
+      var normTarget = targetDate;
+      if (normTarget.indexOf(&#x27;/&#x27;) &gt; -1) {
+        var p = normTarget.split(&#x27;/&#x27;);
+        if (p.length === 3) normTarget = p[2] + &#x27;-&#x27; + (&#x27;0&#x27; + p[1]).slice(-2) + &#x27;-&#x27; + (&#x27;0&#x27; + p[0]).slice(-2);
+      }
+      if (rDateStr.indexOf(&#x27;/&#x27;) &gt; -1) {
+        var p = rDateStr.split(&#x27;/&#x27;);
+        if (p.length === 3) rDateStr = p[2] + &#x27;-&#x27; + (&#x27;0&#x27; + p[1]).slice(-2) + &#x27;-&#x27; + (&#x27;0&#x27; + p[0]).slice(-2);
+      }
+
+      if (rStaffId &amp;&amp; rStaffId.toLowerCase() === staffId.toLowerCase() &amp;&amp; rDateStr === normTarget) {
+        matchRowIndex = i + 2; // 1-based sheet row
+        break;
+      }
+    }
+  }
+
+  // ស្វែងរកជួរដេកទំនេរដំបូង (Sequential First Empty Row) ការពារកុំឱ្យ appendRow រំលងជួរទទេទៅ Row 101
+  var firstBlankRow = -1;
+  var scanLimit = Math.max(lastRow + 5, 20);
+  var checkCells = sheet.getRange(2, 1, Math.min(scanLimit, 200), 2).getValues();
+  for (var k = 0; k &lt; checkCells.length; k++) {
+    var cellDate = checkCells[k][0];
+    var cellStaff = checkCells[k][1];
+    if ((cellDate === &#x27;&#x27; || cellDate === null || cellDate === undefined) &amp;&amp;
+        (cellStaff === &#x27;&#x27; || cellStaff === null || cellStaff === undefined)) {
+      firstBlankRow = k + 2;
+      break;
+    }
+  }
+  if (firstBlankRow === -1) {
+    firstBlankRow = lastRow + 1;
+  }
+
+  // ប្រសិនបើសិនជាមាន matchRowIndex នៅជួរឆ្ងាយ (ឧទាហរណ៍ Row 101 ដោយសារ appendRow ចាស់) តែ Row 2 ទំនេរ
+  // យើងប្តូរគោលដៅមក Row 2 (firstBlankRow) ភ្លាម ដើម្បីឱ្យ User ឃើញនៅផ្នែកខាងលើ
+  var targetRow = matchRowIndex;
+  var oldTrappedRow = -1;
+  if (matchRowIndex &gt; 10 &amp;&amp; firstBlankRow &lt; matchRowIndex) {
+    oldTrappedRow = matchRowIndex;
+    targetRow = firstBlankRow;
+  } else if (matchRowIndex &lt;= 0) {
+    targetRow = firstBlankRow;
+  }
+
+  var now = new Date();
+  var timeStr = data.time || Utilities.formatDate(now, &#x27;Asia/Phnom_Penh&#x27;, &#x27;hh:mm:ss a&#x27;);
+  var timestampStr = Utilities.formatDate(now, &#x27;Asia/Phnom_Penh&#x27;, &#x27;yyyy-MM-dd HH:mm:ss&#x27;);
+
+  if (actionType === &#x27;in&#x27;) {
+    // CHECK IN
+    var checkOutVal = (data.checkOutTime !== undefined &amp;&amp; data.checkOutTime !== null &amp;&amp; data.checkOutTime !== &#x27;&#x27;) 
+      ? data.checkOutTime 
+      : ((data.clearCheckOut === true) ? &#x27;&#x27; : (matchRowIndex &gt; 0 ? sheet.getRange(matchRowIndex, 6).getValue() : &#x27;&#x27;));
+    var durationVal = (data.duration !== undefined &amp;&amp; data.duration !== null &amp;&amp; data.duration !== &#x27;&#x27;)
+      ? data.duration
+      : ((data.clearCheckOut === true) ? &#x27;&#x27; : (matchRowIndex &gt; 0 ? sheet.getRange(matchRowIndex, 7).getValue() : &#x27;&#x27;));
+    var checkOutStatusVal = (data.clearCheckOut === true) ? &#x27;&#x27; : (matchRowIndex &gt; 0 ? sheet.getRange(matchRowIndex, 14).getValue() : &#x27;&#x27;);
+    var checkOutLocVal = (data.clearCheckOut === true) ? &#x27;&#x27; : (matchRowIndex &gt; 0 ? sheet.getRange(matchRowIndex, 15).getValue() : &#x27;&#x27;);
+    var checkOutNoteVal = (data.clearCheckOut === true) ? &#x27;&#x27; : (matchRowIndex &gt; 0 ? sheet.getRange(matchRowIndex, 16).getValue() : &#x27;&#x27;);
+
+    var checkInRow = [
+      targetDate,                                        // A: Date
+      staffId,                                           // B: Staff ID
+      staffName,                                         // C: Staff Name
+      role,                                              // D: Role
+      data.checkInTime || timeStr,                       // E: Check-in Time
+      checkOutVal,                                       // F: Check-out Time
+      durationVal,                                       // G: Work Duration
+      data.status || &#x27;Present&#x27;,                          // H: Status
+      data.lateMinutes || 0,                             // I: Late Mins
+      data.location || &#x27;ការិយាល័យកណ្តាល (At Office Verified)&#x27;, // J: Location
+      data.reason || &#x27;&#x27;,                                 // K: Reason
+      data.motivationalNote || &#x27;&#x27;,                       // L: Motivational Note
+      timestampStr,                                      // M: Timestamp
+      checkOutStatusVal,                                 // N: Check-out Status
+      checkOutLocVal,                                    // O: Check-out Location
+      checkOutNoteVal                                    // P: Check-out Note
+    ];
+
+    var rowRange = sheet.getRange(targetRow, 1, 1, 16);
+    rowRange.setValues([checkInRow]);
+    try {
+      rowRange.setFontColor(&#x27;#111827&#x27;); // Enforce clear dark text (ការពារកុំឱ្យជាប់ពណ៌សដូចផ្ទៃ)
+      rowRange.setVerticalAlignment(&#x27;middle&#x27;);
+    } catch (_) {}
+
+    if (oldTrappedRow &gt; 0 &amp;&amp; oldTrappedRow !== targetRow) {
+      try { sheet.getRange(oldTrappedRow, 1, 1, 16).clearContent(); } catch (_) {}
+    }
+
+    return {
+      status: &#x27;success&#x27;,
+      action: matchRowIndex &gt; 0 ? &#x27;check_in_updated&#x27; : &#x27;check_in_created&#x27;,
+      rowIndex: targetRow,
+      message: &#x27;Check-in recorded in row &#x27; + targetRow + &#x27; for &#x27; + staffName
+    };
+  } else {
+    // CHECK OUT
+    var checkOutTime = data.checkOutTime || timeStr;
+    var duration = data.duration || &#x27;&#x27;;
+
+    var checkOutRow = [
+      targetDate,                                        // A: Date
+      staffId,                                           // B: Staff ID
+      staffName,                                         // C: Staff Name
+      role,                                              // D: Role
+      (matchRowIndex &gt; 0 ? sheet.getRange(matchRowIndex, 5).getValue() : &#x27;—&#x27;), // E: Check-in Time
+      checkOutTime,                                      // F: Check-out Time
+      duration,                                          // G: Work Duration
+      data.status || &#x27;Present&#x27;,                          // H: Status
+      data.lateMinutes || 0,                             // I: Late Mins
+      data.location || &#x27;ការិយាល័យកណ្តាល (At Office Verified)&#x27;, // J: Location
+      data.reason || (matchRowIndex &gt; 0 ? sheet.getRange(matchRowIndex, 11).getValue() : &#x27;Check-out តែម្តង&#x27;), // K: Reason
+      data.motivationalNote || &#x27;&#x27;,                       // L: Motivational Note
+      timestampStr,                                      // M: Timestamp
+      data.checkOutStatus || &#x27;Normal&#x27;,                   // N: Check-out Status
+      data.checkOutLocation || data.location || &#x27;ការិយាល័យកណ្តាល (At Office Verified)&#x27;, // O: Check-out Location
+      data.checkOutNote || &#x27;ចេញទាន់ពេល / បញ្ចប់ការងារដោយរលូន&#x27; // P: Check-out Note
+    ];
+
+    var rowRangeOut = sheet.getRange(targetRow, 1, 1, 16);
+    rowRangeOut.setValues([checkOutRow]);
+    try {
+      rowRangeOut.setFontColor(&#x27;#111827&#x27;); // Enforce clear dark text (ការពារកុំឱ្យជាប់ពណ៌សដូចផ្ទៃ)
+      rowRangeOut.setVerticalAlignment(&#x27;middle&#x27;);
+    } catch (_) {}
+
+    if (oldTrappedRow &gt; 0 &amp;&amp; oldTrappedRow !== targetRow) {
+      try { sheet.getRange(oldTrappedRow, 1, 1, 16).clearContent(); } catch (_) {}
+    }
+
+    return {
+      status: &#x27;success&#x27;,
+      action: matchRowIndex &gt; 0 ? &#x27;check_out_updated&#x27; : &#x27;check_out_created&#x27;,
+      rowIndex: targetRow,
+      message: &#x27;Check-out recorded into row &#x27; + targetRow
+    };
+  }
+}
+
+/**
+ * ==============================================================================
+ * DAILY SALES REPORT SYNC (SMART UPSERT - 100% DEDUPLICATION)
+ * ==============================================================================
+ * បញ្ចូល ឬ កែសម្រួលរបាយការណ៍លក់ប្រចាំថ្ងៃចូល Tab &#x27;Report&#x27; ក្នុង BostarTrack
+ * ក្បួនការពារការស្ទួន ១០០%៖ ផ្ទៀងផ្ទាត់តាម Composite Key (Date + Page Name + Reporter)
+ * បើមានជួរចាស់ ➔ Update លើជួរដដែល | បើមិនទាន់មាន ➔ បន្ថែមជួរថ្មី
+ */
+function insertOrUpdateDailyReport(ss, data) {
+  var bostarTrackId = &#x27;1yTLq_EepGZfxv_lR8cmTeWWVULgP6ADUkB6uZX2eNA4&#x27;;
+  var targetSs = null;
+  try {
+    targetSs = SpreadsheetApp.openById(bostarTrackId);
+  } catch (e) {
+    targetSs = ss || SpreadsheetApp.getActiveSpreadsheet();
+  }
+
+  var sheet = targetSs.getSheetByName(&#x27;Report&#x27;);
+  if (!sheet) {
+    sheet = targetSs.getSheetByName(&#x27;របាយការណ៍&#x27;) || targetSs.getSheetByName(&#x27;Daily Report&#x27;);
+  }
+  if (!sheet) {
+    return { status: &#x27;error&#x27;, message: &quot;រកមិនឃើញ Tab &#x27;Report&#x27; ក្នុង Google Sheet ឡើយ!&quot; };
+  }
+
+  var dateObj = parseToDateObj(data.date);
+  var targetDateNorm = Utilities.formatDate(dateObj, &#x27;Asia/Phnom_Penh&#x27;, &#x27;yyyy-MM-dd&#x27;);
+
+  var timeStr = data.time || Utilities.formatDate(new Date(), &#x27;Asia/Phnom_Penh&#x27;, &#x27;h:mm a&#x27;);
+  var pageName = String(data.page || data.pageName || &#x27;Bostar Store&#x27;).trim();
+  var teamName = String(data.team || &#x27;BostarGroup&#x27;).trim();
+  var reporterName = String(data.reporter || data.staff || &#x27;សមាជិក Bostar&#x27;).trim();
+  var statusStr = String(data.status || &#x27;បញ្ចប់&#x27;).trim();
+
+  var chatTotal = Number(data.chatTotal) || 0;
+  var chatMistake = Number(data.chatMistake) || 0;
+  var chatTarget = Number(data.chatTarget) || 0;
+  var callDirect = Number(data.callDirect) || 0;
+  var followLeads = Number(data.followLeads) || 0;
+  var totalOrders = Number(data.totalOrders) || 0;
+  var totalBoxes = Number(data.totalBoxes) || 0;
+
+  var buyNewP = Number(data.buyNewP) || 0;
+  var buyNewB = Number(data.buyNewB) || 0;
+  var buyOldP = Number(data.buyOldP) || 0;
+  var buyOldB = Number(data.buyOldB) || 0;
+  var buyFollowP = Number(data.buyFollowP) || 0;
+  var buyFollowB = Number(data.buyFollowB) || 0;
+
+  var challenges = String(data.challenges || &#x27;គ្មាន (None)&#x27;).trim();
+
+  // ជួរឈរទាំង ២០ ត្រូវគ្នានឹង Tab Report បេះបិទ
+  var rowData = [
+    dateObj,       // Col A (0): កាលបរិច្ឆេទ (Date)
+    timeStr,       // Col B (1): ម៉ោងរាយការណ៍ (Time)
+    pageName,      // Col C (2): ឈ្មោះផេក (Page Name)
+    teamName,      // Col D (3): ក្រុមការងារ (Team)
+    reporterName,  // Col E (4): អ្នករាយការណ៍ (Reporter)
+    statusStr,     // Col F (5): ស្ថានភាព (Status)
+    chatTotal,     // Col G (6): សរុបទំនាក់ទំនង (Total Inquiries)
+    chatMistake,   // Col H (7): ឆាតប៉ះដៃ (Direct Chat)
+    chatTarget,    // Col I (8): ឆាតគោលដៅ (Targeted Ads)
+    callDirect,    // Col J (9): ខលចូលថ្មី (Incoming Calls)
+    followLeads,   // Col K (10): តាមដានចាស់ (Follow-up Leads)
+    totalOrders,   // Col L (11): សរុបកុម្ម៉ង់ (Total Orders)
+    totalBoxes,    // Col M (12): សរុបប្រអប់ (Total Boxes)
+    buyNewP,       // Col N (13): ថ្មីទិញ (នាក់)
+    buyNewB,       // Col O (14): ថ្មីទិញ (ប្រអប់)
+    buyOldP,       // Col P (15): ចាស់ទិញ (នាក់)
+    buyOldB,       // Col Q (16): ចាស់ទិញ (ប្រអប់)
+    buyFollowP,    // Col R (17): តាមដានទិញ (នាក់)
+    buyFollowB,    // Col S (18): តាមដានទិញ (ប្រអប់)
+    challenges     // Col T (19): បញ្ហាប្រឈម / កំណត់សម្គាល់ (Challenges &amp; Notes)
+  ];
+
+  // ស្វែងរកជួរដេកចាស់ដើម្បីការពារការស្ទួន (Deduplication Check)
+  var lastRow = sheet.getLastRow();
+  var matchRowIndex = -1;
+
+  if (lastRow &gt; 1) {
+    var range = sheet.getRange(2, 1, lastRow - 1, 5).getValues(); // អាន Col A ដល់ E (Date, Time, Page, Team, Reporter)
+    for (var i = 0; i &lt; range.length; i++) {
+      var rDate = range[i][0];
+      var rDateNorm = &#x27;&#x27;;
+      if (rDate instanceof Date) {
+        rDateNorm = Utilities.formatDate(rDate, &#x27;Asia/Phnom_Penh&#x27;, &#x27;yyyy-MM-dd&#x27;);
+      } else {
+        var parsed = parseToDateObj(rDate);
+        rDateNorm = Utilities.formatDate(parsed, &#x27;Asia/Phnom_Penh&#x27;, &#x27;yyyy-MM-dd&#x27;);
+      }
+
+      var rPage = String(range[i][2] || &#x27;&#x27;).trim().toLowerCase();
+      var rReporter = String(range[i][4] || &#x27;&#x27;).trim().toLowerCase();
+
+      // ផ្ទៀងផ្ទាត់លក្ខខណ្ឌស្ទួន (Date + Page + Reporter)
+      if (rDateNorm === targetDateNorm &amp;&amp;
+          rPage === pageName.toLowerCase() &amp;&amp;
+          rReporter === reporterName.toLowerCase()) {
+        matchRowIndex = i + 2; // 1-based index (Header គឺជួរទី ១)
+        break;
+      }
+    }
+  }
+
+  if (matchRowIndex &gt; 0) {
+    // ករណីរកឃើញជួរចាស់ ➔ Update លើជួរដដែល (មិនបង្កើតជួរស្ទួន)
+    sheet.getRange(matchRowIndex, 1, 1, rowData.length).setValues([rowData]);
+    return {
+      status: &#x27;success&#x27;,
+      isUpdate: true,
+      rowIndex: matchRowIndex,
+      message: &#x27;បានកែសម្រួលរបាយការណ៍លើជួរទី &#x27; + matchRowIndex + &#x27; (Update ជោគជ័យ មិនមានស្ទួន) ✅&#x27;
+    };
+  } else {
+    // ករណីទិន្នន័យថ្មី ➔ បន្ថែមជួរថ្មី
+    sheet.appendRow(rowData);
+    var newRowIndex = sheet.getLastRow();
+    return {
+      status: &#x27;success&#x27;,
+      isUpdate: false,
+      rowIndex: newRowIndex,
+      message: &#x27;បានកត់ត្រារបាយការណ៍ថ្មីលើជួរទី &#x27; + newRowIndex + &#x27; ជោគជ័យ! 🚀&#x27;
+    };
+  }
+}
+
+/**
+ * កែប្រែឈ្មោះគណនី និងសមតុល្យសាច់ប្រាក់ (USD / KHR) ក្នុងផ្ទាំង «Bank &amp; Cash Balance»
+ */
+function updateBankAccountBalance(ss, data) {
+  var sheet = ss.getSheetByName(&#x27;Bank &amp; Cash Balance&#x27;) || ss.getSheetByName(&#x27;Bank &amp; Cash&#x27;) || ss.getSheetByName(&#x27;App_Bank_Balance&#x27;);
+  if (!sheet) {
+    return { status: &#x27;error&#x27;, message: &#x27;មិនអាចស្វែងរក Tab &quot;Bank &amp; Cash Balance&quot; ឃើញក្នុង Spreadsheet នេះឡើយ!&#x27; };
+  }
+
+  var targetNo = data.accountNo ? parseInt(data.accountNo, 10) : null;
+  var targetName = String(data.accountName || &#x27;&#x27;).trim();
+  var newAccountName = data.newAccountName ? String(data.newAccountName).trim() : null;
+  var amountUsd = (data.amountUsd !== undefined &amp;&amp; data.amountUsd !== null &amp;&amp; data.amountUsd !== &#x27;&#x27;) ? Number(data.amountUsd) : null;
+  var amountKhr = (data.amountKhr !== undefined &amp;&amp; data.amountKhr !== null &amp;&amp; data.amountKhr !== &#x27;&#x27;) ? Number(data.amountKhr) : null;
+
+  var dataRange = sheet.getDataRange();
+  var values = dataRange.getValues();
+  var matchedRow = -1;
+
+  for (var r = 1; r &lt; Math.min(values.length, 30); r++) {
+    var rowNo = parseInt(values[r][0], 10); // Col A: លេខរៀង (1..10)
+    var rowName = String(values[r][1] || &#x27;&#x27;).trim(); // Col B: ឈ្មោះគណនី
+
+    // បើដល់ផ្នែក COD ឬ សរុប គឺឈប់ស្វែងរក
+    if (rowName.indexOf(&#x27;សរុប&#x27;) === 0 || rowName.indexOf(&#x27;Accounts Receivable&#x27;) !== -1 || rowName.indexOf(&#x27;Pending COD&#x27;) !== -1) {
+      if (matchedRow &gt; 0) break;
+    }
+
+    if (targetNo &amp;&amp; !isNaN(rowNo) &amp;&amp; rowNo === targetNo) {
+      matchedRow = r + 1; // 1-based row index in Google Sheets
+      break;
+    }
+    if (targetName &amp;&amp; rowName.toLowerCase() === targetName.toLowerCase()) {
+      matchedRow = r + 1;
+      break;
+    }
+  }
+
+  if (matchedRow &lt;= 0) {
+    return {
+      status: &#x27;not_found&#x27;,
+      message: &#x27;រកមិនឃើញគណនីធនាគារលេខ #&#x27; + (targetNo || &#x27;&#x27;) + &#x27; (&#x27; + (targetName || &#x27;&#x27;) + &#x27;) ក្នុង Tab Bank &amp; Cash Balance ឡើយ!&#x27;
+    };
+  }
+
+  var currentAccountName = String(values[matchedRow - 1][1] || &#x27;&#x27;).trim();
+  var finalAccountName = newAccountName || currentAccountName;
+
+  // 1. Update ឈ្មោះគណនី (Col B / Col 2) ប្រសិនបើមានការកែប្រែ
+  if (newAccountName &amp;&amp; newAccountName !== currentAccountName) {
+    sheet.getRange(matchedRow, 2).setValue(newAccountName);
+  }
+
+  var isKhrAccount = finalAccountName.indexOf(&#x27;(KHR)&#x27;) !== -1 || (amountKhr !== null &amp;&amp; amountKhr &gt; 0 &amp;&amp; (amountUsd === null || amountUsd === 0));
+
+  // 2. Update សមតុល្យរៀល (Col D / Col 4)
+  if (amountKhr !== null &amp;&amp; !isNaN(amountKhr)) {
+    sheet.getRange(matchedRow, 4).setValue(amountKhr);
+  }
+
+  // 3. Update សមតុល្យដុល្លារ (Col C / Col 3)
+  if (amountUsd !== null &amp;&amp; !isNaN(amountUsd)) {
+    var cRange = sheet.getRange(matchedRow, 3);
+    var cFormula = cRange.getFormula();
+
+    // បើជាគណនី KHR ហើយមានរូបមន្ត =D.../4100 ស្រាប់ គឺរក្សារូបមន្តទុកដើម្បីឲ្យ Sheet គណនាស្វ័យប្រវត្តិតាម KHR
+    if (isKhrAccount &amp;&amp; cFormula &amp;&amp; cFormula.indexOf(&#x27;=&#x27;) === 0) {
+      // រក្សារូបមន្តទុក
+    } else if (isKhrAccount &amp;&amp; (!cFormula || cFormula === &#x27;&#x27;)) {
+      cRange.setFormula(&#x27;=IFERROR(ROUND(D&#x27; + matchedRow + &#x27;/4100, 2), 0)&#x27;);
+    } else {
+      cRange.setValue(amountUsd);
+    }
+  }
+
+  return {
+    status: &#x27;success&#x27;,
+    message: &#x27;បានកែសម្រួលគណនី &#x27; + finalAccountName + &#x27; ជោគជ័យ! ✅&#x27;,
+    accountNo: targetNo,
+    accountName: finalAccountName,
+    amountUsd: amountUsd,
+    amountKhr: amountKhr,
+    row: matchedRow
+  };
+}
+
+</textarea>
+    </div>
+
+    <div class="guide-box">
+      <strong>ជំហានបន្ទាប់ក្នុង Google Sheet:</strong><br>
+      1. ចូលទៅកាន់ Google Sheet របស់បង ➔ ចុច <strong>Extensions</strong> ➔ <strong>Apps Script</strong><br>
+      2. លុបកូដចាស់ចោលទាំងអស់ (Ctrl+A / Cmd+A ហើយ Delete) ➔ <strong>Paste (Ctrl+V / Cmd+V)</strong> កូដថ្មីនេះ<br>
+      3. ចុច Save (💾) ➔ ចុច <strong>Deploy</strong> ➔ <strong>Manage deployments</strong> ➔ ចុចរូបខ្មៅដៃ Edit ➔ ជ្រើសរើស <strong>New version</strong> ➔ ចុច <strong>Deploy</strong> ជាការស្រេច!
+    </div>
+  </div>
+
+  <script>
+    function copyFullScript() {
+      const ta = document.getElementById("script-code");
+      ta.select();
+      ta.setSelectionRange(0, 999999);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ta.value).then(() => {
+          showSuccess();
+        }).catch(() => {
+          document.execCommand("copy");
+          showSuccess();
+        });
+      } else {
+        document.execCommand("copy");
+        showSuccess();
+      }
+    }
+
+    function selectAndFocus() {
+      const ta = document.getElementById("script-code");
+      ta.focus();
+      ta.select();
+      showSuccess();
+    }
+
+    function showSuccess() {
+      const box = document.getElementById("status-box");
+      box.style.display = "flex";
+      setTimeout(() => {
+        box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 50);
+    }
+  </script>
+</body>
+</html>

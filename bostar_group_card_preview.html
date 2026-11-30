@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="km" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Live Preview: BOSTAR GROUP Leaderboard Card</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,300..700;1,300..700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Kantumruy Pro', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Light Theme Overrides */
+    html:not(.dark) body, html.light-theme body {
+      background-color: #F8FAFC !important;
+      color: #0F172A !important;
+    }
+    html:not(.dark) .preview-card-frame, html.light-theme .preview-card-frame {
+      background-color: #FFFFFF !important;
+      border-color: #E2E8F0 !important;
+      box-shadow: 0 10px 30px -5px rgba(0,0,0,0.06) !important;
+    }
+    html:not(.dark) .director-card-new, html.light-theme .director-card-new {
+      background: linear-gradient(135deg, rgba(254, 243, 199, 0.6) 0%, #FFFFFF 50%, #FFFFFF 100%) !important;
+      border-color: #FDE68A !important;
+      box-shadow: 0 4px 15px -2px rgba(245, 158, 11, 0.12) !important;
+    }
+    html:not(.dark) .director-card-new h4, html.light-theme .director-card-new h4 {
+      color: #0F172A !important;
+    }
+    html:not(.dark) .director-card-new .subtitle-text, html.light-theme .director-card-new .subtitle-text {
+      color: #D97706 !important;
+    }
+    html:not(.dark) .director-card-new .boxes-count, html.light-theme .director-card-new .boxes-count {
+      color: #B45309 !important;
+    }
+    html:not(.dark) .director-card-new .orders-count, html.light-theme .director-card-new .orders-count {
+      color: #64748B !important;
+    }
+  </style>
+</head>
+<body class="bg-[#050914] text-slate-100 min-h-screen flex flex-col items-center justify-start p-4 sm:p-6 transition-colors duration-300">
+
+  <!-- Header -->
+  <header class="w-full max-w-md mx-auto mb-4 flex items-center justify-between">
+    <div>
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30 font-mono">LIVE PREVIEW</span>
+        <span class="text-[11px] text-slate-400 font-mono">v67.48-bostar-card</span>
+      </div>
+      <h1 class="text-base sm:text-lg font-bold text-white mt-0.5">កាតចំណាត់ថ្នាក់ BOSTAR GROUP</h1>
+    </div>
+
+    <!-- Controls -->
+    <div class="flex items-center gap-2">
+      <a href="order_sync_preview.html" class="px-2.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-[11px] font-bold text-sky-300 flex items-center gap-1 active:scale-95 transition" title="ត្រឡប់ទៅផ្ទាំង Order Sync">
+        <span>📦 មើល Order Sync</span>
+      </a>
+      <button onclick="toggleTheme()" class="w-9 h-9 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-300 active:scale-95 transition" title="ប្តូរពណ៌ Theme">
+        <i data-lucide="sun-moon" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Showcase Container -->
+  <main class="w-full max-w-md space-y-5">
+
+    <!-- 1. NEW PROPOSED DESIGN (តាមការណែនាំរបស់បង) -->
+    <div class="preview-card-frame bg-[#070D18] border border-amber-500/30 rounded-3xl p-4 sm:p-5 shadow-2xl relative overflow-hidden transition-all duration-300">
+      <div class="flex items-center justify-between mb-3 pb-2 border-b border-white/10">
+        <span class="text-xs font-bold text-amber-400 flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>ទម្រង់ថ្មីដែលបងបានស្នើ (Proposed New Design)</span>
+        </span>
+        <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-mono font-bold">Recommended</span>
+      </div>
+
+      <!-- THE NEW CARD (VARIATION A: Golden Crest on Amber Squircle) -->
+      <div class="space-y-3">
+        <div>
+          <span class="text-[10.5px] text-slate-400 font-medium block mb-1.5">ជម្រើស A (Logo មាសប្រណិតលើ Squircle Gradient):</span>
+          
+          <div class="director-card-new p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/20 via-[#0C1425]/90 to-black/40 border border-amber-500/40 flex items-center justify-between gap-3 cursor-pointer select-none active:scale-[0.99] transition hover:border-amber-400 shadow-lg shadow-amber-500/10">
+            <div class="flex items-center gap-3 min-w-0">
+              <!-- Official Golden Crest Squircle -->
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400/25 via-amber-500/15 to-amber-600/30 border border-amber-500/40 flex items-center justify-center p-1.5 shadow-md shadow-amber-500/20 shrink-0">
+                <img src="bostar-gold-crest.png" alt="BOSTAR GROUP" class="w-full h-full object-contain filter drop-shadow(0 2px 4px rgba(245,158,11,0.4))">
+              </div>
+
+              <!-- Clean Title & Warm Motto (No Tick, No Director Tag) -->
+              <div class="min-w-0">
+                <h4 class="font-bold text-sm sm:text-base text-white tracking-wide truncate">BOSTAR GROUP</h4>
+                <p class="subtitle-text text-[11px] text-amber-300/85 mt-0.5 truncate font-medium">Bostar Group រីកចម្រើនជាមួយគ្នា</p>
+              </div>
+            </div>
+
+            <!-- Stats (Boxes & Orders) -->
+            <div class="text-right shrink-0 flex flex-col items-end">
+              <div class="boxes-count text-xs font-mono font-bold text-amber-300 leading-tight">36 ប្រអប់</div>
+              <div class="orders-count text-[10px] font-mono text-slate-400 leading-tight mt-0.5">13 កុម្ម៉ង់</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- THE NEW CARD (VARIATION B: Official App Touch Icon) -->
+        <div>
+          <span class="text-[10.5px] text-slate-400 font-medium block mb-1.5">ជម្រើស B (Official Golden App Squircle):</span>
+          
+          <div class="director-card-new p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/20 via-[#0C1425]/90 to-black/40 border border-amber-500/40 flex items-center justify-between gap-3 cursor-pointer select-none active:scale-[0.99] transition hover:border-amber-400 shadow-lg shadow-amber-500/10">
+            <div class="flex items-center gap-3 min-w-0">
+              <!-- Official 180x180 Touch Icon -->
+              <div class="w-11 h-11 rounded-2xl overflow-hidden border border-amber-500/40 shadow-md shadow-amber-500/20 shrink-0">
+                <img src="bostar-touch-icon-180.png" alt="BOSTAR GROUP" class="w-full h-full object-cover">
+              </div>
+
+              <!-- Clean Title & Warm Motto -->
+              <div class="min-w-0">
+                <h4 class="font-bold text-sm sm:text-base text-white tracking-wide truncate">BOSTAR GROUP</h4>
+                <p class="subtitle-text text-[11px] text-amber-300/85 mt-0.5 truncate font-medium">Bostar Group រីកចម្រើនជាមួយគ្នា</p>
+              </div>
+            </div>
+
+            <div class="text-right shrink-0 flex flex-col items-end">
+              <div class="boxes-count text-xs font-mono font-bold text-amber-300 leading-tight">36 ប្រអប់</div>
+              <div class="orders-count text-[10px] font-mono text-slate-400 leading-tight mt-0.5">13 កុម្ម៉ង់</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Key Benefits List -->
+      <div class="mt-4 pt-3 border-t border-white/10 text-xs text-slate-300 space-y-1">
+        <div class="font-bold text-amber-400 flex items-center gap-1.5">
+          <i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span>ចំណុចល្អនៃទម្រង់ថ្មី៖</span>
+        </div>
+        <p class="text-[11px] text-slate-400 pl-5">✓ គ្មាន Tick និងគ្មាន Tag តួនាទី ធ្វើឱ្យអក្សរ «BOSTAR GROUP» ដិតស្អាត មិនចង្អៀត។</p>
+        <p class="text-[11px] text-slate-400 pl-5">✓ Subtitle «Bostar Group រីកចម្រើនជាមួយគ្នា» បង្កើនសាមគ្គីភាព និងកម្លាំងចិត្តក្រុម។</p>
+        <p class="text-[11px] text-slate-400 pl-5">✓ Logo មាសផ្លូវការ បង្ហាញពីកម្រិតស្តង់ដាសាជីវកម្មកំពូល។</p>
+      </div>
+    </div>
+
+    <!-- 2. OLD DESIGN (សម្រាប់ប្រៀបធៀប) -->
+    <div class="preview-card-frame bg-[#070D18]/70 border border-white/10 rounded-3xl p-4 shadow-xl opacity-75">
+      <div class="flex items-center justify-between mb-2 pb-1.5 border-b border-white/5">
+        <span class="text-xs font-bold text-slate-400 flex items-center gap-1.5">
+          <i data-lucide="history" class="w-3.5 h-3.5"></i>
+          <span>ទម្រង់ចាស់ (រូបថតដែលបងផ្ញើមក)</span>
+        </span>
+        <span class="text-[9px] px-2 py-0.5 rounded-full bg-slate-500/20 text-slate-400 border border-slate-500/30 font-mono">Previous</span>
+      </div>
+
+      <!-- OLD CARD REPLICA -->
+      <div class="p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/15 via-[#0C1425]/90 to-black/40 border border-amber-500/30 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-black flex items-center justify-center font-bold text-base shadow-lg shadow-amber-500/30 shrink-0">
+            <i data-lucide="award" class="w-6 h-6"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h4 class="font-bold text-sm text-white truncate">លោក ប៊ិច នោរ៉ា</h4>
+              <img src="gold-tick.png?v=39.6" alt="Director Verified" class="w-3.5 h-3.5 object-contain shrink-0">
+              <span class="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 font-mono text-[9px] font-bold border border-amber-500/30 shrink-0">Director</span>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-0.5 truncate">BECH NORA • ស្ថាបនិក BOSTAR GROUP</p>
+          </div>
+        </div>
+
+        <div class="text-right shrink-0 flex flex-col items-end">
+          <div class="text-xs font-mono font-bold text-amber-300 leading-tight">36 ប្រអប់</div>
+          <div class="text-[10px] font-mono text-slate-400 leading-tight mt-0.5">13 កុម្ម៉ង់</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    if (window.lucide) lucide.createIcons();
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      if (!isDark) {
+        document.documentElement.classList.add('light-theme');
+      } else {
+        document.documentElement.classList.remove('light-theme');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="km" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SD Data ERP Dashboard — Exact Real UI Feature Showcase</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Kantumruy Pro', 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: #060b16;
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+    .font-eng {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    /* Exact App Liquid Ambient */
+    .liquid-ambient-orange {
+      background: radial-gradient(circle, rgba(249, 115, 22, 0.25) 0%, rgba(245, 158, 11, 0.08) 55%, transparent 75%);
+    }
+    .liquid-ambient-blue {
+      background: radial-gradient(circle, rgba(14, 165, 233, 0.22) 0%, rgba(59, 130, 246, 0.06) 55%, transparent 75%);
+    }
+    /* Exact iOS Glass Card from app.js */
+    .ios-glass-card {
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    }
+    /* iPhone Frame */
+    .iphone-frame {
+      width: 330px;
+      height: 670px;
+      border-radius: 48px;
+      box-shadow: 0 0 0 10px #1e293b, 0 0 0 12px #0f172a, 0 25px 60px -15px rgba(0, 0, 0, 0.9), 0 0 50px rgba(249, 115, 22, 0.18);
+      position: relative;
+      background: #070d18;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .dynamic-island {
+      width: 95px;
+      height: 25px;
+      background: #000;
+      border-radius: 20px;
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px;
+    }
+    /* Animations 2-3s loops */
+    @keyframes pullDownAction {
+      0%, 100% { transform: translateY(0); }
+      30% { transform: translateY(40px); }
+      55% { transform: translateY(40px); }
+      75% { transform: translateY(0); }
+    }
+    @keyframes spinPulse {
+      0% { transform: rotate(0deg); opacity: 0; }
+      25% { opacity: 1; }
+      75% { transform: rotate(360deg); opacity: 1; }
+      100% { transform: rotate(720deg); opacity: 0; }
+    }
+    @keyframes liveGlowPulse {
+      0%, 100% { filter: drop-shadow(0 0 4px rgba(16, 185, 129, 0.2)); }
+      50% { filter: drop-shadow(0 0 14px rgba(16, 185, 129, 0.8)); transform: scale(1.02); }
+    }
+    @keyframes eyeBlink {
+      0%, 45%, 100% { opacity: 1; }
+      50%, 95% { opacity: 0.2; }
+    }
+    @keyframes slideModalUp {
+      0%, 100% { transform: translateY(110%); opacity: 0; }
+      15%, 80% { transform: translateY(0); opacity: 1; }
+      92% { transform: translateY(110%); opacity: 0; }
+    }
+    @keyframes greenToastIn {
+      0%, 25%, 100% { transform: translateY(-40px); opacity: 0; }
+      35%, 85% { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes radarPing {
+      0% { transform: scale(0.85); opacity: 1; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+    .anim-pull { animation: pullDownAction 3s infinite ease-in-out; }
+    .anim-spin { animation: spinPulse 3s infinite linear; }
+    .anim-glow { animation: liveGlowPulse 2.5s infinite ease-in-out; }
+    .anim-modal { animation: slideModalUp 3.2s infinite cubic-bezier(0.16, 1, 0.3, 1); }
+    .anim-toast { animation: greenToastIn 3.2s infinite cubic-bezier(0.16, 1, 0.3, 1); }
+    .anim-radar { animation: radarPing 2s infinite cubic-bezier(0, 0.2, 0.8, 1); }
+  </style>
+</head>
+<body class="p-3 md:p-6 min-h-screen flex flex-col justify-between">
+
+  <!-- Ambient background glow lights -->
+  <div class="fixed top-[-100px] left-[-100px] w-[500px] h-[500px] liquid-ambient-orange rounded-full pointer-events-none z-0"></div>
+  <div class="fixed bottom-[-100px] right-[-100px] w-[500px] h-[500px] liquid-ambient-blue rounded-full pointer-events-none z-0"></div>
+
+  <!-- Header -->
+  <header class="relative z-10 max-w-7xl mx-auto w-full flex items-center justify-between pb-4 border-b border-white/10">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-orange-500/20 border border-orange-500/30 flex items-center justify-center p-1.5 shadow-lg shadow-orange-500/20">
+        <img src="bostar-logo.png" alt="Bostar" class="w-full h-full object-contain">
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-base md:text-lg font-bold text-white tracking-tight">SD Data ERP Dashboard</h1>
+          <span class="px-2 py-0.5 text-[10px] font-bold bg-orange-500/20 text-orange-400 border border-orange-500/30 rounded-full font-eng">EXACT UI 1:1</span>
+        </div>
+        <p class="text-xs text-slate-400">ទម្រង់ពិត ១០០% ស្រង់ចេញពីកម្មវិធីផ្ទាល់ សម្រាប់ស្លាយ និងវីដេអូ</p>
+      </div>
+    </div>
+
+    <!-- Auto Play / Controls -->
+    <div class="flex items-center gap-2">
+      <button id="toggle-autoplay-btn" onclick="toggleAutoPlay()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 text-slate-200 transition flex items-center gap-2 border border-white/10">
+        <span id="autoplay-indicator" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="autoplay-text">Auto Play (3s Loop): ON</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Presentation Area -->
+  <main class="relative z-10 max-w-7xl mx-auto w-full my-4 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+    
+    <!-- Left Column: Feature Narrative & Explanation (7 cols) -->
+    <div class="lg:col-span-7 flex flex-col justify-center space-y-4">
+      
+      <!-- Feature Pill -->
+      <div class="flex items-center gap-2">
+        <span id="feat-badge" class="px-3 py-0.5 rounded-full bg-orange-500/20 border border-orange-500/40 text-orange-400 text-xs font-bold font-eng">
+          FEATURE 01 / 07
+        </span>
+        <span id="feat-code" class="text-xs text-slate-400 font-mono tracking-wider">
+          CORE CARD
+        </span>
+      </div>
+
+      <!-- Feature Titles -->
+      <div>
+        <h2 id="feat-title" class="text-2xl md:text-3xl font-black text-white tracking-tight mb-1">
+          Hero Balance Card (ទឹកប្រាក់ដែលមាន)
+        </h2>
+        <p id="feat-punchline" class="text-sm md:text-base text-amber-400 font-semibold font-eng">
+          "Pure Cash & Eye Privacy. Instant Security."
+        </p>
+      </div>
+
+      <!-- Detail description in Khmer -->
+      <p id="feat-desc" class="text-sm text-slate-300 leading-relaxed min-h-[50px]">
+        កាតលុយសុទ្ធផ្នែកខាងលើបង្អស់ — រចនាឡើងយ៉ាងប្រណីតជាមួយប៊ូតុងភ្នែកបិទ/បង្ហាញលុយសម្ងាត់ (`***,*** $`) និងបែងចែកច្បាស់ៗរវាងប្រាក់ដុល្លារ **USD (ពណ៌បៃតង Emerald)** និងប្រាក់រៀល **KHR (ពណ៌មាស Amber)**។
+      </p>
+
+      <!-- Key Value Checklist -->
+      <div id="feat-bullets" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+        <!-- populated by JS -->
+      </div>
+
+      <!-- Feature Thumbnails / Tabs -->
+      <div class="pt-4 border-t border-white/10">
+        <div class="text-xs font-bold text-slate-400 mb-2 flex items-center justify-between">
+          <span>ជ្រើសរើសទម្រង់កាតក្នុង App ពិតជាក់ស្តែង៖</span>
+          <span class="text-[11px] text-orange-400 font-eng">7 Real Modules</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="feat-nav-btns">
+          <!-- buttons -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Right Column: iPhone 16 Pro Mockup with Real App Code (5 cols) -->
+    <div class="lg:col-span-5 flex flex-col items-center justify-center">
+      
+      <div class="iphone-frame">
+        
+        <!-- Dynamic Island -->
+        <div class="dynamic-island">
+          <div class="w-2.5 h-2.5 rounded-full bg-slate-900 border border-slate-700"></div>
+          <div class="w-2 h-2 rounded-full bg-orange-500/70 animate-ping"></div>
+        </div>
+
+        <!-- Status Bar -->
+        <div class="pt-2 px-6 flex justify-between items-center text-[11px] text-slate-300 font-eng font-semibold relative z-40 select-none">
+          <span>9:41</span>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[10px]">5G</span>
+            <div class="w-5 h-2.5 border border-slate-300 rounded-sm p-0.5 flex items-center">
+              <div class="w-full h-full bg-emerald-400 rounded-xs"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- App Screen Inside iPhone -->
+        <div id="app-screen" class="w-full flex-1 pt-9 pb-3 px-3 flex flex-col justify-between overflow-y-auto no-scrollbar relative select-none">
+          <!-- Real UI Rendered Here -->
+        </div>
+
+        <!-- Real Smart Dock fixed at bottom of iPhone -->
+        <div class="w-full px-3 pb-3 pt-1 z-40">
+          <div class="w-full py-1.5 px-3 rounded-2xl bg-white/[0.08] border border-white/15 backdrop-blur-xl flex items-center justify-around shadow-2xl">
+            <div id="dock-home" class="flex flex-col items-center py-1 px-2.5 rounded-xl bg-orange-500 text-white shadow-md shadow-orange-500/30">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+              <span class="text-[9px] font-bold mt-0.5">ទំព័រដើម</span>
+            </div>
+            <div class="flex flex-col items-center py-1 px-2 text-slate-400">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+              <span class="text-[9px] mt-0.5">វិភាគ</span>
+            </div>
+            <div class="flex flex-col items-center py-1 px-2 text-slate-400">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+              <span class="text-[9px] mt-0.5">រៀនសូត្រ</span>
+            </div>
+            <div class="flex flex-col items-center py-1 px-2 text-slate-400">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+              <span class="text-[9px] mt-0.5">គណនី</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="mt-3 flex items-center gap-2 text-xs text-slate-400">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>កូដ និងទម្រង់ពិតប្រាកដ ១០០% ពីប្រព័ន្ធ SD Dashboard</span>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Script containing exact code from app.js -->
+  <script>
+    const realModules = [
+      {
+        id: 1,
+        title: 'Hero Balance Card (ទឹកប្រាក់ដែលមាន)',
+        punchline: 'Pure Cash & Eye Privacy. Instant Security.',
+        badge: 'MODULE 01 / 07',
+        code: 'cardPureCash',
+        desc: 'កាតលុយសុទ្ធផ្នែកខាងលើបង្អស់ — រចនាឡើងយ៉ាងប្រណីតជាមួយប៊ូតុងភ្នែកបិទ/បង្ហាញលុយសម្ងាត់ (***,*** $) និងបែងចែកច្បាស់ៗរវាងប្រាក់ដុល្លារ USD (ពណ៌បៃតង Emerald) និងប្រាក់រៀល KHR (ពណ៌មាស Amber)។',
+        bullets: [
+          'ប៊ូតុងរូបភ្នែកចុច Hide / Show សម្ងាត់ភ្លាមៗ',
+          'USD Balance: $14,250.00 (ពណ៌ Emerald Cash)',
+          'KHR Balance: 18,450,000 ៛ (ពណ៌ Golden Amber)',
+          'Liquid Orange Glow បែប iOS កញ្ចក់ថ្លា'
+        ],
+        screenHTML: `
+          <!-- Active Period Banner -->
+          <div class="flex items-center justify-between px-1 mb-2.5">
+            <span class="text-xs text-slate-300 font-medium flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-orange-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <span>ថ្ងៃនេះ (22/10/2026)</span>
+            </span>
+            <span class="text-[10px] text-orange-400 font-mono">Personal Sales</span>
+          </div>
+
+          <!-- EXACT REAL HERO BALANCE CARD -->
+          <div class="ios-glass-card rounded-3xl p-3.5 relative border border-white/10 overflow-hidden shadow-2xl mb-3">
+            <div class="absolute -top-12 -right-12 w-44 h-44 bg-orange-500/20 rounded-full blur-2xl pointer-events-none"></div>
+
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-orange-500/20 flex items-center justify-center text-orange-400 border border-orange-500/30 shrink-0">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                </div>
+                <div>
+                  <h3 class="font-bold text-xs uppercase text-white leading-tight">ទឹកប្រាក់ដែលមាន</h3>
+                  <p class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5">សុទ្ធក្នុងដៃ & ធនាគារ</p>
+                </div>
+              </div>
+              
+              <!-- Eye Button (Simulated toggle animation) -->
+              <div class="w-8 h-8 rounded-xl bg-white/5 border border-white/10 text-slate-300 flex items-center justify-center shadow-sm">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              </div>
+            </div>
+
+            <!-- Currency Balances (2 Grid boxes) -->
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <!-- USD Balance -->
+              <div class="p-2.5 rounded-xl bg-black/35 border border-emerald-500/20 shadow-inner flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[10px] text-slate-300 font-semibold leading-tight">USD សុទ្ធ</span>
+                  <span class="text-[9px] px-1.5 py-0.2 rounded-full bg-emerald-500/15 text-emerald-400 font-mono font-bold">USD</span>
+                </div>
+                <p class="text-base font-bold font-mono text-emerald-400 tracking-tight anim-glow mt-0.5">
+                  $14,250.00
+                </p>
+              </div>
+              <!-- KHR Balance -->
+              <div class="p-2.5 rounded-xl bg-black/35 border border-amber-500/20 shadow-inner flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-[10px] text-slate-300 font-semibold leading-tight">KHR សុទ្ធ</span>
+                  <span class="text-[9px] px-1.5 py-0.2 rounded-full bg-amber-500/15 text-amber-300 font-mono font-bold">KHR</span>
+                </div>
+                <p class="text-base font-bold font-mono text-amber-400 tracking-tight mt-0.5">
+                  18,450,000 ៛
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pull to refresh hint -->
+          <div class="w-full text-center py-2 text-[10px] text-slate-500">
+            ↓ អូសចុះក្រោមដើម្បី refresh ទិន្នន័យ
+          </div>
+        `
+      },
+      {
+        id: 2,
+        title: 'Sales & Expense Performance (សង្ខេបការលក់ & ចំណាយ)',
+        punchline: '4 Core Metrics. One-Tap Telegram Order.',
+        badge: 'MODULE 02 / 07',
+        code: 'cardPerformance',
+        desc: 'កាតសង្ខេបប្រតិបត្តិការការងារ (2x2 Grid) — បង្ហាញចំនួនប្រអប់លក់សរុប (ជាមួយប៊ូតុងខ្មៅដៃ Pencil កត់ត្រាការលក់ពី Telegram រហ័ស), ចំណូលសរុប, ចំណេញដុល/សុទ្ធ, និងចំនួនលុយ Boost Ads។',
+        bullets: [
+          'ប៊ូតុង Pencil Line: បើកកត់ត្រាការលក់ពី Telegram ភ្លាម',
+          'ប្រអប់ 2x2 បែងចែកពណ៌តាមប្រភេទទិន្នន័យច្បាស់ៗ',
+          'អាចចុចប្តូររវាង ចំណេញដុល និង ចំណេញសុទ្ធ (ដក Boost)',
+          'បង្ហាញទិន្នន័យជាក់ស្តែងតាម ថ្ងៃ ខែ ឬ ឆ្នាំ'
+        ],
+        screenHTML: `
+          <!-- EXACT REAL CARD PERFORMANCE -->
+          <div class="ios-glass-card rounded-3xl p-3.5 border border-white/10 relative overflow-hidden shadow-2xl">
+            <div class="flex items-center gap-2.5 mb-3">
+              <div class="w-8 h-8 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center border border-orange-500/30 shrink-0">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+              </div>
+              <div>
+                <h3 class="font-bold text-xs uppercase text-white leading-tight">សង្ខេបការលក់ & ចំណាយ</h3>
+                <p class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5">Sales & Expense Performance</p>
+              </div>
+            </div>
+
+            <!-- 4 Mini Grid Boxes -->
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <!-- Box 1: Total Box Qty + Pencil Button -->
+              <div class="p-2.5 rounded-xl bg-black/35 border border-white/5 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-slate-400 text-[10px] leading-tight">ប្រអប់សរុប:</span>
+                  <!-- Pencil Button -->
+                  <div class="w-6 h-6 rounded-lg bg-orange-500/25 border border-orange-500/40 text-orange-400 flex items-center justify-center shadow-sm">
+                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                  </div>
+                </div>
+                <div class="flex items-baseline gap-1 mt-0.5">
+                  <span class="font-mono text-white font-bold text-base">482</span>
+                  <span class="text-[10px] text-slate-400">ប្រអប់</span>
+                </div>
+              </div>
+
+              <!-- Box 2: Total Revenue -->
+              <div class="p-2.5 rounded-xl bg-black/35 border border-white/5 flex flex-col justify-between">
+                <span class="text-slate-400 text-[10px] block leading-tight mb-1">ចំណូលសរុប:</span>
+                <span class="font-mono text-emerald-400 font-bold text-base">$18,340.00</span>
+              </div>
+
+              <!-- Box 3: Gross Profit -->
+              <div class="p-2.5 rounded-xl bg-black/35 border border-white/5 flex flex-col justify-between">
+                <span class="text-slate-400 text-[10px] block leading-tight mb-1">ចំណេញដុល:</span>
+                <span class="font-mono text-blue-400 font-bold text-base">$6,850.00</span>
+              </div>
+
+              <!-- Box 4: Boost Amount -->
+              <div class="p-2.5 rounded-xl bg-black/35 border border-white/5 flex flex-col justify-between">
+                <span class="text-slate-400 text-[10px] block leading-tight mb-1">ចំនួនលុយ Boost:</span>
+                <span class="font-mono text-rose-400 font-bold text-base">$450.00</span>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 3,
+        title: 'Net Cash Position (សង្ខេបស្ថាពរហិរញ្ញវត្ថុសុទ្ធ)',
+        punchline: 'Actual Cash vs COD vs Payables.',
+        badge: 'MODULE 03 / 07',
+        code: 'cardNetCash',
+        desc: 'កាតស្ថាពរហិរញ្ញវត្ថុ — តាមដានលុយសុទ្ធជាក់ស្តែង, លុយ COD កំពុងរង់ចាំដឹកជញ្ជូន, ទ្រព្យសកម្មរាវ, និងបំណុលដែលត្រូវសង ព្រមទាំងគណនាសាច់ប្រាក់សុទ្ធចុងក្រោយស្វ័យប្រវត្តិ។',
+        bullets: [
+          'Badge សុខភាពហិរញ្ញវត្ថុ៖ ល្អប្រសើរ',
+          'COD កំពុងរង់ចាំ: $2,140.00 (ចុចបើកតារាង COD)',
+          'បំណុលត្រូវសង Accounts Payable: $1,200.00',
+          'សរុបស្ថាពរសាច់ប្រាក់សុទ្ធ: $15,190.00'
+        ],
+        screenHTML: `
+          <!-- EXACT REAL NET CASH POSITION CARD -->
+          <div class="ios-glass-card rounded-3xl p-3.5 border border-white/10 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30 shrink-0">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"/></svg>
+                </div>
+                <div>
+                  <h3 class="font-bold text-xs uppercase text-white leading-tight">សង្ខេបស្ថាពរហិរញ្ញវត្ថុសុទ្ធ</h3>
+                  <p class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5">Net Cash Position</p>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 font-bold text-[10px] shrink-0">
+                ល្អប្រសើរ
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="p-2.5 rounded-xl bg-black/35 border border-white/5 flex flex-col justify-between">
+                <span class="text-slate-400 text-[10px] block leading-tight mb-1">លុយសុទ្ធជាក់ស្តែង:</span>
+                <span class="font-mono text-white font-bold text-sm">$14,250.00</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-black/35 border border-white/5 flex flex-col justify-between">
+                <span class="text-slate-400 text-[10px] block leading-tight mb-1">COD កំពុងរង់ចាំ:</span>
+                <span class="font-mono text-amber-400 font-bold text-sm">$2,140.00</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-black/35 border border-white/5 flex flex-col justify-between">
+                <span class="text-slate-400 text-[10px] block leading-tight mb-1">ទ្រព្យសកម្មរាវ:</span>
+                <span class="font-mono text-blue-400 font-bold text-sm">$16,390.00</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-black/35 border border-white/5 flex flex-col justify-between">
+                <span class="text-slate-400 text-[10px] block leading-tight mb-1">បំណុលត្រូវសង:</span>
+                <span class="font-mono text-rose-400 font-bold text-sm">$1,200.00</span>
+              </div>
+            </div>
+
+            <!-- Final Net Cash Bar -->
+            <div class="mt-2.5 p-2 rounded-xl bg-gradient-to-r from-emerald-950/40 to-blue-950/40 border border-emerald-500/20 flex items-center justify-between">
+              <span class="text-xs text-white font-semibold">សរុបស្ថាពរសាច់ប្រាក់សុទ្ធ:</span>
+              <span class="text-sm font-bold font-mono text-emerald-400 anim-glow">$15,190.00</span>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 4,
+        title: 'Today Expenses & Monthly Budget (ការចំណាយ)',
+        punchline: 'Budget Guard. Prevent Overspending.',
+        badge: 'MODULE 04 / 07',
+        code: 'cardExpenses',
+        desc: 'កាតគ្រប់គ្រងចំណាយប្រចាំថ្ងៃ — បង្ហាញបញ្ជីចំណាយលម្អិត ប៊ូតុងកត់ត្រារហ័ស Quick Expense និងរបារតាមដានគោលដៅចំណាយប្រចាំខែ (កំណត់ចំណាយ 450$/ខែ ដឹងថាសល់ ឬលើសប៉ុន្មានភ្លាមៗ)។',
+        bullets: [
+          'ប៊ូតុង Quick Expense កត់ត្រាដោយដៃក្នុង ៥ វិនាទី',
+          'បង្ហាញឈ្មោះចំណាយ ម៉ោង និងប្រភេទ (Category)',
+          'របារតាមដានចំណាយកំណត់ 450$/ខែ (Budget Goal)',
+          'បង្ហាញតួលេខបៃតងពេលសល់ថវិកា'
+        ],
+        screenHTML: `
+          <!-- EXACT REAL EXPENSES CARD -->
+          <div class="ios-glass-card rounded-3xl p-3.5 border border-white/10 shadow-2xl">
+            <div class="flex items-center justify-between mb-2.5">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center border border-rose-500/30 shrink-0">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
+                </div>
+                <div>
+                  <h3 class="font-bold text-xs uppercase text-white leading-tight">ការចំណាយថ្ងៃនេះ</h3>
+                  <p class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5">Expenses (2 មុខ)</p>
+                </div>
+              </div>
+              <!-- Pencil Quick Expense -->
+              <div class="w-7 h-7 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/30 flex items-center justify-center">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+              </div>
+            </div>
+
+            <!-- Expense items -->
+            <div class="space-y-1.5 text-xs">
+              <div class="p-2 rounded-xl bg-black/35 border border-white/5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-4 h-4 rounded bg-white/5 text-slate-400 font-mono text-[9px] flex items-center justify-center font-bold">1</span>
+                  <div>
+                    <p class="text-white text-[11px] font-medium leading-tight">Boost Page VST Main</p>
+                    <span class="text-[9px] text-slate-400 font-mono">Ads • 10:15 AM</span>
+                  </div>
+                </div>
+                <span class="font-mono text-rose-400 font-bold text-xs">-$30.00</span>
+              </div>
+              <div class="p-2 rounded-xl bg-black/35 border border-white/5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-4 h-4 rounded bg-white/5 text-slate-400 font-mono text-[9px] flex items-center justify-center font-bold">2</span>
+                  <div>
+                    <p class="text-white text-[11px] font-medium leading-tight">COD Express Delivery</p>
+                    <span class="text-[9px] text-slate-400 font-mono">Transport</span>
+                  </div>
+                </div>
+                <span class="font-mono text-rose-400 font-bold text-xs">-$15.00</span>
+              </div>
+            </div>
+
+            <!-- Budget Bar -->
+            <div class="mt-2.5 p-2 rounded-xl bg-gradient-to-r from-rose-950/40 to-emerald-950/40 border border-white/10 flex items-center justify-between">
+              <span class="text-[11px] text-slate-300 font-semibold underline decoration-white/20">កំណត់ 450$/ខែ</span>
+              <span class="text-xs font-bold font-mono text-emerald-400">សល់ $265.00</span>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 5,
+        title: 'Team Sales Targets (តាមដានការលក់ & គោលដៅក្រុម)',
+        punchline: 'Live Leaderboard. Blue Tick Verified.',
+        badge: 'MODULE 05 / 07',
+        code: 'cardTeamSales',
+        desc: 'កាតតាមដានគោលដៅក្រុម — បង្ហាញការលក់ធៀបនឹងគោលដៅរបស់មេក្រុមនីមួយៗ (Team Leader Targets) រួមទាំងសញ្ញា Blue Tick បញ្ជាក់ និងចំនួនភាគរយជោគជ័យ។',
+        bullets: [
+          'Target Highlight Badge: 1,200 ប្រអប់',
+          'ឈ្មោះមេក្រុម + សញ្ញា Blue Tick Verified',
+          'ភាគរយសម្រេចគោលដៅ (ឧ. 124% ពណ៌បៃតង)',
+          'ចុចលើជួរនីមួយៗដើម្បីមើល Set Boxes លម្អិត'
+        ],
+        screenHTML: `
+          <!-- EXACT REAL TEAM SALES CARD -->
+          <div class="ios-glass-card rounded-3xl p-3.5 border border-white/10 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center border border-blue-500/30 shrink-0">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                </div>
+                <div>
+                  <h3 class="font-bold text-xs uppercase text-white leading-tight">តាមដានការលក់ & គោលដៅក្រុម</h3>
+                  <p class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5">Team Sales Targets</p>
+                </div>
+              </div>
+              <div class="px-2 py-0.5 rounded-full bg-blue-500/20 border border-blue-500/30 text-blue-400 font-bold text-[10px] font-mono">
+                1,200 ប្រអប់
+              </div>
+            </div>
+
+            <!-- Team Leaders Rows -->
+            <div class="space-y-2 text-xs">
+              <!-- Sdey Sdoeung with Blue Tick -->
+              <div class="p-2.5 rounded-2xl bg-black/35 border border-white/5 flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-bold text-xs text-white">ស្តី ស្តើង</span>
+                  <img src="blue-tick.png" class="w-3.5 h-3.5 object-contain">
+                  <span class="px-1.5 py-0.2 rounded bg-white/5 text-[9px] text-slate-400 font-mono">គោលដៅ: 100</span>
+                </div>
+                <span class="font-mono text-xs font-bold text-emerald-400">
+                  124 ប្រអប់ (124%)
+                </span>
+              </div>
+              <!-- Chheng Thy -->
+              <div class="p-2.5 rounded-2xl bg-black/35 border border-white/5 flex items-center justify-between">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-bold text-xs text-white">Chheng Thy</span>
+                  <span class="px-1.5 py-0.2 rounded bg-white/5 text-[9px] text-slate-400 font-mono">គោលដៅ: 80</span>
+                </div>
+                <span class="font-mono text-xs font-bold text-orange-400">
+                  72 ប្រអប់ (90%)
+                </span>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 6,
+        title: 'Quick Order Entry Modal (កត់ត្រាការលក់ពី Telegram)',
+        punchline: 'Slide-up Sheet. Zero Paperwork.',
+        badge: 'MODULE 06 / 07',
+        code: 'openNewOrderModal',
+        desc: 'ផ្ទាំងបញ្ចូលការលក់រហ័ស (Slide-up Modal) — ជ្រើសរើសផលិតផល វាយចំនួនលក់ ចំនួនថែម (Free) សេវាដឹក និងឈ្មោះអតិថិជន រួចចុច រក្សាទុក វានឹងរត់ចូល Google Sheet ផ្ទាល់ខ្លួនភ្លាមៗ។',
+        bullets: [
+          'រុញឡើងរលូនបែប iOS Action Sheet',
+          'ជ្រើសរើសទំនិញស្គាល់តម្លៃដើមស្វ័យប្រវត្តិ',
+          'បញ្ចូលលេខទូរស័ព្ទ និងសេវាដឹក COD',
+          'សារបញ្ជាក់ការរក្សាទុកជោគជ័យ'
+        ],
+        screenHTML: `
+          <!-- SLIDE UP MODAL SIMULATION -->
+          <div class="anim-modal w-full p-4 rounded-3xl bg-[#0b1322] border border-orange-500/40 shadow-2xl flex flex-col space-y-2.5 my-auto">
+            <div class="flex justify-between items-center pb-2 border-b border-white/10">
+              <span class="text-xs font-bold text-white flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-orange-400"></span>
+                កត់ត្រាការលក់ពី Telegram
+              </span>
+              <span class="text-[10px] text-slate-400 font-mono">#ORD-2026</span>
+            </div>
+
+            <div>
+              <label class="text-[10px] text-slate-400 block mb-1">ជ្រើសរើសផលិតផល</label>
+              <div class="p-2 rounded-xl bg-white/5 border border-white/10 text-xs text-amber-300 font-bold flex justify-between">
+                <span>Kidney Pro+Pro D.O</span>
+                <span>$38.00 / ប្រអប់</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[10px] text-slate-400 block mb-1">ចំនួនលក់ (QTY)</label>
+                <div class="p-2 rounded-xl bg-white/5 border border-white/10 text-xs text-white font-bold text-center">2 ប្រអប់</div>
+              </div>
+              <div>
+                <label class="text-[10px] text-slate-400 block mb-1">ចំនួនថែម (Free)</label>
+                <div class="p-2 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-400 text-center">0</div>
+              </div>
+            </div>
+
+            <div>
+              <label class="text-[10px] text-slate-400 block mb-1">អតិថិជន & លេខទូរស័ព្ទ</label>
+              <div class="p-2 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-200">
+                សុខ ហេង (012 889 900) - ភ្នំពេញ
+              </div>
+            </div>
+
+            <div class="p-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-xs text-center shadow-lg shadow-orange-500/30">
+              ✓ រក្សាទុកចូល Google Sheet ($76.00)
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 7,
+        title: 'Office Attendance & GPS Verification (វត្តមានការងារ)',
+        punchline: 'Smart Office Geofencing. One-Tap Verification.',
+        badge: 'MODULE 07 / 07',
+        code: 'attendance-office-verify-modal',
+        desc: 'ប្រព័ន្ធវត្តមានការងារ — ផ្ទៀងផ្ទាត់ទីតាំង GPS ការិយាល័យ Bostar HQ ដោយស្វ័យប្រវត្តិ ចុះម៉ោងចូល ម៉ោងចេញ តាមដានការមកយឺត និងតារាងកិត្តិយស Top 10 បុគ្គលិកគំរូ។',
+        bullets: [
+          'GPS Office Geofencing: ផ្ទៀងផ្ទាត់ចម្ងាយការិយាល័យ',
+          'កត់ត្រាម៉ោងជាក់ស្តែង (On-time / Late)',
+          'មុខងារសុំច្បាប់សម្រាក (Leave Request)',
+          'តារាងកិត្តិយស Top 10 វត្តមានល្អ'
+        ],
+        screenHTML: `
+          <!-- ATTENDANCE RADAR VERIFICATION -->
+          <div class="w-full flex-1 flex flex-col justify-center items-center text-center space-y-3">
+            <div class="relative w-20 h-20 flex items-center justify-center">
+              <div class="absolute inset-0 rounded-full bg-emerald-500/20 anim-radar"></div>
+              <div class="w-16 h-16 rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-emerald-300 shadow-xl shadow-emerald-500/30">
+                <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+              </div>
+            </div>
+
+            <div>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold border border-emerald-500/40">
+                ✓ ទីតាំងត្រឹមត្រូវ (Bostar HQ)
+              </span>
+              <h4 class="text-sm font-bold text-white mt-1">វត្តមានចូលការងារ</h4>
+              <p class="text-xs text-slate-400 font-mono">08:15:32 AM • ទៀងទាត់</p>
+            </div>
+
+            <div class="w-full p-2.5 rounded-xl bg-white/5 border border-white/10 text-left text-xs flex justify-between">
+              <span class="text-slate-400">ស្ថានភាពសមាជិក៖</span>
+              <span class="font-bold text-emerald-400">សកម្មក្នុងការងារ</span>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    let currentIdx = 0;
+    let autoPlayInterval = null;
+    let isAutoPlay = true;
+
+    function renderNavButtons() {
+      const container = document.getElementById('feat-nav-btns');
+      container.innerHTML = realModules.map((m, idx) => `
+        <button onclick="selectModule(${idx})" class="p-2 rounded-xl text-left transition text-xs flex flex-col justify-between h-14 ${idx === currentIdx ? 'bg-orange-500/20 border border-orange-500/50 text-white' : 'bg-white/5 border border-white/10 text-slate-400 hover:bg-white/10'}">
+          <span class="text-[9px] font-mono font-bold text-orange-400">0${m.id}</span>
+          <span class="font-medium truncate text-[11px] text-slate-200">${m.title.split('(')[0]}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderActiveModule() {
+      const m = realModules[currentIdx];
+
+      document.getElementById('feat-badge').textContent = m.badge;
+      document.getElementById('feat-code').textContent = m.code;
+      document.getElementById('feat-title').textContent = m.title;
+      document.getElementById('feat-punchline').textContent = m.punchline;
+      document.getElementById('feat-desc').textContent = m.desc;
+
+      const bulletsContainer = document.getElementById('feat-bullets');
+      bulletsContainer.innerHTML = m.bullets.map(b => `
+        <div class="flex items-center gap-2 text-xs text-slate-300">
+          <div class="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 text-[10px] font-bold">✓</div>
+          <span>${b}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('app-screen').innerHTML = m.screenHTML;
+      renderNavButtons();
+    }
+
+    function selectModule(idx) {
+      currentIdx = idx;
+      renderActiveModule();
+      if (isAutoPlay) startAutoPlay();
+    }
+
+    function nextModule() {
+      currentIdx = (currentIdx + 1) % realModules.length;
+      renderActiveModule();
+    }
+
+    function startAutoPlay() {
+      if (autoPlayInterval) clearInterval(autoPlayInterval);
+      autoPlayInterval = setInterval(nextModule, 4000);
+    }
+
+    function toggleAutoPlay() {
+      isAutoPlay = !isAutoPlay;
+      const text = document.getElementById('autoplay-text');
+      const ind = document.getElementById('autoplay-indicator');
+      if (isAutoPlay) {
+        text.textContent = 'Auto Play (3s Loop): ON';
+        ind.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        startAutoPlay();
+      } else {
+        text.textContent = 'Auto Play: PAUSED';
+        ind.className = 'w-2 h-2 rounded-full bg-rose-400';
+        if (autoPlayInterval) clearInterval(autoPlayInterval);
+      }
+    }
+
+    renderNavButtons();
+    renderActiveModule();
+    startAutoPlay();
+  </script>
+</body>
+</html>

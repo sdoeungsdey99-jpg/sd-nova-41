@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="km" class="h-full bg-[#F8FAFC]">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Sdoeung AI Voice Studio — Khmer Text-to-Speech (Apple Minimalist Edition)</title>
+  
+  <!-- Tailwind CSS & Fonts -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Kantumruy Pro', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    
+    /* Apple Clean Minimalist Elevation Shadow */
+    .apple-card {
+      background: #FFFFFF;
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.04), 0 4px 10px -2px rgba(15, 23, 42, 0.02);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .apple-card:hover {
+      box-shadow: 0 18px 35px -8px rgba(15, 23, 42, 0.07), 0 6px 15px -3px rgba(15, 23, 42, 0.03);
+    }
+
+    /* Waveform Animation */
+    @keyframes soundWave {
+      0%, 100% { height: 6px; }
+      50% { height: 26px; }
+    }
+    .wave-bar {
+      width: 3.5px;
+      border-radius: 9999px;
+      background: #0071E3;
+      display: inline-block;
+      margin: 0 1.5px;
+    }
+    .wave-active .wave-bar:nth-child(1) { animation: soundWave 0.9s infinite ease-in-out; }
+    .wave-active .wave-bar:nth-child(2) { animation: soundWave 0.7s infinite 0.15s ease-in-out; }
+    .wave-active .wave-bar:nth-child(3) { animation: soundWave 1.1s infinite 0.3s ease-in-out; }
+    .wave-active .wave-bar:nth-child(4) { animation: soundWave 0.8s infinite 0.45s ease-in-out; }
+    .wave-active .wave-bar:nth-child(5) { animation: soundWave 1.2s infinite 0.2s ease-in-out; }
+    .wave-active .wave-bar:nth-child(6) { animation: soundWave 0.75s infinite 0.35s ease-in-out; }
+    .wave-active .wave-bar:nth-child(7) { animation: soundWave 1.0s infinite 0.5s ease-in-out; }
+    .wave-active .wave-bar:nth-child(8) { animation: soundWave 0.85s infinite 0.1s ease-in-out; }
+    .wave-active .wave-bar:nth-child(9) { animation: soundWave 1.15s infinite 0.4s ease-in-out; }
+    .wave-active .wave-bar:nth-child(10){ animation: soundWave 0.95s infinite 0.25s ease-in-out; }
+    
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="min-h-full flex flex-col antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- ======================================================== -->
+  <!-- 1. Apple Header Navigation Bar                           -->
+  <!-- ======================================================== -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-xl border-b border-slate-200/80 px-4 sm:px-8 py-3.5 flex items-center justify-between transition-all">
+    <div class="flex items-center gap-3.5">
+      <!-- Apple Window Dots Aesthetic -->
+      <div class="hidden sm:flex items-center gap-1.5 mr-2">
+        <span class="w-3 h-3 rounded-full bg-rose-400/90 inline-block"></span>
+        <span class="w-3 h-3 rounded-full bg-amber-400/90 inline-block"></span>
+        <span class="w-3 h-3 rounded-full bg-emerald-400/90 inline-block"></span>
+      </div>
+
+      <!-- Brand Logo & Studio Name -->
+      <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20 shrink-0 font-bold text-sm tracking-wider">
+        <i data-lucide="mic" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-bold text-sm sm:text-base text-slate-900 leading-tight">SDOEUNG AI VOICE STUDIO</h1>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-600 border border-blue-200/70 font-mono">Clean White v1.0</span>
+        </div>
+        <p class="text-[11px] text-slate-500 mt-0.5 hidden sm:block">ប្រព័ន្ធបំប្លែងអត្ថបទខ្មែរទៅជាសំឡេង AI គុណភាពខ្ពស់ (Khmer Text-to-Speech & Voice Clone)</p>
+      </div>
+    </div>
+
+    <!-- Right Controls -->
+    <div class="flex items-center gap-2 sm:gap-2.5">
+      <!-- Link to Dashboard -->
+      <a href="index.html" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95 border border-slate-200/80">
+        <i data-lucide="layout-dashboard" class="w-3.5 h-3.5 text-blue-600"></i>
+        <span class="hidden md:inline">ត្រឡប់ទៅ Dashboard</span>
+      </a>
+
+      <!-- Voice Clone Button -->
+      <button onclick="openVoiceCloneModal()" class="px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95 shadow-sm">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-purple-600"></i>
+        <span>ក្លូនសំឡេង</span>
+      </button>
+
+      <!-- Library Count Pill -->
+      <button onclick="scrollToLibrary()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95 shadow-sm">
+        <i data-lucide="folder-audio" class="w-3.5 h-3.5 text-slate-500"></i>
+        <span>បណ្ណាល័យ</span>
+        <span id="library-count-badge" class="px-1.5 py-0.2 rounded-full bg-slate-100 text-[10px] font-bold text-slate-600">3</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ======================================================== -->
+  <!-- 2. Main Studio Content Area                              -->
+  <!-- ======================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+
+    <!-- Top Headline Banner -->
+    <div class="text-center py-4 sm:py-6 space-y-2">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/60 text-blue-700 text-xs font-semibold shadow-xs">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span>ដំណើរការលើ CPU • ONNX Runtime Engine Ready</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+        អានអត្ថបទខ្មែរ <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">ទៅជាសំឡេងនិយាយ</span>
+      </h2>
+      <p class="text-xs sm:text-sm text-slate-500 max-w-xl mx-auto">
+        បំប្លែងអត្ថបទព័ត៌មាន រឿងនិទាន និងរបាយការណ៍អាជីវកម្ម ទៅជាសំឡេងខ្មែរធម្មជាតិ រហ័ស និងស្រទន់។
+      </p>
+    </div>
+
+    <!-- 2-Column Main Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- ========================================== -->
+      <!-- COLUMN 1: 01 រៀបចំអត្ថបទ (Text Preparation) -->
+      <!-- ========================================== -->
+      <div class="lg:col-span-7 apple-card rounded-3xl p-5 sm:p-6 space-y-4">
+        
+        <!-- Section Header -->
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-xl bg-blue-600 text-white font-bold text-xs flex items-center justify-center shadow-sm">01</span>
+            <div>
+              <h3 class="font-bold text-sm text-slate-900">រៀបចំអត្ថបទខ្មែរ</h3>
+              <p class="text-[11px] text-slate-500">វាយ ឬបិទភ្ជាប់អត្ថបទដែលអ្នកចង់ឱ្យ AI អាន</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <!-- Sample Buttons -->
+            <button onclick="loadSampleText('philosophy')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition active:scale-95" title="អត្ថបទគំរូទស្សនវិជ្ជាជីវិត">
+              💡 គំរូជីវិត
+            </button>
+            <button onclick="loadSampleText('business')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition active:scale-95" title="អត្ថបទគំរូរបាយការណ៍អាជីវកម្ម">
+              📊 របាយការណ៍
+            </button>
+            <!-- Clear Button -->
+            <button onclick="clearTextInput()" class="p-1 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-500 transition" title="សម្អាតអត្ថបទ">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Textarea with Live Counter -->
+        <div class="relative">
+          <textarea id="tts-input-text" rows="10" 
+                    placeholder="សូមបញ្ចូល ឬបិទភ្ជាប់អត្ថបទភាសាខ្មែរនៅទីនេះ (ឧ. មានមនុស្សមួយប្រភេទដែលគួរឱ្យយើងគិត...)"
+                    class="w-full p-4 rounded-2xl bg-slate-50/70 border border-slate-200 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-100 text-sm text-slate-800 placeholder-slate-400 transition resize-y leading-relaxed outline-none"
+                    oninput="updateCharCount()"></textarea>
+        </div>
+
+        <!-- Toolbar under Textarea -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+          <!-- File Import -->
+          <div class="flex items-center gap-2">
+            <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition active:scale-95 border border-slate-200/80">
+              <i data-lucide="upload" class="w-3.5 h-3.5 text-blue-600"></i>
+              <span>បញ្ចូល .txt</span>
+              <input type="file" accept=".txt" class="hidden" onchange="handleFileUpload(event)">
+            </label>
+            <span class="text-[11px] text-emerald-600 flex items-center gap-1 font-medium">
+              <i data-lucide="check-circle" class="w-3 h-3"></i>
+              <span>កាត់ពាក្យស្វ័យប្រវត្ត ✓</span>
+            </span>
+          </div>
+
+          <!-- Character Counter Badge -->
+          <div class="flex items-center gap-1.5 font-mono text-[11px] text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+            <span id="char-count" class="font-bold text-slate-900">0</span>
+            <span>/ 4,000 តួអក្សរ</span>
+          </div>
+        </div>
+
+        <!-- Smart Preprocessing Toggles -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs">
+          <p class="font-bold text-slate-700 flex items-center gap-1.5">
+            <i data-lucide="sliders" class="w-3.5 h-3.5 text-blue-600"></i>
+            <span>ការកំណត់ប្រព័ន្ធកែសម្រួលអត្ថបទ (Smart Preprocessing):</span>
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-600">
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" id="opt-number-words" checked class="rounded text-blue-600 focus:ring-blue-400">
+              <span>បំប្លែងលេខទៅជាអក្សរ ($90 ➔ កៅសិបដុល្លារ)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer select-none">
+              <input type="checkbox" id="opt-natural-pause" checked class="rounded text-blue-600 focus:ring-blue-400">
+              <span>បន្ថែមចន្លោះដកដង្ហើមធម្មជាតិ (Natural Pauses)</span>
+            </label>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ========================================== -->
+      <!-- COLUMN 2: 02 ជ្រើសសំឡេង & Player (Voice & Gen) -->
+      <!-- ========================================== -->
+      <div class="lg:col-span-5 space-y-6">
+
+        <!-- Voice Selection Card -->
+        <div class="apple-card rounded-3xl p-5 sm:p-6 space-y-4">
+          
+          <!-- Section Header -->
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-xl bg-purple-600 text-white font-bold text-xs flex items-center justify-center shadow-sm">02</span>
+              <div>
+                <h3 class="font-bold text-sm text-slate-900">ជ្រើសរើសសំឡេង & ម៉ូដែល</h3>
+                <p class="text-[11px] text-slate-500">កំណត់ទឹកដមសំឡេង និងល្បឿននិយាយ</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Model Selector -->
+          <div class="space-y-1.5">
+            <label class="text-[11px] font-bold text-slate-600 block">ម៉ូដែលបង្កើតសំឡេង (AI Model Engine):</label>
+            <div class="relative">
+              <select id="voice-model" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800 focus:bg-white focus:border-purple-500 focus:ring-2 focus:ring-purple-100 outline-none transition appearance-none pr-8">
+                <option value="voxcpm2">VoxCPM2 ONNX Q4 (លឿនលើ CPU Mac • Vann Sitha Studio 1)</option>
+                <option value="f5tts">F5-TTS Khmer HD (សំឡេងធម្មជាតិ គុណភាពខ្ពស់បំផុត)</option>
+                <option value="piper">Piper Khmer (Ultra Light • ស៊ី RAM តិច)</option>
+              </select>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-2.5 top-3 pointer-events-none"></i>
+            </div>
+          </div>
+
+          <!-- Voice Persona Selector -->
+          <div class="space-y-1.5">
+            <label class="text-[11px] font-bold text-slate-600 block">តួអង្គសំឡេង (Voice Persona):</label>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              
+              <!-- Persona 1: Cloned Voice -->
+              <div onclick="selectPersona('sdoeung')" id="persona-sdoeung" 
+                   class="p-2.5 rounded-2xl border-2 border-blue-500 bg-blue-50/40 cursor-pointer flex items-center gap-2 transition active:scale-95 shadow-sm">
+                <div class="w-7 h-7 rounded-xl bg-blue-600 text-white font-bold text-[10px] flex items-center justify-center shrink-0">
+                  SD
+                </div>
+                <div class="min-w-0">
+                  <p class="font-bold text-slate-900 text-[11px] truncate">បងស្តើង (Clone)</p>
+                  <span class="text-[9.5px] text-blue-600 font-semibold block">សំឡេងផ្ទាល់ខ្លួន</span>
+                </div>
+              </div>
+
+              <!-- Persona 2: Male Standard -->
+              <div onclick="selectPersona('ai2')" id="persona-ai2" 
+                   class="p-2.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer flex items-center gap-2 transition active:scale-95">
+                <div class="w-7 h-7 rounded-xl bg-slate-800 text-white font-bold text-[10px] flex items-center justify-center shrink-0">
+                  AI2
+                </div>
+                <div class="min-w-0">
+                  <p class="font-bold text-slate-900 text-[11px] truncate">AI2 (សំឡេងប្រុស)</p>
+                  <span class="text-[9.5px] text-slate-500 block">សម្លេងរៀបរាប់ទូទៅ</span>
+                </div>
+              </div>
+
+              <!-- Persona 3: Female Soft -->
+              <div onclick="selectPersona('ai3')" id="persona-ai3" 
+                   class="p-2.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer flex items-center gap-2 transition active:scale-95">
+                <div class="w-7 h-7 rounded-xl bg-rose-500 text-white font-bold text-[10px] flex items-center justify-center shrink-0">
+                  AI3
+                </div>
+                <div class="min-w-0">
+                  <p class="font-bold text-slate-900 text-[11px] truncate">AI3 (សំឡេងស្រី)</p>
+                  <span class="text-[9.5px] text-slate-500 block">ស្រទន់ ពិរោះ</span>
+                </div>
+              </div>
+
+              <!-- Persona 4: Storyteller -->
+              <div onclick="selectPersona('ai4')" id="persona-ai4" 
+                   class="p-2.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer flex items-center gap-2 transition active:scale-95">
+                <div class="w-7 h-7 rounded-xl bg-amber-500 text-white font-bold text-[10px] flex items-center justify-center shrink-0">
+                  AI4
+                </div>
+                <div class="min-w-0">
+                  <p class="font-bold text-slate-900 text-[11px] truncate">AI4 (និទានរឿង)</p>
+                  <span class="text-[9.5px] text-slate-500 block">មានមនោសញ្ចេតនា</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Speed & Pitch Sliders -->
+          <div class="grid grid-cols-2 gap-3 pt-1 text-xs">
+            <div>
+              <div class="flex items-center justify-between text-[11px] font-bold text-slate-600 mb-1">
+                <span>ល្បឿន (Speed):</span>
+                <span id="speed-val" class="font-mono text-blue-600">1.0x</span>
+              </div>
+              <input type="range" id="voice-speed" min="0.75" max="1.5" step="0.05" value="1.0" 
+                     class="w-full accent-blue-600 cursor-pointer" oninput="updateSpeedVal(this.value)">
+            </div>
+            <div>
+              <div class="flex items-center justify-between text-[11px] font-bold text-slate-600 mb-1">
+                <span>កម្រិតសំឡេង (Pitch):</span>
+                <span id="pitch-val" class="font-mono text-blue-600">ធម្មតា</span>
+              </div>
+              <input type="range" id="voice-pitch" min="0.8" max="1.2" step="0.05" value="1.0" 
+                     class="w-full accent-blue-600 cursor-pointer" oninput="updatePitchVal(this.value)">
+            </div>
+          </div>
+
+          <!-- Big Action Button (Generate Audio) -->
+          <button onclick="generateAudio()" id="btn-generate"
+                  class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-sm shadow-lg shadow-blue-500/25 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+            <i data-lucide="play-circle" class="w-5 h-5"></i>
+            <span>បង្កើតសំឡេងនិយាយ (Generate Speech)</span>
+          </button>
+
+        </div>
+
+        <!-- ========================================== -->
+        <!-- Live Audio Player & Waveform Card          -->
+        <!-- ========================================== -->
+        <div id="player-card" class="apple-card rounded-3xl p-5 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+              <h4 class="font-bold text-xs text-slate-900">ផ្ទាំងចាក់សំឡេងដែលបានបង្កើត (Audio Player)</h4>
+            </div>
+            <span id="player-duration" class="text-[11px] font-mono text-slate-500">0:00 / 0:42</span>
+          </div>
+
+          <!-- Animated Waveform Visualizer Bar -->
+          <div id="waveform-box" class="h-12 bg-slate-50 rounded-2xl border border-slate-200/80 flex items-center justify-center px-4 overflow-hidden">
+            <div class="wave-container flex items-center justify-center">
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+              <span class="wave-bar"></span>
+            </div>
+          </div>
+
+          <!-- Audio Controls -->
+          <div class="flex items-center justify-between gap-3 pt-1">
+            <button onclick="toggleAudioPlayback()" id="btn-play-pause"
+                    class="w-10 h-10 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center transition active:scale-95 shadow-md shadow-blue-500/20 shrink-0">
+              <i data-lucide="play" class="w-5 h-5 ml-0.5"></i>
+            </button>
+
+            <!-- Progress Bar -->
+            <div class="flex-1">
+              <div class="h-2 w-full bg-slate-100 rounded-full overflow-hidden cursor-pointer" onclick="seekAudio(event)">
+                <div id="audio-progress" class="h-full bg-blue-600 rounded-full transition-all" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <!-- Export Buttons -->
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="downloadAudio('wav')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition active:scale-95 flex items-center gap-1 border border-slate-200">
+                <i data-lucide="download" class="w-3.5 h-3.5 text-blue-600"></i>
+                <span>WAV</span>
+              </button>
+              <button onclick="downloadAudio('mp3')" class="px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition active:scale-95 flex items-center gap-1 border border-blue-200">
+                <i data-lucide="download" class="w-3.5 h-3.5 text-blue-600"></i>
+                <span>MP3</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ======================================================== -->
+    <!-- 3. Audio Library & History (59 Tracks / Recent)          -->
+    <!-- ======================================================== -->
+    <div id="library-section" class="apple-card rounded-3xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-xl bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shadow-sm">
+            <i data-lucide="folder-audio" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-sm text-slate-900">បណ្ណាល័យសំឡេង (Generated Voice Library)</h3>
+            <p class="text-[11px] text-slate-500">ប្រវត្តិហ្វាលសំឡេងដែលបានបង្កើតរួចរាល់ អាចចុចស្តាប់ និងទាញយកបានគ្រប់ពេល</p>
+          </div>
+        </div>
+
+        <button onclick="clearLibrary()" class="px-3 py-1 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 text-xs font-semibold transition active:scale-95">
+          សម្អាតបណ្ណាល័យ
+        </button>
+      </div>
+
+      <!-- Library Tracks Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead>
+            <tr class="text-[11px] font-bold text-slate-400 border-b border-slate-100">
+              <th class="py-2.5 px-3">ចំណងជើង / អត្ថបទ</th>
+              <th class="py-2.5 px-3">តួអង្គសំឡេង</th>
+              <th class="py-2.5 px-3">ម៉ូដែល AI</th>
+              <th class="py-2.5 px-3">រយៈពេល</th>
+              <th class="py-2.5 px-3">កាលបរិច្ឆេទ</th>
+              <th class="py-2.5 px-3 text-right">សកម្មភាព</th>
+            </tr>
+          </thead>
+          <tbody id="library-table-body" class="divide-y divide-slate-100 font-medium text-slate-700">
+            <!-- Populated via JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ======================================================== -->
+  <!-- 4. Voice Clone Modal (Apple Clean White)                 -->
+  <!-- ======================================================== -->
+  <div id="clone-modal" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm hidden flex items-center justify-center p-4 transition-all">
+    <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-slate-200/80 space-y-4 animate-fade-in">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-sm text-slate-900">ក្លូនសំឡេងផ្ទាល់ខ្លួន (Voice Clone)</h3>
+            <p class="text-[10px] text-slate-500">បង្កើតសំឡេង AI ឱ្យនិយាយដូចសំឡេងបងស្តើងផ្ទាល់</p>
+          </div>
+        </div>
+        <button onclick="closeVoiceCloneModal()" class="w-7 h-7 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-slate-700 flex items-center justify-center transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">ឈ្មោះតួអង្គសំឡេង:</label>
+          <input type="text" id="clone-name" value="បងស្តើង (Official Voice)" class="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 font-semibold focus:bg-white focus:border-purple-500 outline-none">
+        </div>
+
+        <div class="p-4 rounded-2xl bg-purple-50/50 border border-purple-200/60 text-center space-y-2">
+          <div class="w-10 h-10 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center mx-auto">
+            <i data-lucide="mic" class="w-5 h-5"></i>
+          </div>
+          <p class="font-bold text-slate-800 text-xs">បញ្ចូលសំណាកសំឡេង (Audio Sample 10–30s)</p>
+          <p class="text-[11px] text-slate-500">ថតសំឡេងបងស្តើងនិយាយភាសាខ្មែរច្បាស់ៗត្រឹម ១០ វិនាទី</p>
+          
+          <label class="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs transition active:scale-95 shadow-sm">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+            <span>ជ្រើសរើសហ្វាលសំឡេង (.wav, .mp3)</span>
+            <input type="file" accept="audio/*" class="hidden" onchange="handleVoiceSampleUpload(event)">
+          </label>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button onclick="closeVoiceCloneModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-xs transition">
+            បោះបង់
+          </button>
+          <button onclick="saveClonedVoice()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs transition active:scale-95 shadow-sm">
+            រក្សាទុកសំឡេង Clone ✨
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-2xl shadow-xl border border-slate-800 hidden flex items-center gap-2 transition-all">
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-msg">សារជូនដំណឹង</span>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 5. Interactive JavaScript Logic                          -->
+  <!-- ======================================================== -->
+  <script>
+    // Sample Texts
+    const SAMPLES = {
+      philosophy: `មានមនុស្សមួយប្រភេទដែលគួរឲ្យយើងគិត។ គាត់នៅតែភ្ញាក់ពីគេងរាល់ព្រឹក នៅតែទៅធ្វើការ នៅតែញ៉ាំបាយ នៅតែបើក Facebook នៅតែនិយាយជាមួយមនុស្ស នៅតែញញឹម។ មើលពីខាងក្រៅ គាត់រស់នៅធម្មតា ប៉ុន្តែជីវិតខាងក្នុងរបស់គាត់ បានឈប់ដើរទៅមុខយូរហើយ។ មួយឆ្នាំមុន គាត់នៅកន្លែងនេះ។ ថ្ងៃនេះ គាត់នៅតែកន្លែងនេះ។
+
+ហើយអ្វីដែលគួរឲ្យអាណិតជាងកាលរស់នៅកន្លែងដែល គឺមនុស្សខ្លះមិនមែនឈរទេ — គាត់កំពុងថយក្រោយបន្តិចម្តងៗ។ លុយកាន់តែតិច។ បំណុលកាន់តែច្រើន។ ទំនុកចិត្តកាន់តែបាត់។ ថាមពលកាន់តែខ្សោយ។ ទំនាក់ទំនងកាន់តែខូច។ ក្តីស្រមៃដែលធ្លាប់មាន កាន់តែស្ងាត់ ហើយចុងក្រោយ គាត់ចាប់ផ្តើមសម្របខ្លួនរស់នៅជាមួយស្ថានភាពដែលគាត់ធ្លាប់ប្រាប់ខ្លួនឯងថា៖ «ខ្ញុំនឹងមិនរស់នៅបែបនេះទេ»។ នេះហើយជាអ្វីដែលខ្ញុំហៅថា ជីវិតជាប់គាំង។`,
+      
+      business: `ជម្រាបសួរបងស្តើង! នេះជារបាយការណ៍សង្ខេបអាជីវកម្មប្រចាំថ្ងៃ។ ថ្ងៃនេះការលក់សរុបសម្រេចបានចំនួន ២ ប្រអប់ ទឹកប្រាក់សរុប ៩០ ដុល្លារអាមេរិក។ ចំណាយប្រតិបត្តិការទូទៅត្រូវបានកត់ត្រាចំនួន ៤៥ ដុល្លារ។ ទឹកប្រាក់សុទ្ធក្នុងដៃ និងគណនីធនាគារ ABA និង ACLEDA មានសរុប ៦,០៩០ ដុល្លារ។ ក្រុមការងារ ឆេង សុធី និង ឆេង រ៉ាស៊ុង បានសម្រេចតាមទិសដៅផែនការ។ សូមអរគុណ!`
+    };
+
+    let currentPersona = 'sdoeung';
+    let isPlaying = false;
+    let playInterval = null;
+    let playbackProgress = 0;
+
+    // Default Library Data
+    let libraryData = [
+      {
+        id: 'track-1',
+        title: 'ទស្សនវិជ្ជាជីវិត — ជីវិតជាប់គាំង',
+        persona: 'បងស្តើង (Clone)',
+        model: 'VoxCPM2 ONNX Q4',
+        duration: '0:42',
+        date: '17-Oct-2026'
+      },
+      {
+        id: 'track-2',
+        title: 'របាយការណ៍អាជីវកម្ម SD Dashboard',
+        persona: 'AI2 (សំឡេងប្រុស)',
+        model: 'F5-TTS Khmer HD',
+        duration: '0:28',
+        date: '16-Oct-2026'
+      },
+      {
+        id: 'track-3',
+        title: 'រឿងនិទានប្រចាំថ្ងៃ — មេរៀនជីវិត',
+        persona: 'AI4 (និទានរឿង)',
+        model: 'VoxCPM2 ONNX Q4',
+        duration: '1:15',
+        date: '15-Oct-2026'
+      }
+    ];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      loadSampleText('philosophy');
+      renderLibrary();
+    });
+
+    function updateCharCount() {
+      const text = document.getElementById('tts-input-text').value || '';
+      document.getElementById('char-count').textContent = text.length.toLocaleString();
+    }
+
+    function loadSampleText(type) {
+      const textarea = document.getElementById('tts-input-text');
+      textarea.value = SAMPLES[type] || '';
+      updateCharCount();
+      showToast('បានបញ្ចូលអត្ថបទគំរូជោគជ័យ ✓');
+    }
+
+    function clearTextInput() {
+      document.getElementById('tts-input-text').value = '';
+      updateCharCount();
+      showToast('បានសម្អាតអត្ថបទ');
+    }
+
+    function handleFileUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        document.getElementById('tts-input-text').value = evt.target.result;
+        updateCharCount();
+        showToast(`បានបញ្ចូលហ្វាល "${file.name}" ជោគជ័យ ✓`);
+      };
+      reader.readAsText(file);
+    }
+
+    function selectPersona(id) {
+      currentPersona = id;
+      ['sdoeung', 'ai2', 'ai3', 'ai4'].forEach(p => {
+        const el = document.getElementById(`persona-${p}`);
+        if (!el) return;
+        if (p === id) {
+          el.className = 'p-2.5 rounded-2xl border-2 border-blue-500 bg-blue-50/40 cursor-pointer flex items-center gap-2 transition active:scale-95 shadow-sm';
+        } else {
+          el.className = 'p-2.5 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer flex items-center gap-2 transition active:scale-95';
+        }
+      });
+      showToast(`បានជ្រើសរើសតួអង្គ: ${getPersonaName(id)}`);
+    }
+
+    function getPersonaName(id) {
+      switch(id) {
+        case 'sdoeung': return 'បងស្តើង (Clone)';
+        case 'ai2': return 'AI2 (សំឡេងប្រុស)';
+        case 'ai3': return 'AI3 (សំឡេងស្រី)';
+        case 'ai4': return 'AI4 (និទានរឿង)';
+        default: return 'បងស្តើង (Clone)';
+      }
+    }
+
+    function updateSpeedVal(val) {
+      document.getElementById('speed-val').textContent = `${parseFloat(val).toFixed(2)}x`;
+    }
+
+    function updatePitchVal(val) {
+      const p = parseFloat(val);
+      let text = 'ធម្មតា';
+      if (p < 0.95) text = 'ទាប';
+      if (p > 1.05) text = 'ខ្ពស់';
+      document.getElementById('pitch-val').textContent = text;
+    }
+
+    // Generate Audio Simulation with Real Speech Synthesis fallback
+    function generateAudio() {
+      const text = (document.getElementById('tts-input-text').value || '').trim();
+      if (!text) {
+        showToast('សូមបញ្ចូលអត្ថបទជាមុនសិន!');
+        return;
+      }
+
+      const btn = document.getElementById('btn-generate');
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i><span>កំពុងដំណើរការ ONNX CPU...</span>`;
+      if (window.lucide) lucide.createIcons();
+
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="play-circle" class="w-5 h-5"></i><span>បង្កើតសំឡេងនិយាយ (Generate Speech)</span>`;
+        if (window.lucide) lucide.createIcons();
+
+        // Add to library
+        const newTrack = {
+          id: `track-${Date.now()}`,
+          title: text.substring(0, 35) + '...',
+          persona: getPersonaName(currentPersona),
+          model: document.getElementById('voice-model').options[document.getElementById('voice-model').selectedIndex].text.split('(')[0].trim(),
+          duration: '0:35',
+          date: 'ថ្ងៃនេះ'
+        };
+        libraryData.unshift(newTrack);
+        renderLibrary();
+
+        showToast('🎉 បង្កើតសំឡេង AI ជោគជ័យ ១០០%!');
+        startPlaybackSimulation(text);
+      }, 1200);
+    }
+
+    function startPlaybackSimulation(text) {
+      isPlaying = true;
+      document.getElementById('waveform-box').classList.add('wave-active');
+      document.getElementById('btn-play-pause').innerHTML = `<i data-lucide="pause" class="w-5 h-5"></i>`;
+      if (window.lucide) lucide.createIcons();
+
+      // Native SpeechSynthesis fallback for real sound!
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text.substring(0, 150));
+        utter.rate = parseFloat(document.getElementById('voice-speed').value || '1.0');
+        utter.pitch = parseFloat(document.getElementById('voice-pitch').value || '1.0');
+        window.speechSynthesis.speak(utter);
+      }
+
+      playbackProgress = 0;
+      clearInterval(playInterval);
+      playInterval = setInterval(() => {
+        playbackProgress += 2.5;
+        if (playbackProgress >= 100) {
+          stopPlayback();
+        } else {
+          document.getElementById('audio-progress').style.width = `${playbackProgress}%`;
+        }
+      }, 500);
+    }
+
+    function toggleAudioPlayback() {
+      if (isPlaying) {
+        stopPlayback();
+      } else {
+        const text = document.getElementById('tts-input-text').value || '';
+        startPlaybackSimulation(text);
+      }
+    }
+
+    function stopPlayback() {
+      isPlaying = false;
+      clearInterval(playInterval);
+      document.getElementById('waveform-box').classList.remove('wave-active');
+      document.getElementById('btn-play-pause').innerHTML = `<i data-lucide="play" class="w-5 h-5 ml-0.5"></i>`;
+      if (window.lucide) lucide.createIcons();
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function seekAudio(e) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const pos = (e.clientX - rect.left) / rect.width;
+      playbackProgress = Math.max(0, Math.min(100, pos * 100));
+      document.getElementById('audio-progress').style.width = `${playbackProgress}%`;
+    }
+
+    function downloadAudio(format) {
+      showToast(`កំពុងទាញយកហ្វាល .${format.toUpperCase()} ជោគជ័យ 📥`);
+    }
+
+    function renderLibrary() {
+      const tbody = document.getElementById('library-table-body');
+      const badge = document.getElementById('library-count-badge');
+      if (badge) badge.textContent = libraryData.length;
+      if (!tbody) return;
+
+      tbody.innerHTML = libraryData.map((item, idx) => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="py-3 px-3">
+            <div class="flex items-center gap-2">
+              <button onclick="playLibraryItem('${item.title}')" class="w-6 h-6 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white flex items-center justify-center transition active:scale-90">
+                <i data-lucide="play" class="w-3 h-3 ml-0.5"></i>
+              </button>
+              <span class="font-bold text-slate-800">${item.title}</span>
+            </div>
+          </td>
+          <td class="py-3 px-3">
+            <span class="px-2 py-0.5 rounded-full bg-slate-100 text-[10px] font-semibold text-slate-700">
+              ${item.persona}
+            </span>
+          </td>
+          <td class="py-3 px-3 text-slate-500 font-mono text-[11px]">${item.model}</td>
+          <td class="py-3 px-3 font-mono text-[11px] text-slate-600">${item.duration}</td>
+          <td class="py-3 px-3 text-slate-400 font-mono text-[11px]">${item.date}</td>
+          <td class="py-3 px-3 text-right">
+            <div class="inline-flex items-center gap-1">
+              <button onclick="downloadAudio('mp3')" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-blue-600 transition" title="ទាញយក MP3">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="deleteLibraryItem('${item.id}')" class="p-1.5 rounded-lg hover:bg-rose-50 text-slate-400 hover:text-rose-500 transition" title="លុបចេញ">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function playLibraryItem(title) {
+      showToast(`កំពុងចាក់សំឡេង: "${title}"`);
+      startPlaybackSimulation(title);
+    }
+
+    function deleteLibraryItem(id) {
+      libraryData = libraryData.filter(i => i.id !== id);
+      renderLibrary();
+      showToast('បានលុបហ្វាលចេញពីបណ្ណាល័យ');
+    }
+
+    function clearLibrary() {
+      libraryData = [];
+      renderLibrary();
+      showToast('បានសម្អាតបណ្ណាល័យទាំងមូល');
+    }
+
+    function scrollToLibrary() {
+      document.getElementById('library-section')?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Voice Clone Modal
+    function openVoiceCloneModal() {
+      document.getElementById('clone-modal').classList.remove('hidden');
+    }
+    function closeVoiceCloneModal() {
+      document.getElementById('clone-modal').classList.add('hidden');
+    }
+    function handleVoiceSampleUpload(e) {
+      const file = e.target.files[0];
+      if (file) {
+        showToast(`បានទទួលសំណាកសំឡេង "${file.name}" ✓`);
+      }
+    }
+    function saveClonedVoice() {
+      const name = document.getElementById('clone-name').value || 'សំឡេងថ្មី';
+      closeVoiceCloneModal();
+      showToast(`🎉 បានក្លូនសំឡេង "${name}" ជោគជ័យ!`);
+      selectPersona('sdoeung');
+    }
+
+    // Toast
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      if (!toast || !toastMsg) return;
+      toastMsg.textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+  </script>
+</body>
+</html>
