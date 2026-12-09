@@ -1,5 +1,5 @@
 {
-  "version": "67.78",
-  "buildTime": "2026-12-09T17:20:00+07:00",
-  "notes": "v67.78 (SD Nova 4.1 + /desktop/): Refined standard 5-column invoice (removed duplicate date column in Team view and double parentheses in Grand Total, added nowrap on member names for crisp Mobile preview)."
+  "version": "67.79",
+  "buildTime": "2026-12-09T17:32:00+07:00",
+  "notes": "v67.79 (SD Nova 4.1 + /desktop/): Fixed Net Cash Position & Liquid Assets calculation (Actual Cash + Pending COD - Payables) on both Mobile & Desktop, and replaced Mobile Cycle dropdown with 1-tap scrollable pill bar showing exact month days (e.g. 29-31)."
 }
