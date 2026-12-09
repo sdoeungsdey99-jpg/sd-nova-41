@@ -21734,7 +21734,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '67.92';
+const CURRENT_APP_VERSION = '67.93';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -40501,6 +40501,9 @@ async function fetchTeam27PaymentsFromSheet() {
     let parsed = [];
     if (window.BostarCore && typeof window.BostarCore.fetchTeam27Payments === 'function') {
       parsed = await window.BostarCore.fetchTeam27Payments(sheetId);
+      if (typeof window.BostarCore.fetchInvoiceConfig === 'function') {
+        stock2027State.invoiceConfig = await window.BostarCore.fetchInvoiceConfig(sheetId);
+      }
     } else {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 10000);
@@ -40827,9 +40830,9 @@ function setStock2027Mode(mode) {
     const btn = document.getElementById(`stock-2027-mode-${m}`);
     if (!btn) return;
     if (m === mode) {
-      btn.className = 'py-2 rounded-lg text-[11px] font-bold transition bg-amber-500 text-slate-950 shadow';
+      btn.className = 'py-2 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950 shadow';
     } else {
-      btn.className = 'py-2 rounded-lg text-[11px] font-bold transition text-slate-300';
+      btn.className = 'py-2 rounded-lg text-xs font-bold transition text-slate-300';
     }
   });
 
@@ -41308,12 +41311,16 @@ function renderStock2027InvoiceContent() {
   if (subEl) subEl.textContent = `${periodLabel} · ${currentInvoiceMemberTarget || leaderLabel}`;
 
   if (window.BostarCore && typeof window.BostarCore.buildInvoiceHtml === 'function') {
+    const prof = (typeof getProfileData === 'function') ? getProfileData() : {};
+    const profileName = (prof && prof.name && prof.name !== 'សមាជិក Bostar') ? prof.name : '';
     paper.innerHTML = window.BostarCore.buildInvoiceHtml({
       rows,
       periodLabel,
       leaderLabel,
       memberTarget: currentInvoiceMemberTarget,
-      logoSrc: 'bostar-gold-emblem.jpg'
+      logoSrc: 'bostar-gold-emblem.jpg',
+      profileName,
+      invoiceConfig: stock2027State.invoiceConfig || null
     });
   }
 }

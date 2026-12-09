@@ -1,5 +1,5 @@
 {
-  "version": "67.92",
-  "buildTime": "2026-12-09T20:10:00+07:00",
-  "notes": "v67.92 (SD Nova 4.1 + /desktop/): Fixed strict Team 27 cycle/date/month filtering so payments only appear in their assigned cycle/period (no cross-cycle leakage), and upgraded Desktop/Mobile Stock 2027 typography (.kpi-value 1.75rem, .erp-table, Mobile text-xs) to match other views."
+  "version": "67.93",
+  "buildTime": "2026-12-09T20:20:00+07:00",
+  "notes": "v67.93 (SD Nova 4.1 + /desktop/): Added dynamic Tab 'Invoice' reader (Company, Address, optional Phone/Email, Issued By, Signature, Footer) with Profile name fallback, removed hardcoded personal Phone/Email/BECH NORA, and unified Mobile filter button font sizes to text-xs."
 }

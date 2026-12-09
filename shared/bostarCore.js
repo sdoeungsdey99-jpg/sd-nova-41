@@ -279,7 +279,37 @@
     return parts.join(', ') || 'ទំនិញ';
   }
 
-  function buildInvoiceHtml({ rows = [], periodLabel = '', leaderLabel = '', memberTarget = null, logoSrc = 'bostar-gold-emblem.jpg' } = {}) {
+  async function fetchInvoiceConfig(sheetId) {
+    if (!sheetId) return null;
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Invoice')}&t=${Date.now()}`;
+      const res = await fetch(url, { signal: controller.signal });
+      clearTimeout(timer);
+      if (!res.ok) return null;
+      const grid = parseCsv(await res.text());
+      if (!Array.isArray(grid) || grid.length === 0) return null;
+      const cfg = {};
+      for (let r = 0; r < grid.length; r++) {
+        const k = String(grid[r][0] || '').trim().toLowerCase();
+        const v = String(grid[r][1] || '').trim();
+        if (!k || k.includes('ប្រភេទព័ត៌មាន') || k === 'field') continue;
+        if (k.includes('company') || k.includes('ក្រុមហ៊ុន')) cfg.companyName = v;
+        else if (k.includes('address') || k.includes('អាសយដ្ឋាន')) cfg.address = v;
+        else if (k.includes('phone') || k.includes('tel') || k.includes('ទូរសព្ទ')) cfg.phone = v;
+        else if (k.includes('email') || k.includes('mail') || k.includes('អ៊ីមែល')) cfg.email = v;
+        else if (k.includes('issued') || k.includes('អ្នកចេញ')) cfg.issuedBy = v;
+        else if (k.includes('signature') || k.includes('ហត្ថលេខា')) cfg.signatureName = v;
+        else if (k.includes('footer') || k.includes('note') || k.includes('ចំណាំ')) cfg.footerNote = v;
+      }
+      return Object.keys(cfg).length > 0 ? cfg : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function buildInvoiceHtml({ rows = [], periodLabel = '', leaderLabel = '', memberTarget = null, logoSrc = 'bostar-gold-emblem.jpg', profileName = '', invoiceConfig = null } = {}) {
     const filtered = memberTarget ? rows.filter(r => r.member === memberTarget) : rows;
     const totalQty = filtered.reduce((s, r) => s + (Number(r.qty) || 0), 0);
     const totalCost = filtered.reduce((s, r) => s + (Number(r.cost) || 0), 0);
@@ -312,6 +342,15 @@
     }
 
     const col2Header = isMemberDaily ? 'ថ្ងៃទី' : 'សមាជិក';
+    const cfg = invoiceConfig || {};
+    const companyName = cfg.companyName || 'BOSTAR GROUP CO., LTD';
+    const addressLine = cfg.address || 'PSA STUENG MEANCHEY THMEY, 6TH FLOOR, PHNOM PENH, CAMBODIA.';
+    const phoneLine = cfg.phone || '';
+    const emailLine = cfg.email || '';
+    const defaultIssuer = String(profileName || leaderLabel || 'BOSTAR GROUP').trim();
+    const issuedBy = cfg.issuedBy || defaultIssuer;
+    const signatureName = cfg.signatureName || issuedBy;
+    const footerNote = cfg.footerNote || `Thank you — ${companyName}`;
 
     return `
       <div style="font-family: 'Kantumruy Pro', Arial, sans-serif; color: #0f172a; font-size: 11px; line-height: 1.4;">
@@ -319,17 +358,17 @@
           <div style="display:flex; align-items:center; gap:8px; min-width:0;">
             <img src="${logoSrc}" alt="Bostar" style="width:42px; height:42px; border-radius:8px; object-fit:cover; flex-shrink:0;">
             <div style="min-width:0;">
-              <div style="font-weight:800; font-size:12.5px; color:#0f2c59;">BOSTAR GROUP CO., LTD</div>
-              <div style="font-size:9px; color:#475569; line-height:1.3;">ADDRESS: PSA STUENG MEANCHEY THMEY, 6TH FLOOR, PHNOM PENH, CAMBODIA.</div>
-              <div style="font-size:9px; color:#475569;">TEL: 010 62 24 72, 097 96 200 22</div>
-              <div style="font-size:9px; color:#475569;">Email: bechnora@gmail.com</div>
+              <div style="font-weight:800; font-size:12.5px; color:#0f2c59;">${companyName}</div>
+              <div style="font-size:9px; color:#475569; line-height:1.3;">${addressLine}</div>
+              ${phoneLine ? `<div style="font-size:9px; color:#475569;">TEL: ${phoneLine}</div>` : ''}
+              ${emailLine ? `<div style="font-size:9px; color:#475569;">Email: ${emailLine}</div>` : ''}
             </div>
           </div>
           <div style="text-align:right; flex-shrink:0;">
             <div style="font-weight:900; font-size:15.5px; color:#0f2c59; letter-spacing:0.5px;">INVOICE</div>
             <div style="font-size:10px; color:#334155;">Date: ${dateStr}</div>
             <div style="font-size:10px; color:#334155;">Bill To: <b>${memberTarget || leaderLabel}</b></div>
-            <div style="font-size:9.5px; color:#475569;">Issued by: BECH NORA</div>
+            <div style="font-size:9.5px; color:#475569;">Issued by: ${issuedBy}</div>
           </div>
         </div>
 
@@ -372,10 +411,10 @@
         </div>
 
         <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:18px; font-size:10px; color:#475569;">
-          <span>Thank you — BOSTAR GROUP CO., LTD</span>
+          <span>${footerNote}</span>
           <div style="text-align:right;">
             <div>Authorized Signature</div>
-            <div style="font-weight:800; color:#0f172a; margin-top:3px;">BECH NORA</div>
+            <div style="font-weight:800; color:#0f172a; margin-top:3px;">${signatureName}</div>
           </div>
         </div>
       </div>`;
@@ -392,6 +431,7 @@
     parseCurrency,
     parseCsv,
     fetchTeam27Payments,
+    fetchInvoiceConfig,
     exportElementAsPdf,
     formatProductBreakdown,
     buildInvoiceHtml

@@ -41,6 +41,7 @@
     dateIso: def.dateIso,
     expandedMembers: new Set(),
     payments: [],
+    invoiceConfig: null,
     paymentsLoaded: false,
     loading: false,
     summary: { rows: [], periodLabel: '', leaderLabel: '' }
@@ -197,6 +198,9 @@
       const sheetId = getSheetId();
       if (window.BostarCore && typeof window.BostarCore.fetchTeam27Payments === 'function') {
         s27.payments = await window.BostarCore.fetchTeam27Payments(sheetId);
+        if (typeof window.BostarCore.fetchInvoiceConfig === 'function') {
+          s27.invoiceConfig = await window.BostarCore.fetchInvoiceConfig(sheetId);
+        }
         s27.paymentsLoaded = true;
       } else {
         const ctrl = new AbortController();
@@ -420,8 +424,16 @@
       const bodyEl = document.getElementById('erp-modal-body');
       if (!modal || !bodyEl) return;
       const { rows, periodLabel, leaderLabel } = s27.summary;
+      let profileName = '';
+      try {
+        const raw = localStorage.getItem('sd_profile_data');
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && p.name && p.name !== 'សមាជិក Bostar') profileName = p.name;
+        }
+      } catch (_) {}
       const invoiceHtml = (window.BostarCore && typeof window.BostarCore.buildInvoiceHtml === 'function')
-        ? window.BostarCore.buildInvoiceHtml({ rows, periodLabel, leaderLabel, memberTarget: memberName || null, logoSrc: 'assets/bostar-gold-emblem.jpg' })
+        ? window.BostarCore.buildInvoiceHtml({ rows, periodLabel, leaderLabel, memberTarget: memberName || null, logoSrc: 'assets/bostar-gold-emblem.jpg', profileName, invoiceConfig: s27.invoiceConfig || null })
         : '';
       if (titleEl) titleEl.textContent = 'BOSTAR INVOICE';
       bodyEl.innerHTML = `
