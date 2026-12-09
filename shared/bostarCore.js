@@ -103,6 +103,28 @@
     return rows;
   }
 
+  function parseTeam27DateToCycle(raw) {
+    const s = String(raw || '').trim();
+    let y = 0, m = 0, d = 0;
+    let match = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (match) { y = +match[1]; m = +match[2]; d = +match[3]; }
+    else {
+      match = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);
+      if (match) {
+        d = +match[1]; m = +match[2]; y = +match[3];
+        if (y < 100) y += 2000;
+      }
+    }
+    if (!y || !m || !d || m < 1 || m > 12 || d < 1 || d > 31) return null;
+    const cyc = d <= 28 ? Math.ceil(d / 4) : 8;
+    const b = get4DayCycleBoundsMethod1(y, m, cyc);
+    const pad2 = n => String(n).padStart(2, '0');
+    const isoDate = `${y}-${pad2(m)}-${pad2(d)}`;
+    const monthKey = `${pad2(m)}/${y}`;
+    const cycleRange = `${pad2(b.startDay)}-${pad2(b.endDay)}/${monthKey}`;
+    return { isoDate, monthKey, cycleNum: cyc, cycleRange, cycleAuto: `${cycleRange} (វគ្គ ${cyc})` };
+  }
+
   async function fetchTeam27Payments(sheetId) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 10000);
@@ -115,11 +137,11 @@
     let hdrIdx = -1, cCyc = -1, cMem = -1, cDue = -1, cPaid = -1, cRem = -1;
     for (let r = 0; r < Math.min(grid.length, 15); r++) {
       const low = grid[r].map(c => c.toLowerCase());
-      const mi = low.findIndex(c => c.includes('សមាជិក') || c.includes('member'));
+      const mi = low.findIndex(c => c.includes('សមាជិក') || c.includes('member') || c.includes('ឈ្មោះ'));
       const pi = low.findIndex(c => c.includes('បានទូទាត់') || c.includes('បានបង់') || c.includes('paid'));
       if (mi !== -1 && pi !== -1) {
         hdrIdx = r; cMem = mi; cPaid = pi;
-        cCyc = low.findIndex(c => c.includes('វគ្គ') || c.includes('cycle'));
+        cCyc = low.findIndex(c => c.includes('វគ្គ') || c.includes('cycle') || c.includes('ថ្ងៃ') || c.includes('date'));
         cDue = low.findIndex(c => c.includes('ត្រូវបង់') || c.includes('cost'));
         cRem = low.findIndex(c => c.includes('នៅសល់') || c.includes('remaining'));
         break;
@@ -131,8 +153,14 @@
       for (let r = hdrIdx + 1; r < grid.length; r++) {
         const name = String(grid[r][cMem] || '').trim();
         if (!name || name.includes('សរុប') || name.toLowerCase() === 'total') continue;
+        const rawCyc = cCyc !== -1 ? String(grid[r][cCyc] || '').trim() : '';
+        const dateInfo = parseTeam27DateToCycle(rawCyc);
         parsed.push({
-          cycle: cCyc !== -1 ? String(grid[r][cCyc] || '').trim() : '',
+          cycle: rawCyc,
+          cycleAuto: dateInfo ? dateInfo.cycleAuto : '',
+          cycleRange: dateInfo ? dateInfo.cycleRange : '',
+          isoDate: dateInfo ? dateInfo.isoDate : '',
+          monthKey: dateInfo ? dateInfo.monthKey : '',
           member: name,
           due: cDue !== -1 ? parseCurrency(grid[r][cDue]) : 0,
           paid: parseCurrency(grid[r][cPaid]),

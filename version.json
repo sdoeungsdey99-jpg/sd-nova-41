@@ -1,5 +1,5 @@
 {
-  "version": "67.80",
-  "buildTime": "2026-12-09T17:44:00+07:00",
-  "notes": "v67.80 (SD Nova 4.1 + /desktop/): Reverted v67.79 Net Cash & Cycle Pill changes back to stable v67.78 base while preserving standard 5-column invoice and syncing Cycle 8 end-of-month day (29-31) on initial open."
+  "version": "67.81",
+  "buildTime": "2026-12-09T18:26:00+07:00",
+  "notes": "v67.81 (SD Nova 4.1 + /desktop/): Auto-linked Team 27 payment reader to Leader's personal Business Owner Data sheet (sd_custom_sheet_id), added automatic Date-to-Cycle conversion for simplified 3-column Team 27 sheets, and upgraded Mobile Stock 2027 dropdowns to compact Royal Navy/Gold popovers."
 }

@@ -21734,7 +21734,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '67.80';
+const CURRENT_APP_VERSION = '67.81';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -40414,6 +40414,8 @@ function getStock2027SheetId() {
   try {
     const saved = localStorage.getItem('sd_team27_sheet_id');
     if (saved && saved.trim()) return saved.trim();
+    const custom = localStorage.getItem('sd_custom_sheet_id');
+    if (custom && custom.trim()) return custom.trim();
   } catch (_) {}
   return STOCK_2027_DEFAULT_SHEET_ID;
 }
@@ -40740,7 +40742,59 @@ function populateStock2027Controls(forceDefaultOwnLeader = false) {
       }
     }
   }
+  if (typeof syncStock2027DropdownLabels === 'function') syncStock2027DropdownLabels();
 }
+
+function syncStock2027DropdownLabels() {
+  ['leader', 'year', 'month', 'cycle'].forEach(key => {
+    const sel = document.getElementById(`stock-2027-${key}-select`);
+    const lbl = document.getElementById(`stock-2027-${key}-label`);
+    if (sel && lbl) {
+      const opt = sel.options[sel.selectedIndex];
+      if (opt) lbl.textContent = opt.textContent;
+    }
+  });
+}
+
+function closeAllStock2027Dropdowns() {
+  ['leader', 'year', 'month', 'cycle'].forEach(k => {
+    const m = document.getElementById(`stock-2027-${k}-menu`);
+    if (m) m.classList.add('hidden');
+  });
+}
+
+function toggleStock2027Dropdown(key, ev) {
+  if (ev) ev.stopPropagation();
+  const menu = document.getElementById(`stock-2027-${key}-menu`);
+  const sel = document.getElementById(`stock-2027-${key}-select`);
+  if (!menu || !sel) return;
+  const wasHidden = menu.classList.contains('hidden');
+  closeAllStock2027Dropdowns();
+  if (!wasHidden) return;
+
+  const opts = Array.from(sel.options).filter(o => !o.classList.contains('hidden'));
+  menu.innerHTML = opts.map(o => {
+    const isSel = o.value === sel.value;
+    const safeVal = String(o.value).replace(/'/g, "\\'");
+    return `<button type="button" onclick="selectStock2027DropdownOption('${key}', '${safeVal}', event)" class="w-full px-3 py-1.5 text-left text-[11px] font-bold flex items-center justify-between gap-2 transition ${isSel ? 'bg-amber-500/20 text-amber-300' : 'text-slate-200 hover:bg-white/10'}"><span class="truncate">${o.textContent}</span>${isSel ? '<span class="text-amber-400">✓</span>' : ''}</button>`;
+  }).join('');
+  menu.classList.remove('hidden');
+}
+
+function selectStock2027DropdownOption(key, val, ev) {
+  if (ev) ev.stopPropagation();
+  const sel = document.getElementById(`stock-2027-${key}-select`);
+  if (sel) {
+    sel.value = val;
+    if (typeof sel.onchange === 'function') sel.onchange();
+  }
+  syncStock2027DropdownLabels();
+  closeAllStock2027Dropdowns();
+}
+
+document.addEventListener('click', () => closeAllStock2027Dropdowns());
+window.toggleStock2027Dropdown = toggleStock2027Dropdown;
+window.selectStock2027DropdownOption = selectStock2027DropdownOption;
 
 function setStock2027Mode(mode) {
   stock2027State.mode = mode;
@@ -40756,18 +40810,19 @@ function setStock2027Mode(mode) {
 
   const dailyBox = document.getElementById('stock-2027-filter-daily');
   const cycleBox = document.getElementById('stock-2027-filter-cycle');
-  const cycleSelect = document.getElementById('stock-2027-cycle-select');
+  const cycleWrap = document.getElementById('stock-2027-cycle-wrap');
   if (mode === 'daily') {
     if (dailyBox) dailyBox.classList.remove('hidden');
     if (cycleBox) cycleBox.classList.add('hidden');
   } else {
     if (dailyBox) dailyBox.classList.add('hidden');
     if (cycleBox) cycleBox.classList.remove('hidden');
-    if (cycleSelect) {
-      if (mode === 'monthly') cycleSelect.classList.add('hidden');
-      else cycleSelect.classList.remove('hidden');
+    if (cycleWrap) {
+      if (mode === 'monthly') cycleWrap.classList.add('hidden');
+      else cycleWrap.classList.remove('hidden');
     }
   }
+  closeAllStock2027Dropdowns();
   renderStock2027Dashboard();
 }
 
@@ -40805,6 +40860,7 @@ function onStock2027MonthChange() {
       c8Opt.textContent = `វគ្គ 8 (29-${lastDay})`;
     }
   }
+  syncStock2027DropdownLabels();
   renderStock2027Dashboard();
 }
 
@@ -40818,8 +40874,18 @@ function findSheetPaymentForMember(memberName, cycleLabel) {
   if (matched.length === 0) return 0;
   if (cycleLabel && stock2027State.mode === 'cycle') {
     const cycleShort = cycleLabel.split(' ')[0]; // e.g. 01-04/12/2026
-    const cycleExact = matched.filter(p => !p.cycle || p.cycle.includes(cycleShort) || p.cycle.includes(`វគ្គ ${stock2027State.cycle}`));
+    const cycleExact = matched.filter(p => {
+      const cycStr = p.cycleAuto || p.cycle || '';
+      return !cycStr || cycStr.includes(cycleShort) || cycStr.includes(`វគ្គ ${stock2027State.cycle}`);
+    });
     if (cycleExact.length > 0) matched = cycleExact;
+  } else if (stock2027State.mode === 'daily' && stock2027State.dateIso) {
+    const dayExact = matched.filter(p => !p.isoDate || p.isoDate === stock2027State.dateIso);
+    if (dayExact.length > 0) matched = dayExact;
+  } else if (stock2027State.mode === 'monthly') {
+    const mKey = `${String(stock2027State.month).padStart(2, '0')}/${stock2027State.year}`;
+    const mExact = matched.filter(p => !(p.monthKey || p.cycle) || (p.monthKey === mKey) || String(p.cycle || '').includes(mKey));
+    if (mExact.length > 0) matched = mExact;
   }
   return matched.reduce((acc, item) => acc + (Number(item.paid) || 0), 0);
 }

@@ -43,6 +43,8 @@
     try {
       const saved = localStorage.getItem('sd_team27_sheet_id');
       if (saved && saved.trim()) return saved.trim();
+      const custom = localStorage.getItem('sd_custom_sheet_id');
+      if (custom && custom.trim()) return custom.trim();
     } catch (_) {}
     return DEFAULT_SHEET_ID;
   }
@@ -144,7 +146,17 @@
     if (matched.length === 0) return 0;
     if (periodLabel && s27.mode === 'cycle') {
       const short = periodLabel.split(' ')[0];
-      const exact = matched.filter(p => !p.cycle || p.cycle.includes(short) || p.cycle.includes(`វគ្គ ${s27.cycle}`));
+      const exact = matched.filter(p => {
+        const cStr = p.cycleAuto || p.cycle || '';
+        return !cStr || cStr.includes(short) || cStr.includes(`វគ្គ ${s27.cycle}`);
+      });
+      if (exact.length > 0) matched = exact;
+    } else if (s27.mode === 'daily' && s27.dateIso) {
+      const exact = matched.filter(p => !p.isoDate || p.isoDate === s27.dateIso);
+      if (exact.length > 0) matched = exact;
+    } else if (s27.mode === 'monthly') {
+      const mKey = `${String(s27.month).padStart(2, '0')}/${s27.year}`;
+      const exact = matched.filter(p => !(p.monthKey || p.cycle) || (p.monthKey === mKey) || String(p.cycle || '').includes(mKey));
       if (exact.length > 0) matched = exact;
     }
     return matched.reduce((acc, x) => acc + (Number(x.paid) || 0), 0);
@@ -156,33 +168,38 @@
     try {
       await DataService.getMasterDataSales(force);
       const sheetId = getSheetId();
-      const ctrl = new AbortController();
-      const tm = setTimeout(() => ctrl.abort(), 10000);
-      const res = await fetch(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Team 27')}&t=${Date.now()}`, { signal: ctrl.signal });
-      clearTimeout(tm);
-      if (res.ok) {
-        const grid = parseCsv(await res.text());
-        let hdrIdx = -1, cCyc = -1, cMem = -1, cPaid = -1;
-        for (let r = 0; r < Math.min(grid.length, 15); r++) {
-          const low = grid[r].map(c => c.toLowerCase());
-          const mi = low.findIndex(c => c.includes('សមាជិក') || c.includes('member'));
-          const pi = low.findIndex(c => c.includes('បានទូទាត់') || c.includes('បានបង់') || c.includes('paid'));
-          if (mi !== -1 && pi !== -1) {
-            hdrIdx = r; cMem = mi; cPaid = pi;
-            cCyc = low.findIndex(c => c.includes('វគ្គ') || c.includes('cycle'));
-            break;
-          }
-        }
-        const parsed = [];
-        if (hdrIdx !== -1) {
-          for (let r = hdrIdx + 1; r < grid.length; r++) {
-            const name = String(grid[r][cMem] || '').trim();
-            if (!name || name.includes('សរុប') || name.toLowerCase() === 'total') continue;
-            parsed.push({ cycle: cCyc !== -1 ? String(grid[r][cCyc] || '').trim() : '', member: name, paid: parseCurrency(grid[r][cPaid]) });
-          }
-        }
-        s27.payments = parsed;
+      if (window.BostarCore && typeof window.BostarCore.fetchTeam27Payments === 'function') {
+        s27.payments = await window.BostarCore.fetchTeam27Payments(sheetId);
         s27.paymentsLoaded = true;
+      } else {
+        const ctrl = new AbortController();
+        const tm = setTimeout(() => ctrl.abort(), 10000);
+        const res = await fetch(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Team 27')}&t=${Date.now()}`, { signal: ctrl.signal });
+        clearTimeout(tm);
+        if (res.ok) {
+          const grid = parseCsv(await res.text());
+          let hdrIdx = -1, cCyc = -1, cMem = -1, cPaid = -1;
+          for (let r = 0; r < Math.min(grid.length, 15); r++) {
+            const low = grid[r].map(c => c.toLowerCase());
+            const mi = low.findIndex(c => c.includes('សមាជិក') || c.includes('member'));
+            const pi = low.findIndex(c => c.includes('បានទូទាត់') || c.includes('បានបង់') || c.includes('paid'));
+            if (mi !== -1 && pi !== -1) {
+              hdrIdx = r; cMem = mi; cPaid = pi;
+              cCyc = low.findIndex(c => c.includes('វគ្គ') || c.includes('cycle'));
+              break;
+            }
+          }
+          const parsed = [];
+          if (hdrIdx !== -1) {
+            for (let r = hdrIdx + 1; r < grid.length; r++) {
+              const name = String(grid[r][cMem] || '').trim();
+              if (!name || name.includes('សរុប') || name.toLowerCase() === 'total') continue;
+              parsed.push({ cycle: cCyc !== -1 ? String(grid[r][cCyc] || '').trim() : '', member: name, paid: parseCurrency(grid[r][cPaid]) });
+            }
+          }
+          s27.payments = parsed;
+          s27.paymentsLoaded = true;
+        }
       }
     } catch (_) {}
     s27.loading = false;
