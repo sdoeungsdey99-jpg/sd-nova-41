@@ -9,12 +9,13 @@
   <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/main.css?v=2.3.0">
 
-  <!-- Early Theme Initialization (Zero Flash, Shared with SD Dashboard sd_theme) -->
+  <!-- Early Theme Initialization (Zero Flash, Shared with SD Dashboard sd_theme: dark | light | auto) -->
   <script>
     (function () {
       try {
         var t = localStorage.getItem('sd_theme') || 'dark';
-        if (t === 'light') {
+        var isLight = (t === 'light') || (t === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+        if (isLight) {
           document.documentElement.classList.add('light-mode');
         }
       } catch (e) {}
@@ -77,11 +78,21 @@
         <span class="nav-label">វត្តមានក្រុម</span>
       </button>
 
+      <button class="nav-item" data-view="hierarchy" onclick="switchView('hierarchy')">
+        <i data-lucide="git-fork"></i>
+        <span class="nav-label">រចនាសម្ព័ន្ធក្រុម</span>
+      </button>
+
       <span class="nav-section-title" style="margin-top: 0.75rem;" data-i18n="navAcademy">បណ្តុះបណ្តាល</span>
 
       <button class="nav-item" data-view="learning" onclick="switchView('learning')">
         <i data-lucide="graduation-cap"></i>
         <span class="nav-label">មេរៀន &amp; ឯកសារ</span>
+      </button>
+
+      <button class="nav-item" data-view="bostargift" onclick="switchView('bostargift')">
+        <i data-lucide="gift"></i>
+        <span class="nav-label">BostarGift</span>
       </button>
 
       <button class="nav-item" data-view="honors" onclick="switchView('honors')">
@@ -97,7 +108,11 @@
       </button>
     </nav>
 
-    <div class="sidebar-footer">
+    <div class="sidebar-footer" style="display:flex; flex-direction:column; gap:0.5rem;">
+      <button class="erp-btn" onclick="window.location.href='../'" style="width:100%; justify-content:center; font-size:0.78rem;" title="ប្តូរទៅទម្រង់ទូរស័ព្ទ (Mobile)">
+        <i data-lucide="smartphone"></i>
+        <span>ទម្រង់ទូរស័ព្ទ (Mobile)</span>
+      </button>
       <div class="user-profile-badge">
         <img src="assets/leader-sdey-sdoeung.jpg" alt="Profile" class="user-avatar" onerror="this.src='assets/profile.png'">
         <div class="user-info">
@@ -126,6 +141,16 @@
       </div>
 
       <div class="header-right">
+        <button class="header-btn primary" onclick="DesktopActions.openNewOrderModal()" title="បញ្ចូលកុម្ម៉ង់ថ្មី">
+          <i data-lucide="plus-circle"></i>
+          <span>+ កុម្ម៉ង់</span>
+        </button>
+
+        <button class="header-btn" onclick="DesktopActions.openNewExpenseModal()" title="កត់ត្រាចំណាយថ្មី">
+          <i data-lucide="receipt"></i>
+          <span>+ ចំណាយ</span>
+        </button>
+
         <button class="header-btn search-trigger" onclick="openSpotlightModal()" title="ស្វែងរករហ័ស (⌘K)">
           <i data-lucide="search"></i>
           <span>ស្វែងរក...</span>
@@ -249,7 +274,10 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="js/views/customers.js?v=2.0.0"></script>
-<script src="js/views/stock2027.js?v=67.72"></script>
+<script src="js/views/stock2027.js?v=67.73"></script>
+<script src="js/views/hierarchy.js?v=67.73"></script>
+<script src="js/views/bostargift.js?v=67.73"></script>
+<script src="js/views/desktopActions.js?v=67.73"></script>
 <script src="js/views/expenses.js?v=2.0.0"></script>
 <script src="js/views/dailyReport.js?v=2.0.0"></script>
 <script src="js/views/attendance.js?v=2.0.0"></script>

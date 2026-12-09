@@ -1,5 +1,5 @@
 {
-  "version": "67.72",
-  "buildTime": "2026-12-09T13:34:00+07:00",
-  "notes": "v67.72 (SD Nova 4.1 + /desktop/): Unified Stock 2027 (Emmi=$19, others=$24) across both Mobile and Desktop ERP (/desktop/), fixed Khmer Unicode ្ត/្ដ normalization + default team priority (never force Bech Nora when guest), and forced fresh 26-col Master Data load."
+  "version": "67.73",
+  "buildTime": "2026-12-09T13:47:30+07:00",
+  "notes": "v67.73 (SD Nova 4.1 + /desktop/): Full Mobile <-> Desktop parity — added Auto theme & CSS variables in Stock 2027, Mobile<->Desktop switcher, New Order (Bech_Nora_Emmi + App Assistant + Telegram Copy), New Expense, Team Hierarchy, BostarGift, and Bank/Thai COD detail modals."
 }

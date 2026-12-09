@@ -21734,7 +21734,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '67.72';
+const CURRENT_APP_VERSION = '67.73';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -25935,6 +25935,23 @@ function renderProfileDrawerContent() {
           </div>
         </div>
         ` : ''}
+
+        <!-- 5c. ទម្រង់កុំព្យូទ័រ (Desktop ERP) -->
+        <div onclick="window.location.href='desktop/'" 
+             class="ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-sky-500/40">
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-500/30 flex items-center justify-center">
+              <i data-lucide="monitor" class="w-4 h-4"></i>
+            </div>
+            <span class="px-1.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-mono font-bold text-[10px]">
+              ERP
+            </span>
+          </div>
+          <div>
+            <h3 class="font-bold text-xs text-white leading-tight">${isEn ? 'Desktop View' : 'ទម្រង់កុំព្យូទ័រ'}</h3>
+            <p class="text-[9.5px] text-sky-400 mt-0.5 card-subtitle">Bostar Desktop ERP</p>
+          </div>
+        </div>
 
         <!-- 6. តារាងចំណាយមេ (Master Expenses Shortcut) -->
         <div onclick="closeProfileDrawer(); openExpensesModal('all', true);" 

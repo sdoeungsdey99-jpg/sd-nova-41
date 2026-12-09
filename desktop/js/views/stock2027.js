@@ -296,26 +296,26 @@
       </div>
 
       <div style="display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:0.75rem; margin-bottom:1rem;">
-        <div class="erp-card" style="padding:1rem;"><div style="font-size:0.75rem; opacity:0.7;">ប្រអប់ចេញស្តុក</div><div style="font-size:1.35rem; font-weight:800;">${totBoxes} ប្រអប់</div><div style="font-size:0.75rem; opacity:0.7;">${totOrders} កុម្ម៉ង់</div></div>
-        <div class="erp-card" style="padding:1rem;"><div style="font-size:0.75rem; color:#f59e0b;">ថ្លៃដើមត្រូវបង់</div><div style="font-size:1.35rem; font-weight:800; color:#f59e0b;">$${totCost.toFixed(2)}</div><div style="font-size:0.75rem; opacity:0.7;">Master Data</div></div>
-        <div class="erp-card" style="padding:1rem;"><div style="font-size:0.75rem; color:#10b981;">បានទូទាត់</div><div style="font-size:1.35rem; font-weight:800; color:#10b981;">$${totPaid.toFixed(2)}</div><div style="font-size:0.75rem; opacity:0.7;">Team 27</div></div>
-        <div class="erp-card" style="padding:1rem;"><div style="font-size:0.75rem; color:#f43f5e;">នៅសល់</div><div style="font-size:1.35rem; font-weight:800; color:#f43f5e;">$${totRem.toFixed(2)}</div><div style="font-size:0.75rem; opacity:0.7;">${periodLabel}</div></div>
+        <div class="erp-card" style="padding:1rem;"><div style="font-size:0.75rem; color:var(--text-muted);">ប្រអប់ចេញស្តុក</div><div style="font-size:1.35rem; font-weight:800; color:var(--text-primary);">${totBoxes} ប្រអប់</div><div style="font-size:0.75rem; color:var(--text-secondary);">${totOrders} កុម្ម៉ង់</div></div>
+        <div class="erp-card" style="padding:1rem;"><div style="font-size:0.75rem; color:#d97706; font-weight:600;">ថ្លៃដើមត្រូវបង់</div><div style="font-size:1.35rem; font-weight:800; color:#d97706;">$${totCost.toFixed(2)}</div><div style="font-size:0.75rem; color:var(--text-muted);">Master Data</div></div>
+        <div class="erp-card" style="padding:1rem;"><div style="font-size:0.75rem; color:#059669; font-weight:600;">បានទូទាត់</div><div style="font-size:1.35rem; font-weight:800; color:#059669;">$${totPaid.toFixed(2)}</div><div style="font-size:0.75rem; color:var(--text-muted);">Team 27</div></div>
+        <div class="erp-card" style="padding:1rem;"><div style="font-size:0.75rem; color:#e11d48; font-weight:600;">នៅសល់</div><div style="font-size:1.35rem; font-weight:800; color:#e11d48;">$${totRem.toFixed(2)}</div><div style="font-size:0.75rem; color:var(--text-muted);">${periodLabel}</div></div>
       </div>
 
       <div class="erp-card" style="padding:1rem; overflow-x:auto;">
         ${rows.length === 0
-          ? `<div style="text-align:center; padding:2rem; opacity:0.7;">${s27.loading ? 'កំពុងទាញទិន្នន័យ...' : `មិនមានទិន្នន័យសម្រាប់ ${periodLabel} ទេ`}</div>`
+          ? `<div style="text-align:center; padding:2rem; color:var(--text-muted);">${s27.loading ? 'កំពុងទាញទិន្នន័យ...' : `មិនមានទិន្នន័យសម្រាប់ ${periodLabel} ទេ`}</div>`
           : `<table style="width:100%; border-collapse:collapse; font-size:0.85rem;">
               <thead>
-                <tr style="border-bottom:1px solid rgba(148,163,184,0.2); text-align:left;">
-                  <th style="padding:8px;">NO</th>
-                  <th style="padding:8px;">សមាជិក (ប៉ះមើលតាមថ្ងៃ)</th>
-                  <th style="padding:8px; text-align:center;">កុម្ម៉ង់</th>
-                  <th style="padding:8px; text-align:center;">ប្រអប់</th>
-                  <th style="padding:8px; text-align:right;">ត្រូវបង់ ($)</th>
-                  <th style="padding:8px; text-align:right;">បានទូទាត់ ($)</th>
-                  <th style="padding:8px; text-align:right;">នៅសល់ ($)</th>
-                  <th style="padding:8px; text-align:center;">វិក្កយបត្រ</th>
+                <tr style="border-bottom:1px solid var(--border-strong); background:var(--bg-table-head); text-align:left; color:var(--text-secondary);">
+                  <th style="padding:10px 8px;">NO</th>
+                  <th style="padding:10px 8px;">សមាជិក (ប៉ះមើលតាមថ្ងៃ)</th>
+                  <th style="padding:10px 8px; text-align:center;">កុម្ម៉ង់</th>
+                  <th style="padding:10px 8px; text-align:center;">ប្រអប់</th>
+                  <th style="padding:10px 8px; text-align:right;">ត្រូវបង់ ($)</th>
+                  <th style="padding:10px 8px; text-align:right;">បានទូទាត់ ($)</th>
+                  <th style="padding:10px 8px; text-align:right;">នៅសល់ ($)</th>
+                  <th style="padding:10px 8px; text-align:center;">វិក្កយបត្រ</th>
                 </tr>
               </thead>
               <tbody>
@@ -323,18 +323,18 @@
                   const exp = s27.expandedMembers.has(r.member);
                   const safe = r.member.replace(/'/g, "\\'");
                   return `
-                    <tr style="border-bottom:1px solid rgba(148,163,184,0.12); cursor:pointer;" onclick="Stock2027Desktop.toggleMember('${safe}')">
-                      <td style="padding:8px;">${i + 1}</td>
-                      <td style="padding:8px; font-weight:700;">${r.member} ${r.isSelf ? '<span style="color:#38bdf8; font-size:0.75rem;">(ខ្ញុំ)</span>' : ''} ${r.emmi > 0 ? `<span style="color:#f472b6; font-size:0.75rem;">Emmi:${r.emmi}</span>` : ''}</td>
-                      <td style="padding:8px; text-align:center;">${r.orders}</td>
-                      <td style="padding:8px; text-align:center; font-weight:700;">${r.qty}</td>
-                      <td style="padding:8px; text-align:right; color:#f59e0b; font-weight:700;">$${r.cost.toFixed(2)}</td>
-                      <td style="padding:8px; text-align:right; color:#10b981; font-weight:700;">$${r.paid.toFixed(2)}</td>
-                      <td style="padding:8px; text-align:right; color:${r.remaining > 0 ? '#f43f5e' : '#94a3b8'}; font-weight:700;">$${r.remaining.toFixed(2)}</td>
-                      <td style="padding:8px; text-align:center;" onclick="event.stopPropagation();"><button class="erp-btn" onclick="Stock2027Desktop.openInvoice('${safe}')"><i data-lucide="file-text"></i></button></td>
+                    <tr style="border-bottom:1px solid var(--border-subtle); cursor:pointer; color:var(--text-primary);" onclick="Stock2027Desktop.toggleMember('${safe}')">
+                      <td style="padding:9px 8px; color:var(--text-muted);">${i + 1}</td>
+                      <td style="padding:9px 8px; font-weight:700;">${r.member} ${r.isSelf ? '<span style="color:#0284c7; font-size:0.75rem;">(ខ្ញុំ)</span>' : ''} ${r.emmi > 0 ? `<span style="color:#db2777; font-size:0.75rem;">Emmi:${r.emmi}</span>` : ''}</td>
+                      <td style="padding:9px 8px; text-align:center;">${r.orders}</td>
+                      <td style="padding:9px 8px; text-align:center; font-weight:700;">${r.qty}</td>
+                      <td style="padding:9px 8px; text-align:right; color:#d97706; font-weight:700;">$${r.cost.toFixed(2)}</td>
+                      <td style="padding:9px 8px; text-align:right; color:#059669; font-weight:700;">$${r.paid.toFixed(2)}</td>
+                      <td style="padding:9px 8px; text-align:right; color:${r.remaining > 0 ? '#e11d48' : 'var(--text-muted)'}; font-weight:700;">$${r.remaining.toFixed(2)}</td>
+                      <td style="padding:9px 8px; text-align:center;" onclick="event.stopPropagation();"><button class="erp-btn" onclick="Stock2027Desktop.openInvoice('${safe}')"><i data-lucide="file-text"></i></button></td>
                     </tr>
-                    ${exp ? `<tr><td colspan="8" style="padding:6px 12px; background:rgba(15,23,42,0.25);">
-                      ${r.dailyList.map(d => `<div style="display:flex; justify-content:space-between; padding:3px 0; font-size:0.78rem;"><span><b>${d.label}</b> · ${d.orders} ដង · ${d.qty} ប្រអប់</span><span>${[d.kn?`KN:${d.kn}`:'', d.pdo?`PDO:${d.pdo}`:'', d.yl?`YL:${d.yl}`:'', d.ylp?`YL+:${d.ylp}`:'', d.emmi?`Emmi:${d.emmi}`:'', d.sg?`SG:${d.sg}`:'', d.free?`Free:${d.free}`:''].filter(Boolean).join(' · ')}</span></div>`).join('')}
+                    ${exp ? `<tr><td colspan="8" style="padding:8px 14px; background:var(--bg-surface-2); border-bottom:1px solid var(--border-subtle); color:var(--text-secondary);">
+                      ${r.dailyList.map(d => `<div style="display:flex; justify-content:space-between; padding:4px 0; font-size:0.8rem; border-bottom:1px dashed var(--border-subtle);"><span><b style="color:var(--text-primary);">${d.label}</b> · ${d.orders} ដង · <b style="color:var(--text-primary);">${d.qty}</b> ប្រអប់</span><span>${[d.kn?`KN:${d.kn}`:'', d.pdo?`PDO:${d.pdo}`:'', d.yl?`YL:${d.yl}`:'', d.ylp?`YL+:${d.ylp}`:'', d.emmi?`Emmi:${d.emmi}`:'', d.sg?`SG:${d.sg}`:'', d.free?`Free:${d.free}`:''].filter(Boolean).join(' · ')}</span></div>`).join('')}
                     </td></tr>` : ''}
                   `;
                 }).join('')}

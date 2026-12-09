@@ -12,7 +12,9 @@ const VIEW_TITLES = {
   expenses: { km: 'តារាងចំណាយជាក់ស្តែង', en: 'Master Expenses' },
   daily_report: { km: 'របាយការណ៍លក់ប្រចាំថ្ងៃ', en: 'Daily Sales Report' },
   attendance: { km: 'កត់ត្រាវត្តមានក្រុមការងារ', en: 'HR Attendance' },
+  hierarchy: { km: 'រចនាសម្ព័ន្ធក្រុម BostarGroup', en: 'Executive Team Hierarchy' },
   learning: { km: 'ឯកសារ និងមេរៀន', en: 'Documents & Lessons' },
+  bostargift: { km: 'BostarGift — ពិន្ទុ & កងវិលសំណាង', en: 'BostarGift Points & Spin' },
   honors: { km: 'កាតកិត្តិយស & ការដឹងគុណ', en: 'Honors & Gratitude' },
   settings: { km: 'ការកំណត់ & Google Sheet', en: 'Settings & Sheet Sync' }
 };
@@ -73,7 +75,8 @@ window.toggleSidebar = function () {
 // THEME & LANGUAGE
 // ============================================================================
 function applyTheme() {
-  const isLight = AppState.theme === 'light';
+  const isLight = (AppState.theme === 'light') ||
+    (AppState.theme === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
   document.documentElement.classList.toggle('light-mode', isLight);
   const icon = document.getElementById('theme-icon');
   if (icon) {
@@ -82,11 +85,23 @@ function applyTheme() {
   }
 }
 
+if (window.matchMedia) {
+  try {
+    window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+      if (AppState.theme === 'auto') applyTheme();
+    });
+  } catch (_) {}
+}
+
 window.toggleTheme = function () {
-  AppState.theme = AppState.theme === 'dark' ? 'light' : 'dark';
+  const order = ['dark', 'light', 'auto'];
+  const idx = order.indexOf(AppState.theme);
+  AppState.theme = order[(idx + 1) % order.length];
   try { localStorage.setItem('sd_theme', AppState.theme); } catch (_) {}
   applyTheme();
   renderCurrentView();
+  const labels = { dark: 'Dark Mode', light: 'Light Mode', auto: 'Auto (តាមប្រព័ន្ធ)' };
+  if (window.ERP && ERP.showToast) ERP.showToast(`Theme: ${labels[AppState.theme]}`, 'info');
 };
 
 window.toggleLanguage = function () {
