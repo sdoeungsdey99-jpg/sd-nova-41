@@ -16,6 +16,21 @@
     ? window.BostarCore.getCurrentCycleDefaults()
     : { year: 2026, month: 12, cycle: Math.min(8, Math.ceil(new Date().getDate() / 4)), dateIso: new Date().toISOString().slice(0, 10) };
 
+  const FALLBACK_LEADERS = [
+    { km: 'លោក ស្ដី ស្ដើង', manager: 'លោក ស្ដី ស្ដើង' },
+    { km: 'លោក ស្រឿន លាងហាក់', manager: 'លោក ស្រឿន លាងហាក់' },
+    { km: 'លោក ហ៊ួរ យ៉ារិទ្ធ', manager: 'លោក ហ៊ួរ យ៉ារិទ្ធ' },
+    { km: 'លោក ហែម ចន្ធី', manager: 'លោក ហែម ចន្ធី' },
+    { km: 'អ្នកគ្រូ ម៉ិច ច័ន្ទសុជាតា', manager: 'លោក ប៊ិច នោរ៉ា' },
+    { km: 'លោក និន ណែត', manager: 'លោក ប៊ិច ឧត្តម' },
+    { km: 'លោក ប៊ិច ឧត្តម', manager: 'លោក ប៊ិច ឧត្តម' },
+    { km: 'អ្នកគ្រូ សូត្រ ម៉ាស់យ៉ា', manager: 'លោក ហែម ចន្ធី' },
+    { km: 'លោក ពុធ ធារ៉ា', manager: 'លោក ប៊ិច នោរ៉ា' },
+    { km: 'លោក ប៊ិច នោរ៉ា', manager: 'លោក ប៊ិច នោរ៉ា' },
+    { km: 'អ្នកគ្រូ វន ស្រីនិច', manager: 'លោក ហ៊ួរ យ៉ារិទ្ធ' },
+    { km: 'លោក យឹម សីហា', manager: 'លោក ហែម ចន្ធី' }
+  ];
+
   const s27 = {
     mode: 'cycle',      // 'daily' | 'cycle' | 'monthly'
     scope: 'leader',    // 'leader' | 'manager'
@@ -174,6 +189,10 @@
     if (s27.loading) return;
     s27.loading = true;
     try {
+      const hasHier = DataService.data && DataService.data.teamHierarchy && Array.isArray(DataService.data.teamHierarchy.leaders) && DataService.data.teamHierarchy.leaders.length > 0;
+      if (!hasHier && typeof DataService.fetchAll === 'function') {
+        await DataService.fetchAll(false).catch(() => {});
+      }
       await DataService.getMasterDataSales(force);
       const sheetId = getSheetId();
       if (window.BostarCore && typeof window.BostarCore.fetchTeam27Payments === 'function') {
@@ -216,18 +235,22 @@
 
   window.Views = window.Views || {};
   window.Views.stock2027 = function () {
-    const hierarchy = (DataService.data && DataService.data.teamHierarchy) ? DataService.data.teamHierarchy : { leaders: [], members: [] };
-    const leaders = Array.from(new Set((hierarchy.leaders || []).map(l => String(l.km || '').trim()).filter(Boolean)));
-    const own = getOwnLeaderDefault(hierarchy.leaders || [], hierarchy.members || []);
+    const rawHier = (DataService.data && DataService.data.teamHierarchy) ? DataService.data.teamHierarchy : { leaders: [], members: [] };
+    const hierarchy = {
+      leaders: (Array.isArray(rawHier.leaders) && rawHier.leaders.length > 0) ? rawHier.leaders : FALLBACK_LEADERS,
+      members: Array.isArray(rawHier.members) ? rawHier.members : []
+    };
+    const leaders = Array.from(new Set(hierarchy.leaders.map(l => String(l.km || '').trim()).filter(Boolean)));
+    const own = getOwnLeaderDefault(hierarchy.leaders, hierarchy.members);
     if (!s27.selectedLeader && own.leader) s27.selectedLeader = own.leader;
     if (!s27.selectedLeader && leaders.length > 0) s27.selectedLeader = leaders[0];
 
-    if ((!DataService.masterDataSalesCache || !s27.paymentsLoaded) && !s27.loading) {
+    if ((!DataService.masterDataSalesCache || !s27.paymentsLoaded || hierarchy.members.length === 0) && !s27.loading) {
       setTimeout(() => ensureDataLoaded(false), 50);
     }
 
     const sales = Array.isArray(DataService.masterDataSalesCache) ? DataService.masterDataSalesCache : [];
-    const scoped = getScopedMembers(s27.selectedLeader, s27.scope, hierarchy);
+    const scoped = hierarchy.members.length > 0 ? getScopedMembers(s27.selectedLeader, s27.scope, hierarchy) : new Set();
 
     let periodLabel = '';
     let bounds = null;

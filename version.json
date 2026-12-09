@@ -1,5 +1,5 @@
 {
-  "version": "67.87",
-  "buildTime": "2026-12-09T19:00:00+07:00",
-  "notes": "v67.87 (SD Nova 4.1 + /desktop/): Fixed Desktop Team 27 loading when Master Data was already cached, bypassed stale default sd_team27_sheet_id so both Mobile & Desktop read Business Owner Data, synced Desktop cleanKhmerTitlePrefix, and added separate Cycle Settled ('ទូទាត់វគ្គ') vs Payment Date ('ថ្ងៃទូទាត់') parsing."
+  "version": "67.88",
+  "buildTime": "2026-12-09T19:06:00+07:00",
+  "notes": "v67.88 (SD Nova 4.1 + /desktop/): Fixed Desktop Stock 2027 empty Leader dropdown by adding FALLBACK_LEADERS, fixing row index i=1 in Desktop teamHierarchy CSV parser, and ensuring teamHierarchy is loaded on Stock 2027 open."
 }

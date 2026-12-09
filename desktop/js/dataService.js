@@ -643,14 +643,14 @@ window.DataService = {
 
       // 5. Team Hierarchy + Monthly Targets + BostarTrack
       const teamMembers = [], teamLeadersList = [], teamManagersList = [], teamDirectorsList = [];
-      for (let i = 2; i < hierarchyRows.length; i++) {
+      for (let i = 1; i < hierarchyRows.length; i++) {
         const r = hierarchyRows[i];
         if (!r) continue;
         const km = String(r[1] || '').trim();
-        if (km) teamMembers.push({ no: parseInt(r[0], 10) || (teamMembers.length + 1), km, en: String(r[2] || km).trim(), leader: String(r[3] || '').trim(), orders: cleanNumber(r[4]), boxes: cleanNumber(r[5]) });
-        if (r.length > 8 && String(r[8] || '').trim()) teamLeadersList.push({ km: String(r[8]).trim(), en: String(r[9] || r[8]).trim(), role: String(r[10] || 'Leader').trim(), manager: String(r[11] || '').trim(), members: cleanNumber(r[12]), orders: cleanNumber(r[13]), boxes: cleanNumber(r[14]) });
-        if (r.length > 17 && String(r[17] || '').trim()) teamManagersList.push({ km: String(r[17]).trim(), en: String(r[18] || r[17]).trim(), role: String(r[19] || 'Manager').trim(), dept: String(r[20] || '').trim(), leaders: cleanNumber(r[21]), members: cleanNumber(r[22]), orders: cleanNumber(r[23]), boxes: cleanNumber(r[24]) });
-        if (r.length > 27 && String(r[27] || '').trim()) teamDirectorsList.push({ km: String(r[27]).trim(), en: String(r[28] || r[27]).trim(), role: String(r[29] || 'Director').trim(), orders: cleanNumber(r[30]), boxes: cleanNumber(r[31]) });
+        if (km && !km.includes('ឈ្មោះ')) teamMembers.push({ no: parseInt(r[0], 10) || (teamMembers.length + 1), km, en: String(r[2] || km).trim(), leader: String(r[3] || '').trim(), orders: cleanNumber(r[4]), boxes: cleanNumber(r[5]) });
+        if (r.length > 8 && String(r[8] || '').trim() && !String(r[8]).includes('ឈ្មោះ')) teamLeadersList.push({ km: String(r[8]).trim(), en: String(r[9] || r[8]).trim(), role: String(r[10] || 'Leader').trim(), manager: String(r[11] || '').trim(), members: cleanNumber(r[12]), orders: cleanNumber(r[13]), boxes: cleanNumber(r[14]) });
+        if (r.length > 17 && String(r[17] || '').trim() && !String(r[17]).includes('ឈ្មោះ')) teamManagersList.push({ km: String(r[17]).trim(), en: String(r[18] || r[17]).trim(), role: String(r[19] || 'Manager').trim(), dept: String(r[20] || '').trim(), leaders: cleanNumber(r[21]), members: cleanNumber(r[22]), orders: cleanNumber(r[23]), boxes: cleanNumber(r[24]) });
+        if (r.length > 27 && String(r[27] || '').trim() && !String(r[27]).includes('ឈ្មោះ')) teamDirectorsList.push({ km: String(r[27]).trim(), en: String(r[28] || r[27]).trim(), role: String(r[29] || 'Director').trim(), orders: cleanNumber(r[30]), boxes: cleanNumber(r[31]) });
       }
 
       const monthlyTargets = {};
