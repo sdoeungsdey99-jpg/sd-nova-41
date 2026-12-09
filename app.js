@@ -21734,7 +21734,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '67.86';
+const CURRENT_APP_VERSION = '67.87';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -40413,7 +40413,7 @@ function calculateStock2027OrderCost(order) {
 function getStock2027SheetId() {
   try {
     const saved = localStorage.getItem('sd_team27_sheet_id');
-    if (saved && saved.trim()) return saved.trim();
+    if (saved && saved.trim() && saved.trim() !== STOCK_2027_DEFAULT_SHEET_ID) return saved.trim();
     if (typeof getActiveSheetId === 'function') {
       const active = getActiveSheetId();
       if (active && active !== 'DEMO_MODE' && String(active).trim()) return String(active).trim();

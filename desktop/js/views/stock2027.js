@@ -32,17 +32,21 @@
   };
 
   function cleanKhmer(name) {
+    if (window.BostarCore && typeof window.BostarCore.cleanKhmerTitlePrefix === 'function') {
+      return window.BostarCore.cleanKhmerTitlePrefix(name);
+    }
     return String(name || '')
       .replace(/[\u200B-\u200D\uFEFF]/g, '')
       .replace(/្ត/g, '្ដ')
-      .replace(/^(លោក|អ្នកគ្រូ|កញ្ញា)\s+/g, '')
+      .replace(/^\d+\s*/, '')
+      .replace(/^(លោកគ្រូ|អ្នកគ្រូ|លោក|កញ្ញា)\s+/g, '')
       .trim();
   }
 
   function getSheetId() {
     try {
       const saved = localStorage.getItem('sd_team27_sheet_id');
-      if (saved && saved.trim()) return saved.trim();
+      if (saved && saved.trim() && saved.trim() !== DEFAULT_SHEET_ID) return saved.trim();
       if (typeof getActiveSheetId === 'function') {
         const active = getActiveSheetId();
         if (active && active !== 'DEMO_MODE' && String(active).trim()) return String(active).trim();
@@ -218,7 +222,7 @@
     if (!s27.selectedLeader && own.leader) s27.selectedLeader = own.leader;
     if (!s27.selectedLeader && leaders.length > 0) s27.selectedLeader = leaders[0];
 
-    if (!DataService.masterDataSalesCache && !s27.loading) {
+    if ((!DataService.masterDataSalesCache || !s27.paymentsLoaded) && !s27.loading) {
       setTimeout(() => ensureDataLoaded(false), 50);
     }
 

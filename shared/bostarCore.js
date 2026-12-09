@@ -135,15 +135,16 @@
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const grid = parseCsv(await res.text());
 
-    let hdrIdx = -1, cCyc = -1, cMem = -1, cDue = -1, cPaid = -1, cRem = -1;
+    let hdrIdx = -1, cCyc = -1, cPayDate = -1, cMem = -1, cDue = -1, cPaid = -1, cRem = -1;
     for (let r = 0; r < Math.min(grid.length, 15); r++) {
       const low = grid[r].map(c => c.toLowerCase());
       const mi = low.findIndex(c => c.includes('សមាជិក') || c.includes('member') || c.includes('ឈ្មោះ'));
       let pi = low.findIndex(c => !c.includes('សរុប') && !c.includes('total') && (c.includes('បានទូទាត់') || c.includes('បានបង់') || c.includes('paid')));
-      let ci = low.findIndex(c => !c.includes('សរុប') && (c.includes('វគ្គ') || c.includes('cycle') || c.includes('ថ្ងៃ') || c.includes('date')));
+      let ci = low.findIndex(c => !c.includes('សរុប') && (c.includes('ទូទាត់វគ្គ') || c.includes('វគ្គ') || c.includes('cycle')));
+      let pdi = low.findIndex(c => !c.includes('សរុប') && (c.includes('ថ្ងៃទូទាត់') || c.includes('ថ្ងៃ') || c.includes('date')));
 
       // Fallback when Google GViz strips Date/Currency header text into ""
-      if (mi !== -1 && (pi === -1 || ci === -1) && r + 1 < grid.length) {
+      if (mi !== -1 && (pi === -1 || (ci === -1 && pdi === -1)) && r + 1 < grid.length) {
         for (let scan = r + 1; scan < Math.min(grid.length, r + 6); scan++) {
           const sample = grid[scan];
           if (!sample) continue;
@@ -151,15 +152,16 @@
             if (col === mi || low[col]) continue;
             const val = String(sample[col] || '').trim();
             if (!val) continue;
-            if (ci === -1 && parseTeam27DateToCycle(val)) { ci = col; continue; }
+            if (pdi === -1 && parseTeam27DateToCycle(val)) { pdi = col; continue; }
+            if (ci === -1 && /វគ្គ|cycle|\d{2}-\d{2}/i.test(val)) { ci = col; continue; }
             if (pi === -1 && (/[$៛]/.test(val) || /^\d+([.,]\d+)?$/.test(val))) { pi = col; }
           }
-          if (pi !== -1 && ci !== -1) break;
+          if (pi !== -1 && (ci !== -1 || pdi !== -1)) break;
         }
       }
 
       if (mi !== -1 && pi !== -1) {
-        hdrIdx = r; cMem = mi; cPaid = pi; cCyc = ci;
+        hdrIdx = r; cMem = mi; cPaid = pi; cCyc = ci; cPayDate = pdi;
         cDue = low.findIndex(c => c.includes('ត្រូវបង់') || c.includes('cost'));
         cRem = low.findIndex(c => c.includes('នៅសល់') || c.includes('remaining'));
         break;
@@ -171,14 +173,16 @@
       for (let r = hdrIdx + 1; r < grid.length; r++) {
         const name = String(grid[r][cMem] || '').trim();
         if (!name || name.includes('សរុប') || name.toLowerCase() === 'total') continue;
-        const rawCyc = cCyc !== -1 ? String(grid[r][cCyc] || '').trim() : '';
-        const dateInfo = parseTeam27DateToCycle(rawCyc);
+        const explicitCyc = cCyc !== -1 ? String(grid[r][cCyc] || '').trim() : '';
+        const rawPayDate = cPayDate !== -1 ? String(grid[r][cPayDate] || '').trim() : '';
+        const dateInfo = parseTeam27DateToCycle(rawPayDate || explicitCyc);
         parsed.push({
-          cycle: rawCyc,
-          cycleAuto: dateInfo ? dateInfo.cycleAuto : '',
+          cycle: explicitCyc || rawPayDate,
+          cycleAuto: explicitCyc ? explicitCyc : (dateInfo ? dateInfo.cycleAuto : ''),
           cycleRange: dateInfo ? dateInfo.cycleRange : '',
           isoDate: dateInfo ? dateInfo.isoDate : '',
           monthKey: dateInfo ? dateInfo.monthKey : '',
+          payDate: rawPayDate || (dateInfo ? `${dateInfo.isoDate.slice(8, 10)}/${dateInfo.isoDate.slice(5, 7)}` : ''),
           member: name,
           due: cDue !== -1 ? parseCurrency(grid[r][cDue]) : 0,
           paid: parseCurrency(grid[r][cPaid]),

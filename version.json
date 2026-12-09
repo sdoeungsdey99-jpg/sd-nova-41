@@ -1,5 +1,5 @@
 {
-  "version": "67.86",
-  "buildTime": "2026-12-09T18:54:00+07:00",
-  "notes": "v67.86 (SD Nova 4.1 + /desktop/): Added GViz stripped-header fallback for 3-column Team 27 sheets, stripped numeric/title prefixes (e.g. '03 លោកគ្រូ ') in cleanKhmerTitlePrefix, and auto-linked getStock2027SheetId() to getActiveSheetId()."
+  "version": "67.87",
+  "buildTime": "2026-12-09T19:00:00+07:00",
+  "notes": "v67.87 (SD Nova 4.1 + /desktop/): Fixed Desktop Team 27 loading when Master Data was already cached, bypassed stale default sd_team27_sheet_id so both Mobile & Desktop read Business Owner Data, synced Desktop cleanKhmerTitlePrefix, and added separate Cycle Settled ('ទូទាត់វគ្គ') vs Payment Date ('ថ្ងៃទូទាត់') parsing."
 }

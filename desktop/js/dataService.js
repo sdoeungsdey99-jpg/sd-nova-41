@@ -725,6 +725,9 @@ window.DataService = {
 
       const finalSales = personalSales.length > 0 ? personalSales : (this.data.personalSales || []);
       const finalExpenses = expenses.length > 0 ? expenses : (this.data.expenses || []);
+      if (!netCashPosition.totalAccountsPayable && payables.length > 0) {
+        netCashPosition.totalAccountsPayable = payables.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+      }
 
       this.data = {
         personalSales: finalSales,
@@ -747,9 +750,6 @@ window.DataService = {
           totalExpensesCount: finalExpenses.length,
           totalTeamMembersCount: teamMembers.length
         }
-      }
-      if (!netCashPosition.totalAccountsPayable && payables.length > 0) {
-        netCashPosition.totalAccountsPayable = payables.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
       };
 
       try {
