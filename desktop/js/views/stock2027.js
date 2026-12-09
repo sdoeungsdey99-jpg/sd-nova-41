@@ -241,10 +241,10 @@
       m.yl += o.qtyYL; m.ylp += o.qtyYLP; m.kn += o.qtyKN; m.pdo += o.qtyPDO; m.emmi += o.qtyEmmi; m.sg += o.qtySG;
 
       if (!m.dailyMap[o.isoDate]) {
-        m.dailyMap[o.isoDate] = { iso: o.isoDate, label: `${o.isoDate.slice(8, 10)}/${o.isoDate.slice(5, 7)}`, orders: 0, qty: 0, free: 0, kn: 0, pdo: 0, yl: 0, ylp: 0, emmi: 0, sg: 0 };
+        m.dailyMap[o.isoDate] = { iso: o.isoDate, label: `${o.isoDate.slice(8, 10)}/${o.isoDate.slice(5, 7)}`, orders: 0, qty: 0, free: 0, cost: 0, kn: 0, pdo: 0, yl: 0, ylp: 0, emmi: 0, sg: 0 };
       }
       const dm = m.dailyMap[o.isoDate];
-      dm.orders += 1; dm.qty += qty; dm.free += o.freeQty;
+      dm.orders += 1; dm.qty += qty; dm.free += o.freeQty; dm.cost += cost;
       dm.kn += o.qtyKN; dm.pdo += o.qtyPDO; dm.yl += o.qtyYL; dm.ylp += o.qtyYLP; dm.emmi += o.qtyEmmi; dm.sg += o.qtySG;
     });
 
@@ -372,34 +372,16 @@
       const bodyEl = document.getElementById('erp-modal-body');
       if (!modal || !bodyEl) return;
       const { rows, periodLabel, leaderLabel } = s27.summary;
-      const filtered = memberName ? rows.filter(r => r.member === memberName) : rows;
-      const tQty = filtered.reduce((s, r) => s + r.qty, 0);
-      const tCost = filtered.reduce((s, r) => s + r.cost, 0);
-      const now = new Date();
-      const dStr = `${String(now.getDate()).padStart(2,'0')}.${String(now.getMonth()+1).padStart(2,'0')}.${now.getFullYear()}`;
-      if (titleEl) titleEl.textContent = 'BOSTAR INVOICE (សង្ខេប)';
+      const invoiceHtml = (window.BostarCore && typeof window.BostarCore.buildInvoiceHtml === 'function')
+        ? window.BostarCore.buildInvoiceHtml({ rows, periodLabel, leaderLabel, memberTarget: memberName || null, logoSrc: 'assets/bostar-gold-emblem.jpg' })
+        : '';
+      if (titleEl) titleEl.textContent = 'BOSTAR INVOICE';
       bodyEl.innerHTML = `
         <div style="display:flex; justify-content:flex-end; gap:8px; margin-bottom:10px;">
           <button class="erp-btn erp-btn-primary" onclick="Stock2027Desktop.downloadPDF('${memberName || 'Team'}')">ទាញយក PDF</button>
         </div>
-        <div id="desktop-invoice-paper" style="background:#fff; color:#0f172a; padding:20px; border-radius:8px; font-family:'Kantumruy Pro',Arial,sans-serif;">
-          <div style="display:flex; justify-content:space-between; border-bottom:2px solid #0f2c59; padding-bottom:10px;">
-            <div style="display:flex; gap:10px; align-items:center;">
-              <img src="assets/bostar-gold-emblem.jpg" style="width:44px; height:44px; border-radius:8px;">
-              <div><b style="color:#0f2c59;">BOSTAR GROUP CO., LTD</b><div style="font-size:11px; color:#475569;">PSA STUENG MEANCHEY THMEY, PHNOM PENH</div></div>
-            </div>
-            <div style="text-align:right; font-size:12px;">
-              <b style="font-size:16px; color:#0f2c59;">INVOICE</b><div>Date: ${dStr}</div><div>Bill To: <b>${memberName || leaderLabel}</b></div>
-            </div>
-          </div>
-          <div style="background:#f1f5f9; padding:8px 12px; margin:10px 0; border-radius:6px; display:flex; justify-content:space-between; font-weight:700; font-size:12px;">
-            <span>Grand Total: ${tQty} boxes (${periodLabel})</span><span>Amount: $${tCost.toFixed(2)}</span>
-          </div>
-          <table style="width:100%; border-collapse:collapse; font-size:12px;">
-            <thead><tr style="background:#0f2c59; color:#fff;"><th style="padding:6px;">NO</th><th style="padding:6px; text-align:left;">PERIOD</th><th style="padding:6px; text-align:left;">MEMBER</th><th style="padding:6px;">QTY</th><th style="padding:6px; text-align:right;">COST</th></tr></thead>
-            <tbody>${filtered.map((r, i) => `<tr style="border-bottom:1px solid #e2e8f0;"><td style="padding:6px; text-align:center;">${i+1}</td><td style="padding:6px;">${periodLabel.split(' ')[0]}</td><td style="padding:6px; font-weight:700;">${r.member}</td><td style="padding:6px; text-align:center;">${r.qty}</td><td style="padding:6px; text-align:right; font-weight:700;">$${r.cost.toFixed(2)}</td></tr>`).join('')}</tbody>
-          </table>
-          <div style="display:flex; justify-content:space-between; margin-top:18px; font-size:11px; color:#475569;"><span>Thank you — BOSTAR GROUP CO., LTD</span><b>Authorized Signature: BECH NORA</b></div>
+        <div id="desktop-invoice-paper" style="background:#fff; color:#0f172a; padding:20px; border-radius:8px;">
+          ${invoiceHtml}
         </div>`;
       modal.classList.remove('hidden');
       initLucide();

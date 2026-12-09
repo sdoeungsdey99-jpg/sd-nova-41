@@ -1,5 +1,5 @@
 {
-  "version": "67.76",
-  "buildTime": "2026-12-09T15:35:00+07:00",
-  "notes": "v67.76 (SD Nova 4.1 + /desktop/): Fixed qtyEmmi missing from Mobile Master Data sales objects, fixed Desktop PDF Invoice modal ID (#erp-modal), upgraded A4 PDF scaling to 540px (~12pt readable size) on Mobile & Desktop, synced Cycle dropdown date ranges (01-04) on Desktop, fixed Dark Mode select contrast, and added live date-period filtering to Desktop Team Hierarchy."
+  "version": "67.77",
+  "buildTime": "2026-12-09T16:15:00+07:00",
+  "notes": "v67.77 (SD Nova 4.1 + /desktop/): Unified BostarCore.buildInvoiceHtml standard invoice (Khmer headers, Member before Product, Team summary vs Member daily breakdown) for both Mobile and Desktop, fixed Mobile dropdown proportions/chevrons, and synced Desktop Team Hierarchy to BostarTrack sales."
 }

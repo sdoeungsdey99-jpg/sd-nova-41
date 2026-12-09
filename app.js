@@ -21734,7 +21734,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '67.76';
+const CURRENT_APP_VERSION = '67.77';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -40907,15 +40907,16 @@ function renderStock2027Dashboard() {
     m.emmi += Number(order.qtyEmmi) || 0;
     m.sg += Number(order.qtySG) || 0;
 
-    // Group day-by-day sales inside this cycle/month for tap-to-expand
+    // Group day-by-day sales inside this cycle/month for tap-to-expand & daily invoice
     if (!m.dailyMap[iso]) {
       const ddmm = `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
-      m.dailyMap[iso] = { iso, label: ddmm, orders: 0, qty: 0, free: 0, kn: 0, pdo: 0, yl: 0, ylp: 0, emmi: 0, sg: 0 };
+      m.dailyMap[iso] = { iso, label: ddmm, orders: 0, qty: 0, free: 0, cost: 0, kn: 0, pdo: 0, yl: 0, ylp: 0, emmi: 0, sg: 0 };
     }
     const dm = m.dailyMap[iso];
     dm.orders += 1;
     dm.qty += qty;
     dm.free += free;
+    dm.cost += cost;
     dm.kn += Number(order.qtyKN) || 0;
     dm.pdo += Number(order.qtyPDO) || 0;
     dm.yl += Number(order.qtyYL) || 0;
@@ -41201,81 +41202,18 @@ function renderStock2027InvoiceContent() {
   if (!paper) return;
 
   const { rows, periodLabel, leaderLabel } = stock2027State.currentSummary;
-  const filtered = !currentInvoiceMemberTarget ? rows : rows.filter(r => r.member === currentInvoiceMemberTarget);
-  const totalQty = filtered.reduce((s, r) => s + r.qty, 0);
-  const totalCost = filtered.reduce((s, r) => s + r.cost, 0);
-  const totalPaid = filtered.reduce((s, r) => s + r.paid, 0);
-  const totalRem = Math.max(0, totalCost - totalPaid);
-
-  const now = new Date();
-  const dateStr = `${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}.${now.getFullYear()}`;
   const subEl = document.getElementById('stock-2027-invoice-subtitle');
   if (subEl) subEl.textContent = `${periodLabel} · ${currentInvoiceMemberTarget || leaderLabel}`;
 
-  paper.innerHTML = `
-    <div style="font-family: 'Kantumruy Pro', Arial, sans-serif; color: #0f172a; font-size: 12px; line-height: 1.45;">
-      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; border-bottom:2px solid #0f2c59; padding-bottom:10px; flex-wrap:wrap;">
-        <div style="display:flex; align-items:center; gap:10px;">
-          <img src="bostar-gold-emblem.jpg" alt="Bostar" style="width:42px; height:42px; border-radius:8px; object-fit:cover; flex-shrink:0;">
-          <div>
-            <div style="font-weight:800; font-size:13px; color:#0f2c59;">BOSTAR GROUP CO., LTD</div>
-            <div style="font-size:10px; color:#475569;">PSA STUENG MEANCHEY THMEY, PHNOM PENH</div>
-          </div>
-        </div>
-        <div style="text-align:right; margin-left:auto;">
-          <div style="font-weight:900; font-size:16px; color:#0f2c59; letter-spacing:0.5px;">INVOICE</div>
-          <div style="font-size:10.5px; color:#334155;">Date: ${dateStr}</div>
-          <div style="font-size:10.5px; color:#334155;">Bill To: <b>${currentInvoiceMemberTarget || leaderLabel}</b></div>
-        </div>
-      </div>
-
-      <div style="display:flex; justify-content:space-between; align-items:center; background:#f1f5f9; padding:8px 10px; margin-top:10px; border-radius:8px; font-size:11.5px; font-weight:700; gap:8px; flex-wrap:wrap;">
-        <span>សរុប: ${totalQty} ប្រអប់ (${periodLabel})</span>
-        <span style="color:#0f2c59;">ទឹកប្រាក់: $${totalCost.toFixed(2)}</span>
-      </div>
-
-      <table style="width:100%; border-collapse:collapse; margin-top:10px; font-size:11.5px;">
-        <thead>
-          <tr style="background:#0f2c59; color:#ffffff;">
-            <th style="padding:7px 5px; text-align:center; width:30px;">NO</th>
-            <th style="padding:7px 6px; text-align:left;">សមាជិក &amp; ផលិតផល</th>
-            <th style="padding:7px 5px; text-align:center; width:48px;">QTY</th>
-            <th style="padding:7px 6px; text-align:right; width:74px;">COST</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${filtered.map((r, i) => `
-            <tr style="border-bottom:1px solid #e2e8f0; background:${i % 2 === 1 ? '#f8fafc' : '#ffffff'};">
-              <td style="padding:7px 5px; text-align:center; vertical-align:top;">${i + 1}</td>
-              <td style="padding:7px 6px;">
-                <div style="font-weight:700; color:#0f172a;">${r.member}</div>
-                <div style="font-size:10px; color:#64748b;">${formatInvoiceProductLabel(r)}${r.emmi > 0 ? ` (Emmi:${r.emmi})` : ''}</div>
-              </td>
-              <td style="padding:7px 5px; text-align:center; font-weight:700; vertical-align:top;">${r.qty}</td>
-              <td style="padding:7px 6px; text-align:right; font-weight:700; color:#0f2c59; vertical-align:top;">$${r.cost.toFixed(2)}</td>
-            </tr>
-          `).join('')}
-          <tr style="background:#f8fafc; font-weight:800; border-top:2px solid #0f2c59;">
-            <td colspan="2" style="padding:8px 6px; text-align:right;">សរុបរួម (TOTAL)</td>
-            <td style="padding:8px 5px; text-align:center;">${totalQty}</td>
-            <td style="padding:8px 6px; text-align:right; color:#0f2c59;">$${totalCost.toFixed(2)}</td>
-          </tr>
-        </tbody>
-      </table>
-
-      <div style="display:flex; justify-content:space-between; margin-top:10px; padding:7px 10px; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; font-size:11px; gap:8px; flex-wrap:wrap;">
-        <span>បានទូទាត់ (Team 27): <b style="color:#059669;">$${totalPaid.toFixed(2)}</b></span>
-        <span>នៅសល់ត្រូវទូទាត់: <b style="color:#e11d48;">$${totalRem.toFixed(2)}</b></span>
-      </div>
-
-      <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:18px; font-size:10px; color:#475569;">
-        <span>Thank you — BOSTAR GROUP CO., LTD</span>
-        <div style="text-align:right;">
-          <div>Authorized Signature</div>
-          <div style="font-weight:800; color:#0f172a; margin-top:3px;">BECH NORA</div>
-        </div>
-      </div>
-    </div>`;
+  if (window.BostarCore && typeof window.BostarCore.buildInvoiceHtml === 'function') {
+    paper.innerHTML = window.BostarCore.buildInvoiceHtml({
+      rows,
+      periodLabel,
+      leaderLabel,
+      memberTarget: currentInvoiceMemberTarget,
+      logoSrc: 'bostar-gold-emblem.jpg'
+    });
+  }
 }
 
 async function downloadStock2027InvoicePDF() {

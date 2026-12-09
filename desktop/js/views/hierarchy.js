@@ -6,7 +6,6 @@
   let searchQ = '';
   let selectedManager = 'ALL';
   let selectedLeader = 'ALL';
-  let loadingSales = false;
 
   function cleanTitle(s) {
     return (window.BostarCore && typeof window.BostarCore.cleanKhmerTitlePrefix === 'function')
@@ -14,15 +13,26 @@
       : String(s || '').replace(/^(លោក|អ្នកគ្រូ|កញ្ញា)\s+/g, '').trim();
   }
 
+  function normName(s) {
+    return cleanTitle(s).toLowerCase().replace(/\s+/g, '');
+  }
+
+  function getSellerStats(m, sellerStats) {
+    const nKm = normName(m.km);
+    const nLat = normName(m.latin);
+    let orders = 0, boxes = 0;
+    for (const key in sellerStats) {
+      const nk = normName(key);
+      if (key === m.km || key === m.latin || (nKm && (nk === nKm || nk.includes(nKm) || nKm.includes(nk))) || (nLat && nk === nLat)) {
+        orders += sellerStats[key].orders;
+        boxes += sellerStats[key].boxes;
+      }
+    }
+    return { orders, boxes };
+  }
+
   window.Views = window.Views || {};
   window.Views.hierarchy = function () {
-    if (!Array.isArray(DataService.masterDataSalesCache) && !loadingSales && typeof DataService.getMasterDataSales === 'function') {
-      loadingSales = true;
-      DataService.getMasterDataSales(true)
-        .then(() => { loadingSales = false; if (AppState.currentView === 'hierarchy') renderCurrentView(); })
-        .catch(() => { loadingSales = false; });
-    }
-
     const h = (DataService.data && DataService.data.teamHierarchy) ? DataService.data.teamHierarchy : {};
     const directors = Array.isArray(h.directors) ? h.directors : [];
     const managers = Array.isArray(h.managers) ? h.managers : [];
@@ -30,37 +40,39 @@
     const members = Array.isArray(h.members) ? h.members : [];
     const q = searchQ.trim().toLowerCase();
 
-    const allSales = Array.isArray(DataService.masterDataSalesCache) ? DataService.masterDataSalesCache : [];
+    // Sync 100% with Mobile SD Nova 4.1: read BostarTrack sales filtered by active period
+    const allSales = (DataService.data && Array.isArray(DataService.data.bostarTrackSales)) ? DataService.data.bostarTrackSales : [];
     const periodSales = allSales.filter(s => ERP.matchesPeriod(s.isoDate));
     const sellerStats = {};
     let totalPeriodBoxes = 0;
     periodSales.forEach(s => {
-      const boxes = Number(s.totalBoxQty) || 0;
+      const boxes = Number(s.totalBoxQty || s.boxes || 0);
       totalPeriodBoxes += boxes;
-      const key = cleanTitle(s.seller);
+      const key = String(s.seller || '').trim();
       if (!key) return;
       if (!sellerStats[key]) sellerStats[key] = { orders: 0, boxes: 0 };
       sellerStats[key].orders += 1;
       sellerStats[key].boxes += boxes;
     });
 
-    const getMemberStat = (m) => sellerStats[cleanTitle(m.km)] || sellerStats[cleanTitle(m.latin)] || { orders: 0, boxes: 0 };
+    const getMemberStat = (m) => getSellerStats(m, sellerStats);
     const leaderStats = {};
     leaders.forEach(l => {
       const lKey = cleanTitle(l.km);
-      const under = members.filter(m => cleanTitle(m.leader) === lKey);
+      const under = members.filter(m => cleanTitle(m.leader) === lKey || (lKey && cleanTitle(m.leader).includes(lKey)));
       let orders = 0, boxes = 0;
-      under.forEach(m => { const st = getMemberStat(m); orders += st.orders; boxes += st.boxes; });
-      if (!under.some(m => cleanTitle(m.km) === lKey) && sellerStats[lKey]) {
-        orders += sellerStats[lKey].orders;
-        boxes += sellerStats[lKey].boxes;
+      if (under.length > 0) {
+        under.forEach(m => { const st = getMemberStat(m); orders += st.orders; boxes += st.boxes; });
+      } else {
+        const st = getSellerStats({ km: l.km, latin: l.latin }, sellerStats);
+        orders = st.orders; boxes = st.boxes;
       }
       leaderStats[lKey] = { orders, boxes };
     });
 
     const getManagerStat = (mg) => {
       const mKey = cleanTitle(mg.km);
-      const mgLeaders = leaders.filter(l => cleanTitle(l.manager) === mKey);
+      const mgLeaders = leaders.filter(l => cleanTitle(l.manager) === mKey || (mKey && cleanTitle(l.manager).includes(mKey)));
       let orders = 0, boxes = 0;
       mgLeaders.forEach(l => {
         const ls = leaderStats[cleanTitle(l.km)] || { orders: 0, boxes: 0 };

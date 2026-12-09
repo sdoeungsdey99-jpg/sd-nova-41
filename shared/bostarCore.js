@@ -216,6 +216,119 @@
     }
   }
 
+  function formatProductBreakdown(r) {
+    if (!r) return 'ទំនិញ';
+    const parts = [];
+    if (Number(r.yl) > 0) parts.push(`YL:${r.yl}`);
+    if (Number(r.ylp) > 0) parts.push(`YL+:${r.ylp}`);
+    if (Number(r.kn) > 0) parts.push(`KN:${r.kn}`);
+    if (Number(r.pdo) > 0) parts.push(`PDO:${r.pdo}`);
+    if (Number(r.sg) > 0) parts.push(`SG:${r.sg}`);
+    if (Number(r.emmi) > 0) parts.push(`<b style="color:#be185d;">Emmi:${r.emmi}</b>`);
+    if (Number(r.free) > 0) parts.push(`Free:${r.free}`);
+    return parts.join(', ') || 'ទំនិញ';
+  }
+
+  function buildInvoiceHtml({ rows = [], periodLabel = '', leaderLabel = '', memberTarget = null, logoSrc = 'bostar-gold-emblem.jpg' } = {}) {
+    const filtered = memberTarget ? rows.filter(r => r.member === memberTarget) : rows;
+    const totalQty = filtered.reduce((s, r) => s + (Number(r.qty) || 0), 0);
+    const totalCost = filtered.reduce((s, r) => s + (Number(r.cost) || 0), 0);
+    const totalPaid = filtered.reduce((s, r) => s + (Number(r.paid) || 0), 0);
+    const totalRem = Math.max(0, totalCost - totalPaid);
+
+    const now = new Date();
+    const dateStr = `${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}.${now.getFullYear()}`;
+    const periodShort = String(periodLabel || '').split(' ')[0] || periodLabel;
+
+    let lineItems = [];
+    if (memberTarget && filtered.length === 1 && Array.isArray(filtered[0].dailyList) && filtered[0].dailyList.length > 0) {
+      const m = filtered[0];
+      lineItems = m.dailyList.map(d => {
+        const dCost = Number.isFinite(d.cost)
+          ? Number(d.cost)
+          : (((Number(d.yl) || 0) + (Number(d.ylp) || 0) + (Number(d.kn) || 0) + (Number(d.pdo) || 0) + (Number(d.sg) || 0)) * COST_STANDARD + (Number(d.emmi) || 0) * COST_EMMI);
+        const fullDate = d.iso ? `${d.iso.slice(8, 10)}/${d.iso.slice(5, 7)}/${d.iso.slice(0, 4)}` : (d.label || periodShort);
+        return { dateLabel: fullDate, member: m.member, productHtml: formatProductBreakdown(d), qty: Number(d.qty) || 0, cost: dCost };
+      });
+    } else {
+      lineItems = filtered.map(r => ({
+        dateLabel: periodShort,
+        member: r.member,
+        productHtml: formatProductBreakdown(r),
+        qty: Number(r.qty) || 0,
+        cost: Number(r.cost) || 0
+      }));
+    }
+
+    return `
+      <div style="font-family: 'Kantumruy Pro', Arial, sans-serif; color: #0f172a; font-size: 11.5px; line-height: 1.45;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; border-bottom:2px solid #0f2c59; padding-bottom:10px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <img src="${logoSrc}" alt="Bostar" style="width:46px; height:46px; border-radius:8px; object-fit:cover; flex-shrink:0;">
+            <div>
+              <div style="font-weight:800; font-size:13.5px; color:#0f2c59;">BOSTAR GROUP CO., LTD</div>
+              <div style="font-size:9.5px; color:#475569;">PSA STUENG MEANCHEY THMEY, 6TH FLOOR, PHNOM PENH, CAMBODIA.</div>
+              <div style="font-size:9.5px; color:#475569;">TEL: 010 62 24 72, 097 96 200 22 · Email: bechnora@gmail.com</div>
+            </div>
+          </div>
+          <div style="text-align:right; flex-shrink:0;">
+            <div style="font-weight:900; font-size:17px; color:#0f2c59; letter-spacing:0.5px;">INVOICE</div>
+            <div style="font-size:10.5px; color:#334155;">Date: ${dateStr}</div>
+            <div style="font-size:10.5px; color:#334155;">Bill To: <b>${memberTarget || leaderLabel}</b></div>
+            <div style="font-size:10px; color:#475569;">Issued by: BECH NORA</div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#f1f5f9; padding:8px 10px; margin-top:10px; border-radius:6px; font-size:11.5px; font-weight:700; gap:8px; flex-wrap:wrap;">
+          <span>Grand Total: ${totalQty} boxes (${periodLabel})</span>
+          <span style="color:#0f2c59;">Amount: $${totalCost.toFixed(2)}</span>
+        </div>
+
+        <table style="width:100%; border-collapse:collapse; margin-top:10px; font-size:11px;">
+          <thead>
+            <tr style="background:#0f2c59; color:#ffffff;">
+              <th style="padding:7px 4px; text-align:center; width:34px;">ល.រ</th>
+              <th style="padding:7px 6px; text-align:left; width:82px;">ថ្ងៃទី</th>
+              <th style="padding:7px 6px; text-align:left;">សមាជិក</th>
+              <th style="padding:7px 6px; text-align:left;">ផលិតផល</th>
+              <th style="padding:7px 4px; text-align:center; width:46px;">ចំនួន</th>
+              <th style="padding:7px 6px; text-align:right; width:72px;">តម្លៃ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${lineItems.map((it, i) => `
+              <tr style="border-bottom:1px solid #e2e8f0; background:${i % 2 === 1 ? '#f8fafc' : '#ffffff'};">
+                <td style="padding:7px 4px; text-align:center; vertical-align:top;">${i + 1}</td>
+                <td style="padding:7px 6px; color:#334155; white-space:nowrap; vertical-align:top;">${it.dateLabel}</td>
+                <td style="padding:7px 6px; font-weight:700; color:#0f172a; vertical-align:top;">${it.member}</td>
+                <td style="padding:7px 6px; color:#475569; vertical-align:top;">${it.productHtml}</td>
+                <td style="padding:7px 4px; text-align:center; font-weight:700; vertical-align:top;">${it.qty}</td>
+                <td style="padding:7px 6px; text-align:right; font-weight:700; color:#0f2c59; vertical-align:top;">$${it.cost.toFixed(2)}</td>
+              </tr>
+            `).join('')}
+            <tr style="background:#f8fafc; font-weight:800; border-top:2px solid #0f2c59;">
+              <td colspan="4" style="padding:8px 6px; text-align:right;">សរុបរួម (TOTAL)</td>
+              <td style="padding:8px 4px; text-align:center;">${totalQty}</td>
+              <td style="padding:8px 6px; text-align:right; color:#0f2c59;">$${totalCost.toFixed(2)}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div style="display:flex; justify-content:space-between; margin-top:10px; padding:7px 10px; background:#fffbeb; border:1px solid #fde68a; border-radius:6px; font-size:11px; gap:8px; flex-wrap:wrap;">
+          <span>បានទូទាត់ (Team 27): <b style="color:#059669;">$${totalPaid.toFixed(2)}</b></span>
+          <span>នៅសល់ត្រូវទូទាត់: <b style="color:#e11d48;">$${totalRem.toFixed(2)}</b></span>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:18px; font-size:10px; color:#475569;">
+          <span>Thank you — BOSTAR GROUP CO., LTD</span>
+          <div style="text-align:right;">
+            <div>Authorized Signature</div>
+            <div style="font-weight:800; color:#0f172a; margin-top:3px;">BECH NORA</div>
+          </div>
+        </div>
+      </div>`;
+  }
+
   global.BostarCore = {
     COST_STANDARD,
     COST_EMMI,
@@ -227,6 +340,8 @@
     parseCurrency,
     parseCsv,
     fetchTeam27Payments,
-    exportElementAsPdf
+    exportElementAsPdf,
+    formatProductBreakdown,
+    buildInvoiceHtml
   };
 })(typeof window !== 'undefined' ? window : globalThis);
