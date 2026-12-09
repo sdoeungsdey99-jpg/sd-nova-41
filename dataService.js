@@ -2281,7 +2281,7 @@ window.DataService = {
           qtyKN,
           qtyPDO,
           qtyEmmi,
-          qtySG: 0,
+          qtySG,
           freeQty,
           totalBoxQty,
           product,
