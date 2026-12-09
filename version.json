@@ -1,5 +1,5 @@
 {
-  "version": "67.75",
-  "buildTime": "2026-12-09T15:07:30+07:00",
-  "notes": "v67.75 (SD Nova 4.1 + /desktop/): Removed iOS CORS headers blocking Master Data Emmi, upgraded BostarCore A4 PDF export + current-date cycle default, aligned Mobile Stock 2027 to Gold/Navy identity, hid per-member PDF inside expanded name view, removed BostarGift from Desktop, and upgraded Desktop 4-tier Executive Hierarchy."
+  "version": "67.76",
+  "buildTime": "2026-12-09T15:35:00+07:00",
+  "notes": "v67.76 (SD Nova 4.1 + /desktop/): Fixed qtyEmmi missing from Mobile Master Data sales objects, fixed Desktop PDF Invoice modal ID (#erp-modal), upgraded A4 PDF scaling to 540px (~12pt readable size) on Mobile & Desktop, synced Cycle dropdown date ranges (01-04) on Desktop, fixed Dark Mode select contrast, and added live date-period filtering to Desktop Team Hierarchy."
 }

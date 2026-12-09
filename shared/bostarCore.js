@@ -151,16 +151,20 @@
       try { await document.fonts.ready; } catch (_) {}
     }
 
-    // Clone offscreen at standard A4 width (740px) so PDF layout is crisp on both iPhone and Desktop
+    // Clone offscreen at 540px so 11-12px invoice typography scales to crisp ~12pt across A4 width
     const clone = paperEl.cloneNode(true);
     clone.style.position = 'fixed';
     clone.style.left = '-99999px';
     clone.style.top = '0';
-    clone.style.width = '740px';
-    clone.style.maxWidth = '740px';
+    clone.style.width = '540px';
+    clone.style.maxWidth = '540px';
+    clone.style.margin = '0';
+    clone.style.border = 'none';
+    clone.style.boxShadow = 'none';
+    clone.style.borderRadius = '0';
     clone.style.background = '#ffffff';
     clone.style.color = '#0f172a';
-    clone.style.padding = '28px';
+    clone.style.padding = '20px';
     clone.style.boxSizing = 'border-box';
     document.body.appendChild(clone);
 
@@ -170,13 +174,13 @@
         img.complete ? Promise.resolve() : new Promise(r => { img.onload = r; img.onerror = r; })
       )));
 
-      const canvas = await html2canvas(clone, { scale: 2, useCORS: true, backgroundColor: '#ffffff', width: 740, windowWidth: 740 });
+      const canvas = await html2canvas(clone, { scale: 2, useCORS: true, backgroundColor: '#ffffff', width: 540, windowWidth: 540 });
       const imgData = canvas.toDataURL('image/png');
       const { jsPDF } = global.jspdf;
       const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
       const pageW = pdf.internal.pageSize.getWidth();
       const pageH = pdf.internal.pageSize.getHeight();
-      const margin = 10;
+      const margin = 8;
       const imgW = pageW - margin * 2;
       const imgH = (canvas.height * imgW) / canvas.width;
 

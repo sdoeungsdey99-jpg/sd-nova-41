@@ -2262,6 +2262,7 @@ window.DataService = {
           qtyYLP,
           qtyKN,
           qtyPDO,
+          qtyEmmi,
           qtySG: 0,
           freeQty,
           totalBoxQty,

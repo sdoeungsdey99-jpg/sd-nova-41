@@ -294,7 +294,7 @@
             ? `<input type="date" class="erp-input" value="${s27.dateIso}" onchange="Stock2027Desktop.setDate(this.value)">`
             : `<select class="erp-input" onchange="Stock2027Desktop.setYear(this.value)"><option value="2026" ${s27.year===2026?'selected':''}>2026</option><option value="2027" ${s27.year===2027?'selected':''}>2027</option></select>
                <select class="erp-input" onchange="Stock2027Desktop.setMonth(this.value)">${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${s27.month===i+1?'selected':''}>ខែ ${String(i+1).padStart(2,'0')}</option>`).join('')}</select>
-               ${s27.mode === 'cycle' ? `<select class="erp-input" onchange="Stock2027Desktop.setCycle(this.value)">${[1,2,3,4,5,6,7,8].map(c=>`<option value="${c}" ${s27.cycle===c?'selected':''}>វគ្គ ${c}</option>`).join('')}</select>` : ''}`
+               ${s27.mode === 'cycle' ? `<select class="erp-input" onchange="Stock2027Desktop.setCycle(this.value)">${[1,2,3,4,5,6,7,8].map(c=>{ const b = window.BostarCore ? window.BostarCore.get4DayCycleBoundsMethod1(s27.year, s27.month, c) : null; const rng = b ? ` (${String(b.startDay).padStart(2,'0')}-${String(b.endDay).padStart(2,'0')})` : ''; return `<option value="${c}" ${s27.cycle===c?'selected':''}>វគ្គ ${c}${rng}</option>`; }).join('')}</select>` : ''}`
           }
         </div>
       </div>
@@ -367,7 +367,7 @@
       ensureDataLoaded(true);
     },
     openInvoice: (memberName) => {
-      const modal = document.getElementById('erp-modal-backdrop');
+      const modal = document.getElementById('erp-modal');
       const titleEl = document.getElementById('erp-modal-title');
       const bodyEl = document.getElementById('erp-modal-body');
       if (!modal || !bodyEl) return;
@@ -407,12 +407,18 @@
     downloadPDF: async (label) => {
       const paper = document.getElementById('desktop-invoice-paper');
       const fileName = `BOSTAR_INVOICE_${String(label).replace(/\s+/g, '_')}.pdf`;
-      if (window.BostarCore && typeof window.BostarCore.exportElementAsPdf === 'function') {
-        const res = await window.BostarCore.exportElementAsPdf(paper, fileName, { preferShare: false });
-        if (res && res.ok) {
-          if (window.ERP) ERP.showToast(`បានរក្សាទុក ${fileName} រួចរាល់!`, 'success');
-          return;
+      try {
+        if (window.BostarCore && typeof window.BostarCore.exportElementAsPdf === 'function') {
+          const res = await window.BostarCore.exportElementAsPdf(paper, fileName, { preferShare: false });
+          if (res && res.ok) {
+            if (window.ERP) ERP.showToast(`បានរក្សាទុក ${fileName} រួចរាល់!`, 'success');
+            return;
+          }
         }
+      } catch (err) {
+        console.error('Desktop PDF export error:', err);
+        if (window.ERP) ERP.showToast('មានបញ្ហាក្នុងការបង្កើត PDF — សូមព្យាយាមម្តងទៀត', 'error');
+        return;
       }
       window.print();
     }
