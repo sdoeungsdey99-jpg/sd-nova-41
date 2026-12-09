@@ -1,0 +1,197 @@
+/**
+ * View 1: Executive Dashboard (ផ្ទាំងទិន្នន័យថ្នាក់ដឹកនាំ)
+ */
+
+window.Views = window.Views || {};
+
+window.Views.dashboard = function () {
+  const data = DataService.data || {};
+  const sales = (data.personalSales || []).filter(s => ERP.matchesPeriod(s.isoDate));
+  const expenses = (data.expenses || []).filter(e => ERP.matchesPeriod(e.isoDate));
+  const bank = data.bank || {};
+  const net = bank.netCashPosition || {};
+  const accounts = bank.accounts || [];
+  const payables = bank.payables || [];
+  const pendingCod = data.pendingCodReceivables || [];
+  const teamLeaders = data.teamLeaders || [];
+
+  const totalBoxes = sales.reduce((sum, s) => sum + (s.totalBoxQty || 0), 0);
+  const totalRevenue = sales.reduce((sum, s) => sum + (s.totalAmount || 0), 0);
+  const totalProfit = sales.reduce((sum, s) => sum + (s.profit || 0), 0);
+  const totalExpenses = expenses.reduce((sum, e) => sum + (e.amount || 0), 0);
+  const periodLabel = ERP.getActivePeriodLabel();
+
+  return `
+    <div class="view-wrap">
+      <!-- KPI Row -->
+      <div class="grid-4">
+        <div class="kpi-card card-lift">
+          <div class="kpi-top">
+            <span class="kpi-label">ចំនួនលក់សរុប (${ERP.escapeHtml(periodLabel)})</span>
+            <span class="kpi-icon orange"><i data-lucide="package"></i></span>
+          </div>
+          <div class="kpi-value">${ERP.fmtInt(totalBoxes)} <span style="font-size:15px;color:var(--text-muted);font-weight:600;">ប្រអប់</span></div>
+          <div class="kpi-sub">កុម្ម៉ង់សរុប ${ERP.fmtInt(sales.length)} វិក្កយបត្រ</div>
+        </div>
+
+        <div class="kpi-card card-lift">
+          <div class="kpi-top">
+            <span class="kpi-label">ចំណូលលក់សរុប</span>
+            <span class="kpi-icon emerald"><i data-lucide="trending-up"></i></span>
+          </div>
+          <div class="kpi-value" style="color:var(--emerald-text);">${ERP.fmtUSD(totalRevenue)}</div>
+          <div class="kpi-sub">មធ្យម ${sales.length ? ERP.fmtUSD(totalRevenue / sales.length) : '$0.00'} / កុម្ម៉ង់</div>
+        </div>
+
+        <div class="kpi-card card-lift">
+          <div class="kpi-top">
+            <span class="kpi-label">ចំណេញដុល (Profit)</span>
+            <span class="kpi-icon gold"><i data-lucide="coins"></i></span>
+          </div>
+          <div class="kpi-value" style="color:var(--gold-text);">${ERP.fmtUSD(totalProfit)}</div>
+          <div class="kpi-sub">អត្រាចំណេញ ${totalRevenue > 0 ? ((totalProfit / totalRevenue) * 100).toFixed(1) : '0.0'}%</div>
+        </div>
+
+        <div class="kpi-card card-lift">
+          <div class="kpi-top">
+            <span class="kpi-label">ចំណាយសរុប</span>
+            <span class="kpi-icon rose"><i data-lucide="receipt"></i></span>
+          </div>
+          <div class="kpi-value" style="color:var(--rose-text);">${ERP.fmtUSD(totalExpenses)}</div>
+          <div class="kpi-sub">${ERP.fmtInt(expenses.length)} ប្រតិបត្តិការចំណាយ</div>
+        </div>
+      </div>
+
+      <!-- Financial Position Row -->
+      <div class="grid-2">
+        <!-- Pure Cash Card -->
+        <div class="card card-lift">
+          <div class="card-header">
+            <div>
+              <div class="card-title"><i data-lucide="landmark" style="color:var(--emerald);"></i> ទឹកប្រាក់ដែលមាន (Pure Cash)</div>
+              <div class="card-subtitle">ABA + ACLEDA + កាបូបក្រៅ</div>
+            </div>
+            <span class="badge emerald">Live Balance</span>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:16px;">
+            <div style="padding:14px;border-radius:12px;background:var(--bg-surface-2);border:1px solid var(--border-subtle);">
+              <div style="font-size:11.5px;color:var(--text-muted);font-weight:600;">ដុល្លារសុទ្ធ (USD)</div>
+              <div style="font-size:22px;font-weight:800;color:var(--emerald-text);margin-top:4px;" class="mono">${ERP.fmtUSD(bank.pureUsdTotal || 0)}</div>
+            </div>
+            <div style="padding:14px;border-radius:12px;background:var(--bg-surface-2);border:1px solid var(--border-subtle);">
+              <div style="font-size:11.5px;color:var(--text-muted);font-weight:600;">រៀលសុទ្ធ (KHR)</div>
+              <div style="font-size:22px;font-weight:800;color:var(--blue-text);margin-top:4px;" class="mono">${ERP.fmtKHR(bank.pureKhrTotal || 0)}</div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto;">
+            ${accounts.length ? accounts.map(a => `
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:10px;background:var(--bg-surface-2);border:1px solid var(--border-subtle);font-size:12.5px;">
+                <span style="font-weight:600;">${ERP.escapeHtml(a.name)}</span>
+                <span class="mono" style="font-weight:700;color:${a.name.includes('(KHR)') ? 'var(--blue-text)' : 'var(--emerald-text)'};">
+                  ${a.name.includes('(KHR)') ? ERP.fmtKHR(a.khr) : ERP.fmtUSD(a.usd)}
+                </span>
+              </div>
+            `).join('') : '<div class="empty-state" style="padding:20px;">មិនទាន់មានទិន្នន័យគណនីធនាគារ</div>'}
+          </div>
+        </div>
+
+        <!-- Net Cash Position Card -->
+        <div class="card card-lift">
+          <div class="card-header">
+            <div>
+              <div class="card-title"><i data-lucide="shield-check" style="color:var(--gold);"></i> សង្ខេបស្ថាពរហិរញ្ញវត្ថុ</div>
+              <div class="card-subtitle">Net Cash Position &amp; Liquidity</div>
+            </div>
+            <span class="badge gold">${ERP.escapeHtml(net.healthStatus || '✅ សុវត្ថិភាពខ្ពស់')}</span>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px solid var(--border-subtle);">
+              <span style="color:var(--text-secondary);">សរុបសាច់ប្រាក់ជាក់ស្តែង</span>
+              <strong class="mono">${ERP.fmtUSD(net.totalActualCash || bank.pureUsdTotal || 0)}</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px solid var(--border-subtle);">
+              <span style="color:var(--text-secondary);">លុយ COD រង់ចាំទូទាត់</span>
+              <strong class="mono" style="color:var(--blue-text);">+ ${ERP.fmtUSD(net.pendingCodReceivables || 0)}</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px solid var(--border-subtle);">
+              <span style="color:var(--text-secondary);">សរុបទ្រព្យសកម្មរាវ</span>
+              <strong class="mono">${ERP.fmtUSD(net.totalLiquidAssets || 0)}</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px solid var(--border-subtle);">
+              <span style="color:var(--text-secondary);">សរុបបំណុលត្រូវទូទាត់</span>
+              <strong class="mono" style="color:var(--rose-text);">- ${ERP.fmtUSD(net.totalAccountsPayable || 0)}</strong>
+            </div>
+            <div style="margin-top:6px;padding:14px 16px;border-radius:12px;background:var(--banner-emerald-bg);border:1px solid var(--emerald-border);display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-weight:800;font-size:13.5px;">(=) ទឹកប្រាក់សុទ្ធពិតប្រាកដ</span>
+              <span class="mono" style="font-size:22px;font-weight:800;color:var(--emerald-text);">${ERP.fmtUSD(net.netCashPositionFinal || 0)}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Team Sales Targets + Pending COD / Payables -->
+      <div class="grid-2">
+        <!-- Team Sales Targets -->
+        <div class="card card-lift">
+          <div class="card-header">
+            <div>
+              <div class="card-title"><i data-lucide="target" style="color:var(--orange);"></i> គោលដៅលក់តាមក្រុម</div>
+              <div class="card-subtitle">តាមដានវឌ្ឍនភាពប្រចាំខែ</div>
+            </div>
+            <span class="badge orange">${teamLeaders.length} ក្រុម</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            ${teamLeaders.length ? teamLeaders.map(t => `
+              <div style="padding:12px 14px;border-radius:12px;background:var(--bg-surface-2);border:1px solid var(--border-subtle);">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <strong style="font-size:13.5px;">${ERP.escapeHtml(t.name)}</strong>
+                  <span class="mono" style="font-size:12.5px;font-weight:800;color:var(--gold-text);">${ERP.fmtInt(t.totalBoxes)} / ${ERP.fmtInt(t.targetGoal)} ប្រអប់ (${t.targetPercent}%)</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width:${Math.min(100, Number(t.targetPercent) || 0)}%;"></div></div>
+                <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:11.5px;color:var(--text-muted);">
+                  <span>កុម្ម៉ង់សរុប៖ ${ERP.fmtInt(t.orders)}</span>
+                  <span>នៅសល់៖ ${ERP.fmtInt(Math.max(0, (t.targetGoal || 0) - (t.totalBoxes || 0)))} ប្រអប់</span>
+                </div>
+              </div>
+            `).join('') : '<div class="empty-state">មិនទាន់មានទិន្នន័យគោលដៅក្រុម</div>'}
+          </div>
+        </div>
+
+        <!-- Pending COD & Payables -->
+        <div class="card card-lift">
+          <div class="card-header">
+            <div>
+              <div class="card-title"><i data-lucide="clock" style="color:var(--blue);"></i> លុយ COD មិនទាន់ទូទាត់ &amp; បំណុល</div>
+              <div class="card-subtitle">Accounts Receivable &amp; Payable</div>
+            </div>
+            <span class="badge blue">${pendingCod.length} COD • ${payables.length} បំណុល</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;">
+            ${pendingCod.slice(0, 8).map(c => `
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:10px;background:var(--bg-surface-2);border:1px solid var(--border-subtle);font-size:12.5px;">
+                <div>
+                  <div style="font-weight:700;">${ERP.escapeHtml(c.customer)}</div>
+                  <div style="font-size:11px;color:var(--text-muted);">${ERP.escapeHtml(c.date)} • ${ERP.escapeHtml(c.carrier)} • ${ERP.escapeHtml(c.qtyBoxes)}</div>
+                </div>
+                <span class="mono" style="font-weight:800;color:var(--blue-text);">${ERP.fmtUSD(c.amount)}</span>
+              </div>
+            `).join('')}
+            ${payables.map(p => `
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:10px;background:var(--rose-soft);border:1px solid var(--rose-border);font-size:12.5px;">
+                <div>
+                  <div style="font-weight:700;color:var(--rose-text);">${ERP.escapeHtml(p.title)}</div>
+                  <div style="font-size:11px;color:var(--text-muted);">${ERP.escapeHtml(p.noteTag || 'បំណុលត្រូវទូទាត់')}</div>
+                </div>
+                <span class="mono" style="font-weight:800;color:var(--rose-text);">${ERP.fmtUSD(p.amount)}</span>
+              </div>
+            `).join('')}
+            ${(!pendingCod.length && !payables.length) ? '<div class="empty-state">មិនមានលុយ COD ឬបំណុលរង់ចាំឡើយ ✓</div>' : ''}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+};

@@ -1,5 +1,5 @@
 {
-  "version": "67.70",
-  "buildTime": "2026-12-09T13:10:30+07:00",
-  "notes": "v67.70 (SD Nova 4.1): Fixed Emmi 26-column header detection in dataService.js (fixes Emmi=0 when GViz trims trailing empty columns), fixed endless refresh spinner on span wrapper + 10s timeout, removed global Show-Daily and Copy buttons."
+  "version": "67.71",
+  "buildTime": "2026-12-09T13:19:00+07:00",
+  "notes": "v67.71 (SD Nova 4.1): Auto-pin logged-in member/leader name first with 'ខ្ញុំ' badge, hide reload icon after loading completes, and integrated Bostar-Desktop-ERP under /desktop/ subfolder."
 }

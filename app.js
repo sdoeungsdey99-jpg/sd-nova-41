@@ -21734,7 +21734,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '67.70';
+const CURRENT_APP_VERSION = '67.71';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -40579,7 +40579,9 @@ function getStock2027OwnTeamContext() {
 
   // Always prioritize actual logged-in user's Profile name (avoids isMasterSheet forcing 'លោក ប៊ិច នោរ៉ា')
   const prof = (typeof getProfileData === 'function') ? getProfileData() : {};
-  const profKhmer = (typeof mapSellerNameToKhmer === 'function' && prof.name) ? mapSellerNameToKhmer(prof.name) : (prof.name || '');
+  let rawProfName = (prof.name && prof.name !== 'សមាជិក Bostar') ? prof.name : '';
+  if (!rawProfName && isMasterAdminUser()) rawProfName = 'ស្ដី ស្ដើង';
+  const profKhmer = (typeof mapSellerNameToKhmer === 'function' && rawProfName) ? mapSellerNameToKhmer(rawProfName) : rawProfName;
   const resolvedName = (profKhmer && profKhmer.trim()) ? profKhmer.trim() : (role.name || '');
   const myClean = cleanKhmerTitlePrefix(resolvedName).toLowerCase();
 
@@ -40900,12 +40902,18 @@ function renderStock2027Dashboard() {
     dm.sg += Number(order.qtySG) || 0;
   });
 
+  const mySelfClean = cleanKhmerTitlePrefix(ownCtx.myName).toLowerCase();
   const rows = Object.values(memberMap).map(item => {
     const paid = findSheetPaymentForMember(item.member, periodLabel);
     const remaining = Math.max(0, item.cost - paid);
     const dailyList = Object.values(item.dailyMap).sort((a, b) => a.iso.localeCompare(b.iso));
-    return { ...item, paid, remaining, dailyList };
-  }).sort((a, b) => b.cost - a.cost);
+    const itemClean = cleanKhmerTitlePrefix(item.member).toLowerCase();
+    const isSelf = Boolean(mySelfClean && (itemClean === mySelfClean || itemClean.includes(mySelfClean) || mySelfClean.includes(itemClean)));
+    return { ...item, paid, remaining, dailyList, isSelf };
+  }).sort((a, b) => {
+    if (a.isSelf !== b.isSelf) return a.isSelf ? -1 : 1; // Pin logged-in member first at top
+    return b.cost - a.cost;
+  });
 
   const totals = rows.reduce((acc, r) => {
     acc.orders += r.orders;
@@ -40996,6 +41004,7 @@ function renderStock2027Dashboard() {
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5">
                 <span class="text-[13px] font-bold text-white truncate">${r.member}</span>
+                ${r.isSelf ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[9.5px] font-bold shrink-0">ខ្ញុំ</span>' : ''}
                 <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
               </div>
               <div class="text-[10.5px] text-slate-300 truncate mt-0.5">
@@ -41062,7 +41071,9 @@ function copyStock2027Member(memberName) {
 }
 
 async function refreshStock2027Data(forceRefresh = false) {
+  const btn = document.getElementById('stock-2027-refresh-btn');
   const iconWrap = document.getElementById('stock-2027-refresh-icon');
+  if (btn) btn.classList.remove('hidden');
   if (iconWrap) iconWrap.classList.add('animate-spin');
   try {
     if (window.DataService && typeof window.DataService.getMasterDataSales === 'function') {
@@ -41073,6 +41084,7 @@ async function refreshStock2027Data(forceRefresh = false) {
     renderStock2027Dashboard();
   } finally {
     if (iconWrap) iconWrap.classList.remove('animate-spin');
+    if (btn) btn.classList.add('hidden');
   }
 }
 

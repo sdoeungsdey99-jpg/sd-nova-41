@@ -1,0 +1,31 @@
+/* Khmer and Latin Typography for Bostar Desktop ERP */
+@import url('https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+@font-face {
+  font-family: 'Battambang';
+  src: url('../assets/fonts/Battambang-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Battambang';
+  src: url('../assets/fonts/Battambang-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Siemreap';
+  src: url('../assets/fonts/Siemreap.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'SN KH Simple';
+  src: url('../assets/fonts/SN%20KH%20SIMPLE.otf') format('opentype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+body {
+  font-family: 'Kantumruy Pro', 'Plus Jakarta Sans', 'Battambang', system-ui, -apple-system, sans-serif;
+}

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bostar ERP — ប្រព័ន្ធគ្រប់គ្រងអាជីវកម្មលើកុំព្យូទ័រ (Desktop Suite)</title>
+
+  <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/main.css?v=2.3.0">
+
+  <!-- Early Theme Initialization (Zero Flash, Shared with SD Dashboard sd_theme) -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('sd_theme') || 'dark';
+        if (t === 'light') {
+          document.documentElement.classList.add('light-mode');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+
+<div id="app-layout">
+
+  <!-- ==================== LEFT SIDEBAR ==================== -->
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <a href="#" class="brand-wrapper" onclick="switchView('dashboard'); return false;">
+        <img src="assets/bostar-gold-crest.png" alt="Bostar ERP" class="brand-logo-img" onerror="this.src='assets/bostar-star-logo.png'">
+        <div class="brand-text">
+          <span class="brand-title">BOSTAR ERP</span>
+          <span class="brand-subtitle">Desktop Suite v2.0</span>
+        </div>
+      </a>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebar-nav">
+      <span class="nav-section-title" data-i18n="navOverview">ទិដ្ឋភាពរួម</span>
+
+      <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">
+        <i data-lucide="layout-dashboard"></i>
+        <span class="nav-label">ទំព័រដើម</span>
+      </button>
+
+      <button class="nav-item" data-view="analytics" onclick="switchView('analytics')">
+        <i data-lucide="bar-chart-3"></i>
+        <span class="nav-label">វិភាគទិន្នន័យ</span>
+      </button>
+
+      <span class="nav-section-title" style="margin-top: 0.75rem;" data-i18n="navMain">ប្រតិបត្តិការស្នូល</span>
+
+      <button class="nav-item" data-view="customers" onclick="switchView('customers')">
+        <i data-lucide="users"></i>
+        <span class="nav-label">អតិថិជន &amp; ការលក់</span>
+      </button>
+
+      <button class="nav-item" data-view="expenses" onclick="switchView('expenses')">
+        <i data-lucide="wallet"></i>
+        <span class="nav-label">ការចំណាយ</span>
+      </button>
+
+      <button class="nav-item" data-view="daily_report" onclick="switchView('daily_report')">
+        <i data-lucide="file-spreadsheet"></i>
+        <span class="nav-label">របាយការណ៍ប្រចាំថ្ងៃ</span>
+      </button>
+
+      <button class="nav-item" data-view="attendance" onclick="switchView('attendance')">
+        <i data-lucide="clock-check"></i>
+        <span class="nav-label">វត្តមានក្រុម</span>
+      </button>
+
+      <span class="nav-section-title" style="margin-top: 0.75rem;" data-i18n="navAcademy">បណ្តុះបណ្តាល</span>
+
+      <button class="nav-item" data-view="learning" onclick="switchView('learning')">
+        <i data-lucide="graduation-cap"></i>
+        <span class="nav-label">មេរៀន &amp; ឯកសារ</span>
+      </button>
+
+      <button class="nav-item" data-view="honors" onclick="switchView('honors')">
+        <i data-lucide="award"></i>
+        <span class="nav-label">កាតកិត្តិយស</span>
+      </button>
+
+      <span class="nav-section-title" style="margin-top: 0.75rem;" data-i18n="navSystem">ប្រព័ន្ធ</span>
+
+      <button class="nav-item" data-view="settings" onclick="switchView('settings')">
+        <i data-lucide="settings"></i>
+        <span class="nav-label">ការកំណត់</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-profile-badge">
+        <img src="assets/leader-sdey-sdoeung.jpg" alt="Profile" class="user-avatar" onerror="this.src='assets/profile.png'">
+        <div class="user-info">
+          <span class="user-name">លោក ស្ដី ស្ដើង</span>
+          <span class="user-role">Manager បច្ចេកទេស &amp; App</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN WRAPPER ==================== -->
+  <div id="main-wrapper">
+
+    <!-- TOP HEADER BAR -->
+    <header id="top-header">
+      <div class="header-left">
+        <button id="btn-sidebar-toggle" class="icon-btn" title="បង្រួម / ពង្រីក Sidebar" onclick="toggleSidebar()">
+          <i data-lucide="panel-left"></i>
+        </button>
+
+        <div class="breadcrumb">
+          <span class="breadcrumb-root">Bostar ERP</span>
+          <span class="breadcrumb-sep">/</span>
+          <span class="breadcrumb-current" id="top-view-title">ផ្ទាំងទិន្នន័យថ្នាក់ដឹកនាំ</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button class="header-btn search-trigger" onclick="openSpotlightModal()" title="ស្វែងរករហ័ស (⌘K)">
+          <i data-lucide="search"></i>
+          <span>ស្វែងរក...</span>
+          <kbd>⌘K</kbd>
+        </button>
+
+        <button id="btn-sync-sheet" class="header-btn primary" onclick="triggerGlobalSync()" title="ទាញទិន្នន័យថ្មីពី Google Sheet">
+          <i data-lucide="refresh-cw" id="sync-icon"></i>
+          <span id="sync-label">Sync Sheet</span>
+        </button>
+
+        <button class="header-btn" id="btn-lang-toggle" onclick="toggleLanguage()" title="ប្តូរភាសា">
+          <span id="lang-flag">🇰🇭</span>
+          <span id="lang-code">KH</span>
+        </button>
+
+        <button class="icon-btn" id="btn-theme-toggle" onclick="toggleTheme()" title="ប្តូរ Light / Dark Mode">
+          <i id="theme-icon" data-lucide="sun"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- GLOBAL DATE / PERIOD FILTER BAR -->
+    <div id="global-filter-bar" class="global-filter-bar">
+      <div class="filter-bar-inner">
+        <div class="filter-label">
+          <i data-lucide="calendar"></i>
+          <span>កាលបរិច្ឆេទប្រតិបត្តិការ៖</span>
+        </div>
+
+        <div class="filter-pills">
+          <!-- Day Pill + Mini Calendar -->
+          <div class="filter-dropdown-wrap">
+            <button type="button" id="filter-btn-day" class="filter-pill active" onclick="toggleFilterPopover('day', event)">
+              <span id="filter-day-label">ថ្ងៃនេះ</span>
+              <i data-lucide="chevron-down" class="pill-chevron"></i>
+            </button>
+            <div id="popover-day" class="filter-popover hidden"></div>
+          </div>
+
+          <!-- Month Pill -->
+          <div class="filter-dropdown-wrap">
+            <button type="button" id="filter-btn-month" class="filter-pill" onclick="toggleFilterPopover('month', event)">
+              <span id="filter-month-label">ខែ</span>
+              <i data-lucide="chevron-down" class="pill-chevron"></i>
+            </button>
+            <div id="popover-month" class="filter-popover hidden"></div>
+          </div>
+
+          <!-- Year Pill -->
+          <div class="filter-dropdown-wrap">
+            <button type="button" id="filter-btn-year" class="filter-pill" onclick="toggleFilterPopover('year', event)">
+              <span id="filter-year-label">ឆ្នាំ</span>
+              <i data-lucide="chevron-down" class="pill-chevron"></i>
+            </button>
+            <div id="popover-year" class="filter-popover hidden"></div>
+          </div>
+
+          <!-- Custom Range Pill -->
+          <div class="filter-dropdown-wrap">
+            <button type="button" id="filter-btn-custom" class="filter-pill" onclick="toggleFilterPopover('custom', event)">
+              <span id="filter-custom-label">ជ្រើសរើស</span>
+              <i data-lucide="chevron-down" class="pill-chevron"></i>
+            </button>
+            <div id="popover-custom" class="filter-popover popover-wide hidden"></div>
+          </div>
+        </div>
+
+        <div class="filter-status-right">
+          <span class="sync-dot" id="sync-status-dot"></span>
+          <span class="sync-status-text" id="sync-status-text">កំពុងភ្ជាប់ទិន្នន័យ...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN SCROLLABLE VIEW CONTAINER -->
+    <main id="main-content" class="main-content">
+      <!-- Dynamically rendered by js/views/*.js -->
+    </main>
+
+  </div>
+</div>
+
+<!-- ==================== UNIVERSAL MODAL OVERLAY ==================== -->
+<div id="erp-modal" class="modal-backdrop hidden" onclick="if(event.target === this) closeErpModal()">
+  <div class="modal-dialog" id="erp-modal-dialog">
+    <div class="modal-header">
+      <div class="modal-title" id="erp-modal-title">ព័ត៌មានលម្អិត</div>
+      <button type="button" class="icon-btn" onclick="closeErpModal()">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <div class="modal-body" id="erp-modal-body"></div>
+  </div>
+</div>
+
+<!-- ==================== SPOTLIGHT SEARCH MODAL (⌘K) ==================== -->
+<div id="spotlight-modal" class="modal-backdrop hidden" onclick="if(event.target === this) closeSpotlightModal()">
+  <div class="spotlight-dialog">
+    <div class="spotlight-input-row">
+      <i data-lucide="search"></i>
+      <input type="text" id="spotlight-input" placeholder="ស្វែងរកអតិថិជន, លេខទូរស័ព្ទ, លេខកុម្ម៉ង់, ចំណាយ, ឬមេរៀន..." oninput="handleSpotlightInput(this.value)">
+      <kbd>ESC</kbd>
+    </div>
+    <div class="spotlight-results" id="spotlight-results">
+      <div class="spotlight-empty">វាយពាក្យគន្លឹះដើម្បីស្វែងរកទិន្នន័យទាំងអស់ក្នុងប្រព័ន្ធ...</div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<!-- ==================== SCRIPTS (CLEAN MODULAR ORDER) ==================== -->
+<script src="js/lucide.min.js"></script>
+<script src="js/charts.js?v=2.0.0"></script>
+<script src="js/dataService.js?v=2.1.0"></script>
+<script src="js/state.js?v=2.2.0"></script>
+<script src="js/views/dashboard.js?v=2.0.0"></script>
+<script src="js/views/analytics.js?v=2.3.0"></script>
+<script src="js/views/customers.js?v=2.0.0"></script>
+<script src="js/views/expenses.js?v=2.0.0"></script>
+<script src="js/views/dailyReport.js?v=2.0.0"></script>
+<script src="js/views/attendance.js?v=2.0.0"></script>
+<script src="js/views/learning.js?v=2.0.0"></script>
+<script src="js/views/honors.js?v=2.0.0"></script>
+<script src="js/views/settings.js?v=2.0.0"></script>
+<script src="js/app.js?v=2.1.0"></script>
+
+</body>
+</html>
