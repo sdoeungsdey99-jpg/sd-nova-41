@@ -1,5 +1,5 @@
 {
-  "version": "67.93",
-  "buildTime": "2026-12-09T20:20:00+07:00",
-  "notes": "v67.93 (SD Nova 4.1 + /desktop/): Added dynamic Tab 'Invoice' reader (Company, Address, optional Phone/Email, Issued By, Signature, Footer) with Profile name fallback, removed hardcoded personal Phone/Email/BECH NORA, and unified Mobile filter button font sizes to text-xs."
+  "version": "67.94",
+  "buildTime": "2026-12-09T20:26:00+07:00",
+  "notes": "v67.94 (SD Nova 4.1 + /desktop/): Added iOS-style Pull-to-Refresh inside Mobile Stock 2027 (#stock-2027-body, edge-swipe safe) and dedicated Refresh button in Desktop Stock 2027."
 }

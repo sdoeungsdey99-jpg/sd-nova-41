@@ -21734,7 +21734,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '67.93';
+const CURRENT_APP_VERSION = '67.94';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -41251,6 +41251,84 @@ function scrollStock2027ToTop(event) {
   const body = document.getElementById('stock-2027-body');
   if (body) body.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
+(function initStock2027PullToRefresh() {
+  let startY = 0, startX = 0, pulling = false, triggered = false, isRefreshing = false;
+  const THRESHOLD = 64;
+
+  function resetPtr(ptr, icon, text) {
+    if (ptr) { ptr.style.height = '0px'; ptr.style.opacity = '0'; }
+    if (icon) { icon.classList.remove('animate-spin'); icon.style.transform = 'rotate(0deg)'; }
+    if (text) text.textContent = 'ទាញចុះដើម្បី Refresh';
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const body = document.getElementById('stock-2027-body');
+    if (!body) return;
+
+    body.addEventListener('touchstart', (e) => {
+      if (isRefreshing || body.scrollTop > 2 || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      // Preserve edge-swipe back gesture (left/right edge)
+      if (t.clientX <= 32 || t.clientX >= window.innerWidth - 24) return;
+      startY = t.clientY;
+      startX = t.clientX;
+      pulling = true;
+      triggered = false;
+    }, { passive: true });
+
+    body.addEventListener('touchmove', (e) => {
+      if (!pulling || isRefreshing || e.touches.length !== 1) return;
+      const dy = e.touches[0].clientY - startY;
+      const dx = Math.abs(e.touches[0].clientX - startX);
+      if (dx > dy || body.scrollTop > 2 || dy <= 0) {
+        if (dy <= 0 || dx > dy) { pulling = false; resetPtr(document.getElementById('stock-2027-ptr'), document.getElementById('stock-2027-ptr-icon'), document.getElementById('stock-2027-ptr-text')); }
+        return;
+      }
+      const ptr = document.getElementById('stock-2027-ptr');
+      const icon = document.getElementById('stock-2027-ptr-icon');
+      const text = document.getElementById('stock-2027-ptr-text');
+      const dist = Math.min(82, dy * 0.55);
+      if (ptr && dist > 6) {
+        ptr.style.height = `${Math.round(dist)}px`;
+        ptr.style.opacity = String(Math.min(1, dist / 45));
+      }
+      if (dist >= 46 && !triggered) {
+        triggered = true;
+        if (icon) icon.style.transform = 'rotate(180deg)';
+        if (text) text.textContent = 'ព្រលែងដើម្បី Refresh ↻';
+        if (navigator.vibrate) try { navigator.vibrate(10); } catch (_) {}
+      } else if (dist < 46 && triggered) {
+        triggered = false;
+        if (icon) icon.style.transform = 'rotate(0deg)';
+        if (text) text.textContent = 'ទាញចុះដើម្បី Refresh';
+      }
+    }, { passive: true });
+
+    body.addEventListener('touchend', async () => {
+      if (!pulling) return;
+      pulling = false;
+      const ptr = document.getElementById('stock-2027-ptr');
+      const icon = document.getElementById('stock-2027-ptr-icon');
+      const text = document.getElementById('stock-2027-ptr-text');
+      if (!triggered || isRefreshing) {
+        resetPtr(ptr, icon, text);
+        return;
+      }
+      isRefreshing = true;
+      if (ptr) { ptr.style.height = '44px'; ptr.style.opacity = '1'; }
+      if (icon) { icon.style.transform = 'rotate(0deg)'; icon.classList.add('animate-spin'); }
+      if (text) text.textContent = 'កំពុងទាញទិន្នន័យថ្មី...';
+      try {
+        if (typeof refreshStock2027Data === 'function') await refreshStock2027Data(true);
+      } finally {
+        isRefreshing = false;
+        triggered = false;
+        setTimeout(() => resetPtr(ptr, icon, text), 250);
+      }
+    }, { passive: true });
+  });
+})();
 
 function copyStock2027ForSheet() {
   const { rows, periodLabel } = stock2027State.currentSummary;
