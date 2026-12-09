@@ -1,5 +1,5 @@
 {
-  "version": "67.74",
-  "buildTime": "2026-12-09T14:29:00+07:00",
-  "notes": "v67.74 (SD Nova 4.1 + /desktop/): Created shared/bostarCore.js (Shared Brain & iOS/Desktop PDF Engine), fixed Dark/Light CSS classes (.erp-card, .erp-btn, .erp-input) in desktop/css/main.css, and removed Desktop shortcut card from Mobile Profile Drawer."
+  "version": "67.75",
+  "buildTime": "2026-12-09T15:07:30+07:00",
+  "notes": "v67.75 (SD Nova 4.1 + /desktop/): Removed iOS CORS headers blocking Master Data Emmi, upgraded BostarCore A4 PDF export + current-date cycle default, aligned Mobile Stock 2027 to Gold/Navy identity, hid per-member PDF inside expanded name view, removed BostarGift from Desktop, and upgraded Desktop 4-tier Executive Hierarchy."
 }

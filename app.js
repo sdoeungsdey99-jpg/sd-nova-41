@@ -21734,7 +21734,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '67.74';
+const CURRENT_APP_VERSION = '67.75';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -40722,7 +40722,13 @@ function populateStock2027Controls(forceDefaultOwnLeader = false) {
   }
 
   const dateInput = document.getElementById('stock-2027-date-input');
-  if (dateInput && !dateInput.value) dateInput.value = stock2027State.dateIso;
+  if (dateInput) dateInput.value = stock2027State.dateIso;
+  const yearSel = document.getElementById('stock-2027-year-select');
+  if (yearSel) yearSel.value = String(stock2027State.year);
+  const monthSel = document.getElementById('stock-2027-month-select');
+  if (monthSel) monthSel.value = String(stock2027State.month);
+  const cycleSel = document.getElementById('stock-2027-cycle-select');
+  if (cycleSel) cycleSel.value = String(stock2027State.cycle);
 }
 
 function setStock2027Mode(mode) {
@@ -40731,7 +40737,7 @@ function setStock2027Mode(mode) {
     const btn = document.getElementById(`stock-2027-mode-${m}`);
     if (!btn) return;
     if (m === mode) {
-      btn.className = 'py-2 rounded-lg text-[11px] font-bold transition bg-emerald-500 text-slate-950 shadow';
+      btn.className = 'py-2 rounded-lg text-[11px] font-bold transition bg-amber-500 text-slate-950 shadow';
     } else {
       btn.className = 'py-2 rounded-lg text-[11px] font-bold transition text-slate-300';
     }
@@ -40760,11 +40766,11 @@ function setStock2027Scope(scope) {
   const bMgr = document.getElementById('stock-2027-scope-manager');
   if (bLead && bMgr) {
     if (scope === 'leader') {
-      bLead.className = 'px-2.5 py-1 rounded-lg text-[10.5px] font-bold transition bg-emerald-500 text-slate-950';
-      bMgr.className = 'px-2.5 py-1 rounded-lg text-[10.5px] font-bold transition text-slate-300';
+      bLead.className = 'px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold transition bg-amber-500 text-slate-950';
+      bMgr.className = 'px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold transition text-slate-300';
     } else {
-      bLead.className = 'px-2.5 py-1 rounded-lg text-[10.5px] font-bold transition text-slate-300';
-      bMgr.className = 'px-2.5 py-1 rounded-lg text-[10.5px] font-bold transition bg-amber-500 text-slate-950';
+      bLead.className = 'px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold transition text-slate-300';
+      bMgr.className = 'px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold transition bg-amber-500 text-slate-950';
     }
   }
   renderStock2027Dashboard();
@@ -41005,11 +41011,17 @@ function renderStock2027Dashboard() {
           <div class="flex items-center justify-between gap-2 rounded-xl bg-black/20 px-2.5 py-1.5 text-[10.5px]">
             <div class="flex items-center gap-2 shrink-0">
               <span class="font-mono font-bold text-slate-200">${d.label}</span>
-              <span class="text-slate-400">${d.orders} ដង · <b class="text-white">${d.qty}</b> ប្រអប់</span>
+              <span class="text-slate-300">${d.orders} ដង · <b class="text-white">${d.qty}</b> ប្រអប់</span>
             </div>
             <div class="flex flex-wrap justify-end gap-1">${buildShortTags(d)}</div>
           </div>
         `).join('')}
+        <div class="pt-1 flex justify-end">
+          <button type="button" onclick="openStock2027InvoiceModal('${safeMember}')" class="h-8 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 border border-amber-500/30 text-[11px] font-bold text-amber-300 flex items-center gap-1.5 transition">
+            <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+            <span>វិក្កយបត្រ / ទាញយក PDF</span>
+          </button>
+        </div>
       </div>` : '';
 
     return `
@@ -41020,19 +41032,16 @@ function renderStock2027Dashboard() {
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5">
                 <span class="text-[13px] font-bold text-white truncate">${r.member}</span>
-                ${r.isSelf ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[9.5px] font-bold shrink-0">ខ្ញុំ</span>' : ''}
+                ${r.isSelf ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9.5px] font-bold shrink-0">ខ្ញុំ</span>' : ''}
                 <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
               </div>
               <div class="text-[10.5px] text-slate-300 truncate mt-0.5">
-                ${r.orders} ដង · ${r.qty} ប្រអប់${r.emmi > 0 ? ` · <span class="text-pink-300 font-bold">Emmi:${r.emmi}</span>` : ''}${r.free > 0 ? ` · <span class="text-emerald-300 font-bold">Free:${r.free}</span>` : ''}
+                ${r.orders} ដង · ${r.qty} ប្រអប់${r.emmi > 0 ? ` · <span class="text-amber-300 font-bold">Emmi:${r.emmi}</span>` : ''}${r.free > 0 ? ` · <span class="text-emerald-300 font-bold">Free:${r.free}</span>` : ''}
               </div>
             </div>
           </button>
           <div class="flex items-center gap-1.5 shrink-0">
             ${statusBadge}
-            <button type="button" onclick="openStock2027InvoiceModal('${safeMember}')" class="w-7 h-7 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 border border-amber-500/30 text-amber-300 flex items-center justify-center" title="វិក្កយបត្រ">
-              <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-            </button>
           </div>
         </div>
         <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-center text-[11px]">
@@ -41107,6 +41116,13 @@ async function refreshStock2027Data(forceRefresh = false) {
 async function openStock2027Modal() {
   const modal = document.getElementById('stock-2027-modal');
   if (!modal) return;
+  if (window.BostarCore && typeof window.BostarCore.getCurrentCycleDefaults === 'function') {
+    const def = window.BostarCore.getCurrentCycleDefaults();
+    stock2027State.year = def.year;
+    stock2027State.month = def.month;
+    stock2027State.cycle = def.cycle;
+    stock2027State.dateIso = def.dateIso;
+  }
   modal.classList.remove('hidden');
   document.body.classList.add('overflow-hidden');
   if (appState && appState.fontFamily) modal.classList.add(appState.fontFamily);
@@ -41159,16 +41175,12 @@ function formatInvoiceProductLabel(r) {
   return parts.join(' + ') || 'All Product';
 }
 
+let currentInvoiceMemberTarget = null;
+
 function openStock2027InvoiceModal(memberName = null) {
   const modal = document.getElementById('stock-2027-invoice-modal');
-  const filterSelect = document.getElementById('stock-2027-invoice-member-filter');
-  if (!modal || !filterSelect) return;
-
-  const rows = stock2027State.currentSummary.rows || [];
-  filterSelect.innerHTML = '<option value="__ALL__">រួមទាំងក្រុម</option>' +
-    rows.map(r => `<option value="${r.member}">${r.member}</option>`).join('');
-  filterSelect.value = memberName || '__ALL__';
-
+  if (!modal) return;
+  currentInvoiceMemberTarget = memberName || null;
   modal.classList.remove('hidden');
   document.body.classList.add('overflow-hidden');
   renderStock2027InvoiceContent();
@@ -41186,11 +41198,10 @@ function closeStock2027InvoiceModal() {
 
 function renderStock2027InvoiceContent() {
   const paper = document.getElementById('stock-2027-invoice-paper');
-  const filterVal = document.getElementById('stock-2027-invoice-member-filter')?.value || '__ALL__';
   if (!paper) return;
 
   const { rows, periodLabel, leaderLabel } = stock2027State.currentSummary;
-  const filtered = (filterVal === '__ALL__') ? rows : rows.filter(r => r.member === filterVal);
+  const filtered = !currentInvoiceMemberTarget ? rows : rows.filter(r => r.member === currentInvoiceMemberTarget);
   const totalQty = filtered.reduce((s, r) => s + r.qty, 0);
   const totalCost = filtered.reduce((s, r) => s + r.cost, 0);
   const totalPaid = filtered.reduce((s, r) => s + r.paid, 0);
@@ -41199,72 +41210,69 @@ function renderStock2027InvoiceContent() {
   const now = new Date();
   const dateStr = `${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}.${now.getFullYear()}`;
   const subEl = document.getElementById('stock-2027-invoice-subtitle');
-  if (subEl) subEl.textContent = `${periodLabel} · ${filterVal === '__ALL__' ? 'ទាំងក្រុម' : filterVal}`;
+  if (subEl) subEl.textContent = `${periodLabel} · ${currentInvoiceMemberTarget || leaderLabel}`;
 
   paper.innerHTML = `
-    <div style="font-family: 'Kantumruy Pro', Arial, sans-serif; color: #0f172a;">
-      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; border-bottom:2px solid #0f2c59; padding-bottom:10px;">
+    <div style="font-family: 'Kantumruy Pro', Arial, sans-serif; color: #0f172a; font-size: 12px; line-height: 1.45;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; border-bottom:2px solid #0f2c59; padding-bottom:10px; flex-wrap:wrap;">
         <div style="display:flex; align-items:center; gap:10px;">
-          <img src="bostar-gold-emblem.jpg" alt="Bostar" style="width:44px; height:44px; border-radius:8px; object-fit:cover;">
+          <img src="bostar-gold-emblem.jpg" alt="Bostar" style="width:42px; height:42px; border-radius:8px; object-fit:cover; flex-shrink:0;">
           <div>
             <div style="font-weight:800; font-size:13px; color:#0f2c59;">BOSTAR GROUP CO., LTD</div>
-            <div style="font-size:9px; color:#475569;">PSA STUENG MEANCHEY THMEY, 6TH FLOOR, PHNOM PENH</div>
-            <div style="font-size:9px; color:#475569;">TEL: 010 62 24 72, 097 96 200 22</div>
+            <div style="font-size:10px; color:#475569;">PSA STUENG MEANCHEY THMEY, PHNOM PENH</div>
           </div>
         </div>
-        <div style="text-align:right;">
-          <div style="font-weight:900; font-size:18px; color:#0f2c59; letter-spacing:1px;">INVOICE</div>
-          <div style="font-size:10px; color:#334155;">Date: ${dateStr}</div>
-          <div style="font-size:10px; color:#334155;">Bill To: <b>${filterVal === '__ALL__' ? leaderLabel : filterVal}</b></div>
-          <div style="font-size:10px; color:#334155;">Issued by: <b>BECH NORA</b></div>
+        <div style="text-align:right; margin-left:auto;">
+          <div style="font-weight:900; font-size:16px; color:#0f2c59; letter-spacing:0.5px;">INVOICE</div>
+          <div style="font-size:10.5px; color:#334155;">Date: ${dateStr}</div>
+          <div style="font-size:10.5px; color:#334155;">Bill To: <b>${currentInvoiceMemberTarget || leaderLabel}</b></div>
         </div>
       </div>
 
-      <div style="display:flex; justify-content:space-between; align-items:center; background:#f1f5f9; padding:8px 10px; margin-top:10px; border-radius:6px; font-size:11px; font-weight:700;">
-        <span>Grand Total: ${totalQty} boxes (${periodLabel})</span>
-        <span style="color:#0f2c59;">Amount: $${totalCost.toFixed(2)}</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; background:#f1f5f9; padding:8px 10px; margin-top:10px; border-radius:8px; font-size:11.5px; font-weight:700; gap:8px; flex-wrap:wrap;">
+        <span>សរុប: ${totalQty} ប្រអប់ (${periodLabel})</span>
+        <span style="color:#0f2c59;">ទឹកប្រាក់: $${totalCost.toFixed(2)}</span>
       </div>
 
-      <table style="width:100%; border-collapse:collapse; margin-top:10px; font-size:10.5px;">
+      <table style="width:100%; border-collapse:collapse; margin-top:10px; font-size:11.5px;">
         <thead>
-          <tr style="background:#0f2c59; color:#ffffff; text-align:left;">
-            <th style="padding:6px 5px; text-align:center;">NO</th>
-            <th style="padding:6px 5px;">PERIOD</th>
-            <th style="padding:6px 5px;">PRODUCT</th>
-            <th style="padding:6px 5px;">MEMBER</th>
-            <th style="padding:6px 5px; text-align:center;">QTY</th>
-            <th style="padding:6px 5px; text-align:right;">TOTAL COST</th>
+          <tr style="background:#0f2c59; color:#ffffff;">
+            <th style="padding:7px 5px; text-align:center; width:30px;">NO</th>
+            <th style="padding:7px 6px; text-align:left;">សមាជិក &amp; ផលិតផល</th>
+            <th style="padding:7px 5px; text-align:center; width:48px;">QTY</th>
+            <th style="padding:7px 6px; text-align:right; width:74px;">COST</th>
           </tr>
         </thead>
         <tbody>
           ${filtered.map((r, i) => `
             <tr style="border-bottom:1px solid #e2e8f0; background:${i % 2 === 1 ? '#f8fafc' : '#ffffff'};">
-              <td style="padding:6px 5px; text-align:center;">${i + 1}</td>
-              <td style="padding:6px 5px; font-size:9.5px;">${periodLabel.split(' ')[0]}</td>
-              <td style="padding:6px 5px;">${formatInvoiceProductLabel(r)}</td>
-              <td style="padding:6px 5px; font-weight:700;">${r.member}</td>
-              <td style="padding:6px 5px; text-align:center; font-weight:700;">${r.qty}</td>
-              <td style="padding:6px 5px; text-align:right; font-weight:700;">$${r.cost.toFixed(2)}</td>
+              <td style="padding:7px 5px; text-align:center; vertical-align:top;">${i + 1}</td>
+              <td style="padding:7px 6px;">
+                <div style="font-weight:700; color:#0f172a;">${r.member}</div>
+                <div style="font-size:10px; color:#64748b;">${formatInvoiceProductLabel(r)}${r.emmi > 0 ? ` (Emmi:${r.emmi})` : ''}</div>
+              </td>
+              <td style="padding:7px 5px; text-align:center; font-weight:700; vertical-align:top;">${r.qty}</td>
+              <td style="padding:7px 6px; text-align:right; font-weight:700; color:#0f2c59; vertical-align:top;">$${r.cost.toFixed(2)}</td>
             </tr>
           `).join('')}
           <tr style="background:#f8fafc; font-weight:800; border-top:2px solid #0f2c59;">
-            <td colspan="4" style="padding:7px 5px; text-align:right;">TOTAL</td>
-            <td style="padding:7px 5px; text-align:center;">${totalQty}</td>
-            <td style="padding:7px 5px; text-align:right; color:#0f2c59;">$${totalCost.toFixed(2)}</td>
+            <td colspan="2" style="padding:8px 6px; text-align:right;">សរុបរួម (TOTAL)</td>
+            <td style="padding:8px 5px; text-align:center;">${totalQty}</td>
+            <td style="padding:8px 6px; text-align:right; color:#0f2c59;">$${totalCost.toFixed(2)}</td>
           </tr>
         </tbody>
       </table>
 
-      <div style="display:flex; justify-content:space-between; margin-top:10px; padding:6px 8px; background:#fffbeb; border:1px solid #fde68a; border-radius:6px; font-size:10px;">
+      <div style="display:flex; justify-content:space-between; margin-top:10px; padding:7px 10px; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; font-size:11px; gap:8px; flex-wrap:wrap;">
         <span>បានទូទាត់ (Team 27): <b style="color:#059669;">$${totalPaid.toFixed(2)}</b></span>
         <span>នៅសល់ត្រូវទូទាត់: <b style="color:#e11d48;">$${totalRem.toFixed(2)}</b></span>
       </div>
 
-      <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:18px; font-size:9.5px; color:#475569;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:18px; font-size:10px; color:#475569;">
         <span>Thank you — BOSTAR GROUP CO., LTD</span>
         <div style="text-align:right;">
           <div>Authorized Signature</div>
-          <div style="font-weight:800; color:#0f172a; margin-top:4px;">BECH NORA</div>
+          <div style="font-weight:800; color:#0f172a; margin-top:3px;">BECH NORA</div>
         </div>
       </div>
     </div>`;
@@ -41275,8 +41283,8 @@ async function downloadStock2027InvoicePDF() {
   const btn = document.getElementById('btn-download-invoice-pdf');
   if (!paper) return;
 
-  const filterVal = document.getElementById('stock-2027-invoice-member-filter')?.value || 'Team';
-  const fileName = `BOSTAR_INVOICE_${filterVal.replace(/\s+/g, '_')}.pdf`;
+  const targetLabel = currentInvoiceMemberTarget || stock2027State.currentSummary.leaderLabel || 'Team';
+  const fileName = `BOSTAR_INVOICE_${targetLabel.replace(/\s+/g, '_')}.pdf`;
 
   const origHtml = btn ? btn.innerHTML : '';
   if (btn) btn.innerHTML = '<span>កំពុងបង្កើត...</span>';
@@ -41285,7 +41293,7 @@ async function downloadStock2027InvoicePDF() {
       const res = await window.BostarCore.exportElementAsPdf(paper, fileName, { preferShare: true });
       if (res && res.ok) {
         if (res.method !== 'cancelled' && typeof showToast === 'function') {
-          showToast(`បានរក្សាទុក ${fileName} រួចរាល់! 📄`);
+          showToast(`បានរក្សាទុក ${fileName} រួចរាល់!`);
         }
         return;
       }

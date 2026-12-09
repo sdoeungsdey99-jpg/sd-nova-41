@@ -423,8 +423,7 @@ async function fetchGoogleSheetGViz(param, sheetNameFallback, overrideSheetId = 
     const timer = setTimeout(() => controller.abort(), 12000);
     response = await fetch(url, { 
       signal: controller.signal,
-      cache: 'no-store',
-      headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate', 'Pragma': 'no-cache' }
+      cache: 'no-store'
     });
     clearTimeout(timer);
   } catch (e) {
@@ -469,8 +468,7 @@ async function fetchGoogleSheetCSV(param, sheetNameFallback, overrideSheetId = n
     const timer = setTimeout(() => controller.abort(), 12000);
     response = await fetch(gvizUrl, { 
       signal: controller.signal,
-      cache: 'no-store',
-      headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate', 'Pragma': 'no-cache' }
+      cache: 'no-store'
     });
     clearTimeout(timer);
   } catch (e) {
@@ -535,8 +533,7 @@ async function fetchTeamHierarchyCSV() {
     const timer = setTimeout(() => controller.abort(), 12000);
     const resp = await fetch(gvizUrl, { 
       signal: controller.signal, 
-      cache: 'no-store',
-      headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate', 'Pragma': 'no-cache' }
+      cache: 'no-store'
     });
     clearTimeout(timer);
     if (resp && resp.ok) {
@@ -554,8 +551,7 @@ async function fetchTeamHierarchyCSV() {
     const timer = setTimeout(() => controller.abort(), 12000);
     const resp = await fetch(gvizFallback, {
       signal: controller.signal,
-      cache: 'no-store',
-      headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate', 'Pragma': 'no-cache' }
+      cache: 'no-store'
     });
     clearTimeout(timer);
     if (resp && resp.ok) {
@@ -579,8 +575,7 @@ async function fetchBostarTrackSalesCSV() {
     const timer = setTimeout(() => controller.abort(), 12000);
     const resp = await fetch(directUrl, { 
       signal: controller.signal,
-      cache: 'no-store',
-      headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate', 'Pragma': 'no-cache' }
+      cache: 'no-store'
     });
     clearTimeout(timer);
     if (resp && resp.ok) {
@@ -599,8 +594,7 @@ async function fetchBostarTrackSalesCSV() {
     const timer = setTimeout(() => controller.abort(), 12000);
     const resp = await fetch(gvizUrl, { 
       signal: controller.signal,
-      cache: 'no-store',
-      headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate', 'Pragma': 'no-cache' }
+      cache: 'no-store'
     });
     clearTimeout(timer);
     if (resp && resp.ok) {
@@ -618,8 +612,7 @@ async function fetchBostarTrackSalesCSV() {
     const timer = setTimeout(() => controller.abort(), 12000);
     const resp = await fetch(gvizFallback, {
       signal: controller.signal,
-      cache: 'no-store',
-      headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate', 'Pragma': 'no-cache' }
+      cache: 'no-store'
     });
     clearTimeout(timer);
     if (resp && resp.ok) {
@@ -642,8 +635,7 @@ async function fetchDailyReportTabCSV() {
     const timer = setTimeout(() => controller.abort(), 12000);
     const resp = await fetch(gvizUrl, { 
       signal: controller.signal,
-      cache: 'no-store',
-      headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate', 'Pragma': 'no-cache' }
+      cache: 'no-store'
     });
     clearTimeout(timer);
     if (resp && resp.ok) {
@@ -661,8 +653,7 @@ async function fetchDailyReportTabCSV() {
     const timer = setTimeout(() => controller.abort(), 12000);
     const resp = await fetch(gvizFallback, {
       signal: controller.signal,
-      cache: 'no-store',
-      headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate', 'Pragma': 'no-cache' }
+      cache: 'no-store'
     });
     clearTimeout(timer);
     if (resp && resp.ok) {
@@ -685,8 +676,7 @@ async function fetchMonthlyTargetsCSV() {
     const timer = setTimeout(() => controller.abort(), 12000);
     const resp = await fetch(gvizUrl, { 
       signal: controller.signal,
-      cache: 'no-store',
-      headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate', 'Pragma': 'no-cache' }
+      cache: 'no-store'
     });
     clearTimeout(timer);
     if (resp && resp.ok) {
@@ -712,8 +702,7 @@ async function fetchTeamNameCodesCSV() {
     const timer = setTimeout(() => controller.abort(), 12000);
     const resp = await fetch(gvizUrl, { 
       signal: controller.signal,
-      cache: 'no-store',
-      headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate', 'Pragma': 'no-cache' }
+      cache: 'no-store'
     });
     clearTimeout(timer);
     if (resp && resp.ok) {
@@ -731,8 +720,7 @@ async function fetchTeamNameCodesCSV() {
     const timer = setTimeout(() => controller.abort(), 12000);
     const resp = await fetch(gvizFallback, {
       signal: controller.signal,
-      cache: 'no-store',
-      headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate', 'Pragma': 'no-cache' }
+      cache: 'no-store'
     });
     clearTimeout(timer);
     if (resp && resp.ok) {
@@ -756,8 +744,7 @@ async function fetchMasterDataSalesCSV() {
     const timer = setTimeout(() => controller.abort(), 15000);
     const resp = await fetch(directUrl, { 
       signal: controller.signal,
-      cache: 'no-store',
-      headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate', 'Pragma': 'no-cache' }
+      cache: 'no-store'
     });
     clearTimeout(timer);
     if (resp && resp.ok) {
@@ -776,8 +763,7 @@ async function fetchMasterDataSalesCSV() {
     const timer = setTimeout(() => controller.abort(), 15000);
     const resp = await fetch(gvizUrl, { 
       signal: controller.signal,
-      cache: 'no-store',
-      headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate', 'Pragma': 'no-cache' }
+      cache: 'no-store'
     });
     clearTimeout(timer);
     if (resp && resp.ok) {
@@ -795,8 +781,7 @@ async function fetchMasterDataSalesCSV() {
     const timer = setTimeout(() => controller.abort(), 15000);
     const resp = await fetch(gvizFallback, {
       signal: controller.signal,
-      cache: 'no-store',
-      headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate', 'Pragma': 'no-cache' }
+      cache: 'no-store'
     });
     clearTimeout(timer);
     if (resp && resp.ok) {

@@ -12,14 +12,18 @@
   const COST_STANDARD = 24;
   const COST_EMMI = 19;
 
+  const def = (window.BostarCore && typeof window.BostarCore.getCurrentCycleDefaults === 'function')
+    ? window.BostarCore.getCurrentCycleDefaults()
+    : { year: 2026, month: 12, cycle: Math.min(8, Math.ceil(new Date().getDate() / 4)), dateIso: new Date().toISOString().slice(0, 10) };
+
   const s27 = {
     mode: 'cycle',      // 'daily' | 'cycle' | 'monthly'
     scope: 'leader',    // 'leader' | 'manager'
     selectedLeader: '',
-    year: 2026,
-    month: 12,
-    cycle: 1,
-    dateIso: '2026-12-09',
+    year: def.year,
+    month: def.month,
+    cycle: def.cycle,
+    dateIso: def.dateIso,
     expandedMembers: new Set(),
     payments: [],
     paymentsLoaded: false,

@@ -14,7 +14,6 @@ const VIEW_TITLES = {
   attendance: { km: 'កត់ត្រាវត្តមានក្រុមការងារ', en: 'HR Attendance' },
   hierarchy: { km: 'រចនាសម្ព័ន្ធក្រុម BostarGroup', en: 'Executive Team Hierarchy' },
   learning: { km: 'ឯកសារ និងមេរៀន', en: 'Documents & Lessons' },
-  bostargift: { km: 'BostarGift — ពិន្ទុ & កងវិលសំណាង', en: 'BostarGift Points & Spin' },
   honors: { km: 'កាតកិត្តិយស & ការដឹងគុណ', en: 'Honors & Gratitude' },
   settings: { km: 'ការកំណត់ & Google Sheet', en: 'Settings & Sheet Sync' }
 };

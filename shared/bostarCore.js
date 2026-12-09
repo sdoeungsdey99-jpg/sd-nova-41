@@ -62,6 +62,15 @@
     };
   }
 
+  function getCurrentCycleDefaults(now = new Date()) {
+    const year = now.getFullYear();
+    const month = now.getMonth() + 1;
+    const day = now.getDate();
+    const cycle = day <= 28 ? Math.ceil(day / 4) : 8;
+    const dateIso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    return { year, month, cycle, dateIso };
+  }
+
   function parseCurrency(val) {
     const s = String(val || '').replace(/[^0-9,.-]/g, '').trim();
     if (!s) return 0;
@@ -141,36 +150,66 @@
     if (document.fonts && document.fonts.ready) {
       try { await document.fonts.ready; } catch (_) {}
     }
-    const imgs = Array.from(paperEl.querySelectorAll('img'));
-    await Promise.all(imgs.map(img => (
-      img.complete ? Promise.resolve() : new Promise(r => { img.onload = r; img.onerror = r; })
-    )));
 
-    const canvas = await html2canvas(paperEl, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
-    const imgData = canvas.toDataURL('image/png');
-    const { jsPDF } = global.jspdf;
-    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-    const pageW = pdf.internal.pageSize.getWidth();
-    const imgW = pageW - 20;
-    const imgH = (canvas.height * imgW) / canvas.width;
-    pdf.addImage(imgData, 'PNG', 10, 10, imgW, imgH);
+    // Clone offscreen at standard A4 width (740px) so PDF layout is crisp on both iPhone and Desktop
+    const clone = paperEl.cloneNode(true);
+    clone.style.position = 'fixed';
+    clone.style.left = '-99999px';
+    clone.style.top = '0';
+    clone.style.width = '740px';
+    clone.style.maxWidth = '740px';
+    clone.style.background = '#ffffff';
+    clone.style.color = '#0f172a';
+    clone.style.padding = '28px';
+    clone.style.boxSizing = 'border-box';
+    document.body.appendChild(clone);
 
-    const safeName = String(fileName || 'BOSTAR_INVOICE.pdf');
-    if (options.preferShare && navigator.share && navigator.canShare) {
-      try {
-        const blob = pdf.output('blob');
-        const file = new File([blob], safeName, { type: 'application/pdf' });
-        if (navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: safeName });
-          return { ok: true, method: 'share' };
-        }
-      } catch (e) {
-        if (e && e.name === 'AbortError') return { ok: true, method: 'cancelled' };
+    try {
+      const imgs = Array.from(clone.querySelectorAll('img'));
+      await Promise.all(imgs.map(img => (
+        img.complete ? Promise.resolve() : new Promise(r => { img.onload = r; img.onerror = r; })
+      )));
+
+      const canvas = await html2canvas(clone, { scale: 2, useCORS: true, backgroundColor: '#ffffff', width: 740, windowWidth: 740 });
+      const imgData = canvas.toDataURL('image/png');
+      const { jsPDF } = global.jspdf;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const pageW = pdf.internal.pageSize.getWidth();
+      const pageH = pdf.internal.pageSize.getHeight();
+      const margin = 10;
+      const imgW = pageW - margin * 2;
+      const imgH = (canvas.height * imgW) / canvas.width;
+
+      let heightLeft = imgH;
+      let position = margin;
+      pdf.addImage(imgData, 'PNG', margin, position, imgW, imgH);
+      heightLeft -= (pageH - margin * 2);
+      while (heightLeft > 2) {
+        position = heightLeft - imgH + margin;
+        pdf.addPage();
+        pdf.addImage(imgData, 'PNG', margin, position, imgW, imgH);
+        heightLeft -= (pageH - margin * 2);
       }
-    }
 
-    pdf.save(safeName);
-    return { ok: true, method: 'download' };
+      const safeName = String(fileName || 'BOSTAR_INVOICE.pdf');
+      if (options.preferShare && navigator.share && navigator.canShare) {
+        try {
+          const blob = pdf.output('blob');
+          const file = new File([blob], safeName, { type: 'application/pdf' });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: safeName });
+            return { ok: true, method: 'share' };
+          }
+        } catch (e) {
+          if (e && e.name === 'AbortError') return { ok: true, method: 'cancelled' };
+        }
+      }
+
+      pdf.save(safeName);
+      return { ok: true, method: 'download' };
+    } finally {
+      if (clone && clone.parentNode) clone.parentNode.removeChild(clone);
+    }
   }
 
   global.BostarCore = {
@@ -180,6 +219,7 @@
     isPureEmmiOrder,
     calculateStock2027OrderCost,
     get4DayCycleBoundsMethod1,
+    getCurrentCycleDefaults,
     parseCurrency,
     parseCsv,
     fetchTeam27Payments,

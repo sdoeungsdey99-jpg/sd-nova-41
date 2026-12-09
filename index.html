@@ -9714,12 +9714,12 @@
           <button type="button" onclick="event.stopPropagation(); closeStock2027Modal();" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
             <i data-lucide="chevron-left" class="w-5 h-5 text-emerald-400"></i>
           </button>
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500/20 to-amber-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-300 shrink-0 shadow-md">
-            <i data-lucide="layers" class="w-4.5 h-4.5 text-emerald-400"></i>
+          <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-300 shrink-0 shadow-md">
+            <i data-lucide="layers" class="w-4.5 h-4.5 text-amber-400"></i>
           </div>
           <div class="min-w-0">
             <h3 class="font-bold text-sm text-white leading-tight truncate">គ្រប់គ្រងស្តុក</h3>
-            <p class="text-[10.5px] text-emerald-400 font-semibold truncate mt-0.5">គ្រប់គ្រងស្តុក ២០២៧ · BostarApps</p>
+            <p class="text-[10.5px] text-amber-400 font-semibold truncate mt-0.5">គ្រប់គ្រងស្តុក ២០២៧ · BostarApps</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation();">
@@ -9753,7 +9753,7 @@
             </button>
           </div>
           <div id="stock-2027-scope-toggle" class="hidden inline-flex rounded-xl bg-white/5 p-0.5 border border-white/10 shrink-0">
-            <button type="button" onclick="setStock2027Scope('leader')" id="stock-2027-scope-leader" class="px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold transition bg-emerald-500 text-slate-950">ក្រុមផ្ទាល់</button>
+            <button type="button" onclick="setStock2027Scope('leader')" id="stock-2027-scope-leader" class="px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold transition bg-amber-500 text-slate-950">ក្រុមផ្ទាល់</button>
             <button type="button" onclick="setStock2027Scope('manager')" id="stock-2027-scope-manager" class="px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold transition text-slate-300">Manager រួម</button>
           </div>
         </div>
@@ -9761,7 +9761,7 @@
         <!-- 3 Period Tabs: ប្រចាំថ្ងៃ | វគ្គ ៤ ថ្ងៃ | ប្រចាំខែ -->
         <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-black/25 border border-white/10">
           <button type="button" onclick="setStock2027Mode('daily')" id="stock-2027-mode-daily" class="py-2 rounded-lg text-[11px] font-bold transition text-slate-300">ប្រចាំថ្ងៃ</button>
-          <button type="button" onclick="setStock2027Mode('cycle')" id="stock-2027-mode-cycle" class="py-2 rounded-lg text-[11px] font-bold transition bg-emerald-500 text-slate-950 shadow">វគ្គ ៤ ថ្ងៃ</button>
+          <button type="button" onclick="setStock2027Mode('cycle')" id="stock-2027-mode-cycle" class="py-2 rounded-lg text-[11px] font-bold transition bg-amber-500 text-slate-950 shadow">វគ្គ ៤ ថ្ងៃ</button>
           <button type="button" onclick="setStock2027Mode('monthly')" id="stock-2027-mode-monthly" class="py-2 rounded-lg text-[11px] font-bold transition text-slate-300">ប្រចាំខែ</button>
         </div>
 
@@ -9851,12 +9851,9 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <select id="stock-2027-invoice-member-filter" onchange="renderStock2027InvoiceContent()" class="h-8 max-w-[130px] px-2 rounded-xl bg-white/5 border border-white/10 text-[11px] font-bold text-white outline-none">
-            <option value="__ALL__">រួមទាំងក្រុម</option>
-          </select>
-          <button type="button" onclick="downloadStock2027InvoicePDF()" id="btn-download-invoice-pdf" class="h-8 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 active:scale-95 text-slate-950 text-[11px] font-extrabold flex items-center gap-1 shadow-lg shadow-emerald-500/20">
+          <button type="button" onclick="downloadStock2027InvoicePDF()" id="btn-download-invoice-pdf" class="h-8 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 active:scale-95 text-slate-950 text-[11px] font-extrabold flex items-center gap-1 shadow-lg shadow-amber-500/20">
             <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
-            <span>PDF</span>
+            <span>ទាញយក PDF</span>
           </button>
           <button type="button" onclick="printStock2027Invoice()" class="h-8 w-8 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 text-white flex items-center justify-center" title="បោះពុម្ព / Print">
             <i data-lucide="printer" class="w-3.5 h-3.5"></i>
@@ -9875,8 +9872,8 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="shared/bostarCore.js?v=67.74"></script>
-  <script src="dataService.js?v=67.74"></script>
-  <script src="app.js?v=67.74"></script>
+  <script src="shared/bostarCore.js?v=67.75"></script>
+  <script src="dataService.js?v=67.75"></script>
+  <script src="app.js?v=67.75"></script>
 </body>
 </html>
