@@ -117,6 +117,9 @@ function parseCSV(text) {
         } else {
           inQuotes = !inQuotes;
         }
+      }
+      if (!netCashPosition.totalAccountsPayable && payables.length > 0) {
+        netCashPosition.totalAccountsPayable = payables.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
       } else if (c === ',' && !inQuotes) {
         row.push(cur);
         cur = '';
@@ -525,19 +528,29 @@ window.DataService = {
         if (rowStr.includes('Accounts Receivable') || rowStr.includes('Pending COD') || rowStr.includes('ក្រុមហ៊ុនដឹកជញ្ជូន')) {
           inCodSection = true;
         }
+        const noInt = parseInt(String(r[0] || '').trim(), 10);
         if (r.length > 4) {
           const label = String(r[4] || '').trim();
           const val8 = cleanNumber(r[8]);
           const raw8 = String(r[8] || '').trim();
-          if (label.includes('សរុបសាច់ប្រាក់ជាក់ស្តែង') || label.includes('Total Cash')) netCashPosition.totalActualCash = val8;
-          else if (label.includes('លុយ COD') || label.includes('Receivables')) netCashPosition.pendingCodReceivables = val8;
-          else if (label.includes('ទ្រព្យសកម្មរាវ') || label.includes('Total Liquid Assets')) netCashPosition.totalLiquidAssets = val8;
-          else if (label.includes('សរុបបំណុលត្រូវទូទាត់') || label.includes('Accounts Payable')) netCashPosition.totalAccountsPayable = val8;
-          else if (label.includes('សាច់ប្រាក់សុទ្ធពិតប្រាកដ') || label.includes('Net Cash Position')) netCashPosition.netCashPositionFinal = val8;
-          else if (label.includes('សន្ទស្សន៍សុខភាព') || label.includes('Cash Health')) netCashPosition.healthStatus = raw8 || '✅ សុវត្ថិភាពខ្ពស់';
-          else if (label.includes('សមាមាត្រទូទាត់') || label.includes('Coverage Ratio')) netCashPosition.coverageRatio = raw8 || '—';
+          if (label) {
+            if (label.includes('សរុបសាច់ប្រាក់ជាក់ស្តែង') || label.includes('Total Cash')) netCashPosition.totalActualCash = val8;
+            else if (label.includes('លុយ COD') || label.includes('Receivables')) netCashPosition.pendingCodReceivables = val8;
+            else if (label.includes('ទ្រព្យសកម្មរាវ') || label.includes('Total Liquid Assets')) netCashPosition.totalLiquidAssets = val8;
+            else if (label.includes('សរុបបំណុលត្រូវទូទាត់') || label.includes('Accounts Payable')) netCashPosition.totalAccountsPayable = val8;
+            else if (label.includes('សាច់ប្រាក់សុទ្ធពិតប្រាកដ') || label.includes('Net Cash Position')) netCashPosition.netCashPositionFinal = val8;
+            else if (label.includes('សន្ទស្សន៍សុខភាព') || label.includes('Cash Health')) netCashPosition.healthStatus = raw8 || '✅ សុវត្ថិភាពខ្ពស់';
+            else if (label.includes('សមាមាត្រទូទាត់') || label.includes('Coverage Ratio')) netCashPosition.coverageRatio = raw8 || '—';
+          } else if (!inCodSection && r.length > 8 && !isNaN(noInt) && noInt >= 1 && noInt <= 7) {
+            if (noInt === 1) netCashPosition.totalActualCash = val8;
+            else if (noInt === 2) netCashPosition.pendingCodReceivables = val8;
+            else if (noInt === 3) netCashPosition.totalLiquidAssets = val8;
+            else if (noInt === 4) netCashPosition.totalAccountsPayable = val8;
+            else if (noInt === 5) netCashPosition.netCashPositionFinal = val8;
+            else if (noInt === 6 && raw8) netCashPosition.healthStatus = raw8;
+            else if (noInt === 7 && raw8) netCashPosition.coverageRatio = raw8;
+          }
         }
-        const noInt = parseInt(String(r[0] || '').trim(), 10);
         if (!inCodSection) {
           const rawName = String(r[1] || '').trim();
           if (!isNaN(noInt) && noInt >= 1 && noInt <= 10 && !rawName.startsWith('សរុប')) {
@@ -572,6 +585,9 @@ window.DataService = {
             }
           }
         }
+      }
+      if (!netCashPosition.totalAccountsPayable && payables.length > 0) {
+        netCashPosition.totalAccountsPayable = payables.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
       }
 
       // 4. Team Sales & Boost by Month
@@ -618,6 +634,9 @@ window.DataService = {
             makeLeader('ឆេង រ៉ាស៊ុង', 19, 23, 24, 0)
           ];
         }
+      }
+      if (!netCashPosition.totalAccountsPayable && payables.length > 0) {
+        netCashPosition.totalAccountsPayable = payables.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
       }
       const curMo = (new Date()).getMonth() + 1;
       const teamLeaders = teamLeadersByMonth[curMo] || teamLeadersByMonth[11] || [];
@@ -728,6 +747,9 @@ window.DataService = {
           totalExpensesCount: finalExpenses.length,
           totalTeamMembersCount: teamMembers.length
         }
+      }
+      if (!netCashPosition.totalAccountsPayable && payables.length > 0) {
+        netCashPosition.totalAccountsPayable = payables.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
       };
 
       try {

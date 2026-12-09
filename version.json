@@ -1,5 +1,5 @@
 {
-  "version": "67.84",
-  "buildTime": "2026-12-09T18:43:00+07:00",
-  "notes": "v67.84 (SD Nova 4.1): Added .light-theme CSS rules for #stock-2027-floating-menu matching outer Date/Month/Year dropdowns (white background, crisp dark text, warm orange active highlight, z-index 99999)."
+  "version": "67.85",
+  "buildTime": "2026-12-09T18:47:00+07:00",
+  "notes": "v67.85 (SD Nova 4.1 + /desktop/): Added Smart Row-Position Fallback (noInt 1..7) and Live Payables Calculation Fallback to Bank & Cash Balance parser when Google GViz CSV strips Col E labels."
 }

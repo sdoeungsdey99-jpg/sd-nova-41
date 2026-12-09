@@ -1156,32 +1156,45 @@ window.DataService = {
           inCodSection = true;
         }
 
-        // Net Cash Summary (Dynamic search by label in column 4)
+        const no = String(r[0] || '').trim();
+        const noInt = parseInt(no, 10);
+
+        // Net Cash Summary (Dynamic search by label in column 4, with Smart Row-Position Fallback when GViz strips Col E)
         if (r.length > 4) {
           const label = String(r[4] || '').trim();
           const valCol8 = cleanNumber(r[8]);
           const rawCol8 = String(r[8] || '').trim();
 
-          if (label.includes('សរុបសាច់ប្រាក់ជាក់ស្តែង') || label.includes('Total Cash')) {
-            netCashPosition.totalActualCash = valCol8;
-          } else if (label.includes('លុយ COD') || label.includes('Receivables')) {
-            netCashPosition.pendingCodReceivables = valCol8;
-          } else if (label.includes('ទ្រព្យសកម្មរាវ') || label.includes('Total Liquid Assets')) {
-            netCashPosition.totalLiquidAssets = valCol8;
-          } else if (label.includes('សរុបបំណុលត្រូវទូទាត់') || label.includes('Accounts Payable')) {
-            netCashPosition.totalAccountsPayable = valCol8;
-          } else if (label.includes('សាច់ប្រាក់សុទ្ធពិតប្រាកដ') || label.includes('Net Cash Position')) {
-            netCashPosition.netCashPositionFinal = valCol8;
-            netCashPosition.totalNetCash = valCol8;
-          } else if (label.includes('សន្ទស្សន៍សុខភាព') || label.includes('Cash Health')) {
-            netCashPosition.healthStatus = rawCol8 || '✅ សុវត្ថិភាពខ្ពស់';
-          } else if (label.includes('សមាមាត្រទូទាត់') || label.includes('Coverage Ratio')) {
-            netCashPosition.coverageRatio = rawCol8 || '10.39x';
+          if (label) {
+            if (label.includes('សរុបសាច់ប្រាក់ជាក់ស្តែង') || label.includes('Total Cash')) {
+              netCashPosition.totalActualCash = valCol8;
+            } else if (label.includes('លុយ COD') || label.includes('Receivables')) {
+              netCashPosition.pendingCodReceivables = valCol8;
+            } else if (label.includes('ទ្រព្យសកម្មរាវ') || label.includes('Total Liquid Assets')) {
+              netCashPosition.totalLiquidAssets = valCol8;
+            } else if (label.includes('សរុបបំណុលត្រូវទូទាត់') || label.includes('Accounts Payable')) {
+              netCashPosition.totalAccountsPayable = valCol8;
+            } else if (label.includes('សាច់ប្រាក់សុទ្ធពិតប្រាកដ') || label.includes('Net Cash Position')) {
+              netCashPosition.netCashPositionFinal = valCol8;
+              netCashPosition.totalNetCash = valCol8;
+            } else if (label.includes('សន្ទស្សន៍សុខភាព') || label.includes('Cash Health')) {
+              netCashPosition.healthStatus = rawCol8 || '✅ សុវត្ថិភាពខ្ពស់';
+            } else if (label.includes('សមាមាត្រទូទាត់') || label.includes('Coverage Ratio')) {
+              netCashPosition.coverageRatio = rawCol8 || '10.39x';
+            }
+          } else if (!inCodSection && r.length > 8 && !isNaN(noInt) && noInt >= 1 && noInt <= 7) {
+            // Smart Row-Position Fallback when Google GViz infers Col E as numeric and strips text labels
+            if (noInt === 1) netCashPosition.totalActualCash = valCol8;
+            else if (noInt === 2) netCashPosition.pendingCodReceivables = valCol8;
+            else if (noInt === 3) netCashPosition.totalLiquidAssets = valCol8;
+            else if (noInt === 4) netCashPosition.totalAccountsPayable = valCol8;
+            else if (noInt === 5) {
+              netCashPosition.netCashPositionFinal = valCol8;
+              netCashPosition.totalNetCash = valCol8;
+            } else if (noInt === 6 && rawCol8) netCashPosition.healthStatus = rawCol8;
+            else if (noInt === 7 && rawCol8) netCashPosition.coverageRatio = rawCol8;
           }
         }
-
-        const no = String(r[0] || '').trim();
-        const noInt = parseInt(no, 10);
 
         // Bank Accounts (Before reaching COD section)
         if (!inCodSection) {
@@ -1255,6 +1268,11 @@ window.DataService = {
             }
           }
         }
+      }
+
+      // Live Calculation Fallback: Ensure totalAccountsPayable matches payables list if summary label/row was 0
+      if (!netCashPosition.totalAccountsPayable && payables.length > 0) {
+        netCashPosition.totalAccountsPayable = payables.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
       }
 
       // Fallback: If totalNetCash not set from label, use netCashPositionFinal or bank sum
