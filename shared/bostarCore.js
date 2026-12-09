@@ -16,7 +16,8 @@
     return String(name || '')
       .replace(/[\u200B-\u200D\uFEFF]/g, '')
       .replace(/្ត/g, '្ដ')
-      .replace(/^(លោក|អ្នកគ្រូ|កញ្ញា)\s+/g, '')
+      .replace(/^\d+\s*/, '')
+      .replace(/^(លោកគ្រូ|អ្នកគ្រូ|លោក|កញ្ញា)\s+/g, '')
       .trim();
   }
 
@@ -138,10 +139,27 @@
     for (let r = 0; r < Math.min(grid.length, 15); r++) {
       const low = grid[r].map(c => c.toLowerCase());
       const mi = low.findIndex(c => c.includes('សមាជិក') || c.includes('member') || c.includes('ឈ្មោះ'));
-      const pi = low.findIndex(c => c.includes('បានទូទាត់') || c.includes('បានបង់') || c.includes('paid'));
+      let pi = low.findIndex(c => !c.includes('សរុប') && !c.includes('total') && (c.includes('បានទូទាត់') || c.includes('បានបង់') || c.includes('paid')));
+      let ci = low.findIndex(c => !c.includes('សរុប') && (c.includes('វគ្គ') || c.includes('cycle') || c.includes('ថ្ងៃ') || c.includes('date')));
+
+      // Fallback when Google GViz strips Date/Currency header text into ""
+      if (mi !== -1 && (pi === -1 || ci === -1) && r + 1 < grid.length) {
+        for (let scan = r + 1; scan < Math.min(grid.length, r + 6); scan++) {
+          const sample = grid[scan];
+          if (!sample) continue;
+          for (let col = 0; col < sample.length; col++) {
+            if (col === mi || low[col]) continue;
+            const val = String(sample[col] || '').trim();
+            if (!val) continue;
+            if (ci === -1 && parseTeam27DateToCycle(val)) { ci = col; continue; }
+            if (pi === -1 && (/[$៛]/.test(val) || /^\d+([.,]\d+)?$/.test(val))) { pi = col; }
+          }
+          if (pi !== -1 && ci !== -1) break;
+        }
+      }
+
       if (mi !== -1 && pi !== -1) {
-        hdrIdx = r; cMem = mi; cPaid = pi;
-        cCyc = low.findIndex(c => c.includes('វគ្គ') || c.includes('cycle') || c.includes('ថ្ងៃ') || c.includes('date'));
+        hdrIdx = r; cMem = mi; cPaid = pi; cCyc = ci;
         cDue = low.findIndex(c => c.includes('ត្រូវបង់') || c.includes('cost'));
         cRem = low.findIndex(c => c.includes('នៅសល់') || c.includes('remaining'));
         break;

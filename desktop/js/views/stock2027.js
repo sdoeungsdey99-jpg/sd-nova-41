@@ -43,6 +43,10 @@
     try {
       const saved = localStorage.getItem('sd_team27_sheet_id');
       if (saved && saved.trim()) return saved.trim();
+      if (typeof getActiveSheetId === 'function') {
+        const active = getActiveSheetId();
+        if (active && active !== 'DEMO_MODE' && String(active).trim()) return String(active).trim();
+      }
       const custom = localStorage.getItem('sd_custom_sheet_id');
       if (custom && custom.trim()) return custom.trim();
     } catch (_) {}

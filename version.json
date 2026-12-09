@@ -1,5 +1,5 @@
 {
-  "version": "67.85",
-  "buildTime": "2026-12-09T18:47:00+07:00",
-  "notes": "v67.85 (SD Nova 4.1 + /desktop/): Added Smart Row-Position Fallback (noInt 1..7) and Live Payables Calculation Fallback to Bank & Cash Balance parser when Google GViz CSV strips Col E labels."
+  "version": "67.86",
+  "buildTime": "2026-12-09T18:54:00+07:00",
+  "notes": "v67.86 (SD Nova 4.1 + /desktop/): Added GViz stripped-header fallback for 3-column Team 27 sheets, stripped numeric/title prefixes (e.g. '03 លោកគ្រូ ') in cleanKhmerTitlePrefix, and auto-linked getStock2027SheetId() to getActiveSheetId()."
 }
