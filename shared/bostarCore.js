@@ -284,7 +284,7 @@
     try {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 8000);
-      const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Invoice')}&t=${Date.now()}`;
+      const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent('Invoice')}&t=${Date.now()}`;
       const res = await fetch(url, { signal: controller.signal });
       clearTimeout(timer);
       if (!res.ok) return null;
@@ -292,16 +292,39 @@
       if (!Array.isArray(grid) || grid.length === 0) return null;
       const cfg = {};
       for (let r = 0; r < grid.length; r++) {
+        // 1. Key-Value 2-column format (Field | Value)
         const k = String(grid[r][0] || '').trim().toLowerCase();
         const v = String(grid[r][1] || '').trim();
-        if (!k || k.includes('ប្រភេទព័ត៌មាន') || k === 'field') continue;
-        if (k.includes('company') || k.includes('ក្រុមហ៊ុន')) cfg.companyName = v;
-        else if (k.includes('address') || k.includes('អាសយដ្ឋាន')) cfg.address = v;
-        else if (k.includes('phone') || k.includes('tel') || k.includes('ទូរសព្ទ')) cfg.phone = v;
-        else if (k.includes('email') || k.includes('mail') || k.includes('អ៊ីមែល')) cfg.email = v;
-        else if (k.includes('issued') || k.includes('អ្នកចេញ')) cfg.issuedBy = v;
-        else if (k.includes('signature') || k.includes('ហត្ថលេខា')) cfg.signatureName = v;
-        else if (k.includes('footer') || k.includes('note') || k.includes('ចំណាំ')) cfg.footerNote = v;
+        if (k && !k.includes('ប្រភេទព័ត៌មាន') && k !== 'field') {
+          if (k.includes('company') || k.includes('ក្រុមហ៊ុន')) cfg.companyName = v;
+          else if (k.includes('address') || k.includes('អាសយដ្ឋាន')) cfg.address = v;
+          else if (k.includes('phone') || k.includes('tel') || k.includes('ទូរសព្ទ')) cfg.phone = v;
+          else if (k.includes('email') || k.includes('mail') || k.includes('អ៊ីមែល')) cfg.email = v;
+          else if (k.includes('issued') || k.includes('អ្នកចេញ')) cfg.issuedBy = v;
+          else if (k.includes('signature') || k.includes('ហត្ថលេខា')) cfg.signatureName = v;
+          else if (k.includes('footer') || k.includes('note') || k.includes('ចំណាំ')) cfg.footerNote = v;
+        }
+
+        // 2. Visual Invoice Sheet format (e.g. BOSTAR_INVOICE layout in Tab "Invoice")
+        for (let c = 0; c < grid[r].length; c++) {
+          const cell = String(grid[r][c] || '').trim();
+          if (!cell) continue;
+          if (!cfg.companyName && /BOSTAR\s+GROUP/i.test(cell)) {
+            cfg.companyName = cell;
+          } else if (!cfg.address && (/^ADDRESS:/i.test(cell) || /PHNOM\s+PENH/i.test(cell))) {
+            cfg.address = cell.replace(/^ADDRESS:\s*/i, '').trim();
+          } else if (/TEL:|Email:/i.test(cell)) {
+            const telM = cell.match(/TEL:\s*([^|\n]+)/i);
+            const mailM = cell.match(/Email:\s*([^\s|\n]+)/i);
+            if (!cfg.phone && telM) cfg.phone = telM[1].trim();
+            if (!cfg.email && mailM) cfg.email = mailM[1].trim();
+          } else if (!cfg.issuedBy && /^(ចេញដោយ:|Issued\s*by:)/i.test(cell)) {
+            cfg.issuedBy = cell.replace(/^(ចេញដោយ:|Issued\s*by:)\s*/i, '').trim();
+          } else if (!cfg.signatureName && (cell.includes('ហត្ថលេខាអ្នកអនុញ្ញាត') || /Authorized\s*Signature/i.test(cell)) && r + 1 < grid.length) {
+            const below = String(grid[r + 1][c] || '').trim();
+            if (below) cfg.signatureName = below;
+          }
+        }
       }
       return Object.keys(cfg).length > 0 ? cfg : null;
     } catch (_) {

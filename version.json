@@ -1,5 +1,5 @@
 {
-  "version": "67.94",
-  "buildTime": "2026-12-09T20:26:00+07:00",
-  "notes": "v67.94 (SD Nova 4.1 + /desktop/): Added iOS Pull-to-Refresh in Mobile Stock 2027 (edge-swipe & spacing safe), Refresh button in Desktop Stock 2027, aligned Controls heights (h-9), hid idle Header reload button, and unified active button identity to Orange-Amber gradient + white text."
+  "version": "67.95",
+  "buildTime": "2026-12-09T21:28:00+07:00",
+  "notes": "v67.95 (SD Nova 4.1 + /desktop/): Removed redundant Sheet link button from Stock 2027 (auto-uses Business Owner Data) to widen leader name box, and upgraded BostarCore.fetchInvoiceConfig() with headers=0 to parse Visual Invoice tab layout (BOSTAR GROUP, Address, TEL, Email, Issued By, Authorized Signature)."
 }

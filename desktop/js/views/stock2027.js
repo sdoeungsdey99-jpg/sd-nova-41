@@ -324,7 +324,6 @@
         </div>
         <div style="display:flex; gap:0.5rem; align-items:center;">
           <button class="erp-btn" onclick="Stock2027Desktop.refreshData()" title="ទាញទិន្នន័យថ្មី"><i data-lucide="refresh-cw"></i> ទាញថ្មី</button>
-          <button class="erp-btn" onclick="Stock2027Desktop.configureSheet()" title="ភ្ជាប់ Google Sheet (Team 27)"><i data-lucide="settings-2"></i> ភ្ជាប់ Sheet</button>
           <button class="erp-btn erp-btn-primary" onclick="Stock2027Desktop.openInvoice(null)"><i data-lucide="file-text"></i> វិក្កយបត្រ PDF</button>
         </div>
       </div>
