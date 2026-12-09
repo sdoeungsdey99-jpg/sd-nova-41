@@ -371,8 +371,9 @@
     const phoneLine = cfg.phone || '';
     const emailLine = cfg.email || '';
     const defaultIssuer = String(profileName || leaderLabel || 'BOSTAR GROUP').trim();
-    const issuedBy = cfg.issuedBy || defaultIssuer;
-    const signatureName = cfg.signatureName || issuedBy;
+    const issuedBy = 'BostarApps';
+    const signatureName = cfg.signatureName || cfg.issuedBy || defaultIssuer;
+    const billToLabel = memberTarget || 'សមាជិកក្រុម';
     const footerNote = cfg.footerNote || `Thank you — ${companyName}`;
 
     return `
@@ -390,7 +391,7 @@
           <div style="text-align:right; flex-shrink:0;">
             <div style="font-weight:900; font-size:15.5px; color:#0f2c59; letter-spacing:0.5px;">INVOICE</div>
             <div style="font-size:10px; color:#334155;">Date: ${dateStr}</div>
-            <div style="font-size:10px; color:#334155;">Bill To: <b>${memberTarget || leaderLabel}</b></div>
+            <div style="font-size:10px; color:#334155;">Bill To: <b>${billToLabel}</b></div>
             <div style="font-size:9.5px; color:#475569;">Issued by: ${issuedBy}</div>
           </div>
         </div>

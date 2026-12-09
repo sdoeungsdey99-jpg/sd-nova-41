@@ -1,5 +1,5 @@
 {
-  "version": "67.95",
-  "buildTime": "2026-12-09T21:28:00+07:00",
-  "notes": "v67.95 (SD Nova 4.1 + /desktop/): Removed redundant Sheet link button from Stock 2027 (auto-uses Business Owner Data) to widen leader name box, and upgraded BostarCore.fetchInvoiceConfig() with headers=0 to parse Visual Invoice tab layout (BOSTAR GROUP, Address, TEL, Email, Issued By, Authorized Signature)."
+  "version": "67.96",
+  "buildTime": "2026-12-09T21:35:00+07:00",
+  "notes": "v67.96 (SD Nova 4.1 + /desktop/): Set Team Invoice Bill To to 'សមាជិកក្រុម' (member invoices keep member name) and Issued by to 'BostarApps', while keeping Leader/Profile name in Authorized Signature."
 }
