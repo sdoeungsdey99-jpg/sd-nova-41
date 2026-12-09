@@ -25918,23 +25918,7 @@ function renderProfileDrawerContent() {
         </div>
 
         ${hasAuthenticatedAccount() ? `
-        <!-- 5. សមាជិកក្រុម (Team Members - បង្ហាញតែចំពោះអ្នកមានគណនី) -->
-        <div onclick="closeProfileDrawer(); openTeamMembersModal(null, true);" 
-             class="ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-blue-500/40">
-          <div class="flex items-center justify-between mb-1.5">
-            <div class="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center">
-              <i data-lucide="contact-round" class="w-4 h-4"></i>
-            </div>
-            <span class="px-1.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400 font-mono font-bold text-[10px]">
-              ${membersCount} ${isEn ? 'Members' : 'នាក់'}
-            </span>
-          </div>
-          <div>
-            <h3 class="font-bold text-xs text-white leading-tight">${isEn ? 'Team Members' : 'សមាជិកក្រុម'}</h3>
-            <p class="text-[9.5px] text-slate-400 mt-0.5 card-subtitle">${isEn ? 'Structure & active roles' : 'រចនាសម្ព័ន្ធ និងតួនាទីសរុប'}</p>
-          </div>
-        </div>
-        <!-- 5b. 📊 គ្រប់គ្រងស្តុក (គ្រប់គ្រងស្តុក ២០២៧ - បង្ហាញចំពោះអ្នកមានគណនី) -->
+        <!-- 5. គ្រប់គ្រងស្តុក (គ្រប់គ្រងស្តុក ២០២៧ - បង្ហាញចំពោះអ្នកមានគណនី) -->
         <div onclick="closeProfileDrawer(); openStock2027Modal();" 
              class="ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-emerald-500/40">
           <div class="flex items-center justify-between mb-1.5">
@@ -25946,8 +25930,8 @@ function renderProfileDrawerContent() {
             </span>
           </div>
           <div>
-            <h3 class="font-bold text-xs text-white leading-tight">📊 គ្រប់គ្រងស្តុក</h3>
-            <p class="text-[9.5px] text-emerald-400 mt-0.5 card-subtitle">📊 គ្រប់គ្រងស្តុក ២០២៧</p>
+            <h3 class="font-bold text-xs text-white leading-tight">គ្រប់គ្រងស្តុក</h3>
+            <p class="text-[9.5px] text-emerald-400 mt-0.5 card-subtitle">គ្រប់គ្រងស្តុក ២០២៧</p>
           </div>
         </div>
         ` : ''}
@@ -26282,23 +26266,7 @@ function getProfileViewHTML() {
           </div>
 
           ${hasAuthenticatedAccount() ? `
-          <!-- 4. សមាជិក (Member - បង្ហាញតែចំពោះអ្នកមានគណនី) -->
-          <div onclick="openTeamMembersModal()" 
-               class="ios-glass-card rounded-2xl p-3.5 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-blue-500/40">
-            <div class="flex items-center justify-between mb-2">
-              <div class="w-9 h-9 rounded-xl bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center">
-                <i data-lucide="contact-round" class="w-4.5 h-4.5"></i>
-              </div>
-              <span class="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 font-mono font-bold text-[10px]">
-                ${membersCount} នាក់
-              </span>
-            </div>
-            <div>
-              <h3 class="font-bold text-xs text-white leading-tight">${appState.language === 'en' ? 'Member' : 'សមាជិក'}</h3>
-              <p class="text-[10px] text-slate-400 mt-0.5 card-subtitle">${appState.language === 'en' ? 'Team Members' : 'បញ្ជីសមាជិកក្រុម'}</p>
-            </div>
-          </div>
-          <!-- 4b. 📊 គ្រប់គ្រងស្តុក (គ្រប់គ្រងស្តុក ២០២៧) -->
+          <!-- 4. គ្រប់គ្រងស្តុក (គ្រប់គ្រងស្តុក ២០២៧) -->
           <div onclick="openStock2027Modal()" 
                class="ios-glass-card rounded-2xl p-3.5 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-emerald-500/40">
             <div class="flex items-center justify-between mb-2">
@@ -26310,8 +26278,8 @@ function getProfileViewHTML() {
               </span>
             </div>
             <div>
-              <h3 class="font-bold text-xs text-white leading-tight">📊 គ្រប់គ្រងស្តុក</h3>
-              <p class="text-[10px] text-emerald-400 mt-0.5 card-subtitle">📊 គ្រប់គ្រងស្តុក ២០២៧</p>
+              <h3 class="font-bold text-xs text-white leading-tight">គ្រប់គ្រងស្តុក</h3>
+              <p class="text-[10px] text-emerald-400 mt-0.5 card-subtitle">គ្រប់គ្រងស្តុក ២០២៧</p>
             </div>
           </div>
           ` : ''}
@@ -30118,10 +30086,10 @@ const PROFILE_SETTINGS_SEARCH_ITEMS = [
     id: 'stock-2027',
     group: 'Profile Dashboard',
     groupKm: 'មុខងារចម្បង',
-    title: '📊 គ្រប់គ្រងស្តុក',
+    title: 'គ្រប់គ្រងស្តុក',
     titleEn: 'Stock Management 2027',
-    subtitle: '📊 គ្រប់គ្រងស្តុក ២០២៧ (វគ្គ ៤ ថ្ងៃ & វិក្កយបត្រ PDF)',
-    subtitleEn: '📊 គ្រប់គ្រងស្តុក ២០២៧ (4-Day Cycle & PDF Invoice)',
+    subtitle: 'គ្រប់គ្រងស្តុក ២០២៧ (វគ្គ ៤ ថ្ងៃ & វិក្កយបត្រ PDF)',
+    subtitleEn: 'គ្រប់គ្រងស្តុក ២០២៧ (4-Day Cycle & PDF Invoice)',
     icon: 'layers',
     iconBg: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
     keywords: 'stock 2027 team 27 invoice pdf គ្រប់គ្រងស្តុក វគ្គ ថ្លៃដើម ទូទាត់',
@@ -40403,6 +40371,7 @@ window.simulateBostarGiftAction = simulateBostarGiftAction;
 // ============================================================================
 const STOCK_2027_DEFAULT_SHEET_ID = '1yTLq_EepGZfxv_lR8cmTeWWVULgP6ADUkB6uZX2eNA4';
 const STOCK_2027_COST_PER_BOX = 24;
+const STOCK_2027_EMMI_COST = 19;
 
 const stock2027State = {
   mode: 'cycle',        // 'daily' | 'cycle' | 'monthly'
@@ -40412,6 +40381,8 @@ const stock2027State = {
   month: 12,
   cycle: 1,
   dateIso: '2026-12-04',
+  expandedMembers: new Set(),
+  showAllDaily: false,
   team27Payments: [],   // Parsed rows from personal Google Sheet "Team 27"
   team27Loaded: false,
   team27Error: '',
@@ -40427,6 +40398,16 @@ const stock2027State = {
     leaderLabel: ''
   }
 };
+
+function calculateStock2027OrderCost(order) {
+  const qYL = Number(order.qtyYL) || 0;
+  const qYLP = Number(order.qtyYLP) || 0;
+  const qKN = Number(order.qtyKN) || 0;
+  const qPDO = Number(order.qtyPDO) || 0;
+  const qSG = Number(order.qtySG) || 0;
+  const qEmmi = Number(order.qtyEmmi) || 0;
+  return ((qYL + qYLP + qKN + qPDO + qSG) * STOCK_2027_COST_PER_BOX) + (qEmmi * STOCK_2027_EMMI_COST);
+}
 
 function getStock2027SheetId() {
   try {
@@ -40678,9 +40659,9 @@ function setStock2027Mode(mode) {
     const btn = document.getElementById(`stock-2027-mode-${m}`);
     if (!btn) return;
     if (m === mode) {
-      btn.className = 'py-1.5 rounded-lg text-[11px] font-bold transition bg-emerald-500 text-slate-950 shadow';
+      btn.className = 'py-2 rounded-lg text-[11px] font-bold transition bg-emerald-500 text-slate-950 shadow';
     } else {
-      btn.className = 'py-1.5 rounded-lg text-[11px] font-bold transition text-slate-300';
+      btn.className = 'py-2 rounded-lg text-[11px] font-bold transition text-slate-300';
     }
   });
 
@@ -40815,8 +40796,8 @@ function renderStock2027Dashboard() {
     const free = Number(order.freeQty) || 0;
     if (qty <= 0 && free <= 0) return;
 
-    // Strict 2027 rule: No return deductions; use stockCost or QTY * $24 fallback
-    const cost = (Number(order.stockCost) > 0) ? Number(order.stockCost) : (qty * STOCK_2027_COST_PER_BOX);
+    // Strict 2027 rule: No return deductions; Emmi = $19/box, all other products = $24/box
+    const cost = calculateStock2027OrderCost(order);
 
     if (!memberMap[seller]) {
       memberMap[seller] = {
@@ -40825,7 +40806,8 @@ function renderStock2027Dashboard() {
         qty: 0,
         free: 0,
         cost: 0,
-        yl: 0, ylp: 0, kn: 0, pdo: 0, emmi: 0, sg: 0
+        yl: 0, ylp: 0, kn: 0, pdo: 0, emmi: 0, sg: 0,
+        dailyMap: {}
       };
     }
     const m = memberMap[seller];
@@ -40839,12 +40821,29 @@ function renderStock2027Dashboard() {
     m.pdo += Number(order.qtyPDO) || 0;
     m.emmi += Number(order.qtyEmmi) || 0;
     m.sg += Number(order.qtySG) || 0;
+
+    // Group day-by-day sales inside this cycle/month for tap-to-expand
+    if (!m.dailyMap[iso]) {
+      const ddmm = `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+      m.dailyMap[iso] = { iso, label: ddmm, orders: 0, qty: 0, free: 0, kn: 0, pdo: 0, yl: 0, ylp: 0, emmi: 0, sg: 0 };
+    }
+    const dm = m.dailyMap[iso];
+    dm.orders += 1;
+    dm.qty += qty;
+    dm.free += free;
+    dm.kn += Number(order.qtyKN) || 0;
+    dm.pdo += Number(order.qtyPDO) || 0;
+    dm.yl += Number(order.qtyYL) || 0;
+    dm.ylp += Number(order.qtyYLP) || 0;
+    dm.emmi += Number(order.qtyEmmi) || 0;
+    dm.sg += Number(order.qtySG) || 0;
   });
 
   const rows = Object.values(memberMap).map(item => {
     const paid = findSheetPaymentForMember(item.member, periodLabel);
     const remaining = Math.max(0, item.cost - paid);
-    return { ...item, paid, remaining };
+    const dailyList = Object.values(item.dailyMap).sort((a, b) => a.iso.localeCompare(b.iso));
+    return { ...item, paid, remaining, dailyList };
   }).sort((a, b) => b.cost - a.cost);
 
   const totals = rows.reduce((acc, r) => {
@@ -40875,7 +40874,13 @@ function renderStock2027Dashboard() {
   setText('stock-2027-kpi-cost', `$${totals.cost.toFixed(2)}`);
   setText('stock-2027-kpi-paid', `$${totals.paid.toFixed(2)}`);
   setText('stock-2027-kpi-remaining', `$${totals.remaining.toFixed(2)}`);
-  setText('stock-2027-list-title', `សមាជិក (${rows.length} នាក់) · ${periodLabel}`);
+  setText('stock-2027-list-title', `សមាជិក ${rows.length} នាក់ · ${periodLabel.split(' ')[0]}`);
+
+  const toggleAllBtn = document.getElementById('stock-2027-toggle-all-daily');
+  if (toggleAllBtn) {
+    const span = toggleAllBtn.querySelector('span');
+    if (span) span.textContent = stock2027State.showAllDaily ? 'លាក់តាមថ្ងៃ' : 'បង្ហាញតាមថ្ងៃ';
+  }
 
   if (rows.length === 0) {
     listEl.innerHTML = `
@@ -40883,58 +40888,117 @@ function renderStock2027Dashboard() {
         <p class="text-xs font-bold text-slate-300">មិនមានទិន្នន័យចេញស្តុកសម្រាប់ ${periodLabel} ទេ</p>
         <p class="text-[10.5px] text-slate-400 mt-1">សូមជ្រើសរើសថ្ងៃ ខែ ឬវគ្គផ្សេងទៀតនៅខាងលើ</p>
       </div>`;
+    if (window.lucide) window.lucide.createIcons();
     return;
   }
 
+  const buildShortTags = (obj) => {
+    const tags = [];
+    if (obj.kn > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 font-mono text-[9.5px] font-bold">KN:${obj.kn}</span>`);
+    if (obj.pdo > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 font-mono text-[9.5px] font-bold">PDO:${obj.pdo}</span>`);
+    if (obj.yl > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 font-mono text-[9.5px] font-bold">YL:${obj.yl}</span>`);
+    if (obj.ylp > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-300 font-mono text-[9.5px] font-bold">YL+:${obj.ylp}</span>`);
+    if (obj.emmi > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-pink-500/15 text-pink-300 font-mono text-[9.5px] font-bold">Emmi:${obj.emmi}</span>`);
+    if (obj.sg > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-teal-500/15 text-teal-300 font-mono text-[9.5px] font-bold">SG:${obj.sg}</span>`);
+    if (obj.free > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono text-[9.5px] font-bold">Free:${obj.free}</span>`);
+    return tags.join(' ');
+  };
+
   listEl.innerHTML = rows.map((r, idx) => {
     const statusBadge = r.paid >= r.cost
-      ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">✅ បង់រួច</span>'
+      ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">បង់រួច</span>'
       : (r.paid > 0
-        ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">⏳ បង់ខ្លះ</span>'
-        : '<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 text-[10px] font-bold">❌ មិនទាន់បង់</span>');
-
-    const prods = [];
-    if (r.kn > 0) prods.push(`KN:${r.kn}`);
-    if (r.pdo > 0) prods.push(`PDO:${r.pdo}`);
-    if (r.yl > 0) prods.push(`YL:${r.yl}`);
-    if (r.ylp > 0) prods.push(`YLP:${r.ylp}`);
-    if (r.emmi > 0) prods.push(`Emmi:${r.emmi}`);
-    if (r.sg > 0) prods.push(`SG:${r.sg}`);
+        ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">បង់ខ្លះ</span>'
+        : '<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 text-[10px] font-bold">មិនទាន់បង់</span>');
 
     const safeMember = r.member.replace(/'/g, "\\'");
-    return `
-      <div class="stock-2027-card ios-glass-card rounded-2xl p-3 border border-white/10 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-6 h-6 rounded-lg bg-white/10 text-[11px] font-mono font-bold text-slate-300 flex items-center justify-center shrink-0">${idx + 1}</span>
-            <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">${r.member}</div>
-              <div class="text-[10px] text-slate-400 truncate">${r.orders} កុម្ម៉ង់ · ${r.qty} ប្រអប់ (${prods.join(', ')})</div>
+    const isExpanded = stock2027State.showAllDaily || stock2027State.expandedMembers.has(r.member);
+
+    const dailyHtml = isExpanded ? `
+      <div class="mt-2 pt-2 border-t border-white/10 space-y-1.5">
+        ${r.dailyList.map(d => `
+          <div class="flex items-center justify-between gap-2 rounded-xl bg-black/20 px-2.5 py-1.5 text-[10.5px]">
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-mono font-bold text-slate-200">${d.label}</span>
+              <span class="text-slate-400">${d.orders} ដង · <b class="text-white">${d.qty}</b> ប្រអប់</span>
             </div>
+            <div class="flex flex-wrap justify-end gap-1">${buildShortTags(d)}</div>
           </div>
+        `).join('')}
+      </div>` : '';
+
+    return `
+      <div class="stock-2027-card ios-glass-card rounded-2xl p-3.5 border border-white/10 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="toggleStock2027MemberDaily('${safeMember}')" class="flex items-center gap-2.5 min-w-0 flex-1 text-left active:opacity-75 transition">
+            <span class="w-6 h-6 rounded-lg bg-white/10 text-[11px] font-mono font-bold text-slate-300 flex items-center justify-center shrink-0">${idx + 1}</span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[13px] font-bold text-white truncate">${r.member}</span>
+                <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+              </div>
+              <div class="text-[10.5px] text-slate-400 truncate mt-0.5">${r.orders} ដង · ${r.qty} ប្រអប់${r.free > 0 ? ` (+${r.free} Free)` : ''}</div>
+            </div>
+          </button>
           <div class="flex items-center gap-1.5 shrink-0">
             ${statusBadge}
-            <button type="button" onclick="openStock2027InvoiceModal('${safeMember}')" class="h-7 px-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 border border-amber-500/30 text-[10px] font-bold text-amber-300">
-              វិក្កយបត្រ
+            <button type="button" onclick="copyStock2027Member('${safeMember}')" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-emerald-400 flex items-center justify-center" title="ចម្លងចូល Sheet">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            </button>
+            <button type="button" onclick="openStock2027InvoiceModal('${safeMember}')" class="w-7 h-7 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 border border-amber-500/30 text-amber-300 flex items-center justify-center" title="វិក្កយបត្រ">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
             </button>
           </div>
         </div>
-        <div class="grid grid-cols-3 gap-1.5 pt-1.5 border-t border-white/10 text-center text-[10.5px]">
-          <div class="rounded-lg bg-white/5 py-1 px-1.5">
+        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-center text-[11px]">
+          <div class="rounded-xl bg-white/5 py-1.5 px-2">
             <div class="text-[9.5px] text-slate-400">ត្រូវបង់</div>
-            <div class="font-mono font-bold text-amber-400">$${r.cost.toFixed(2)}</div>
+            <div class="font-mono font-bold text-amber-400 mt-0.5">$${r.cost.toFixed(2)}</div>
           </div>
-          <div class="rounded-lg bg-white/5 py-1 px-1.5">
+          <div class="rounded-xl bg-white/5 py-1.5 px-2">
             <div class="text-[9.5px] text-slate-400">បានទូទាត់</div>
-            <div class="font-mono font-bold text-emerald-400">$${r.paid.toFixed(2)}</div>
+            <div class="font-mono font-bold text-emerald-400 mt-0.5">$${r.paid.toFixed(2)}</div>
           </div>
-          <div class="rounded-lg bg-white/5 py-1 px-1.5">
+          <div class="rounded-xl bg-white/5 py-1.5 px-2">
             <div class="text-[9.5px] text-slate-400">នៅសល់</div>
-            <div class="font-mono font-bold ${r.remaining > 0 ? 'text-rose-400' : 'text-slate-400'}">$${r.remaining.toFixed(2)}</div>
+            <div class="font-mono font-bold ${r.remaining > 0 ? 'text-rose-400' : 'text-slate-400'} mt-0.5">$${r.remaining.toFixed(2)}</div>
           </div>
         </div>
+        ${dailyHtml}
       </div>`;
   }).join('');
+
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function toggleStock2027MemberDaily(memberName) {
+  if (stock2027State.expandedMembers.has(memberName)) {
+    stock2027State.expandedMembers.delete(memberName);
+  } else {
+    stock2027State.expandedMembers.add(memberName);
+  }
+  if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) {}
+  renderStock2027Dashboard();
+}
+
+function toggleAllStock2027Daily() {
+  stock2027State.showAllDaily = !stock2027State.showAllDaily;
+  if (!stock2027State.showAllDaily) stock2027State.expandedMembers.clear();
+  if (navigator.vibrate) try { navigator.vibrate(10); } catch (_) {}
+  renderStock2027Dashboard();
+}
+
+function copyStock2027Member(memberName) {
+  const { rows, periodLabel } = stock2027State.currentSummary;
+  const item = (rows || []).find(r => r.member === memberName);
+  if (!item) return;
+  const tsv = `${periodLabel}\t${item.member}\t${item.cost.toFixed(2)}`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(tsv).then(() => {
+      if (typeof showToast === 'function') showToast(`បានចម្លង ${item.member} ($${item.cost.toFixed(2)})!`);
+    });
+  }
+  if (navigator.vibrate) try { navigator.vibrate(10); } catch (_) {}
 }
 
 async function refreshStock2027Data(forceRefresh = false) {
@@ -41174,6 +41238,9 @@ window.closeStock2027InvoiceModal = closeStock2027InvoiceModal;
 window.renderStock2027InvoiceContent = renderStock2027InvoiceContent;
 window.downloadStock2027InvoicePDF = downloadStock2027InvoicePDF;
 window.printStock2027Invoice = printStock2027Invoice;
+window.toggleStock2027MemberDaily = toggleStock2027MemberDaily;
+window.toggleAllStock2027Daily = toggleAllStock2027Daily;
+window.copyStock2027Member = copyStock2027Member;
 
 // Universal DOM Loading Safeguard:
 // Placed at the very end of app.js so all 31,000+ lines are fully parsed before initApp runs!
