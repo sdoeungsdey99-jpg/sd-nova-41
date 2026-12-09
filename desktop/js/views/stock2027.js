@@ -190,8 +190,8 @@
     s27.loading = true;
     try {
       const hasHier = DataService.data && DataService.data.teamHierarchy && Array.isArray(DataService.data.teamHierarchy.leaders) && DataService.data.teamHierarchy.leaders.length > 0;
-      if (!hasHier && typeof DataService.fetchAll === 'function') {
-        await DataService.fetchAll(false).catch(() => {});
+      if (!hasHier && typeof DataService.fetchData === 'function') {
+        await DataService.fetchData(true, false).catch(() => {});
       }
       await DataService.getMasterDataSales(force);
       const sheetId = getSheetId();

@@ -117,9 +117,6 @@ function parseCSV(text) {
         } else {
           inQuotes = !inQuotes;
         }
-      }
-      if (!netCashPosition.totalAccountsPayable && payables.length > 0) {
-        netCashPosition.totalAccountsPayable = payables.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
       } else if (c === ',' && !inQuotes) {
         row.push(cur);
         cur = '';
