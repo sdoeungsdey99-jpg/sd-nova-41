@@ -438,11 +438,6 @@
           </tbody>
         </table>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding:4px 10px 10px 10px; line-height:1.25; background:#fffbeb; border:1px solid #fde68a; border-radius:6px; font-size:11px; gap:8px; flex-wrap:wrap;">
-          <span>បានទូទាត់ (Team 27): <b style="color:#059669;">$${totalPaid.toFixed(2)}</b></span>
-          <span>នៅសល់ត្រូវទូទាត់: <b style="color:#e11d48;">$${totalRem.toFixed(2)}</b></span>
-        </div>
-
         <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:18px; font-size:10px; color:#475569;">
           <span>${footerNote}</span>
           <div style="text-align:right;">

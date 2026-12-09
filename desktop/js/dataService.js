@@ -378,7 +378,7 @@ window.DataService = {
         fetchGVizCsv(TAB_GIDS.BOSTAR_TRACK, 'BostarTrack', TEAM_HIERARCHY_SHEET_ID, forceRefresh).catch(() => []),
         fetchGVizCsv('Monthly Targets', 'Monthly Targets', TEAM_HIERARCHY_SHEET_ID, forceRefresh).catch(() => []),
         fetchGVizCsv(TAB_GIDS.DAILY_REPORT, 'Report', TEAM_HIERARCHY_SHEET_ID, forceRefresh).catch(() => []),
-        fetchGVizCsv('Attendance', 'Check-in', TEAM_HIERARCHY_SHEET_ID, forceRefresh).catch(() => [])
+        fetchGVizCsv('Check in', 'Check in', TEAM_HIERARCHY_SHEET_ID, forceRefresh).catch(() => [])
       ]);
 
       const isFileProtocol = (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:');
@@ -699,24 +699,29 @@ window.DataService = {
         });
       }
 
-      // 7. Attendance Entries
+      // 7. Attendance Entries (Tab "Check in" in Team Hierarchy Sheet)
       const checkInEntries = [];
       for (let i = 1; i < attendanceRows.length; i++) {
         const r = attendanceRows[i];
         if (!r || r.length < 3) continue;
         const dateRaw = String(r[0] || '').trim();
-        if (!dateRaw || dateRaw.toLowerCase().includes('date')) continue;
+        if (!dateRaw || dateRaw.toLowerCase().includes('date') || dateRaw.includes('កាលបរិច្ឆេទ')) continue;
         const date = formatToDDMMYYYY(dateRaw);
         const isoDate = ddmmyyyyToIso(date);
         if (!isoDate) continue;
+        const staffId = String(r[1] || `BS-${String(i).padStart(3, '0')}`).trim();
+        const name = String(r[2] || '').trim();
+        if (!name || staffId === '#ERROR!') continue;
         checkInEntries.push({
           rowIndex: i, date, isoDate,
-          staffId: String(r[1] || `BS-${String(i).padStart(3, '0')}`).trim(),
-          name: String(r[2] || '').trim(),
-          checkIn: String(r[3] || '—').trim(),
-          checkOut: String(r[4] || '—').trim(),
-          status: String(r[5] || 'វត្តមាន').trim(),
-          note: String(r[6] || '').trim()
+          staffId,
+          name,
+          role: String(r[3] || '').trim(),
+          checkIn: String(r[4] || '—').trim() || '—',
+          checkOut: String(r[5] || '—').trim() || '—',
+          duration: String(r[6] || '').trim(),
+          status: String(r[7] || 'Present').trim() || 'Present',
+          note: String(r[10] || r[9] || '').trim()
         });
       }
 

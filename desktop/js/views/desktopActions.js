@@ -241,7 +241,7 @@
       }
     },
     openThaiCodModal: () => {
-      const list = (DataService.data && DataService.data.pendingCodList) ? DataService.data.pendingCodList : [];
+      const list = (DataService.data && Array.isArray(DataService.data.pendingCodReceivables)) ? DataService.data.pendingCodReceivables : [];
       showModal(`តារាង Thai COD & Pending (${list.length})`, list.length === 0 ? '<p>មិនមានប្រាក់ COD រង់ចាំទេ</p>' : `
         <table style="width:100%; border-collapse:collapse; font-size:0.85rem;">
           <thead><tr style="border-bottom:1px solid var(--border-strong); text-align:left;"><th style="padding:6px;">ក្រុមហ៊ុន</th><th style="padding:6px;">អតិថិជន</th><th style="padding:6px; text-align:right;">ទឹកប្រាក់ ($)</th></tr></thead>
@@ -249,10 +249,14 @@
         </table>`);
     },
     openBankDetailModal: () => {
-      const banks = (DataService.data && DataService.data.bankAccounts) ? DataService.data.bankAccounts : [];
+      const banks = (DataService.data && DataService.data.bank && Array.isArray(DataService.data.bank.accounts)) ? DataService.data.bank.accounts : [];
       showModal(`សមតុល្យធនាគារ & សាច់ប្រាក់ (${banks.length})`, banks.length === 0 ? '<p>មិនមានទិន្នន័យធនាគារទេ</p>' : `
         <div style="display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px;">
-          ${banks.map(b => `<div class="erp-card" style="padding:12px;"><div style="font-size:12px; color:var(--text-muted);">${b.name}</div><div style="font-size:18px; font-weight:800; color:var(--text-primary);">$${Number(b.balance || 0).toFixed(2)}</div></div>`).join('')}
+          ${banks.map(b => {
+            const isKhr = String(b.name || '').includes('(KHR)');
+            const valStr = isKhr ? `${Math.round(Number(b.khr || 0)).toLocaleString()} ៛` : `$${Number(b.usd || 0).toFixed(2)}`;
+            return `<div class="erp-card" style="padding:12px;"><div style="font-size:12px; color:var(--text-muted);">${b.name}</div><div style="font-size:18px; font-weight:800; color:var(--text-primary);">${valStr}</div></div>`;
+          }).join('')}
         </div>`);
     },
     closeModal

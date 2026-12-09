@@ -12,9 +12,17 @@ window.Views.attendance = function () {
   const rawEntries = (DataService.data || {}).checkInEntries || [];
   const filtered = ERP.sortZA(rawEntries.filter(r => ERP.matchesPeriod(r.isoDate)));
 
-  const presentCount = filtered.filter(r => !String(r.status).includes('អវត្តមាន') && !String(r.status).includes('ច្បាប់')).length;
-  const lateCount = filtered.filter(r => String(r.status).includes('យឺត')).length;
-  const leaveCount = filtered.filter(r => String(r.status).includes('ច្បាប់') || String(r.status).includes('អវត្តមាន')).length;
+  const isLeaveStatus = (st) => {
+    const s = String(st || '').toLowerCase();
+    return s.includes('ច្បាប់') || s.includes('អវត្តមាន') || s.includes('leave') || s.includes('absent');
+  };
+  const isLateStatus = (st) => {
+    const s = String(st || '').toLowerCase();
+    return s.includes('យឺត') || s.includes('late');
+  };
+  const presentCount = filtered.filter(r => !isLeaveStatus(r.status)).length;
+  const lateCount = filtered.filter(r => isLateStatus(r.status)).length;
+  const leaveCount = filtered.filter(r => isLeaveStatus(r.status)).length;
 
   return `
     <div class="view-wrap">
@@ -85,8 +93,8 @@ window.Views.attendance = function () {
             </thead>
             <tbody>
               ${filtered.map((r, idx) => {
-                const isLeave = String(r.status).includes('ច្បាប់') || String(r.status).includes('អវត្តមាន');
-                const isLate = String(r.status).includes('យឺត');
+                const isLeave = isLeaveStatus(r.status);
+                const isLate = isLateStatus(r.status);
                 const badgeCls = isLeave ? 'rose' : (isLate ? 'gold' : 'emerald');
                 return `
                   <tr>
