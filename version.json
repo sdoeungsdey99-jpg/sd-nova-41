@@ -1,5 +1,5 @@
 {
-  "version": "67.96",
-  "buildTime": "2026-12-09T21:35:00+07:00",
-  "notes": "v67.96 (SD Nova 4.1 + /desktop/): Set Team Invoice Bill To to 'សមាជិកក្រុម' (member invoices keep member name) and Issued by to 'BostarApps', while keeping Leader/Profile name in Authorized Signature."
+  "version": "67.97",
+  "buildTime": "2026-12-09T21:42:00+07:00",
+  "notes": "v67.97 (SD Nova 4.1 + /desktop/): Formatted Invoice address in Title Case ('Psa Stueng Meanchey Thmey, 6th Floor, Phnom Penh, Cambodia.') including auto-conversion for ALL-CAPS addresses from Tab 'Invoice'."
 }

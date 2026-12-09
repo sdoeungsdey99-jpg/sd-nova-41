@@ -367,7 +367,13 @@
     const col2Header = isMemberDaily ? 'ថ្ងៃទី' : 'សមាជិក';
     const cfg = invoiceConfig || {};
     const companyName = cfg.companyName || 'BOSTAR GROUP CO., LTD';
-    const addressLine = cfg.address || 'PSA STUENG MEANCHEY THMEY, 6TH FLOOR, PHNOM PENH, CAMBODIA.';
+    let addressLine = cfg.address || 'Psa Stueng Meanchey Thmey, 6th Floor, Phnom Penh, Cambodia.';
+    if (addressLine && /[A-Z]/.test(addressLine) && !/[a-z]/.test(addressLine)) {
+      addressLine = addressLine.toLowerCase().replace(/\b([a-z0-9]+)/g, (w) => {
+        if (/^\d+(st|nd|rd|th)$/.test(w)) return w;
+        return w.charAt(0).toUpperCase() + w.slice(1);
+      });
+    }
     const phoneLine = cfg.phone || '';
     const emailLine = cfg.email || '';
     const defaultIssuer = String(profileName || leaderLabel || 'BOSTAR GROUP').trim();
