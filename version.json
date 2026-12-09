@@ -1,5 +1,5 @@
 {
-  "version": "67.89",
-  "buildTime": "2026-12-09T19:20:00+07:00",
-  "notes": "v67.89 (SD Nova 4.1 + /desktop/): Fixed stray netCashPosition ReferenceError inside Desktop parseCSV() that broke Desktop Stock 2027 & fetchData(), and fixed DataService.fetchData() call in Desktop stock2027.js."
+  "version": "67.90",
+  "buildTime": "2026-12-09T19:22:00+07:00",
+  "notes": "v67.90 (SD Nova 4.1 + /desktop/): Standardized equal/balanced widths for Year, Month, and Cycle controls on both Desktop and Mobile."
 }
