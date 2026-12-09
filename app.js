@@ -40830,7 +40830,7 @@ function setStock2027Mode(mode) {
     const btn = document.getElementById(`stock-2027-mode-${m}`);
     if (!btn) return;
     if (m === mode) {
-      btn.className = 'py-2 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950 shadow';
+      btn.className = 'py-2 rounded-lg text-xs font-bold transition bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow';
     } else {
       btn.className = 'py-2 rounded-lg text-xs font-bold transition text-slate-300';
     }
@@ -40860,11 +40860,11 @@ function setStock2027Scope(scope) {
   const bMgr = document.getElementById('stock-2027-scope-manager');
   if (bLead && bMgr) {
     if (scope === 'leader') {
-      bLead.className = 'px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold transition bg-amber-500 text-slate-950';
-      bMgr.className = 'px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold transition text-slate-300';
+      bLead.className = 'px-2.5 h-8 rounded-lg text-xs font-bold transition bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow';
+      bMgr.className = 'px-2.5 h-8 rounded-lg text-xs font-bold transition text-slate-300';
     } else {
-      bLead.className = 'px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold transition text-slate-300';
-      bMgr.className = 'px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold transition bg-amber-500 text-slate-950';
+      bLead.className = 'px-2.5 h-8 rounded-lg text-xs font-bold transition text-slate-300';
+      bMgr.className = 'px-2.5 h-8 rounded-lg text-xs font-bold transition bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow';
     }
   }
   renderStock2027Dashboard();
@@ -41281,8 +41281,8 @@ function scrollStock2027ToTop(event) {
       if (!pulling || isRefreshing || e.touches.length !== 1) return;
       const dy = e.touches[0].clientY - startY;
       const dx = Math.abs(e.touches[0].clientX - startX);
-      if (dx > dy || body.scrollTop > 2 || dy <= 0) {
-        if (dy <= 0 || dx > dy) { pulling = false; resetPtr(document.getElementById('stock-2027-ptr'), document.getElementById('stock-2027-ptr-icon'), document.getElementById('stock-2027-ptr-text')); }
+      if (dy <= Math.abs(dx) * 1.5 || body.scrollTop > 2 || dy <= 0) {
+        if (dy <= 0 || dy <= Math.abs(dx) * 1.5) { pulling = false; resetPtr(document.getElementById('stock-2027-ptr'), document.getElementById('stock-2027-ptr-icon'), document.getElementById('stock-2027-ptr-text')); }
         return;
       }
       const ptr = document.getElementById('stock-2027-ptr');

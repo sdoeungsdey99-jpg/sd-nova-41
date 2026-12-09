@@ -9736,13 +9736,13 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation();">
-          <button type="button" id="stock-2027-refresh-btn" onclick="refreshStock2027Data(true)" class="h-8 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-[11px] font-bold text-slate-200 flex items-center gap-1 transition" title="ធ្វើបច្ចុប្បន្នភាព">
+          <button type="button" id="stock-2027-refresh-btn" onclick="refreshStock2027Data(true)" class="hidden h-9 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-xs font-bold text-slate-200 flex items-center gap-1 transition" title="ធ្វើបច្ចុប្បន្នភាព">
             <span id="stock-2027-refresh-icon" class="inline-flex items-center justify-center">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-sky-400"></i>
             </span>
             <span class="hidden sm:inline">ផ្ទៀងផ្ទាត់</span>
           </button>
-          <button type="button" onclick="openStock2027InvoiceModal(null)" class="h-8 px-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 active:scale-95 text-slate-950 text-[11px] font-extrabold flex items-center gap-1 shadow-lg shadow-amber-500/20 transition">
+          <button type="button" onclick="openStock2027InvoiceModal(null)" class="h-9 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-orange-500/25 transition">
             <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
             <span>វិក្កយបត្រ</span>
           </button>
@@ -9758,7 +9758,7 @@
         <span id="stock-2027-ptr-text">ទាញចុះដើម្បី Refresh</span>
       </div>
       <!-- Controls Card (Leader / Scope + Period Mode + Filters) -->
-      <div class="stock-2027-card ios-glass-card rounded-2xl p-3.5 border border-white/10 space-y-3">
+      <div class="stock-2027-card ios-glass-card rounded-2xl p-3.5 border border-white/10 space-y-3 !mt-0">
         <!-- Scope & Leader Row -->
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 min-w-0 flex-1">
@@ -9770,20 +9770,20 @@
               </button>
               <select id="stock-2027-leader-select" onchange="onStock2027FilterChange()" class="hidden"></select>
             </div>
-            <button type="button" onclick="promptConfigureTeam27Sheet()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-300 flex items-center justify-center shrink-0 transition" title="ភ្ជាប់ Google Sheet (Team 27)">
+            <button type="button" onclick="promptConfigureTeam27Sheet()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-300 flex items-center justify-center shrink-0 transition" title="ភ្ជាប់ Google Sheet (Team 27)">
               <i data-lucide="settings-2" class="w-4 h-4 text-sky-400"></i>
             </button>
           </div>
           <div id="stock-2027-scope-toggle" class="hidden inline-flex rounded-xl bg-white/5 p-0.5 border border-white/10 shrink-0">
-            <button type="button" onclick="setStock2027Scope('leader')" id="stock-2027-scope-leader" class="px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold transition bg-amber-500 text-slate-950">ក្រុមផ្ទាល់</button>
-            <button type="button" onclick="setStock2027Scope('manager')" id="stock-2027-scope-manager" class="px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold transition text-slate-300">Manager រួម</button>
+            <button type="button" onclick="setStock2027Scope('leader')" id="stock-2027-scope-leader" class="px-2.5 h-8 rounded-lg text-xs font-bold transition bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow">ក្រុមផ្ទាល់</button>
+            <button type="button" onclick="setStock2027Scope('manager')" id="stock-2027-scope-manager" class="px-2.5 h-8 rounded-lg text-xs font-bold transition text-slate-300">Manager រួម</button>
           </div>
         </div>
 
         <!-- 3 Period Tabs: ប្រចាំថ្ងៃ | វគ្គ ៤ ថ្ងៃ | ប្រចាំខែ -->
         <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-black/25 border border-white/10">
           <button type="button" onclick="setStock2027Mode('daily')" id="stock-2027-mode-daily" class="py-2 rounded-lg text-xs font-bold transition text-slate-300">ប្រចាំថ្ងៃ</button>
-          <button type="button" onclick="setStock2027Mode('cycle')" id="stock-2027-mode-cycle" class="py-2 rounded-lg text-xs font-bold transition bg-amber-500 text-slate-950 shadow">វគ្គ ៤ ថ្ងៃ</button>
+          <button type="button" onclick="setStock2027Mode('cycle')" id="stock-2027-mode-cycle" class="py-2 rounded-lg text-xs font-bold transition bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow">វគ្គ ៤ ថ្ងៃ</button>
           <button type="button" onclick="setStock2027Mode('monthly')" id="stock-2027-mode-monthly" class="py-2 rounded-lg text-xs font-bold transition text-slate-300">ប្រចាំខែ</button>
         </div>
 
