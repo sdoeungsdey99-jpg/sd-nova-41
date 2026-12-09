@@ -1,5 +1,5 @@
 {
-  "version": "67.91",
-  "buildTime": "2026-12-09T19:35:00+07:00",
-  "notes": "v67.91 (SD Nova 4.1 + /desktop/): Connected Mobile fetchTeam27PaymentsFromSheet() to shared BostarCore.fetchTeam27Payments() so Team 27 deductions sync identically with Desktop, centered Mobile Year/Month/Cycle button labels with clean proportions, and placed Email on its own line in standard Invoice header."
+  "version": "67.92",
+  "buildTime": "2026-12-09T20:10:00+07:00",
+  "notes": "v67.92 (SD Nova 4.1 + /desktop/): Fixed strict Team 27 cycle/date/month filtering so payments only appear in their assigned cycle/period (no cross-cycle leakage), and upgraded Desktop/Mobile Stock 2027 typography (.kpi-value 1.75rem, .erp-table, Mobile text-xs) to match other views."
 }

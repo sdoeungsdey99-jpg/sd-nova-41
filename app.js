@@ -21734,7 +21734,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '67.91';
+const CURRENT_APP_VERSION = '67.92';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -40899,18 +40899,18 @@ function findSheetPaymentForMember(memberName, cycleLabel) {
   if (matched.length === 0) return 0;
   if (cycleLabel && stock2027State.mode === 'cycle') {
     const cycleShort = cycleLabel.split(' ')[0]; // e.g. 01-04/12/2026
-    const cycleExact = matched.filter(p => {
+    const mKey = `${String(stock2027State.month).padStart(2, '0')}/${stock2027State.year}`;
+    matched = matched.filter(p => {
       const cycStr = p.cycleAuto || p.cycle || '';
-      return !cycStr || cycStr.includes(cycleShort) || cycStr.includes(`វគ្គ ${stock2027State.cycle}`);
+      if (!cycStr) return true;
+      if (p.monthKey && p.monthKey !== mKey) return false;
+      return cycStr.includes(cycleShort) || cycStr.includes(`វគ្គ ${stock2027State.cycle}`);
     });
-    if (cycleExact.length > 0) matched = cycleExact;
   } else if (stock2027State.mode === 'daily' && stock2027State.dateIso) {
-    const dayExact = matched.filter(p => !p.isoDate || p.isoDate === stock2027State.dateIso);
-    if (dayExact.length > 0) matched = dayExact;
+    matched = matched.filter(p => !p.isoDate || p.isoDate === stock2027State.dateIso);
   } else if (stock2027State.mode === 'monthly') {
     const mKey = `${String(stock2027State.month).padStart(2, '0')}/${stock2027State.year}`;
-    const mExact = matched.filter(p => !(p.monthKey || p.cycle) || (p.monthKey === mKey) || String(p.cycle || '').includes(mKey));
-    if (mExact.length > 0) matched = mExact;
+    matched = matched.filter(p => !(p.monthKey || p.cycle) || (p.monthKey === mKey) || String(p.cycle || '').includes(mKey));
   }
   return matched.reduce((acc, item) => acc + (Number(item.paid) || 0), 0);
 }

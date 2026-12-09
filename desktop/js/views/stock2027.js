@@ -169,18 +169,18 @@
     if (matched.length === 0) return 0;
     if (periodLabel && s27.mode === 'cycle') {
       const short = periodLabel.split(' ')[0];
-      const exact = matched.filter(p => {
+      const mKey = `${String(s27.month).padStart(2, '0')}/${s27.year}`;
+      matched = matched.filter(p => {
         const cStr = p.cycleAuto || p.cycle || '';
-        return !cStr || cStr.includes(short) || cStr.includes(`វគ្គ ${s27.cycle}`);
+        if (!cStr) return true;
+        if (p.monthKey && p.monthKey !== mKey) return false;
+        return cStr.includes(short) || cStr.includes(`វគ្គ ${s27.cycle}`);
       });
-      if (exact.length > 0) matched = exact;
     } else if (s27.mode === 'daily' && s27.dateIso) {
-      const exact = matched.filter(p => !p.isoDate || p.isoDate === s27.dateIso);
-      if (exact.length > 0) matched = exact;
+      matched = matched.filter(p => !p.isoDate || p.isoDate === s27.dateIso);
     } else if (s27.mode === 'monthly') {
       const mKey = `${String(s27.month).padStart(2, '0')}/${s27.year}`;
-      const exact = matched.filter(p => !(p.monthKey || p.cycle) || (p.monthKey === mKey) || String(p.cycle || '').includes(mKey));
-      if (exact.length > 0) matched = exact;
+      matched = matched.filter(p => !(p.monthKey || p.cycle) || (p.monthKey === mKey) || String(p.cycle || '').includes(mKey));
     }
     return matched.reduce((acc, x) => acc + (Number(x.paid) || 0), 0);
   }
@@ -348,16 +348,16 @@
       </div>
 
       <div style="display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:0.75rem; margin-bottom:1rem;">
-        <div class="erp-card" style="padding:1rem;"><div style="font-size:0.75rem; color:var(--text-muted);">ប្រអប់ចេញស្តុក</div><div style="font-size:1.35rem; font-weight:800; color:var(--text-primary);">${totBoxes} ប្រអប់</div><div style="font-size:0.75rem; color:var(--text-secondary);">${totOrders} កុម្ម៉ង់</div></div>
-        <div class="erp-card" style="padding:1rem;"><div style="font-size:0.75rem; color:#d97706; font-weight:600;">ថ្លៃដើមត្រូវបង់</div><div style="font-size:1.35rem; font-weight:800; color:#d97706;">$${totCost.toFixed(2)}</div><div style="font-size:0.75rem; color:var(--text-muted);">Master Data</div></div>
-        <div class="erp-card" style="padding:1rem;"><div style="font-size:0.75rem; color:#059669; font-weight:600;">បានទូទាត់</div><div style="font-size:1.35rem; font-weight:800; color:#059669;">$${totPaid.toFixed(2)}</div><div style="font-size:0.75rem; color:var(--text-muted);">Team 27</div></div>
-        <div class="erp-card" style="padding:1rem;"><div style="font-size:0.75rem; color:#e11d48; font-weight:600;">នៅសល់</div><div style="font-size:1.35rem; font-weight:800; color:#e11d48;">$${totRem.toFixed(2)}</div><div style="font-size:0.75rem; color:var(--text-muted);">${periodLabel}</div></div>
+        <div class="erp-card" style="padding:1rem;"><div style="font-size:0.82rem; color:var(--text-muted); font-weight:600;">ប្រអប់ចេញស្តុក</div><div class="kpi-value" style="font-size:1.75rem; font-weight:800; color:var(--text-primary); margin:4px 0;">${totBoxes} <span style="font-size:0.95rem; font-weight:700;">ប្រអប់</span></div><div style="font-size:0.8rem; color:var(--text-secondary);">${totOrders} កុម្ម៉ង់</div></div>
+        <div class="erp-card" style="padding:1rem;"><div style="font-size:0.82rem; color:#d97706; font-weight:600;">ថ្លៃដើមត្រូវបង់</div><div class="kpi-value" style="font-size:1.75rem; font-weight:800; color:#d97706; margin:4px 0;">$${totCost.toFixed(2)}</div><div style="font-size:0.8rem; color:var(--text-muted);">Master Data</div></div>
+        <div class="erp-card" style="padding:1rem;"><div style="font-size:0.82rem; color:#059669; font-weight:600;">បានទូទាត់</div><div class="kpi-value" style="font-size:1.75rem; font-weight:800; color:#059669; margin:4px 0;">$${totPaid.toFixed(2)}</div><div style="font-size:0.8rem; color:var(--text-muted);">Team 27</div></div>
+        <div class="erp-card" style="padding:1rem;"><div style="font-size:0.82rem; color:#e11d48; font-weight:600;">នៅសល់</div><div class="kpi-value" style="font-size:1.75rem; font-weight:800; color:#e11d48; margin:4px 0;">$${totRem.toFixed(2)}</div><div style="font-size:0.8rem; color:var(--text-muted);">${periodLabel}</div></div>
       </div>
 
       <div class="erp-card" style="padding:1rem; overflow-x:auto;">
         ${rows.length === 0
-          ? `<div style="text-align:center; padding:2rem; color:var(--text-muted);">${s27.loading ? 'កំពុងទាញទិន្នន័យ...' : `មិនមានទិន្នន័យសម្រាប់ ${periodLabel} ទេ`}</div>`
-          : `<table style="width:100%; border-collapse:collapse; font-size:0.85rem;">
+          ? `<div style="text-align:center; padding:2rem; font-size:0.9rem; color:var(--text-muted);">${s27.loading ? 'កំពុងទាញទិន្នន័យ...' : `មិនមានទិន្នន័យសម្រាប់ ${periodLabel} ទេ`}</div>`
+          : `<table class="erp-table" style="width:100%; border-collapse:collapse; font-size:0.88rem;">
               <thead>
                 <tr style="border-bottom:1px solid var(--border-strong); background:var(--bg-table-head); text-align:left; color:var(--text-secondary);">
                   <th style="padding:10px 8px;">NO</th>
