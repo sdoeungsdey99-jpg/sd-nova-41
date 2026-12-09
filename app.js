@@ -21734,7 +21734,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '67.73';
+const CURRENT_APP_VERSION = '67.74';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -25935,23 +25935,6 @@ function renderProfileDrawerContent() {
           </div>
         </div>
         ` : ''}
-
-        <!-- 5c. ទម្រង់កុំព្យូទ័រ (Desktop ERP) -->
-        <div onclick="window.location.href='desktop/'" 
-             class="ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-sky-500/40">
-          <div class="flex items-center justify-between mb-1.5">
-            <div class="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-500/30 flex items-center justify-center">
-              <i data-lucide="monitor" class="w-4 h-4"></i>
-            </div>
-            <span class="px-1.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-mono font-bold text-[10px]">
-              ERP
-            </span>
-          </div>
-          <div>
-            <h3 class="font-bold text-xs text-white leading-tight">${isEn ? 'Desktop View' : 'ទម្រង់កុំព្យូទ័រ'}</h3>
-            <p class="text-[9.5px] text-sky-400 mt-0.5 card-subtitle">Bostar Desktop ERP</p>
-          </div>
-        </div>
 
         <!-- 6. តារាងចំណាយមេ (Master Expenses Shortcut) -->
         <div onclick="closeProfileDrawer(); openExpensesModal('all', true);" 
@@ -40417,6 +40400,7 @@ const stock2027State = {
 };
 
 function calculateStock2027OrderCost(order) {
+  if (window.BostarCore) return window.BostarCore.calculateStock2027OrderCost(order);
   const qYL = Number(order.qtyYL) || 0;
   const qYLP = Number(order.qtyYLP) || 0;
   const qKN = Number(order.qtyKN) || 0;
@@ -41291,27 +41275,23 @@ async function downloadStock2027InvoicePDF() {
   const btn = document.getElementById('btn-download-invoice-pdf');
   if (!paper) return;
 
-  if (typeof html2canvas === 'undefined' || !window.jspdf || !window.jspdf.jsPDF) {
-    printStock2027Invoice();
-    return;
-  }
+  const filterVal = document.getElementById('stock-2027-invoice-member-filter')?.value || 'Team';
+  const fileName = `BOSTAR_INVOICE_${filterVal.replace(/\s+/g, '_')}.pdf`;
 
   const origHtml = btn ? btn.innerHTML : '';
   if (btn) btn.innerHTML = '<span>កំពុងបង្កើត...</span>';
   try {
-    const canvas = await html2canvas(paper, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
-    const imgData = canvas.toDataURL('image/png');
-    const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-    const pageWidth = pdf.internal.pageSize.getWidth();
-    const imgWidth = pageWidth - 20;
-    const imgHeight = (canvas.height * imgWidth) / canvas.width;
-    pdf.addImage(imgData, 'PNG', 10, 10, imgWidth, imgHeight);
-    const filterVal = document.getElementById('stock-2027-invoice-member-filter')?.value || 'Team';
-    const fileName = `BOSTAR_INVOICE_${filterVal.replace(/\s+/g, '_')}.pdf`;
-    pdf.save(fileName);
-    if (typeof showToast === 'function') showToast(`បានរក្សាទុក ${fileName} រួចរាល់! 📄`);
-  } catch (err) {
+    if (window.BostarCore && typeof window.BostarCore.exportElementAsPdf === 'function') {
+      const res = await window.BostarCore.exportElementAsPdf(paper, fileName, { preferShare: true });
+      if (res && res.ok) {
+        if (res.method !== 'cancelled' && typeof showToast === 'function') {
+          showToast(`បានរក្សាទុក ${fileName} រួចរាល់! 📄`);
+        }
+        return;
+      }
+    }
+    printStock2027Invoice();
+  } catch (_) {
     printStock2027Invoice();
   } finally {
     if (btn) btn.innerHTML = origHtml;

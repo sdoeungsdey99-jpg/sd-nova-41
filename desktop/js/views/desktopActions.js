@@ -20,6 +20,9 @@
   };
 
   function isPureEmmi(d) {
+    if (window.BostarCore && typeof window.BostarCore.isPureEmmiOrder === 'function') {
+      return window.BostarCore.isPureEmmiOrder(d);
+    }
     return (Number(d.emmi) || 0) > 0 &&
       (Number(d.yl) || 0) === 0 && (Number(d.ylp) || 0) === 0 &&
       (Number(d.kn) || 0) === 0 && (Number(d.pdo) || 0) === 0 && (Number(d.sgp) || 0) === 0;

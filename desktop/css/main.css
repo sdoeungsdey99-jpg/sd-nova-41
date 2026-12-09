@@ -1446,3 +1446,80 @@ a {
   align-items: center;
   gap: 8px;
 }
+
+/* ==================== UNIFIED DESKTOP MODULE CONTROLS (.erp-card / .erp-btn / .erp-input) ==================== */
+.erp-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg, 14px);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm, 0 2px 10px rgba(0, 0, 0, 0.15));
+}
+
+.erp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+.erp-btn:hover {
+  background: var(--bg-surface-hover);
+  border-color: var(--amber, #f59e0b);
+}
+.erp-btn:active {
+  transform: scale(0.97);
+}
+.erp-btn svg {
+  width: 15px;
+  height: 15px;
+  shrink: 0;
+}
+
+.erp-btn-primary {
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  border-color: transparent;
+  color: #070d18;
+  font-weight: 800;
+}
+.erp-btn-primary:hover {
+  filter: brightness(1.06);
+  background: linear-gradient(135deg, #fbbf24, #f97316);
+}
+
+.erp-input {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  outline: none;
+  color-scheme: dark;
+  transition: border-color 0.15s ease;
+}
+html.light-mode .erp-input {
+  color-scheme: light;
+}
+.erp-input:focus {
+  border-color: var(--amber, #f59e0b);
+}
+.erp-input option {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+

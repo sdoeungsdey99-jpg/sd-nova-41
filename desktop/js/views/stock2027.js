@@ -402,13 +402,15 @@
     },
     downloadPDF: async (label) => {
       const paper = document.getElementById('desktop-invoice-paper');
-      if (!paper || typeof html2canvas === 'undefined' || !window.jspdf) { window.print(); return; }
-      const canvas = await html2canvas(paper, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
-      const { jsPDF } = window.jspdf;
-      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      const w = pdf.internal.pageSize.getWidth() - 20;
-      pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 10, 10, w, (canvas.height * w) / canvas.width);
-      pdf.save(`BOSTAR_INVOICE_${String(label).replace(/\s+/g, '_')}.pdf`);
+      const fileName = `BOSTAR_INVOICE_${String(label).replace(/\s+/g, '_')}.pdf`;
+      if (window.BostarCore && typeof window.BostarCore.exportElementAsPdf === 'function') {
+        const res = await window.BostarCore.exportElementAsPdf(paper, fileName, { preferShare: false });
+        if (res && res.ok) {
+          if (window.ERP) ERP.showToast(`បានរក្សាទុក ${fileName} រួចរាល់!`, 'success');
+          return;
+        }
+      }
+      window.print();
     }
   };
 })();

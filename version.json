@@ -1,5 +1,5 @@
 {
-  "version": "67.73",
-  "buildTime": "2026-12-09T13:47:30+07:00",
-  "notes": "v67.73 (SD Nova 4.1 + /desktop/): Full Mobile <-> Desktop parity — added Auto theme & CSS variables in Stock 2027, Mobile<->Desktop switcher, New Order (Bech_Nora_Emmi + App Assistant + Telegram Copy), New Expense, Team Hierarchy, BostarGift, and Bank/Thai COD detail modals."
+  "version": "67.74",
+  "buildTime": "2026-12-09T14:29:00+07:00",
+  "notes": "v67.74 (SD Nova 4.1 + /desktop/): Created shared/bostarCore.js (Shared Brain & iOS/Desktop PDF Engine), fixed Dark/Light CSS classes (.erp-card, .erp-btn, .erp-input) in desktop/css/main.css, and removed Desktop shortcut card from Mobile Profile Drawer."
 }
