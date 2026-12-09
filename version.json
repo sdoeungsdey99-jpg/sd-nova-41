@@ -1,5 +1,5 @@
 {
-  "version": "67.71",
-  "buildTime": "2026-12-09T13:19:00+07:00",
-  "notes": "v67.71 (SD Nova 4.1): Auto-pin logged-in member/leader name first with 'ខ្ញុំ' badge, hide reload icon after loading completes, and integrated Bostar-Desktop-ERP under /desktop/ subfolder."
+  "version": "67.72",
+  "buildTime": "2026-12-09T13:34:00+07:00",
+  "notes": "v67.72 (SD Nova 4.1 + /desktop/): Unified Stock 2027 (Emmi=$19, others=$24) across both Mobile and Desktop ERP (/desktop/), fixed Khmer Unicode ្ត/្ដ normalization + default team priority (never force Bech Nora when guest), and forced fresh 26-col Master Data load."
 }

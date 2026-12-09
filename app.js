@@ -21734,7 +21734,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '67.71';
+const CURRENT_APP_VERSION = '67.72';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -40567,7 +40567,11 @@ function get4DayCycleBoundsMethod1(year, month, cycleIdx) {
 }
 
 function cleanKhmerTitlePrefix(name) {
-  return String(name || '').replace(/^(លោក|អ្នកគ្រូ|កញ្ញា)\s+/g, '').trim();
+  return String(name || '')
+    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+    .replace(/្ត/g, '្ដ')
+    .replace(/^(លោក|អ្នកគ្រូ|កញ្ញា)\s+/g, '')
+    .trim();
 }
 
 function getStock2027OwnTeamContext() {
@@ -40577,12 +40581,23 @@ function getStock2027OwnTeamContext() {
   const leaders = Array.isArray(hierarchy.leaders) ? hierarchy.leaders : [];
   const role = (typeof getPagesReportUserRole === 'function') ? getPagesReportUserRole() : { role: 'member', name: '' };
 
-  // Always prioritize actual logged-in user's Profile name (avoids isMasterSheet forcing 'លោក ប៊ិច នោរ៉ា')
+  // Always prioritize actual logged-in user's Profile name (never force 'លោក ប៊ិច នោរ៉ា' from isMasterSheet)
   const prof = (typeof getProfileData === 'function') ? getProfileData() : {};
   let rawProfName = (prof.name && prof.name !== 'សមាជិក Bostar') ? prof.name : '';
-  if (!rawProfName && isMasterAdminUser()) rawProfName = 'ស្ដី ស្ដើង';
   const profKhmer = (typeof mapSellerNameToKhmer === 'function' && rawProfName) ? mapSellerNameToKhmer(rawProfName) : rawProfName;
-  const resolvedName = (profKhmer && profKhmer.trim()) ? profKhmer.trim() : (role.name || '');
+  let resolvedName = (profKhmer && profKhmer.trim()) ? profKhmer.trim() : '';
+
+  // If no custom profile name is set on this domain yet, prefer Coach's own sheet/team ('ស្ដី ស្ដើង') over forcing 'ប៊ិច នោរ៉ា'
+  if (!resolvedName) {
+    const customSheet = (typeof localStorage !== 'undefined') ? (localStorage.getItem('sd_custom_sheet_id') || '') : '';
+    if (isMasterAdminUser() || customSheet === '1Qu70irzkvKyYN49eoquTModvm33WT5ZEyTTjUFoEbWU') {
+      resolvedName = 'ស្ដី ស្ដើង';
+    } else if (role.name && !role.name.includes('ប៊ិច នោរ៉ា')) {
+      resolvedName = role.name;
+    } else {
+      resolvedName = 'ស្ដី ស្ដើង';
+    }
+  }
   const myClean = cleanKhmerTitlePrefix(resolvedName).toLowerCase();
 
   // 1. Check if user's own profile name matches a Leader directly
@@ -41099,7 +41114,7 @@ async function openStock2027Modal() {
   renderStock2027Dashboard();
   if (window.lucide) window.lucide.createIcons();
   if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) {}
-  await refreshStock2027Data(false);
+  await refreshStock2027Data(true); // Force fresh 26-col Master Data + Team 27 on open
 }
 
 function closeStock2027Modal() {

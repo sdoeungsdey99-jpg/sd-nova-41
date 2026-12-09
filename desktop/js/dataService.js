@@ -746,5 +746,51 @@ window.DataService = {
       this.notify();
       return this.data;
     }
+  },
+
+  async getMasterDataSales(forceRefresh = false) {
+    if (!forceRefresh && this.masterDataSalesCache && Array.isArray(this.masterDataSalesCache) && this.masterDataSalesCache.length > 0) {
+      return this.masterDataSalesCache;
+    }
+    const rows = await fetchGVizCsv('0', 'Master Data', TEAM_HIERARCHY_SHEET_ID, forceRefresh);
+    const sales = [];
+    if (Array.isArray(rows) && rows.length > 1) {
+      const hdrRow = rows[0].map(h => String(h || '').trim().toLowerCase());
+      const isSheet26Col = rows[0].length >= 24 || hdrRow.some(h => h.includes('emmi') || h === 's.g' || h === 'sg');
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        if (!r || r.length < 7) continue;
+        const dateRaw = String(r[0] || '').trim();
+        if (!dateRaw || dateRaw.toLowerCase() === 'order date') continue;
+        const ddmmyyyy = formatToDDMMYYYY(dateRaw);
+        const isoDate = ddmmyyyyToIso(ddmmyyyy);
+        if (!ddmmyyyy || !isoDate) continue;
+
+        const is26Col = isSheet26Col || (r.length >= 24);
+        const qtyYL = cleanNumber(r[7]);
+        const qtyYLP = cleanNumber(r[8]);
+        const qtyKN = cleanNumber(r[9]);
+        const qtyPDO = cleanNumber(r[10]);
+        const qtyEmmi = is26Col ? cleanNumber(r[11]) : 0;
+        const qtySG = is26Col ? cleanNumber(r[12]) : 0;
+        const freeQty = is26Col ? cleanNumber(r[13]) : cleanNumber(r[11]);
+
+        sales.push({
+          rowIndex: i,
+          date: ddmmyyyy,
+          isoDate,
+          seller: String(r[3] || '').trim(),
+          qtyYL,
+          qtyYLP,
+          qtyKN,
+          qtyPDO,
+          qtyEmmi,
+          qtySG,
+          freeQty
+        });
+      }
+    }
+    if (sales.length > 0) this.masterDataSalesCache = sales;
+    return sales;
   }
 };

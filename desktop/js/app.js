@@ -8,6 +8,7 @@ const VIEW_TITLES = {
   dashboard: { km: 'ផ្ទាំងទិន្នន័យថ្នាក់ដឹកនាំ', en: 'Executive Dashboard' },
   analytics: { km: 'ផ្ទាំងវិភាគទិន្នន័យ', en: 'Performance Analytics' },
   customers: { km: 'បញ្ជីអតិថិជន & ការលក់', en: 'Customers & Sales' },
+  stock2027: { km: 'គ្រប់គ្រងស្តុក ២០២៧', en: 'Stock Management 2027' },
   expenses: { km: 'តារាងចំណាយជាក់ស្តែង', en: 'Master Expenses' },
   daily_report: { km: 'របាយការណ៍លក់ប្រចាំថ្ងៃ', en: 'Daily Sales Report' },
   attendance: { km: 'កត់ត្រាវត្តមានក្រុមការងារ', en: 'HR Attendance' },
