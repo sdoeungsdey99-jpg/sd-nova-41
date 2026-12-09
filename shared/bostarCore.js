@@ -251,7 +251,7 @@
           const blob = pdf.output('blob');
           const file = new File([blob], safeName, { type: 'application/pdf' });
           if (navigator.canShare({ files: [file] })) {
-            await navigator.share({ files: [file], title: safeName });
+            await navigator.share({ files: [file] });
             return { ok: true, method: 'share' };
           }
         } catch (e) {
@@ -380,10 +380,10 @@
     const issuedBy = 'BostarApps';
     const signatureName = cfg.signatureName || cfg.issuedBy || defaultIssuer;
     const billToLabel = memberTarget || 'សមាជិកក្រុម';
-    const footerNote = cfg.footerNote || `Thank you — ${companyName}`;
+    const footerNote = cfg.footerNote || `សូមអរគុណចំពោះការទូទាត់ទាន់ពេលវេលា — ${companyName}`;
 
     return `
-      <div style="font-family: 'Kantumruy Pro', Arial, sans-serif; color: #0f172a; font-size: 11px; line-height: 1.4;">
+      <div style="font-family: 'Kantumruy Pro', Arial, sans-serif; color: #0f172a; font-size: 11px; line-height: 1.45;">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; border-bottom:2px solid #0f2c59; padding-bottom:10px;">
           <div style="display:flex; align-items:center; gap:8px; min-width:0;">
             <img src="${logoSrc}" alt="Bostar" style="width:42px; height:42px; border-radius:8px; object-fit:cover; flex-shrink:0;">
@@ -402,7 +402,7 @@
           </div>
         </div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; background:#f1f5f9; padding:7px 10px; margin-top:10px; border-radius:6px; font-size:11px; font-weight:700; gap:8px; flex-wrap:wrap;">
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#f1f5f9; padding:5px 10px 9px 10px; line-height:1.5; margin-top:10px; border-radius:6px; font-size:11px; font-weight:700; gap:8px; flex-wrap:wrap;">
           <span>Grand Total: ${totalQty} boxes · ${periodLabel}</span>
           <span style="color:#0f2c59;">Amount: $${totalCost.toFixed(2)}</span>
         </div>
@@ -410,32 +410,32 @@
         <table style="width:100%; border-collapse:collapse; margin-top:10px; font-size:10.5px;">
           <thead>
             <tr style="background:#0f2c59; color:#ffffff;">
-              <th style="padding:7px 4px; text-align:center; width:30px;">ល.រ</th>
-              <th style="padding:7px 6px; text-align:left; white-space:nowrap;">${col2Header}</th>
-              <th style="padding:7px 6px; text-align:left;">ផលិតផល</th>
-              <th style="padding:7px 4px; text-align:center; width:42px; white-space:nowrap;">ចំនួន</th>
-              <th style="padding:7px 6px; text-align:right; width:64px; white-space:nowrap;">តម្លៃ</th>
+              <th style="padding:5px 4px 9px 4px; text-align:center; width:30px; vertical-align:middle; line-height:1.5;">ល.រ</th>
+              <th style="padding:5px 6px 9px 6px; text-align:left; white-space:nowrap; vertical-align:middle; line-height:1.5;">${col2Header}</th>
+              <th style="padding:5px 6px 9px 6px; text-align:left; vertical-align:middle; line-height:1.5;">ផលិតផល</th>
+              <th style="padding:5px 4px 9px 4px; text-align:center; width:42px; white-space:nowrap; vertical-align:middle; line-height:1.5;">ចំនួន</th>
+              <th style="padding:5px 6px 9px 6px; text-align:right; width:64px; white-space:nowrap; vertical-align:middle; line-height:1.5;">តម្លៃ</th>
             </tr>
           </thead>
           <tbody>
             ${lineItems.map((it, i) => `
               <tr style="border-bottom:1px solid #e2e8f0; background:${i % 2 === 1 ? '#f8fafc' : '#ffffff'};">
-                <td style="padding:7px 4px; text-align:center; vertical-align:top;">${i + 1}</td>
-                <td style="padding:7px 6px; font-weight:700; color:#0f172a; white-space:nowrap; vertical-align:top;">${it.labelCol}</td>
-                <td style="padding:7px 6px; color:#475569; vertical-align:top;">${it.productHtml}</td>
-                <td style="padding:7px 4px; text-align:center; font-weight:700; vertical-align:top;">${it.qty}</td>
-                <td style="padding:7px 6px; text-align:right; font-weight:700; color:#0f2c59; white-space:nowrap; vertical-align:top;">$${it.cost.toFixed(2)}</td>
+                <td style="padding:6px 4px 8px 4px; text-align:center; vertical-align:middle; line-height:1.5;">${i + 1}</td>
+                <td style="padding:6px 6px 8px 6px; font-weight:700; color:#0f172a; white-space:nowrap; vertical-align:middle; line-height:1.5;">${it.labelCol}</td>
+                <td style="padding:6px 6px 8px 6px; color:#475569; vertical-align:middle; line-height:1.5;">${it.productHtml}</td>
+                <td style="padding:6px 4px 8px 4px; text-align:center; font-weight:700; vertical-align:middle; line-height:1.5;">${it.qty}</td>
+                <td style="padding:6px 6px 8px 6px; text-align:right; font-weight:700; color:#0f2c59; white-space:nowrap; vertical-align:middle; line-height:1.5;">$${it.cost.toFixed(2)}</td>
               </tr>
             `).join('')}
             <tr style="background:#f8fafc; font-weight:800; border-top:2px solid #0f2c59;">
-              <td colspan="3" style="padding:8px 6px; text-align:right;">សរុបរួម (TOTAL)</td>
-              <td style="padding:8px 4px; text-align:center;">${totalQty}</td>
-              <td style="padding:8px 6px; text-align:right; color:#0f2c59; white-space:nowrap;">$${totalCost.toFixed(2)}</td>
+              <td colspan="3" style="padding:6px 6px 10px 6px; text-align:right; vertical-align:middle; line-height:1.5;">សរុបរួម (TOTAL)</td>
+              <td style="padding:6px 4px 10px 4px; text-align:center; vertical-align:middle; line-height:1.5;">${totalQty}</td>
+              <td style="padding:6px 6px 10px 6px; text-align:right; color:#0f2c59; white-space:nowrap; vertical-align:middle; line-height:1.5;">$${totalCost.toFixed(2)}</td>
             </tr>
           </tbody>
         </table>
 
-        <div style="display:flex; justify-content:space-between; margin-top:10px; padding:7px 10px; background:#fffbeb; border:1px solid #fde68a; border-radius:6px; font-size:11px; gap:8px; flex-wrap:wrap;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding:5px 10px 9px 10px; line-height:1.5; background:#fffbeb; border:1px solid #fde68a; border-radius:6px; font-size:11px; gap:8px; flex-wrap:wrap;">
           <span>បានទូទាត់ (Team 27): <b style="color:#059669;">$${totalPaid.toFixed(2)}</b></span>
           <span>នៅសល់ត្រូវទូទាត់: <b style="color:#e11d48;">$${totalRem.toFixed(2)}</b></span>
         </div>
