@@ -21734,7 +21734,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '67.65';
+const CURRENT_APP_VERSION = '67.68';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -40567,24 +40567,67 @@ function cleanKhmerTitlePrefix(name) {
   return String(name || '').replace(/^(លោក|អ្នកគ្រូ|កញ្ញា)\s+/g, '').trim();
 }
 
+function getStock2027OwnTeamContext() {
+  const d = (window.DataService && window.DataService.data) ? window.DataService.data : {};
+  const hierarchy = d.teamHierarchy || {};
+  const members = Array.isArray(hierarchy.members) ? hierarchy.members : [];
+  const leaders = Array.isArray(hierarchy.leaders) ? hierarchy.leaders : [];
+  const role = (typeof getPagesReportUserRole === 'function') ? getPagesReportUserRole() : { role: 'member', name: '' };
+  const myClean = cleanKhmerTitlePrefix(role.name).toLowerCase();
+
+  // 1. Check if user's own name matches a Leader directly (even if Master Admin / Director)
+  const exactLeader = leaders.find(l => {
+    const lc = cleanKhmerTitlePrefix(l.km).toLowerCase();
+    return lc && myClean && (lc === myClean || lc.includes(myClean) || myClean.includes(lc));
+  });
+  if (exactLeader) {
+    return { role: role.role, myName: role.name, ownLeader: exactLeader.km.trim(), isMemberOnly: false };
+  }
+
+  // 2. Check if user is a Member under a Leader in Team Hierarchy
+  const memberRow = members.find(m => {
+    const mc = cleanKhmerTitlePrefix(m.km).toLowerCase();
+    return mc && myClean && (mc === myClean || mc.includes(myClean) || myClean.includes(mc));
+  });
+  if (memberRow && memberRow.leader) {
+    const matchedLead = leaders.find(l => cleanKhmerTitlePrefix(l.km) === cleanKhmerTitlePrefix(memberRow.leader));
+    return {
+      role: 'member',
+      myName: memberRow.km.trim(),
+      ownLeader: matchedLead ? matchedLead.km.trim() : memberRow.leader.trim(),
+      isMemberOnly: (!isMasterAdminUser() && role.role === 'member')
+    };
+  }
+
+  return { role: role.role, myName: role.name || '', ownLeader: '', isMemberOnly: (!isMasterAdminUser() && role.role === 'member') };
+}
+
 function getStock2027LeaderOptions() {
   const d = (window.DataService && window.DataService.data) ? window.DataService.data : {};
   const hierarchy = d.teamHierarchy || {};
   const leaders = Array.isArray(hierarchy.leaders) ? hierarchy.leaders : [];
   const role = (typeof getPagesReportUserRole === 'function') ? getPagesReportUserRole() : { role: 'member', name: '' };
+  const ownCtx = getStock2027OwnTeamContext();
 
   if (isMasterAdminUser() || role.role === 'director') {
-    const names = leaders.map(l => String(l.km || '').trim()).filter(Boolean);
-    return Array.from(new Set(names));
+    const names = Array.from(new Set(leaders.map(l => String(l.km || '').trim()).filter(Boolean)));
+    if (ownCtx.ownLeader && names.includes(ownCtx.ownLeader)) {
+      return [ownCtx.ownLeader, ...names.filter(n => n !== ownCtx.ownLeader)];
+    }
+    return names;
   }
   if (role.role === 'manager') {
     const mgrClean = cleanKhmerTitlePrefix(role.name);
-    const subLeaders = leaders.filter(l => {
+    const subLeaders = Array.from(new Set(leaders.filter(l => {
       const lMgr = cleanKhmerTitlePrefix(l.manager);
       return lMgr === mgrClean || cleanKhmerTitlePrefix(l.km) === mgrClean;
-    }).map(l => String(l.km || '').trim()).filter(Boolean);
-    return subLeaders.length > 0 ? Array.from(new Set(subLeaders)) : [role.name];
+    }).map(l => String(l.km || '').trim()).filter(Boolean)));
+    if (ownCtx.ownLeader && subLeaders.includes(ownCtx.ownLeader)) {
+      return [ownCtx.ownLeader, ...subLeaders.filter(n => n !== ownCtx.ownLeader)];
+    }
+    return subLeaders.length > 0 ? subLeaders : [role.name];
   }
+  if (ownCtx.ownLeader) return [ownCtx.ownLeader];
   return role.name ? [role.name] : [];
 }
 
@@ -40621,18 +40664,21 @@ function getStock2027ScopedMembers(selectedLeaderName, scopeMode) {
   return set;
 }
 
-function populateStock2027Controls() {
+function populateStock2027Controls(forceDefaultOwnLeader = false) {
   const leaderSelect = document.getElementById('stock-2027-leader-select');
   const scopeToggle = document.getElementById('stock-2027-scope-toggle');
   if (!leaderSelect) return;
 
   const role = (typeof getPagesReportUserRole === 'function') ? getPagesReportUserRole() : { role: 'member', name: '' };
+  const ownCtx = getStock2027OwnTeamContext();
   const options = getStock2027LeaderOptions();
 
   if (options.length > 0) {
     leaderSelect.innerHTML = options.map(name => `<option value="${name}">${name}</option>`).join('');
-    if (!stock2027State.selectedLeader || !options.includes(stock2027State.selectedLeader)) {
-      stock2027State.selectedLeader = options[0];
+    if (forceDefaultOwnLeader && ownCtx.ownLeader && options.includes(ownCtx.ownLeader)) {
+      stock2027State.selectedLeader = ownCtx.ownLeader;
+    } else if (!stock2027State.selectedLeader || !options.includes(stock2027State.selectedLeader)) {
+      stock2027State.selectedLeader = (ownCtx.ownLeader && options.includes(ownCtx.ownLeader)) ? ownCtx.ownLeader : options[0];
     }
     leaderSelect.value = stock2027State.selectedLeader;
   } else {
@@ -40750,6 +40796,7 @@ function renderStock2027Dashboard() {
   stock2027State.dateIso = dateIso;
 
   const selectedLeader = stock2027State.selectedLeader || document.getElementById('stock-2027-leader-select')?.value || '';
+  const ownCtx = getStock2027OwnTeamContext();
   const scopedMembers = getStock2027ScopedMembers(selectedLeader, stock2027State.scope);
   const sales = (window.DataService && Array.isArray(window.DataService.masterDataSalesCache))
     ? window.DataService.masterDataSalesCache
@@ -40789,6 +40836,12 @@ function renderStock2027Dashboard() {
     const sellerClean = cleanKhmerTitlePrefix(seller);
     const inScope = scopedMembers.size === 0 || scopedMembers.has(seller) || scopedMembers.has(sellerClean);
     if (!inScope) return;
+    // If logged-in user is a regular Member (not Leader/Manager/Admin), show only their own row so they can check what they owe/paid
+    if (ownCtx.isMemberOnly && ownCtx.myName) {
+      const myClean = cleanKhmerTitlePrefix(ownCtx.myName).toLowerCase();
+      const sLower = sellerClean.toLowerCase();
+      if (sLower !== myClean && !sLower.includes(myClean) && !myClean.includes(sLower)) return;
+    }
 
     const qty = (Number(order.qtyYL) || 0) + (Number(order.qtyYLP) || 0) +
                 (Number(order.qtyKN) || 0) + (Number(order.qtyPDO) || 0) +
@@ -40937,7 +40990,9 @@ function renderStock2027Dashboard() {
                 <span class="text-[13px] font-bold text-white truncate">${r.member}</span>
                 <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
               </div>
-              <div class="text-[10.5px] text-slate-400 truncate mt-0.5">${r.orders} ដង · ${r.qty} ប្រអប់${r.free > 0 ? ` (+${r.free} Free)` : ''}</div>
+              <div class="text-[10.5px] text-slate-300 truncate mt-0.5">
+                ${r.orders} ដង · ${r.qty} ប្រអប់${r.emmi > 0 ? ` · <span class="text-pink-300 font-bold">Emmi:${r.emmi}</span>` : ''}${r.free > 0 ? ` · <span class="text-emerald-300 font-bold">Free:${r.free}</span>` : ''}
+              </div>
             </div>
           </button>
           <div class="flex items-center gap-1.5 shrink-0">
@@ -40952,16 +41007,16 @@ function renderStock2027Dashboard() {
         </div>
         <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-center text-[11px]">
           <div class="rounded-xl bg-white/5 py-1.5 px-2">
-            <div class="text-[9.5px] text-slate-400">ត្រូវបង់</div>
+            <div class="text-[9.5px] text-slate-300 font-medium">ត្រូវបង់</div>
             <div class="font-mono font-bold text-amber-400 mt-0.5">$${r.cost.toFixed(2)}</div>
           </div>
           <div class="rounded-xl bg-white/5 py-1.5 px-2">
-            <div class="text-[9.5px] text-slate-400">បានទូទាត់</div>
+            <div class="text-[9.5px] text-slate-300 font-medium">បានទូទាត់</div>
             <div class="font-mono font-bold text-emerald-400 mt-0.5">$${r.paid.toFixed(2)}</div>
           </div>
           <div class="rounded-xl bg-white/5 py-1.5 px-2">
-            <div class="text-[9.5px] text-slate-400">នៅសល់</div>
-            <div class="font-mono font-bold ${r.remaining > 0 ? 'text-rose-400' : 'text-slate-400'} mt-0.5">$${r.remaining.toFixed(2)}</div>
+            <div class="text-[9.5px] text-slate-300 font-medium">នៅសល់</div>
+            <div class="font-mono font-bold ${r.remaining > 0 ? 'text-rose-400' : 'text-slate-300'} mt-0.5">$${r.remaining.toFixed(2)}</div>
           </div>
         </div>
         ${dailyHtml}
@@ -41023,7 +41078,7 @@ async function openStock2027Modal() {
   document.body.classList.add('overflow-hidden');
   if (appState && appState.fontFamily) modal.classList.add(appState.fontFamily);
   scrollStock2027ToTop();
-  populateStock2027Controls();
+  populateStock2027Controls(true);
   renderStock2027Dashboard();
   if (window.lucide) window.lucide.createIcons();
   if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) {}

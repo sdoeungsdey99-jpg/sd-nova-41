@@ -1,5 +1,5 @@
 {
-  "version": "67.67",
-  "buildTime": "2026-12-09T10:39:30+07:00",
-  "notes": "v67.67 (SD Nova 4.1): Fixed stock cost calculation (Emmi=$19, others=$24), removed Team Members shortcut, removed duplicate emoji+icon, optimized iPhone 17 Pro spacing, added per-member Copy icon, and tap-to-expand daily breakdown with short tags."
+  "version": "67.68",
+  "buildTime": "2026-12-09T12:11:00+07:00",
+  "notes": "v67.68 (SD Nova 4.1): Fixed endless New Version banner (synced CURRENT_APP_VERSION='67.68'), auto-defaulted to user's own Leader/Team + Member self-view from Team 27 Sheet, improved Light/Dark text contrast, and highlighted Emmi sales on member cards."
 }
