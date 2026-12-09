@@ -21734,7 +21734,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '67.82';
+const CURRENT_APP_VERSION = '67.83';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -40776,39 +40776,33 @@ function toggleStock2027Dropdown(key, ev) {
   closeAllStock2027Dropdowns();
   activeStock2027DropdownKey = key;
 
-  const isLight = document.body.classList.contains('light-mode') || document.documentElement.classList.contains('light-mode');
   const rect = btn.getBoundingClientRect();
   const menu = document.createElement('div');
   menu.id = 'stock-2027-floating-menu';
+  menu.className = 'bg-[#0B1528]/95 backdrop-blur-xl border border-white/15 rounded-2xl shadow-2xl p-1.5 flex flex-col gap-0.5';
   menu.style.cssText = [
     'position:fixed',
     `top:${Math.min(rect.bottom + 6, window.innerHeight - 240)}px`,
     key === 'cycle' ? `right:${Math.max(8, window.innerWidth - rect.right)}px` : `left:${Math.max(8, rect.left)}px`,
-    `min-width:${Math.max(rect.width, 96)}px`,
+    `min-width:${Math.max(rect.width, 108)}px`,
     'max-width:240px',
     'max-height:240px',
     'overflow-y:auto',
-    'z-index:99999',
-    'border-radius:14px',
-    'padding:4px',
-    'backdrop-filter:blur(22px)',
-    '-webkit-backdrop-filter:blur(22px)',
-    isLight
-      ? 'background:rgba(255,255,255,0.97);border:1px solid rgba(15,23,42,0.12);box-shadow:0 14px 36px rgba(15,23,42,0.18);'
-      : 'background:rgba(15,27,46,0.96);border:1px solid rgba(255,255,255,0.14);box-shadow:0 16px 40px rgba(0,0,0,0.48);'
+    'z-index:99999'
   ].join(';');
 
   const opts = Array.from(sel.options).filter(o => !o.classList.contains('hidden'));
   menu.innerHTML = opts.map(o => {
     const isSel = o.value === sel.value;
     const safeVal = String(o.value).replace(/'/g, "\\'");
-    const itemStyle = isSel
-      ? (isLight ? 'background:#fef3c7;color:#b45309;' : 'background:rgba(245,158,11,0.22);color:#fbbf24;')
-      : (isLight ? 'background:transparent;color:#0f172a;' : 'background:transparent;color:#f1f5f9;');
-    return `<button type="button" onclick="selectStock2027DropdownOption('${key}', '${safeVal}', event)" style="width:100%;padding:7px 10px;border-radius:10px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;border:none;cursor:pointer;white-space:nowrap;${itemStyle}"><span>${o.textContent}</span>${isSel ? '<span style="font-size:12px;">✓</span>' : ''}</button>`;
+    const cls = isSel
+      ? 'w-full px-2.5 py-1.5 rounded-xl text-left text-xs font-semibold flex items-center justify-between gap-2 transition text-white bg-orange-500/20 border border-orange-500/30 whitespace-nowrap'
+      : 'w-full px-2.5 py-1.5 rounded-xl text-left text-xs font-semibold flex items-center justify-between gap-2 transition text-slate-300 hover:bg-white/10 whitespace-nowrap';
+    return `<button type="button" onclick="selectStock2027DropdownOption('${key}', '${safeVal}', event)" class="${cls}"><span>${o.textContent}</span>${isSel ? '<i data-lucide="check" class="w-3.5 h-3.5 text-orange-400 shrink-0"></i>' : ''}</button>`;
   }).join('');
 
   document.body.appendChild(menu);
+  if (window.lucide) window.lucide.createIcons();
 }
 
 function selectStock2027DropdownOption(key, val, ev) {

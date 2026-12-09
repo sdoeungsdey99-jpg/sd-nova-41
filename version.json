@@ -1,5 +1,5 @@
 {
-  "version": "67.82",
-  "buildTime": "2026-12-09T18:32:00+07:00",
-  "notes": "v67.82 (SD Nova 4.1): Upgraded Mobile Stock 2027 dropdowns to fixed top-level iOS Light/Dark adaptive floating menus (fixes z-index clipping & Light Mode text contrast)."
+  "version": "67.83",
+  "buildTime": "2026-12-09T18:38:00+07:00",
+  "notes": "v67.83 (SD Nova 4.1): Aligned Mobile Stock 2027 floating dropdown menu classes and Orange/Navy identity directly with outer Date/Month/Year picker."
 }
