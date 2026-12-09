@@ -1,5 +1,5 @@
 {
-  "version": "67.68",
-  "buildTime": "2026-12-09T12:11:00+07:00",
-  "notes": "v67.68 (SD Nova 4.1): Fixed endless New Version banner (synced CURRENT_APP_VERSION='67.68'), auto-defaulted to user's own Leader/Team + Member self-view from Team 27 Sheet, improved Light/Dark text contrast, and highlighted Emmi sales on member cards."
+  "version": "67.69",
+  "buildTime": "2026-12-09T12:36:00+07:00",
+  "notes": "v67.69 (SD Nova 4.1): Fixed getStock2027OwnTeamContext() to read getProfileData().name first (instead of isMasterSheet override forcing Bech Nora) so it always jumps to the logged-in user's own Leader/Member, and synced version to 67.69."
 }

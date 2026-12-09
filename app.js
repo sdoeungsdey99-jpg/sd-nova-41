@@ -21734,7 +21734,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '67.68';
+const CURRENT_APP_VERSION = '67.69';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -40573,15 +40573,20 @@ function getStock2027OwnTeamContext() {
   const members = Array.isArray(hierarchy.members) ? hierarchy.members : [];
   const leaders = Array.isArray(hierarchy.leaders) ? hierarchy.leaders : [];
   const role = (typeof getPagesReportUserRole === 'function') ? getPagesReportUserRole() : { role: 'member', name: '' };
-  const myClean = cleanKhmerTitlePrefix(role.name).toLowerCase();
 
-  // 1. Check if user's own name matches a Leader directly (even if Master Admin / Director)
+  // Always prioritize actual logged-in user's Profile name (avoids isMasterSheet forcing 'លោក ប៊ិច នោរ៉ា')
+  const prof = (typeof getProfileData === 'function') ? getProfileData() : {};
+  const profKhmer = (typeof mapSellerNameToKhmer === 'function' && prof.name) ? mapSellerNameToKhmer(prof.name) : (prof.name || '');
+  const resolvedName = (profKhmer && profKhmer.trim()) ? profKhmer.trim() : (role.name || '');
+  const myClean = cleanKhmerTitlePrefix(resolvedName).toLowerCase();
+
+  // 1. Check if user's own profile name matches a Leader directly
   const exactLeader = leaders.find(l => {
     const lc = cleanKhmerTitlePrefix(l.km).toLowerCase();
     return lc && myClean && (lc === myClean || lc.includes(myClean) || myClean.includes(lc));
   });
   if (exactLeader) {
-    return { role: role.role, myName: role.name, ownLeader: exactLeader.km.trim(), isMemberOnly: false };
+    return { role: role.role, myName: resolvedName, ownLeader: exactLeader.km.trim(), isMemberOnly: false };
   }
 
   // 2. Check if user is a Member under a Leader in Team Hierarchy
@@ -40599,7 +40604,7 @@ function getStock2027OwnTeamContext() {
     };
   }
 
-  return { role: role.role, myName: role.name || '', ownLeader: '', isMemberOnly: (!isMasterAdminUser() && role.role === 'member') };
+  return { role: role.role, myName: resolvedName, ownLeader: '', isMemberOnly: (!isMasterAdminUser() && role.role === 'member') };
 }
 
 function getStock2027LeaderOptions() {
