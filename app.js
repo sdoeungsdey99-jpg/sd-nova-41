@@ -21734,7 +21734,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '67.90';
+const CURRENT_APP_VERSION = '67.91';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -40498,47 +40498,44 @@ async function fetchTeam27PaymentsFromSheet() {
   const statusEl = document.getElementById('stock-2027-sheet-status');
   const dotEl = document.getElementById('stock-2027-sheet-dot');
   try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 10000);
-    const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Team 27')}&t=${Date.now()}`;
-    const res = await fetch(url, { signal: controller.signal });
-    clearTimeout(timer);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const csvText = await res.text();
-    const grid = parseStock2027Csv(csvText);
-
-    // Find header row containing member/paid columns dynamically
-    let headerRowIdx = -1;
-    let colCycle = -1, colMember = -1, colDue = -1, colPaid = -1, colRem = -1;
-
-    for (let r = 0; r < Math.min(grid.length, 15); r++) {
-      const lower = grid[r].map(c => c.toLowerCase());
-      const mIdx = lower.findIndex(c => c.includes('សមាជិក') || c.includes('member'));
-      const pIdx = lower.findIndex(c => c.includes('បានទូទាត់') || c.includes('បានបង់') || c.includes('paid'));
-      if (mIdx !== -1 && pIdx !== -1) {
-        headerRowIdx = r;
-        colMember = mIdx;
-        colPaid = pIdx;
-        colCycle = lower.findIndex(c => c.includes('វគ្គ') || c.includes('cycle'));
-        colDue = lower.findIndex(c => c.includes('ត្រូវបង់') || c.includes('cost'));
-        colRem = lower.findIndex(c => c.includes('នៅសល់') || c.includes('remaining'));
-        break;
+    let parsed = [];
+    if (window.BostarCore && typeof window.BostarCore.fetchTeam27Payments === 'function') {
+      parsed = await window.BostarCore.fetchTeam27Payments(sheetId);
+    } else {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 10000);
+      const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Team 27')}&t=${Date.now()}`;
+      const res = await fetch(url, { signal: controller.signal });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const grid = parseStock2027Csv(await res.text());
+      let headerRowIdx = -1;
+      let colCycle = -1, colMember = -1, colDue = -1, colPaid = -1, colRem = -1;
+      for (let r = 0; r < Math.min(grid.length, 15); r++) {
+        const lower = grid[r].map(c => c.toLowerCase());
+        const mIdx = lower.findIndex(c => c.includes('សមាជិក') || c.includes('member'));
+        const pIdx = lower.findIndex(c => !c.includes('សរុប') && !c.includes('total') && (c.includes('បានទូទាត់') || c.includes('បានបង់') || c.includes('paid')));
+        if (mIdx !== -1 && pIdx !== -1) {
+          headerRowIdx = r; colMember = mIdx; colPaid = pIdx;
+          colCycle = lower.findIndex(c => c.includes('វគ្គ') || c.includes('cycle'));
+          colDue = lower.findIndex(c => c.includes('ត្រូវបង់') || c.includes('cost'));
+          colRem = lower.findIndex(c => c.includes('នៅសល់') || c.includes('remaining'));
+          break;
+        }
       }
-    }
-
-    const parsed = [];
-    if (headerRowIdx !== -1) {
-      for (let r = headerRowIdx + 1; r < grid.length; r++) {
-        const row = grid[r];
-        const memberName = String(row[colMember] || '').trim();
-        if (!memberName || memberName.includes('សរុប') || memberName.toLowerCase() === 'total') continue;
-        parsed.push({
-          cycle: colCycle !== -1 ? String(row[colCycle] || '').trim() : '',
-          member: memberName,
-          due: colDue !== -1 ? parseTeam27Currency(row[colDue]) : 0,
-          paid: colPaid !== -1 ? parseTeam27Currency(row[colPaid]) : 0,
-          remaining: colRem !== -1 ? parseTeam27Currency(row[colRem]) : 0
-        });
+      if (headerRowIdx !== -1) {
+        for (let r = headerRowIdx + 1; r < grid.length; r++) {
+          const row = grid[r];
+          const memberName = String(row[colMember] || '').trim();
+          if (!memberName || memberName.includes('សរុប') || memberName.toLowerCase() === 'total') continue;
+          parsed.push({
+            cycle: colCycle !== -1 ? String(row[colCycle] || '').trim() : '',
+            member: memberName,
+            due: colDue !== -1 ? parseTeam27Currency(row[colDue]) : 0,
+            paid: colPaid !== -1 ? parseTeam27Currency(row[colPaid]) : 0,
+            remaining: colRem !== -1 ? parseTeam27Currency(row[colRem]) : 0
+          });
+        }
       }
     }
 

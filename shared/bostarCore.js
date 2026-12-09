@@ -320,8 +320,9 @@
             <img src="${logoSrc}" alt="Bostar" style="width:42px; height:42px; border-radius:8px; object-fit:cover; flex-shrink:0;">
             <div style="min-width:0;">
               <div style="font-weight:800; font-size:12.5px; color:#0f2c59;">BOSTAR GROUP CO., LTD</div>
-              <div style="font-size:9px; color:#475569; line-height:1.3;">PSA STUENG MEANCHEY THMEY, 6TH FLOOR, PHNOM PENH, CAMBODIA.</div>
-              <div style="font-size:9px; color:#475569;">TEL: 010 62 24 72, 097 96 200 22 · Email: bechnora@gmail.com</div>
+              <div style="font-size:9px; color:#475569; line-height:1.3;">ADDRESS: PSA STUENG MEANCHEY THMEY, 6TH FLOOR, PHNOM PENH, CAMBODIA.</div>
+              <div style="font-size:9px; color:#475569;">TEL: 010 62 24 72, 097 96 200 22</div>
+              <div style="font-size:9px; color:#475569;">Email: bechnora@gmail.com</div>
             </div>
           </div>
           <div style="text-align:right; flex-shrink:0;">
