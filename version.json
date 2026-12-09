@@ -1,5 +1,5 @@
 {
-  "version": "67.77",
-  "buildTime": "2026-12-09T16:15:00+07:00",
-  "notes": "v67.77 (SD Nova 4.1 + /desktop/): Unified BostarCore.buildInvoiceHtml standard invoice (Khmer headers, Member before Product, Team summary vs Member daily breakdown) for both Mobile and Desktop, fixed Mobile dropdown proportions/chevrons, and synced Desktop Team Hierarchy to BostarTrack sales."
+  "version": "67.78",
+  "buildTime": "2026-12-09T17:20:00+07:00",
+  "notes": "v67.78 (SD Nova 4.1 + /desktop/): Refined standard 5-column invoice (removed duplicate date column in Team view and double parentheses in Grand Total, added nowrap on member names for crisp Mobile preview)."
 }

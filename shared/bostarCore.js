@@ -240,76 +240,77 @@
     const dateStr = `${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}.${now.getFullYear()}`;
     const periodShort = String(periodLabel || '').split(' ')[0] || periodLabel;
 
+    const isMemberDaily = Boolean(memberTarget && filtered.length === 1 && Array.isArray(filtered[0].dailyList) && filtered[0].dailyList.length > 0);
     let lineItems = [];
-    if (memberTarget && filtered.length === 1 && Array.isArray(filtered[0].dailyList) && filtered[0].dailyList.length > 0) {
+    if (isMemberDaily) {
       const m = filtered[0];
       lineItems = m.dailyList.map(d => {
         const dCost = Number.isFinite(d.cost)
           ? Number(d.cost)
           : (((Number(d.yl) || 0) + (Number(d.ylp) || 0) + (Number(d.kn) || 0) + (Number(d.pdo) || 0) + (Number(d.sg) || 0)) * COST_STANDARD + (Number(d.emmi) || 0) * COST_EMMI);
         const fullDate = d.iso ? `${d.iso.slice(8, 10)}/${d.iso.slice(5, 7)}/${d.iso.slice(0, 4)}` : (d.label || periodShort);
-        return { dateLabel: fullDate, member: m.member, productHtml: formatProductBreakdown(d), qty: Number(d.qty) || 0, cost: dCost };
+        return { labelCol: fullDate, isNoWrap: true, productHtml: formatProductBreakdown(d), qty: Number(d.qty) || 0, cost: dCost };
       });
     } else {
       lineItems = filtered.map(r => ({
-        dateLabel: periodShort,
-        member: r.member,
+        labelCol: r.member,
+        isNoWrap: true,
         productHtml: formatProductBreakdown(r),
         qty: Number(r.qty) || 0,
         cost: Number(r.cost) || 0
       }));
     }
 
+    const col2Header = isMemberDaily ? 'ថ្ងៃទី' : 'សមាជិក';
+
     return `
-      <div style="font-family: 'Kantumruy Pro', Arial, sans-serif; color: #0f172a; font-size: 11.5px; line-height: 1.45;">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; border-bottom:2px solid #0f2c59; padding-bottom:10px;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <img src="${logoSrc}" alt="Bostar" style="width:46px; height:46px; border-radius:8px; object-fit:cover; flex-shrink:0;">
-            <div>
-              <div style="font-weight:800; font-size:13.5px; color:#0f2c59;">BOSTAR GROUP CO., LTD</div>
-              <div style="font-size:9.5px; color:#475569;">PSA STUENG MEANCHEY THMEY, 6TH FLOOR, PHNOM PENH, CAMBODIA.</div>
-              <div style="font-size:9.5px; color:#475569;">TEL: 010 62 24 72, 097 96 200 22 · Email: bechnora@gmail.com</div>
+      <div style="font-family: 'Kantumruy Pro', Arial, sans-serif; color: #0f172a; font-size: 11px; line-height: 1.4;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; border-bottom:2px solid #0f2c59; padding-bottom:10px;">
+          <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+            <img src="${logoSrc}" alt="Bostar" style="width:42px; height:42px; border-radius:8px; object-fit:cover; flex-shrink:0;">
+            <div style="min-width:0;">
+              <div style="font-weight:800; font-size:12.5px; color:#0f2c59;">BOSTAR GROUP CO., LTD</div>
+              <div style="font-size:9px; color:#475569; line-height:1.3;">PSA STUENG MEANCHEY THMEY, 6TH FLOOR, PHNOM PENH, CAMBODIA.</div>
+              <div style="font-size:9px; color:#475569;">TEL: 010 62 24 72, 097 96 200 22 · Email: bechnora@gmail.com</div>
             </div>
           </div>
           <div style="text-align:right; flex-shrink:0;">
-            <div style="font-weight:900; font-size:17px; color:#0f2c59; letter-spacing:0.5px;">INVOICE</div>
-            <div style="font-size:10.5px; color:#334155;">Date: ${dateStr}</div>
-            <div style="font-size:10.5px; color:#334155;">Bill To: <b>${memberTarget || leaderLabel}</b></div>
-            <div style="font-size:10px; color:#475569;">Issued by: BECH NORA</div>
+            <div style="font-weight:900; font-size:15.5px; color:#0f2c59; letter-spacing:0.5px;">INVOICE</div>
+            <div style="font-size:10px; color:#334155;">Date: ${dateStr}</div>
+            <div style="font-size:10px; color:#334155;">Bill To: <b>${memberTarget || leaderLabel}</b></div>
+            <div style="font-size:9.5px; color:#475569;">Issued by: BECH NORA</div>
           </div>
         </div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; background:#f1f5f9; padding:8px 10px; margin-top:10px; border-radius:6px; font-size:11.5px; font-weight:700; gap:8px; flex-wrap:wrap;">
-          <span>Grand Total: ${totalQty} boxes (${periodLabel})</span>
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#f1f5f9; padding:7px 10px; margin-top:10px; border-radius:6px; font-size:11px; font-weight:700; gap:8px; flex-wrap:wrap;">
+          <span>Grand Total: ${totalQty} boxes · ${periodLabel}</span>
           <span style="color:#0f2c59;">Amount: $${totalCost.toFixed(2)}</span>
         </div>
 
-        <table style="width:100%; border-collapse:collapse; margin-top:10px; font-size:11px;">
+        <table style="width:100%; border-collapse:collapse; margin-top:10px; font-size:10.5px;">
           <thead>
             <tr style="background:#0f2c59; color:#ffffff;">
-              <th style="padding:7px 4px; text-align:center; width:34px;">ល.រ</th>
-              <th style="padding:7px 6px; text-align:left; width:82px;">ថ្ងៃទី</th>
-              <th style="padding:7px 6px; text-align:left;">សមាជិក</th>
+              <th style="padding:7px 4px; text-align:center; width:30px;">ល.រ</th>
+              <th style="padding:7px 6px; text-align:left; white-space:nowrap;">${col2Header}</th>
               <th style="padding:7px 6px; text-align:left;">ផលិតផល</th>
-              <th style="padding:7px 4px; text-align:center; width:46px;">ចំនួន</th>
-              <th style="padding:7px 6px; text-align:right; width:72px;">តម្លៃ</th>
+              <th style="padding:7px 4px; text-align:center; width:42px; white-space:nowrap;">ចំនួន</th>
+              <th style="padding:7px 6px; text-align:right; width:64px; white-space:nowrap;">តម្លៃ</th>
             </tr>
           </thead>
           <tbody>
             ${lineItems.map((it, i) => `
               <tr style="border-bottom:1px solid #e2e8f0; background:${i % 2 === 1 ? '#f8fafc' : '#ffffff'};">
                 <td style="padding:7px 4px; text-align:center; vertical-align:top;">${i + 1}</td>
-                <td style="padding:7px 6px; color:#334155; white-space:nowrap; vertical-align:top;">${it.dateLabel}</td>
-                <td style="padding:7px 6px; font-weight:700; color:#0f172a; vertical-align:top;">${it.member}</td>
+                <td style="padding:7px 6px; font-weight:700; color:#0f172a; white-space:nowrap; vertical-align:top;">${it.labelCol}</td>
                 <td style="padding:7px 6px; color:#475569; vertical-align:top;">${it.productHtml}</td>
                 <td style="padding:7px 4px; text-align:center; font-weight:700; vertical-align:top;">${it.qty}</td>
-                <td style="padding:7px 6px; text-align:right; font-weight:700; color:#0f2c59; vertical-align:top;">$${it.cost.toFixed(2)}</td>
+                <td style="padding:7px 6px; text-align:right; font-weight:700; color:#0f2c59; white-space:nowrap; vertical-align:top;">$${it.cost.toFixed(2)}</td>
               </tr>
             `).join('')}
             <tr style="background:#f8fafc; font-weight:800; border-top:2px solid #0f2c59;">
-              <td colspan="4" style="padding:8px 6px; text-align:right;">សរុបរួម (TOTAL)</td>
+              <td colspan="3" style="padding:8px 6px; text-align:right;">សរុបរួម (TOTAL)</td>
               <td style="padding:8px 4px; text-align:center;">${totalQty}</td>
-              <td style="padding:8px 6px; text-align:right; color:#0f2c59;">$${totalCost.toFixed(2)}</td>
+              <td style="padding:8px 6px; text-align:right; color:#0f2c59; white-space:nowrap;">$${totalCost.toFixed(2)}</td>
             </tr>
           </tbody>
         </table>
