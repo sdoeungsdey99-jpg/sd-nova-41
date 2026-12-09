@@ -1944,6 +1944,10 @@ function setupSwipeToBack() {
     const isSubModalOpen = isProfileSubModalOpen();
     const honorsEl = document.getElementById('honors-modal');
     const isHonorsOpen = honorsEl && !honorsEl.classList.contains('hidden');
+    const stock2027InvEl = document.getElementById('stock-2027-invoice-modal');
+    const isStock2027InvOpen = stock2027InvEl && !stock2027InvEl.classList.contains('hidden');
+    const stock2027El = document.getElementById('stock-2027-modal');
+    const isStock2027Open = stock2027El && !stock2027El.classList.contains('hidden');
     const bostargiftLbEl = document.getElementById('bostargift-leaderboard-modal');
     const isBostarGiftLbOpen = bostargiftLbEl && !bostargiftLbEl.classList.contains('hidden');
     const bostargiftEl = document.getElementById('bostargift-modal');
@@ -1974,6 +1978,12 @@ function setupSwipeToBack() {
       // Edge-swipe Left-to-Right from screen left edge (<= 80px) on Honors Modal
       isPotentialSwipe = true;
       swipeOrigin = 'honors-modal';
+    } else if (isStock2027InvOpen && touchStartX <= 80) {
+      isPotentialSwipe = true;
+      swipeOrigin = 'stock-2027-invoice-modal';
+    } else if (isStock2027Open && touchStartX <= 80) {
+      isPotentialSwipe = true;
+      swipeOrigin = 'stock-2027-modal';
     } else if (isBostarGiftLbOpen && touchStartX <= 80) {
       // Edge-swipe Left-to-Right from screen left edge (<= 80px) on BostarGift Leaderboard Modal
       isPotentialSwipe = true;
@@ -2075,6 +2085,24 @@ function setupSwipeToBack() {
     if (swipeOrigin === 'bostargift-leaderboard-modal') {
       if (deltaX >= 55 && deltaX > Math.abs(deltaY) * 1.2) {
         if (typeof closeBostarGiftLeaderboardModal === 'function') closeBostarGiftLeaderboardModal();
+        if (navigator.vibrate) try { navigator.vibrate(15); } catch (_) {}
+        isPotentialSwipe = false;
+        return;
+      }
+    }
+
+    // Case 0-S27: Edge-swipe Left-to-Right on Stock 2027 Modals -> Return
+    if (swipeOrigin === 'stock-2027-invoice-modal') {
+      if (deltaX >= 55 && deltaX > Math.abs(deltaY) * 1.2) {
+        if (typeof closeStock2027InvoiceModal === 'function') closeStock2027InvoiceModal();
+        if (navigator.vibrate) try { navigator.vibrate(15); } catch (_) {}
+        isPotentialSwipe = false;
+        return;
+      }
+    }
+    if (swipeOrigin === 'stock-2027-modal') {
+      if (deltaX >= 55 && deltaX > Math.abs(deltaY) * 1.2) {
+        if (typeof closeStock2027Modal === 'function') closeStock2027Modal();
         if (navigator.vibrate) try { navigator.vibrate(15); } catch (_) {}
         isPotentialSwipe = false;
         return;
@@ -2896,7 +2924,9 @@ function closeAllModals() {
     'seller-reward-modal',
     'bostargift-modal',
     'bostargift-leaderboard-modal',
-    'bostargift-voucher-modal'
+    'bostargift-voucher-modal',
+    'stock-2027-modal',
+    'stock-2027-invoice-modal'
   ];
   modals.forEach(id => {
     const el = document.getElementById(id);
@@ -21704,7 +21734,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '67.63';
+const CURRENT_APP_VERSION = '67.65';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -25904,6 +25934,22 @@ function renderProfileDrawerContent() {
             <p class="text-[9.5px] text-slate-400 mt-0.5 card-subtitle">${isEn ? 'Structure & active roles' : 'រចនាសម្ព័ន្ធ និងតួនាទីសរុប'}</p>
           </div>
         </div>
+        <!-- 5b. 📊 គ្រប់គ្រងស្តុក (គ្រប់គ្រងស្តុក ២០២៧ - បង្ហាញចំពោះអ្នកមានគណនី) -->
+        <div onclick="closeProfileDrawer(); openStock2027Modal();" 
+             class="ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-emerald-500/40">
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
+              <i data-lucide="layers" class="w-4 h-4"></i>
+            </div>
+            <span class="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-mono font-bold text-[10px]">
+              2027
+            </span>
+          </div>
+          <div>
+            <h3 class="font-bold text-xs text-white leading-tight">📊 គ្រប់គ្រងស្តុក</h3>
+            <p class="text-[9.5px] text-emerald-400 mt-0.5 card-subtitle">📊 គ្រប់គ្រងស្តុក ២០២៧</p>
+          </div>
+        </div>
         ` : ''}
 
         <!-- 6. តារាងចំណាយមេ (Master Expenses Shortcut) -->
@@ -26250,6 +26296,22 @@ function getProfileViewHTML() {
             <div>
               <h3 class="font-bold text-xs text-white leading-tight">${appState.language === 'en' ? 'Member' : 'សមាជិក'}</h3>
               <p class="text-[10px] text-slate-400 mt-0.5 card-subtitle">${appState.language === 'en' ? 'Team Members' : 'បញ្ជីសមាជិកក្រុម'}</p>
+            </div>
+          </div>
+          <!-- 4b. 📊 គ្រប់គ្រងស្តុក (គ្រប់គ្រងស្តុក ២០២៧) -->
+          <div onclick="openStock2027Modal()" 
+               class="ios-glass-card rounded-2xl p-3.5 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-emerald-500/40">
+            <div class="flex items-center justify-between mb-2">
+              <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
+                <i data-lucide="layers" class="w-4.5 h-4.5"></i>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-mono font-bold text-[10px]">
+                2027
+              </span>
+            </div>
+            <div>
+              <h3 class="font-bold text-xs text-white leading-tight">📊 គ្រប់គ្រងស្តុក</h3>
+              <p class="text-[10px] text-emerald-400 mt-0.5 card-subtitle">📊 គ្រប់គ្រងស្តុក ២០២៧</p>
             </div>
           </div>
           ` : ''}
@@ -30053,6 +30115,19 @@ const PROFILE_SETTINGS_SEARCH_ITEMS = [
     action: () => { closeProfileSettingsSearch(); openTeamMembersModal(); }
   },
   {
+    id: 'stock-2027',
+    group: 'Profile Dashboard',
+    groupKm: 'មុខងារចម្បង',
+    title: '📊 គ្រប់គ្រងស្តុក',
+    titleEn: 'Stock Management 2027',
+    subtitle: '📊 គ្រប់គ្រងស្តុក ២០២៧ (វគ្គ ៤ ថ្ងៃ & វិក្កយបត្រ PDF)',
+    subtitleEn: '📊 គ្រប់គ្រងស្តុក ២០២៧ (4-Day Cycle & PDF Invoice)',
+    icon: 'layers',
+    iconBg: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
+    keywords: 'stock 2027 team 27 invoice pdf គ្រប់គ្រងស្តុក វគ្គ ថ្លៃដើម ទូទាត់',
+    action: () => { closeProfileSettingsSearch(); openStock2027Modal(); }
+  },
+  {
     id: 'attendance',
     group: 'Profile Dashboard',
     groupKm: 'មុខងារចម្បង',
@@ -32821,6 +32896,67 @@ function initProductSwipeGestures() {
 }
 window.initProductSwipeGestures = initProductSwipeGestures;
 
+/**
+ * Returns true if the order contains Emmi (> 0) and zero other health products
+ * (YL, YLP, KN, PDO, SGP across both sale and bonus quantities).
+ * Free/bonus Emmi boxes are still considered pure Emmi.
+ */
+function isPureEmmiOrder(orderData) {
+  if (!orderData || typeof orderData !== 'object') return false;
+  const emmi = Number(orderData.qtyEmmi || 0);
+  if (emmi <= 0) return false;
+  const otherSales =
+    Number(orderData.qtyYL || 0) +
+    Number(orderData.qtyYLP || 0) +
+    Number(orderData.qtyKN || 0) +
+    Number(orderData.qtyPDO || 0) +
+    Number(orderData.qtySGP || 0);
+  const bonusSource = (typeof currentOrderBonusProducts !== 'undefined' && currentOrderBonusProducts) ? currentOrderBonusProducts : {};
+  const otherBonus =
+    Number(orderData.bonusYL !== undefined ? orderData.bonusYL : (bonusSource.yl || 0)) +
+    Number(orderData.bonusYLP !== undefined ? orderData.bonusYLP : (bonusSource.ylp || 0)) +
+    Number(orderData.bonusKN !== undefined ? orderData.bonusKN : (bonusSource.kn || 0)) +
+    Number(orderData.bonusPDO !== undefined ? orderData.bonusPDO : (bonusSource.pdo || 0)) +
+    Number(orderData.bonusSGP !== undefined ? orderData.bonusSGP : (bonusSource.sgp || 0));
+  return otherSales === 0 && otherBonus === 0;
+}
+
+/**
+ * Automatically updates the visible Team Leader field (#order-field-team) in the Order Modal UI
+ * to 'Bech_Nora_Emmi' when the order is pure Emmi, and restores the previous leader otherwise.
+ */
+function syncTeamFieldForEmmi() {
+  const teamInput = document.getElementById('order-field-team');
+  if (!teamInput) return;
+  const pureEmmi = isPureEmmiOrder({
+    qtyEmmi: currentOrderProducts.emmi || 0,
+    qtyYL: currentOrderProducts.yl || 0,
+    qtyYLP: currentOrderProducts.ylp || 0,
+    qtyKN: currentOrderProducts.kn || 0,
+    qtyPDO: currentOrderProducts.pdo || 0,
+    qtySGP: currentOrderProducts.sgp || 0,
+    bonusKN: currentOrderBonusProducts?.kn || 0,
+    bonusPDO: currentOrderBonusProducts?.pdo || 0,
+    bonusYL: currentOrderBonusProducts?.yl || 0,
+    bonusYLP: currentOrderBonusProducts?.ylp || 0,
+    bonusSGP: currentOrderBonusProducts?.sgp || 0
+  });
+  const curVal = (teamInput.value || '').trim();
+  if (pureEmmi) {
+    if (curVal && curVal !== 'Bech_Nora_Emmi') {
+      window.__preEmmiTeamValue = curVal;
+    }
+    teamInput.value = 'Bech_Nora_Emmi';
+  } else if (curVal === 'Bech_Nora_Emmi') {
+    const sellerVal = (document.getElementById('order-field-seller')?.value || '').trim();
+    const fallbackTeam = window.__preEmmiTeamValue ||
+      (currentOrderEntryMode === 'telegram' && typeof getManagerLatinCode === 'function' ? getManagerLatinCode(sellerVal, 'Bech_Nora') : 'Bech_Nora') ||
+      'Bech_Nora';
+    teamInput.value = fallbackTeam;
+    window.__preEmmiTeamValue = null;
+  }
+}
+
 async function submitToCompanyGoogleForm(orderData) {
   try {
     const params = new URLSearchParams();
@@ -32847,8 +32983,9 @@ async function submitToCompanyGoogleForm(orderData) {
     params.append('entry.1581364351_month', m);
     params.append('entry.1581364351_day', d);
 
-    // 2. Team: Strictly Bech_Nora for Company Form submission (Company settlement is strictly through Bech_Nora)
-    params.append('entry.2053044994', 'Bech_Nora');
+    // 2. Team: Bech_Nora_Emmi when pure Emmi order, otherwise Bech_Nora
+    const companyFormTeam = isPureEmmiOrder(orderData) ? 'Bech_Nora_Emmi' : 'Bech_Nora';
+    params.append('entry.2053044994', companyFormTeam);
 
     // 3. Seller Name (Khmer)
     params.append('entry.193760049', orderData.seller || '');
@@ -33331,6 +33468,7 @@ async function sendOrderViaTelegramBot(text) {
 
 const BOSTAR_TELEGRAM_LEADERS = [
   'Bech_Nora',
+  'Bech_Nora_Emmi',
   'Hou_Yarith',
   'Hem_Chanthy',
   'Bech_Udom',
@@ -33340,7 +33478,8 @@ const BOSTAR_TELEGRAM_LEADERS = [
 ];
 
 const DOCK_ORDER_LEADERS = [
-  'Bech_Nora'
+  'Bech_Nora',
+  'Bech_Nora_Emmi'
 ];
 
 // Retain COMPANY_TEAM_LEADERS for backward compatibility
@@ -33532,8 +33671,19 @@ function generateBilingualTelegramOrderText(recordOrForm = null, leaderOverride 
     isReturn = (currentOrderType === 'return');
   }
 
+  // Bonus Products (Question 6 standard)
+  const bKN = (recordOrForm && recordOrForm.bonusKN !== undefined) ? recordOrForm.bonusKN : (currentOrderBonusProducts?.kn || 0);
+  const bPDO = (recordOrForm && recordOrForm.bonusPDO !== undefined) ? recordOrForm.bonusPDO : (currentOrderBonusProducts?.pdo || 0);
+  const bYL = (recordOrForm && recordOrForm.bonusYL !== undefined) ? recordOrForm.bonusYL : (currentOrderBonusProducts?.yl || 0);
+  const bYLP = (recordOrForm && recordOrForm.bonusYLP !== undefined) ? recordOrForm.bonusYLP : (currentOrderBonusProducts?.ylp || 0);
+  const bSGP = (recordOrForm && recordOrForm.bonusSGP !== undefined) ? recordOrForm.bonusSGP : (currentOrderBonusProducts?.sgp || 0);
+
   const formattedDate = formatTelegramDate(dateRaw);
-  const managerCode = leaderOverride || getManagerLatinCode(seller, team);
+  const isPureEmmi = isPureEmmiOrder({
+    qtyEmmi: emmi, qtyYL: yl, qtyYLP: ylp, qtyKN: kn, qtyPDO: pdo, qtySGP: sgp,
+    bonusKN: bKN, bonusPDO: bPDO, bonusYL: bYL, bonusYLP: bYLP, bonusSGP: bSGP
+  });
+  const managerCode = isPureEmmi ? 'Bech_Nora_Emmi' : (leaderOverride || getManagerLatinCode(seller, team));
   const sellerLatin = (typeof getSellerLatinName === 'function' ? getSellerLatinName(seller) : seller) || seller;
 
   let orderRowText = '';
@@ -33557,13 +33707,6 @@ function generateBilingualTelegramOrderText(recordOrForm = null, leaderOverride 
     else if (isReturn) prodLines.push(`▪️ ផលិតផល(Product) [លក់អីវ៉ាន់ត្រឡប់]: 1`);
     else prodLines.push(`▪️ ផលិតផល(Product): 1`);
   }
-
-  // Bonus Products (Question 6 standard)
-  const bKN = (recordOrForm && recordOrForm.bonusKN !== undefined) ? recordOrForm.bonusKN : (currentOrderBonusProducts?.kn || 0);
-  const bPDO = (recordOrForm && recordOrForm.bonusPDO !== undefined) ? recordOrForm.bonusPDO : (currentOrderBonusProducts?.pdo || 0);
-  const bYL = (recordOrForm && recordOrForm.bonusYL !== undefined) ? recordOrForm.bonusYL : (currentOrderBonusProducts?.yl || 0);
-  const bYLP = (recordOrForm && recordOrForm.bonusYLP !== undefined) ? recordOrForm.bonusYLP : (currentOrderBonusProducts?.ylp || 0);
-  const bSGP = (recordOrForm && recordOrForm.bonusSGP !== undefined) ? recordOrForm.bonusSGP : (currentOrderBonusProducts?.sgp || 0);
 
   if (bKN > 0) prodLines.push(`🎁 ប្រអប់ថែម (Bonus) [Kidney Pro]: ${bKN}`);
   if (bPDO > 0) prodLines.push(`🎁 ប្រអប់ថែម (Bonus) [Pro D.O]: ${bPDO}`);
@@ -33841,6 +33984,33 @@ function isMasterAdminUser() {
 }
 window.isMasterAdminUser = isMasterAdminUser;
 
+const EXISTING_LEADER_ASSISTANT_WHITELIST = [
+  'ប៊ិច នោរ៉ា', 'bech nora',
+  'ម៉ិច ច័ន្ទសុជាតា', 'mech chansocheata',
+  'ពុធ ធារ៉ា', 'puth theara',
+  'ហ៊ួរ យ៉ារិទ្ធ', 'hou yarith', 'hou yaith',
+  'វន ស្រីនិច', 'vorn sreynich',
+  'ហែម ចន្ធី', 'hem chanthy',
+  'សូត្រ ម៉ាស់យ៉ា', 'sot masya',
+  'យឹម សីហា', 'yem seyha',
+  'ប៊ិច ឧត្តម', 'bech udom',
+  'ស្រឿន លាងហាក់', 'sroeun leanghak',
+  'ស្ដី ស្ដើង', 'sdey sdoeung'
+];
+
+function isScopedLeaderAssistantUser() {
+  if (isMasterAdminUser()) return true;
+  try {
+    const role = (typeof getPagesReportUserRole === 'function') ? getPagesReportUserRole() : null;
+    if (!role || !role.isExecutive) return false;
+    const norm = String(role.name || '').replace(/^(លោក|អ្នកគ្រូ|កញ្ញា)\s+/g, '').trim().toLowerCase();
+    return EXISTING_LEADER_ASSISTANT_WHITELIST.some(w => norm.includes(w) || w.includes(norm));
+  } catch (_) {
+    return false;
+  }
+}
+window.isScopedLeaderAssistantUser = isScopedLeaderAssistantUser;
+
 function cleanupAssistantOrders() {
   try {
     const raw = localStorage.getItem('sd_local_orders');
@@ -33958,9 +34128,10 @@ function openNewOrderModal(mode = 'dock') {
       }
     } catch (_) {}
 
-    // Show Apps Assistant button ONLY if user is Master Admin ស្ដី ស្ដើង
+    // Show Apps Assistant button for Master Admin OR existing Leaders (scoped strictly to their team)
+    const canUseAssistant = isMasterAdmin || isScopedLeaderAssistantUser();
     if (btnAppsAssistant) {
-      if (isMasterAdmin) {
+      if (canUseAssistant) {
         btnAppsAssistant.classList.remove('hidden');
         btnAppsAssistant.classList.add('flex');
       } else {
@@ -35130,6 +35301,7 @@ function selectBonusProductQty(prod, qty) {
 
   updateBonusCardState();
   updateAutoOrderNote();
+  syncTeamFieldForEmmi();
   if (navigator.vibrate) try { navigator.vibrate(10); } catch (_) {}
 }
 
@@ -35255,6 +35427,7 @@ function updateProductQtyDisplay() {
   if (badge) badge.innerText = `សរុប: ${total} ប្រអប់`;
 
   updateBonusCardState();
+  syncTeamFieldForEmmi();
   checkOrderSubmitValidation();
 }
 
@@ -40224,6 +40397,783 @@ window.openBostarGiftVoucherModal = openBostarGiftVoucherModal;
 window.closeBostarGiftVoucherModal = closeBostarGiftVoucherModal;
 window.shareBostarGiftVoucherTelegram = shareBostarGiftVoucherTelegram;
 window.simulateBostarGiftAction = simulateBostarGiftAction;
+
+// ============================================================================
+// 📊 គ្រប់គ្រងស្តុក (📊 គ្រប់គ្រងស្តុក ២០២៧) — Stock Out, Team 27 Sheet, & PDF Invoice
+// ============================================================================
+const STOCK_2027_DEFAULT_SHEET_ID = '1yTLq_EepGZfxv_lR8cmTeWWVULgP6ADUkB6uZX2eNA4';
+const STOCK_2027_COST_PER_BOX = 24;
+
+const stock2027State = {
+  mode: 'cycle',        // 'daily' | 'cycle' | 'monthly'
+  scope: 'leader',      // 'leader' (direct members) | 'manager' (all subordinate members)
+  selectedLeader: '',
+  year: 2026,
+  month: 12,
+  cycle: 1,
+  dateIso: '2026-12-04',
+  team27Payments: [],   // Parsed rows from personal Google Sheet "Team 27"
+  team27Loaded: false,
+  team27Error: '',
+  currentSummary: {
+    rows: [],
+    totalOrders: 0,
+    totalBoxes: 0,
+    totalFree: 0,
+    totalCost: 0,
+    totalPaid: 0,
+    totalRemaining: 0,
+    periodLabel: '',
+    leaderLabel: ''
+  }
+};
+
+function getStock2027SheetId() {
+  try {
+    const saved = localStorage.getItem('sd_team27_sheet_id');
+    if (saved && saved.trim()) return saved.trim();
+  } catch (_) {}
+  return STOCK_2027_DEFAULT_SHEET_ID;
+}
+
+function extractGoogleSheetIdFromInput(input) {
+  const raw = String(input || '').trim();
+  if (!raw) return '';
+  const m = raw.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+  return m ? m[1] : raw;
+}
+
+function promptConfigureTeam27Sheet() {
+  const currentId = getStock2027SheetId();
+  const val = prompt(
+    'សូមបញ្ចូល Link Google Sheet ឬ Sheet ID ផ្ទាល់ខ្លួនរបស់អ្នក (ដែលមាន Tab "Team 27")៖\n(ទុកទំនេរដើម្បីប្រើ Sheet តេស្ដលំនាំដើម)',
+    currentId
+  );
+  if (val === null) return;
+  const parsedId = extractGoogleSheetIdFromInput(val) || STOCK_2027_DEFAULT_SHEET_ID;
+  try {
+    localStorage.setItem('sd_team27_sheet_id', parsedId);
+  } catch (_) {}
+  refreshStock2027Data(true);
+}
+
+function parseTeam27Currency(val) {
+  const s = String(val || '').replace(/[^0-9,.-]/g, '').trim();
+  if (!s) return 0;
+  // Handle European/Cambodia comma-decimal format like "$360,00"
+  if (s.includes(',') && !s.includes('.')) {
+    return Number(s.replace(',', '.')) || 0;
+  }
+  return Number(s.replace(/,/g, '')) || 0;
+}
+
+function parseStock2027Csv(text) {
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"' && text[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = false;
+      } else {
+        cell += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      row.push(cell.trim());
+      cell = '';
+    } else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(cell.trim());
+      if (row.some(c => c !== '')) rows.push(row);
+      row = [];
+      cell = '';
+    } else {
+      cell += ch;
+    }
+  }
+  if (cell.length > 0 || row.length > 0) {
+    row.push(cell.trim());
+    if (row.some(c => c !== '')) rows.push(row);
+  }
+  return rows;
+}
+
+async function fetchTeam27PaymentsFromSheet() {
+  const sheetId = getStock2027SheetId();
+  const statusEl = document.getElementById('stock-2027-sheet-status');
+  const dotEl = document.getElementById('stock-2027-sheet-dot');
+  try {
+    const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Team 27')}&t=${Date.now()}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const csvText = await res.text();
+    const grid = parseStock2027Csv(csvText);
+
+    // Find header row containing member/paid columns dynamically
+    let headerRowIdx = -1;
+    let colCycle = -1, colMember = -1, colDue = -1, colPaid = -1, colRem = -1;
+
+    for (let r = 0; r < Math.min(grid.length, 15); r++) {
+      const lower = grid[r].map(c => c.toLowerCase());
+      const mIdx = lower.findIndex(c => c.includes('សមាជិក') || c.includes('member'));
+      const pIdx = lower.findIndex(c => c.includes('បានទូទាត់') || c.includes('បានបង់') || c.includes('paid'));
+      if (mIdx !== -1 && pIdx !== -1) {
+        headerRowIdx = r;
+        colMember = mIdx;
+        colPaid = pIdx;
+        colCycle = lower.findIndex(c => c.includes('វគ្គ') || c.includes('cycle'));
+        colDue = lower.findIndex(c => c.includes('ត្រូវបង់') || c.includes('cost'));
+        colRem = lower.findIndex(c => c.includes('នៅសល់') || c.includes('remaining'));
+        break;
+      }
+    }
+
+    const parsed = [];
+    if (headerRowIdx !== -1) {
+      for (let r = headerRowIdx + 1; r < grid.length; r++) {
+        const row = grid[r];
+        const memberName = String(row[colMember] || '').trim();
+        if (!memberName || memberName.includes('សរុប') || memberName.toLowerCase() === 'total') continue;
+        parsed.push({
+          cycle: colCycle !== -1 ? String(row[colCycle] || '').trim() : '',
+          member: memberName,
+          due: colDue !== -1 ? parseTeam27Currency(row[colDue]) : 0,
+          paid: colPaid !== -1 ? parseTeam27Currency(row[colPaid]) : 0,
+          remaining: colRem !== -1 ? parseTeam27Currency(row[colRem]) : 0
+        });
+      }
+    }
+
+    stock2027State.team27Payments = parsed;
+    stock2027State.team27Loaded = true;
+    stock2027State.team27Error = '';
+    if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+    if (statusEl) statusEl.textContent = `Sheet ទូទាត់ (Team 27): ភ្ជាប់ជោគជ័យ (${parsed.length} ជួរ)`;
+  } catch (err) {
+    stock2027State.team27Loaded = false;
+    stock2027State.team27Error = err.message || 'Fetch error';
+    if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+    if (statusEl) statusEl.textContent = 'Sheet ទូទាត់ (Team 27): មិនទាន់អានបាន';
+  }
+}
+
+function get4DayCycleBoundsMethod1(year, month, cycleIdx) {
+  const lastDay = new Date(year, month, 0).getDate();
+  let startDay = 1, endDay = 4;
+  if (cycleIdx <= 7) {
+    startDay = (cycleIdx - 1) * 4 + 1;
+    endDay = Math.min(cycleIdx * 4, lastDay);
+  } else {
+    startDay = 29;
+    endDay = lastDay;
+  }
+  const mm = String(month).padStart(2, '0');
+  return {
+    startDay,
+    endDay,
+    label: `${String(startDay).padStart(2, '0')}-${String(endDay).padStart(2, '0')}/${mm}/${year} (វគ្គ ${cycleIdx})`
+  };
+}
+
+function cleanKhmerTitlePrefix(name) {
+  return String(name || '').replace(/^(លោក|អ្នកគ្រូ|កញ្ញា)\s+/g, '').trim();
+}
+
+function getStock2027LeaderOptions() {
+  const d = (window.DataService && window.DataService.data) ? window.DataService.data : {};
+  const hierarchy = d.teamHierarchy || {};
+  const leaders = Array.isArray(hierarchy.leaders) ? hierarchy.leaders : [];
+  const role = (typeof getPagesReportUserRole === 'function') ? getPagesReportUserRole() : { role: 'member', name: '' };
+
+  if (isMasterAdminUser() || role.role === 'director') {
+    const names = leaders.map(l => String(l.km || '').trim()).filter(Boolean);
+    return Array.from(new Set(names));
+  }
+  if (role.role === 'manager') {
+    const mgrClean = cleanKhmerTitlePrefix(role.name);
+    const subLeaders = leaders.filter(l => {
+      const lMgr = cleanKhmerTitlePrefix(l.manager);
+      return lMgr === mgrClean || cleanKhmerTitlePrefix(l.km) === mgrClean;
+    }).map(l => String(l.km || '').trim()).filter(Boolean);
+    return subLeaders.length > 0 ? Array.from(new Set(subLeaders)) : [role.name];
+  }
+  return role.name ? [role.name] : [];
+}
+
+function getStock2027ScopedMembers(selectedLeaderName, scopeMode) {
+  const d = (window.DataService && window.DataService.data) ? window.DataService.data : {};
+  const hierarchy = d.teamHierarchy || {};
+  const members = Array.isArray(hierarchy.members) ? hierarchy.members : [];
+  const leaders = Array.isArray(hierarchy.leaders) ? hierarchy.leaders : [];
+  const targetClean = cleanKhmerTitlePrefix(selectedLeaderName);
+  const set = new Set();
+
+  if (scopeMode === 'manager') {
+    // All leaders under this Manager + their members
+    const myLeaders = leaders.filter(l =>
+      cleanKhmerTitlePrefix(l.manager) === targetClean || cleanKhmerTitlePrefix(l.km) === targetClean
+    );
+    const leaderCleans = myLeaders.map(l => cleanKhmerTitlePrefix(l.km));
+    leaderCleans.forEach(lc => { if (lc) set.add(lc); });
+    members.forEach(m => {
+      const mLead = cleanKhmerTitlePrefix(m.leader);
+      if (mLead === targetClean || leaderCleans.includes(mLead)) {
+        if (m.km) set.add(String(m.km).trim());
+      }
+    });
+  } else {
+    // Direct members of the selected Leader only
+    if (targetClean) set.add(targetClean);
+    members.forEach(m => {
+      if (cleanKhmerTitlePrefix(m.leader) === targetClean && m.km) {
+        set.add(String(m.km).trim());
+      }
+    });
+  }
+  return set;
+}
+
+function populateStock2027Controls() {
+  const leaderSelect = document.getElementById('stock-2027-leader-select');
+  const scopeToggle = document.getElementById('stock-2027-scope-toggle');
+  if (!leaderSelect) return;
+
+  const role = (typeof getPagesReportUserRole === 'function') ? getPagesReportUserRole() : { role: 'member', name: '' };
+  const options = getStock2027LeaderOptions();
+
+  if (options.length > 0) {
+    leaderSelect.innerHTML = options.map(name => `<option value="${name}">${name}</option>`).join('');
+    if (!stock2027State.selectedLeader || !options.includes(stock2027State.selectedLeader)) {
+      stock2027State.selectedLeader = options[0];
+    }
+    leaderSelect.value = stock2027State.selectedLeader;
+  } else {
+    leaderSelect.innerHTML = `<option value="${role.name || 'ក្រុម'}">${role.name || 'ក្រុម'}</option>`;
+    stock2027State.selectedLeader = role.name || '';
+  }
+
+  if (scopeToggle) {
+    if (isMasterAdminUser() || role.role === 'director' || role.role === 'manager') {
+      scopeToggle.classList.remove('hidden');
+    } else {
+      scopeToggle.classList.add('hidden');
+      stock2027State.scope = 'leader';
+    }
+  }
+
+  const dateInput = document.getElementById('stock-2027-date-input');
+  if (dateInput && !dateInput.value) dateInput.value = stock2027State.dateIso;
+}
+
+function setStock2027Mode(mode) {
+  stock2027State.mode = mode;
+  ['daily', 'cycle', 'monthly'].forEach(m => {
+    const btn = document.getElementById(`stock-2027-mode-${m}`);
+    if (!btn) return;
+    if (m === mode) {
+      btn.className = 'py-1.5 rounded-lg text-[11px] font-bold transition bg-emerald-500 text-slate-950 shadow';
+    } else {
+      btn.className = 'py-1.5 rounded-lg text-[11px] font-bold transition text-slate-300';
+    }
+  });
+
+  const dailyBox = document.getElementById('stock-2027-filter-daily');
+  const cycleBox = document.getElementById('stock-2027-filter-cycle');
+  const cycleSelect = document.getElementById('stock-2027-cycle-select');
+  if (mode === 'daily') {
+    if (dailyBox) dailyBox.classList.remove('hidden');
+    if (cycleBox) cycleBox.classList.add('hidden');
+  } else {
+    if (dailyBox) dailyBox.classList.add('hidden');
+    if (cycleBox) cycleBox.classList.remove('hidden');
+    if (cycleSelect) {
+      if (mode === 'monthly') cycleSelect.classList.add('hidden');
+      else cycleSelect.classList.remove('hidden');
+    }
+  }
+  renderStock2027Dashboard();
+}
+
+function setStock2027Scope(scope) {
+  stock2027State.scope = scope;
+  const bLead = document.getElementById('stock-2027-scope-leader');
+  const bMgr = document.getElementById('stock-2027-scope-manager');
+  if (bLead && bMgr) {
+    if (scope === 'leader') {
+      bLead.className = 'px-2.5 py-1 rounded-lg text-[10.5px] font-bold transition bg-emerald-500 text-slate-950';
+      bMgr.className = 'px-2.5 py-1 rounded-lg text-[10.5px] font-bold transition text-slate-300';
+    } else {
+      bLead.className = 'px-2.5 py-1 rounded-lg text-[10.5px] font-bold transition text-slate-300';
+      bMgr.className = 'px-2.5 py-1 rounded-lg text-[10.5px] font-bold transition bg-amber-500 text-slate-950';
+    }
+  }
+  renderStock2027Dashboard();
+}
+
+function onStock2027FilterChange() {
+  const sel = document.getElementById('stock-2027-leader-select');
+  if (sel) stock2027State.selectedLeader = sel.value;
+  renderStock2027Dashboard();
+}
+
+function onStock2027MonthChange() {
+  const y = Number(document.getElementById('stock-2027-year-select')?.value || 2026);
+  const m = Number(document.getElementById('stock-2027-month-select')?.value || 12);
+  const lastDay = new Date(y, m, 0).getDate();
+  const c8Opt = document.querySelector('#stock-2027-cycle-select option[value="8"]');
+  if (c8Opt) {
+    if (lastDay <= 28) c8Opt.classList.add('hidden');
+    else {
+      c8Opt.classList.remove('hidden');
+      c8Opt.textContent = `វគ្គ 8 (29-${lastDay})`;
+    }
+  }
+  renderStock2027Dashboard();
+}
+
+function findSheetPaymentForMember(memberName, cycleLabel) {
+  const targetClean = cleanKhmerTitlePrefix(memberName).toLowerCase();
+  const list = stock2027State.team27Payments || [];
+  let matched = list.filter(p => {
+    const pClean = cleanKhmerTitlePrefix(p.member).toLowerCase();
+    return pClean === targetClean || pClean.includes(targetClean) || targetClean.includes(pClean);
+  });
+  if (matched.length === 0) return 0;
+  if (cycleLabel && stock2027State.mode === 'cycle') {
+    const cycleShort = cycleLabel.split(' ')[0]; // e.g. 01-04/12/2026
+    const cycleExact = matched.filter(p => !p.cycle || p.cycle.includes(cycleShort) || p.cycle.includes(`វគ្គ ${stock2027State.cycle}`));
+    if (cycleExact.length > 0) matched = cycleExact;
+  }
+  return matched.reduce((acc, item) => acc + (Number(item.paid) || 0), 0);
+}
+
+function renderStock2027Dashboard() {
+  const listEl = document.getElementById('stock-2027-member-list');
+  if (!listEl) return;
+
+  const year = Number(document.getElementById('stock-2027-year-select')?.value || 2026);
+  const month = Number(document.getElementById('stock-2027-month-select')?.value || 12);
+  const cycleIdx = Number(document.getElementById('stock-2027-cycle-select')?.value || 1);
+  const dateIso = document.getElementById('stock-2027-date-input')?.value || stock2027State.dateIso;
+
+  stock2027State.year = year;
+  stock2027State.month = month;
+  stock2027State.cycle = cycleIdx;
+  stock2027State.dateIso = dateIso;
+
+  const selectedLeader = stock2027State.selectedLeader || document.getElementById('stock-2027-leader-select')?.value || '';
+  const scopedMembers = getStock2027ScopedMembers(selectedLeader, stock2027State.scope);
+  const sales = (window.DataService && Array.isArray(window.DataService.masterDataSalesCache))
+    ? window.DataService.masterDataSalesCache
+    : [];
+
+  let periodLabel = '';
+  let cycleBounds = null;
+  if (stock2027State.mode === 'daily') {
+    const parts = dateIso.split('-');
+    periodLabel = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : dateIso;
+  } else if (stock2027State.mode === 'cycle') {
+    cycleBounds = get4DayCycleBoundsMethod1(year, month, cycleIdx);
+    periodLabel = cycleBounds.label;
+  } else {
+    periodLabel = `ខែ ${String(month).padStart(2, '0')}/${year}`;
+  }
+
+  const memberMap = {};
+  sales.forEach(order => {
+    const iso = String(order.isoDate || '').trim();
+    if (!iso || iso.length < 10) return;
+
+    if (stock2027State.mode === 'daily') {
+      if (iso !== dateIso) return;
+    } else {
+      const oYear = Number(iso.slice(0, 4));
+      const oMonth = Number(iso.slice(5, 7));
+      const oDay = Number(iso.slice(8, 10));
+      if (oYear !== year || oMonth !== month) return;
+      if (stock2027State.mode === 'cycle' && cycleBounds) {
+        if (oDay < cycleBounds.startDay || oDay > cycleBounds.endDay) return;
+      }
+    }
+
+    const seller = String(order.seller || '').trim();
+    if (!seller) return;
+    const sellerClean = cleanKhmerTitlePrefix(seller);
+    const inScope = scopedMembers.size === 0 || scopedMembers.has(seller) || scopedMembers.has(sellerClean);
+    if (!inScope) return;
+
+    const qty = (Number(order.qtyYL) || 0) + (Number(order.qtyYLP) || 0) +
+                (Number(order.qtyKN) || 0) + (Number(order.qtyPDO) || 0) +
+                (Number(order.qtyEmmi) || 0) + (Number(order.qtySG) || 0);
+    const free = Number(order.freeQty) || 0;
+    if (qty <= 0 && free <= 0) return;
+
+    // Strict 2027 rule: No return deductions; use stockCost or QTY * $24 fallback
+    const cost = (Number(order.stockCost) > 0) ? Number(order.stockCost) : (qty * STOCK_2027_COST_PER_BOX);
+
+    if (!memberMap[seller]) {
+      memberMap[seller] = {
+        member: seller,
+        orders: 0,
+        qty: 0,
+        free: 0,
+        cost: 0,
+        yl: 0, ylp: 0, kn: 0, pdo: 0, emmi: 0, sg: 0
+      };
+    }
+    const m = memberMap[seller];
+    m.orders += 1;
+    m.qty += qty;
+    m.free += free;
+    m.cost += cost;
+    m.yl += Number(order.qtyYL) || 0;
+    m.ylp += Number(order.qtyYLP) || 0;
+    m.kn += Number(order.qtyKN) || 0;
+    m.pdo += Number(order.qtyPDO) || 0;
+    m.emmi += Number(order.qtyEmmi) || 0;
+    m.sg += Number(order.qtySG) || 0;
+  });
+
+  const rows = Object.values(memberMap).map(item => {
+    const paid = findSheetPaymentForMember(item.member, periodLabel);
+    const remaining = Math.max(0, item.cost - paid);
+    return { ...item, paid, remaining };
+  }).sort((a, b) => b.cost - a.cost);
+
+  const totals = rows.reduce((acc, r) => {
+    acc.orders += r.orders;
+    acc.boxes += r.qty;
+    acc.free += r.free;
+    acc.cost += r.cost;
+    acc.paid += r.paid;
+    acc.remaining += r.remaining;
+    return acc;
+  }, { orders: 0, boxes: 0, free: 0, cost: 0, paid: 0, remaining: 0 });
+
+  stock2027State.currentSummary = {
+    rows,
+    totalOrders: totals.orders,
+    totalBoxes: totals.boxes,
+    totalFree: totals.free,
+    totalCost: totals.cost,
+    totalPaid: totals.paid,
+    totalRemaining: totals.remaining,
+    periodLabel,
+    leaderLabel: selectedLeader || 'ទាំងអស់'
+  };
+
+  const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  setText('stock-2027-kpi-boxes', `${totals.boxes}`);
+  setText('stock-2027-kpi-orders', `${totals.orders} កុម្ម៉ង់${totals.free > 0 ? ` (+${totals.free} Free)` : ''}`);
+  setText('stock-2027-kpi-cost', `$${totals.cost.toFixed(2)}`);
+  setText('stock-2027-kpi-paid', `$${totals.paid.toFixed(2)}`);
+  setText('stock-2027-kpi-remaining', `$${totals.remaining.toFixed(2)}`);
+  setText('stock-2027-list-title', `សមាជិក (${rows.length} នាក់) · ${periodLabel}`);
+
+  if (rows.length === 0) {
+    listEl.innerHTML = `
+      <div class="stock-2027-card ios-glass-card rounded-2xl p-6 border border-white/10 text-center">
+        <p class="text-xs font-bold text-slate-300">មិនមានទិន្នន័យចេញស្តុកសម្រាប់ ${periodLabel} ទេ</p>
+        <p class="text-[10.5px] text-slate-400 mt-1">សូមជ្រើសរើសថ្ងៃ ខែ ឬវគ្គផ្សេងទៀតនៅខាងលើ</p>
+      </div>`;
+    return;
+  }
+
+  listEl.innerHTML = rows.map((r, idx) => {
+    const statusBadge = r.paid >= r.cost
+      ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">✅ បង់រួច</span>'
+      : (r.paid > 0
+        ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">⏳ បង់ខ្លះ</span>'
+        : '<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 text-[10px] font-bold">❌ មិនទាន់បង់</span>');
+
+    const prods = [];
+    if (r.kn > 0) prods.push(`KN:${r.kn}`);
+    if (r.pdo > 0) prods.push(`PDO:${r.pdo}`);
+    if (r.yl > 0) prods.push(`YL:${r.yl}`);
+    if (r.ylp > 0) prods.push(`YLP:${r.ylp}`);
+    if (r.emmi > 0) prods.push(`Emmi:${r.emmi}`);
+    if (r.sg > 0) prods.push(`SG:${r.sg}`);
+
+    const safeMember = r.member.replace(/'/g, "\\'");
+    return `
+      <div class="stock-2027-card ios-glass-card rounded-2xl p-3 border border-white/10 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-6 h-6 rounded-lg bg-white/10 text-[11px] font-mono font-bold text-slate-300 flex items-center justify-center shrink-0">${idx + 1}</span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white truncate">${r.member}</div>
+              <div class="text-[10px] text-slate-400 truncate">${r.orders} កុម្ម៉ង់ · ${r.qty} ប្រអប់ (${prods.join(', ')})</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${statusBadge}
+            <button type="button" onclick="openStock2027InvoiceModal('${safeMember}')" class="h-7 px-2 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 border border-amber-500/30 text-[10px] font-bold text-amber-300">
+              វិក្កយបត្រ
+            </button>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 pt-1.5 border-t border-white/10 text-center text-[10.5px]">
+          <div class="rounded-lg bg-white/5 py-1 px-1.5">
+            <div class="text-[9.5px] text-slate-400">ត្រូវបង់</div>
+            <div class="font-mono font-bold text-amber-400">$${r.cost.toFixed(2)}</div>
+          </div>
+          <div class="rounded-lg bg-white/5 py-1 px-1.5">
+            <div class="text-[9.5px] text-slate-400">បានទូទាត់</div>
+            <div class="font-mono font-bold text-emerald-400">$${r.paid.toFixed(2)}</div>
+          </div>
+          <div class="rounded-lg bg-white/5 py-1 px-1.5">
+            <div class="text-[9.5px] text-slate-400">នៅសល់</div>
+            <div class="font-mono font-bold ${r.remaining > 0 ? 'text-rose-400' : 'text-slate-400'}">$${r.remaining.toFixed(2)}</div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function refreshStock2027Data(forceRefresh = false) {
+  const icon = document.getElementById('stock-2027-refresh-icon');
+  if (icon) icon.classList.add('animate-spin');
+  try {
+    if (window.DataService && typeof window.DataService.getMasterDataSales === 'function') {
+      await window.DataService.getMasterDataSales(forceRefresh);
+    }
+    await fetchTeam27PaymentsFromSheet();
+    populateStock2027Controls();
+    renderStock2027Dashboard();
+  } finally {
+    if (icon) icon.classList.remove('animate-spin');
+  }
+}
+
+async function openStock2027Modal() {
+  const modal = document.getElementById('stock-2027-modal');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  document.body.classList.add('overflow-hidden');
+  if (appState && appState.fontFamily) modal.classList.add(appState.fontFamily);
+  scrollStock2027ToTop();
+  populateStock2027Controls();
+  renderStock2027Dashboard();
+  if (window.lucide) window.lucide.createIcons();
+  if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) {}
+  await refreshStock2027Data(false);
+}
+
+function closeStock2027Modal() {
+  const modal = document.getElementById('stock-2027-modal');
+  if (modal) modal.classList.add('hidden');
+  document.body.classList.remove('overflow-hidden');
+  if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) {}
+}
+
+function scrollStock2027ToTop(event) {
+  const body = document.getElementById('stock-2027-body');
+  if (body) body.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function copyStock2027ForSheet() {
+  const { rows, periodLabel } = stock2027State.currentSummary;
+  if (!rows || rows.length === 0) {
+    if (typeof showToast === 'function') showToast('មិនមានទិន្នន័យសម្រាប់ Copy ទេ');
+    return;
+  }
+  const tsv = rows.map(r => `${periodLabel}\t${r.member}\t${r.cost.toFixed(2)}`).join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(tsv).then(() => {
+      if (typeof showToast === 'function') showToast(`បាន Copy ${rows.length} ជួរសម្រាប់ Paste ចូល Team 27! 📋`);
+    });
+  }
+}
+
+function formatInvoiceProductLabel(r) {
+  const hasKN = r.kn > 0, hasPDO = r.pdo > 0, hasYL = r.yl > 0, hasYLP = r.ylp > 0, hasEmmi = r.emmi > 0, hasSG = r.sg > 0;
+  const count = [hasKN, hasPDO, hasYL, hasYLP, hasEmmi, hasSG].filter(Boolean).length;
+  if (count >= 3) return 'All Product';
+  if (hasKN && hasPDO && count === 2) return 'Kidney+Pro D.O';
+  const parts = [];
+  if (hasKN) parts.push('Kidney Pro');
+  if (hasPDO) parts.push('Pro D.O');
+  if (hasYL) parts.push('Yong Liang');
+  if (hasYLP) parts.push('Yong Liang Plus');
+  if (hasEmmi) parts.push('Emmi');
+  if (hasSG) parts.push('SG Pro');
+  return parts.join(' + ') || 'All Product';
+}
+
+function openStock2027InvoiceModal(memberName = null) {
+  const modal = document.getElementById('stock-2027-invoice-modal');
+  const filterSelect = document.getElementById('stock-2027-invoice-member-filter');
+  if (!modal || !filterSelect) return;
+
+  const rows = stock2027State.currentSummary.rows || [];
+  filterSelect.innerHTML = '<option value="__ALL__">រួមទាំងក្រុម</option>' +
+    rows.map(r => `<option value="${r.member}">${r.member}</option>`).join('');
+  filterSelect.value = memberName || '__ALL__';
+
+  modal.classList.remove('hidden');
+  document.body.classList.add('overflow-hidden');
+  renderStock2027InvoiceContent();
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function closeStock2027InvoiceModal() {
+  const modal = document.getElementById('stock-2027-invoice-modal');
+  if (modal) modal.classList.add('hidden');
+  const mainModal = document.getElementById('stock-2027-modal');
+  if (!mainModal || mainModal.classList.contains('hidden')) {
+    document.body.classList.remove('overflow-hidden');
+  }
+}
+
+function renderStock2027InvoiceContent() {
+  const paper = document.getElementById('stock-2027-invoice-paper');
+  const filterVal = document.getElementById('stock-2027-invoice-member-filter')?.value || '__ALL__';
+  if (!paper) return;
+
+  const { rows, periodLabel, leaderLabel } = stock2027State.currentSummary;
+  const filtered = (filterVal === '__ALL__') ? rows : rows.filter(r => r.member === filterVal);
+  const totalQty = filtered.reduce((s, r) => s + r.qty, 0);
+  const totalCost = filtered.reduce((s, r) => s + r.cost, 0);
+  const totalPaid = filtered.reduce((s, r) => s + r.paid, 0);
+  const totalRem = Math.max(0, totalCost - totalPaid);
+
+  const now = new Date();
+  const dateStr = `${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}.${now.getFullYear()}`;
+  const subEl = document.getElementById('stock-2027-invoice-subtitle');
+  if (subEl) subEl.textContent = `${periodLabel} · ${filterVal === '__ALL__' ? 'ទាំងក្រុម' : filterVal}`;
+
+  paper.innerHTML = `
+    <div style="font-family: 'Kantumruy Pro', Arial, sans-serif; color: #0f172a;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; border-bottom:2px solid #0f2c59; padding-bottom:10px;">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <img src="bostar-gold-emblem.jpg" alt="Bostar" style="width:44px; height:44px; border-radius:8px; object-fit:cover;">
+          <div>
+            <div style="font-weight:800; font-size:13px; color:#0f2c59;">BOSTAR GROUP CO., LTD</div>
+            <div style="font-size:9px; color:#475569;">PSA STUENG MEANCHEY THMEY, 6TH FLOOR, PHNOM PENH</div>
+            <div style="font-size:9px; color:#475569;">TEL: 010 62 24 72, 097 96 200 22</div>
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-weight:900; font-size:18px; color:#0f2c59; letter-spacing:1px;">INVOICE</div>
+          <div style="font-size:10px; color:#334155;">Date: ${dateStr}</div>
+          <div style="font-size:10px; color:#334155;">Bill To: <b>${filterVal === '__ALL__' ? leaderLabel : filterVal}</b></div>
+          <div style="font-size:10px; color:#334155;">Issued by: <b>BECH NORA</b></div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; background:#f1f5f9; padding:8px 10px; margin-top:10px; border-radius:6px; font-size:11px; font-weight:700;">
+        <span>Grand Total: ${totalQty} boxes (${periodLabel})</span>
+        <span style="color:#0f2c59;">Amount: $${totalCost.toFixed(2)}</span>
+      </div>
+
+      <table style="width:100%; border-collapse:collapse; margin-top:10px; font-size:10.5px;">
+        <thead>
+          <tr style="background:#0f2c59; color:#ffffff; text-align:left;">
+            <th style="padding:6px 5px; text-align:center;">NO</th>
+            <th style="padding:6px 5px;">PERIOD</th>
+            <th style="padding:6px 5px;">PRODUCT</th>
+            <th style="padding:6px 5px;">MEMBER</th>
+            <th style="padding:6px 5px; text-align:center;">QTY</th>
+            <th style="padding:6px 5px; text-align:right;">TOTAL COST</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${filtered.map((r, i) => `
+            <tr style="border-bottom:1px solid #e2e8f0; background:${i % 2 === 1 ? '#f8fafc' : '#ffffff'};">
+              <td style="padding:6px 5px; text-align:center;">${i + 1}</td>
+              <td style="padding:6px 5px; font-size:9.5px;">${periodLabel.split(' ')[0]}</td>
+              <td style="padding:6px 5px;">${formatInvoiceProductLabel(r)}</td>
+              <td style="padding:6px 5px; font-weight:700;">${r.member}</td>
+              <td style="padding:6px 5px; text-align:center; font-weight:700;">${r.qty}</td>
+              <td style="padding:6px 5px; text-align:right; font-weight:700;">$${r.cost.toFixed(2)}</td>
+            </tr>
+          `).join('')}
+          <tr style="background:#f8fafc; font-weight:800; border-top:2px solid #0f2c59;">
+            <td colspan="4" style="padding:7px 5px; text-align:right;">TOTAL</td>
+            <td style="padding:7px 5px; text-align:center;">${totalQty}</td>
+            <td style="padding:7px 5px; text-align:right; color:#0f2c59;">$${totalCost.toFixed(2)}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="display:flex; justify-content:space-between; margin-top:10px; padding:6px 8px; background:#fffbeb; border:1px solid #fde68a; border-radius:6px; font-size:10px;">
+        <span>បានទូទាត់ (Team 27): <b style="color:#059669;">$${totalPaid.toFixed(2)}</b></span>
+        <span>នៅសល់ត្រូវទូទាត់: <b style="color:#e11d48;">$${totalRem.toFixed(2)}</b></span>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:18px; font-size:9.5px; color:#475569;">
+        <span>Thank you — BOSTAR GROUP CO., LTD</span>
+        <div style="text-align:right;">
+          <div>Authorized Signature</div>
+          <div style="font-weight:800; color:#0f172a; margin-top:4px;">BECH NORA</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+async function downloadStock2027InvoicePDF() {
+  const paper = document.getElementById('stock-2027-invoice-paper');
+  const btn = document.getElementById('btn-download-invoice-pdf');
+  if (!paper) return;
+
+  if (typeof html2canvas === 'undefined' || !window.jspdf || !window.jspdf.jsPDF) {
+    printStock2027Invoice();
+    return;
+  }
+
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) btn.innerHTML = '<span>កំពុងបង្កើត...</span>';
+  try {
+    const canvas = await html2canvas(paper, { scale: 2, useCORS: true, backgroundColor: '#ffffff' });
+    const imgData = canvas.toDataURL('image/png');
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const imgWidth = pageWidth - 20;
+    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+    pdf.addImage(imgData, 'PNG', 10, 10, imgWidth, imgHeight);
+    const filterVal = document.getElementById('stock-2027-invoice-member-filter')?.value || 'Team';
+    const fileName = `BOSTAR_INVOICE_${filterVal.replace(/\s+/g, '_')}.pdf`;
+    pdf.save(fileName);
+    if (typeof showToast === 'function') showToast(`បានរក្សាទុក ${fileName} រួចរាល់! 📄`);
+  } catch (err) {
+    printStock2027Invoice();
+  } finally {
+    if (btn) btn.innerHTML = origHtml;
+  }
+}
+
+function printStock2027Invoice() {
+  const paper = document.getElementById('stock-2027-invoice-paper');
+  if (!paper) return;
+  const win = window.open('', '_blank');
+  if (!win) { window.print(); return; }
+  win.document.write(`<!DOCTYPE html><html><head><title>BOSTAR INVOICE</title></head><body style="margin:20px;">${paper.innerHTML}<script>window.onload=function(){window.print();}</script></body></html>`);
+  win.document.close();
+}
+
+window.openStock2027Modal = openStock2027Modal;
+window.closeStock2027Modal = closeStock2027Modal;
+window.scrollStock2027ToTop = scrollStock2027ToTop;
+window.refreshStock2027Data = refreshStock2027Data;
+window.setStock2027Mode = setStock2027Mode;
+window.setStock2027Scope = setStock2027Scope;
+window.onStock2027FilterChange = onStock2027FilterChange;
+window.onStock2027MonthChange = onStock2027MonthChange;
+window.promptConfigureTeam27Sheet = promptConfigureTeam27Sheet;
+window.copyStock2027ForSheet = copyStock2027ForSheet;
+window.openStock2027InvoiceModal = openStock2027InvoiceModal;
+window.closeStock2027InvoiceModal = closeStock2027InvoiceModal;
+window.renderStock2027InvoiceContent = renderStock2027InvoiceContent;
+window.downloadStock2027InvoicePDF = downloadStock2027InvoicePDF;
+window.printStock2027Invoice = printStock2027Invoice;
 
 // Universal DOM Loading Safeguard:
 // Placed at the very end of app.js so all 31,000+ lines are fully parsed before initApp runs!

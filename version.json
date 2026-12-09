@@ -1,5 +1,5 @@
 {
-  "version": "67.63",
-  "buildTime": "2026-11-20T14:45:00+07:00",
-  "notes": "v67.63: Edge swipe to back, header tap scroll-to-top, closeAllModals integration, scroll lock, and strict #B*** order filtering (excluding #4***)"
+  "version": "67.66",
+  "buildTime": "2026-12-09T09:58:00+07:00",
+  "notes": "v67.66 (SD Nova 4.1): Synced v67.65 Bech_Nora_Emmi + added Stock 2027 (Daily/4-Day Cycle/Monthly), Team 27 personal Sheet reader, Summary BOSTAR INVOICE with PDF export, and Scoped Leader App Assistant."
 }
