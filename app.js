@@ -7493,10 +7493,6 @@ function getDashboardViewHTML() {
   const netCash = (d.bank && d.bank.netCashPosition) || {};
   const livePendingCod = typeof getLivePendingCodTotal === 'function' ? getLivePendingCodTotal() : (netCash.pendingCodReceivables || 0);
   const displayedPendingCod = livePendingCod > 0 ? livePendingCod : (netCash.pendingCodReceivables || 0);
-  const actualCashVal = Number(netCash.totalActualCash || 0);
-  const payablesVal = Number(netCash.totalAccountsPayable || 0);
-  const displayedLiquidAssets = actualCashVal + Number(displayedPendingCod || 0);
-  const displayedFinalNetCash = displayedLiquidAssets - payablesVal;
 
   const cardPerformance = `
     <!-- UNIFIED SALES & EXPENSES PERFORMANCE CARD -->
@@ -7622,7 +7618,7 @@ function getDashboardViewHTML() {
         <!-- Box 3: Liquid Assets -->
         <div class="p-2.5 rounded-xl bg-black/25 border border-white/5 flex flex-col justify-between select-none">
           <span class="text-slate-400 text-[10px] block leading-tight mb-1">${t('liquidAssets')}:</span>
-          <span class="font-mono text-blue-400 font-bold text-base tracking-tight mt-auto">${formatUSD(displayedLiquidAssets)}</span>
+          <span class="font-mono text-blue-400 font-bold text-base tracking-tight mt-auto">${formatUSD(netCash.totalLiquidAssets || 0)}</span>
         </div>
 
         <!-- Box 4: Accounts Payable (Touch to view Accounts Payable Modal) -->
@@ -7630,12 +7626,12 @@ function getDashboardViewHTML() {
              title="ចុចដើម្បីមើលបញ្ជីបំណុលទាំងអស់"
              class="p-2.5 rounded-xl bg-black/25 border border-white/5 cursor-pointer hover:border-rose-500/30 transition ios-touch-item flex flex-col justify-between select-none">
           <span class="text-slate-400 text-[10px] block leading-tight mb-1">${t('payablesTotal')}:</span>
-          <span class="font-mono text-rose-400 font-bold text-base tracking-tight mt-0.5">${formatUSD(payablesVal)}</span>
+          <span class="font-mono text-rose-400 font-bold text-base tracking-tight mt-0.5">${formatUSD(netCash.totalAccountsPayable || 0)}</span>
         </div>
       </div>
       <div class="mt-2 p-2.5 rounded-xl bg-gradient-to-r from-emerald-950/40 to-blue-950/40 border border-emerald-500/20 flex items-center justify-between">
         <span class="text-xs text-white font-semibold">${t('finalNetCash')}</span>
-        <span class="text-base font-bold font-mono text-emerald-400">${formatUSD(displayedFinalNetCash)}</span>
+        <span class="text-base font-bold font-mono text-emerald-400">${formatUSD(netCash.netCashPositionFinal || netCash.totalNetCash || 0)}</span>
       </div>
     </div>
 
@@ -16121,10 +16117,6 @@ function openBankModal() {
   const netCash = (d.bank && d.bank.netCashPosition) || {};
   const livePendingCod = typeof getLivePendingCodTotal === 'function' ? getLivePendingCodTotal() : (netCash.pendingCodReceivables || 0);
   const displayedPendingCod = livePendingCod > 0 ? livePendingCod : (netCash.pendingCodReceivables || 0);
-  const actualCashVal = Number(netCash.totalActualCash || 0);
-  const payablesVal = Number(netCash.totalAccountsPayable || 0);
-  const displayedLiquidAssets = actualCashVal + Number(displayedPendingCod || 0);
-  const displayedFinalNetCash = displayedLiquidAssets - payablesVal;
   if (footer) {
     footer.innerHTML = `
       <div class="flex items-center gap-2">
@@ -21622,10 +21614,6 @@ function getModalShareText(modalType) {
     const netCash = (d.bank && d.bank.netCashPosition) || {};
   const livePendingCod = typeof getLivePendingCodTotal === 'function' ? getLivePendingCodTotal() : (netCash.pendingCodReceivables || 0);
   const displayedPendingCod = livePendingCod > 0 ? livePendingCod : (netCash.pendingCodReceivables || 0);
-  const actualCashVal = Number(netCash.totalActualCash || 0);
-  const payablesVal = Number(netCash.totalAccountsPayable || 0);
-  const displayedLiquidAssets = actualCashVal + Number(displayedPendingCod || 0);
-  const displayedFinalNetCash = displayedLiquidAssets - payablesVal;
     let txt = `🏦 ${isKm ? 'ឈ្មោះគណនី / ធនាគារ និងសមតុល្យ' : 'Bank Accounts & Cash Balance'} (${dateStr})\n`;
     txt += `------------------------------------\n`;
     txt += `${isKm ? 'ចំនួនគណនី' : 'Total Accounts'}: ${accounts.length}\n`;
@@ -21746,7 +21734,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '67.79';
+const CURRENT_APP_VERSION = '67.80';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -40740,44 +40728,19 @@ function populateStock2027Controls(forceDefaultOwnLeader = false) {
   const monthSel = document.getElementById('stock-2027-month-select');
   if (monthSel) monthSel.value = String(stock2027State.month);
   const cycleSel = document.getElementById('stock-2027-cycle-select');
-  if (cycleSel) cycleSel.value = String(stock2027State.cycle);
-  if (typeof renderStock2027CyclePills === 'function') renderStock2027CyclePills();
-}
-
-function renderStock2027CyclePills() {
-  const wrap = document.getElementById('stock-2027-cycle-pills');
-  const cycleSel = document.getElementById('stock-2027-cycle-select');
-  if (!wrap) return;
-  const y = Number(document.getElementById('stock-2027-year-select')?.value || stock2027State.year || 2026);
-  const m = Number(document.getElementById('stock-2027-month-select')?.value || stock2027State.month || 12);
-  const lastDay = new Date(y, m, 0).getDate();
-  const maxC = lastDay <= 28 ? 7 : 8;
-  if (stock2027State.cycle > maxC) {
-    stock2027State.cycle = maxC;
-    if (cycleSel) cycleSel.value = String(maxC);
-  }
-  const activeC = Number(stock2027State.cycle || 1);
-  wrap.innerHTML = Array.from({ length: maxC }, (_, i) => {
-    const c = i + 1;
-    const b = get4DayCycleBounds(y, m, c);
-    const rng = `${String(b.startDay).padStart(2, '0')}-${String(b.endDay).padStart(2, '0')}`;
-    const isAct = c === activeC;
-    return `<button type="button" onclick="selectStock2027Cycle(${c})" class="shrink-0 px-2.5 py-1.5 rounded-lg text-[10.5px] font-bold transition whitespace-nowrap ${isAct ? 'bg-amber-500 text-slate-950 shadow' : 'bg-white/5 text-slate-300 border border-white/10 hover:bg-white/10'}">វគ្គ ${c} (${rng})</button>`;
-  }).join('');
-  const activeBtn = wrap.querySelector('button.bg-amber-500');
-  if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
-    try { activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (_) {}
+  if (cycleSel) {
+    cycleSel.value = String(stock2027State.cycle);
+    const lastDay = new Date(Number(stock2027State.year || 2026), Number(stock2027State.month || 12), 0).getDate();
+    const c8Opt = cycleSel.querySelector('option[value="8"]');
+    if (c8Opt) {
+      if (lastDay <= 28) c8Opt.classList.add('hidden');
+      else {
+        c8Opt.classList.remove('hidden');
+        c8Opt.textContent = `វគ្គ 8 (29-${lastDay})`;
+      }
+    }
   }
 }
-
-function selectStock2027Cycle(c) {
-  stock2027State.cycle = Number(c) || 1;
-  const cycleSel = document.getElementById('stock-2027-cycle-select');
-  if (cycleSel) cycleSel.value = String(stock2027State.cycle);
-  renderStock2027CyclePills();
-  renderStock2027Dashboard();
-}
-window.selectStock2027Cycle = selectStock2027Cycle;
 
 function setStock2027Mode(mode) {
   stock2027State.mode = mode;
@@ -40793,19 +40756,16 @@ function setStock2027Mode(mode) {
 
   const dailyBox = document.getElementById('stock-2027-filter-daily');
   const cycleBox = document.getElementById('stock-2027-filter-cycle');
-  const cyclePills = document.getElementById('stock-2027-cycle-pills');
+  const cycleSelect = document.getElementById('stock-2027-cycle-select');
   if (mode === 'daily') {
     if (dailyBox) dailyBox.classList.remove('hidden');
     if (cycleBox) cycleBox.classList.add('hidden');
   } else {
     if (dailyBox) dailyBox.classList.add('hidden');
     if (cycleBox) cycleBox.classList.remove('hidden');
-    if (cyclePills) {
-      if (mode === 'monthly') cyclePills.classList.add('hidden');
-      else {
-        cyclePills.classList.remove('hidden');
-        renderStock2027CyclePills();
-      }
+    if (cycleSelect) {
+      if (mode === 'monthly') cycleSelect.classList.add('hidden');
+      else cycleSelect.classList.remove('hidden');
     }
   }
   renderStock2027Dashboard();
@@ -40834,7 +40794,17 @@ function onStock2027FilterChange() {
 }
 
 function onStock2027MonthChange() {
-  renderStock2027CyclePills();
+  const y = Number(document.getElementById('stock-2027-year-select')?.value || 2026);
+  const m = Number(document.getElementById('stock-2027-month-select')?.value || 12);
+  const lastDay = new Date(y, m, 0).getDate();
+  const c8Opt = document.querySelector('#stock-2027-cycle-select option[value="8"]');
+  if (c8Opt) {
+    if (lastDay <= 28) c8Opt.classList.add('hidden');
+    else {
+      c8Opt.classList.remove('hidden');
+      c8Opt.textContent = `វគ្គ 8 (29-${lastDay})`;
+    }
+  }
   renderStock2027Dashboard();
 }
 

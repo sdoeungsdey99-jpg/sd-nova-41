@@ -1,5 +1,5 @@
 {
-  "version": "67.79",
-  "buildTime": "2026-12-09T17:32:00+07:00",
-  "notes": "v67.79 (SD Nova 4.1 + /desktop/): Fixed Net Cash Position & Liquid Assets calculation (Actual Cash + Pending COD - Payables) on both Mobile & Desktop, and replaced Mobile Cycle dropdown with 1-tap scrollable pill bar showing exact month days (e.g. 29-31)."
+  "version": "67.80",
+  "buildTime": "2026-12-09T17:44:00+07:00",
+  "notes": "v67.80 (SD Nova 4.1 + /desktop/): Reverted v67.79 Net Cash & Cycle Pill changes back to stable v67.78 base while preserving standard 5-column invoice and syncing Cycle 8 end-of-month day (29-31) on initial open."
 }

@@ -9771,21 +9771,27 @@
           <input type="date" id="stock-2027-date-input" onchange="renderStock2027Dashboard()" class="flex-1 h-9 px-3 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-white outline-none">
         </div>
 
-        <div id="stock-2027-filter-cycle" class="space-y-2">
-          <div class="flex items-center gap-2">
-            <select id="stock-2027-year-select" onchange="onStock2027MonthChange(); renderStock2027Dashboard();" style="background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E&quot;);background-position:right 6px center;background-repeat:no-repeat;" class="h-8 pl-2.5 pr-6 rounded-xl bg-white/5 border border-white/10 text-[11px] font-bold text-white outline-none appearance-none">
-              <option value="2026">2026</option>
-              <option value="2027">2027</option>
-            </select>
-            <select id="stock-2027-month-select" onchange="onStock2027MonthChange()" style="background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E&quot;);background-position:right 6px center;background-repeat:no-repeat;" class="h-8 pl-2.5 pr-6 rounded-xl bg-white/5 border border-white/10 text-[11px] font-bold text-white outline-none appearance-none">
-              <option value="1">ខែ 01</option><option value="2">ខែ 02</option><option value="3">ខែ 03</option>
-              <option value="4">ខែ 04</option><option value="5">ខែ 05</option><option value="6">ខែ 06</option>
-              <option value="7">ខែ 07</option><option value="8">ខែ 08</option><option value="9">ខែ 09</option>
-              <option value="10">ខែ 10</option><option value="11">ខែ 11</option><option value="12" selected>ខែ 12</option>
-            </select>
-            <input type="hidden" id="stock-2027-cycle-select" value="1">
-          </div>
-          <div id="stock-2027-cycle-pills" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar"></div>
+        <div id="stock-2027-filter-cycle" class="grid gap-1.5" style="grid-template-columns: 74px 86px minmax(0, 1fr);">
+          <select id="stock-2027-year-select" onchange="renderStock2027Dashboard()" style="background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E&quot;);background-position:right 6px center;background-repeat:no-repeat;" class="h-8 pl-2 pr-5 rounded-xl bg-white/5 border border-white/10 text-[11px] font-bold text-white outline-none appearance-none">
+            <option value="2026">2026</option>
+            <option value="2027">2027</option>
+          </select>
+          <select id="stock-2027-month-select" onchange="onStock2027MonthChange()" style="background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E&quot;);background-position:right 6px center;background-repeat:no-repeat;" class="h-8 pl-2 pr-5 rounded-xl bg-white/5 border border-white/10 text-[11px] font-bold text-white outline-none appearance-none">
+            <option value="1">ខែ 01</option><option value="2">ខែ 02</option><option value="3">ខែ 03</option>
+            <option value="4">ខែ 04</option><option value="5">ខែ 05</option><option value="6">ខែ 06</option>
+            <option value="7">ខែ 07</option><option value="8">ខែ 08</option><option value="9">ខែ 09</option>
+            <option value="10">ខែ 10</option><option value="11">ខែ 11</option><option value="12" selected>ខែ 12</option>
+          </select>
+          <select id="stock-2027-cycle-select" onchange="renderStock2027Dashboard()" style="background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E&quot;);background-position:right 7px center;background-repeat:no-repeat;" class="h-8 pl-2.5 pr-6 rounded-xl bg-white/5 border border-white/10 text-[11px] font-bold text-white outline-none appearance-none truncate">
+            <option value="1">វគ្គ 1 (01-04)</option>
+            <option value="2">វគ្គ 2 (05-08)</option>
+            <option value="3">វគ្គ 3 (09-12)</option>
+            <option value="4">វគ្គ 4 (13-16)</option>
+            <option value="5">វគ្គ 5 (17-20)</option>
+            <option value="6">វគ្គ 6 (21-24)</option>
+            <option value="7">វគ្គ 7 (25-28)</option>
+            <option value="8">វគ្គ 8 (29-ចុងខែ)</option>
+          </select>
         </div>
       </div>
 
@@ -9866,8 +9872,8 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="shared/bostarCore.js?v=67.79"></script>
-  <script src="dataService.js?v=67.79"></script>
-  <script src="app.js?v=67.79"></script>
+  <script src="shared/bostarCore.js?v=67.80"></script>
+  <script src="dataService.js?v=67.80"></script>
+  <script src="app.js?v=67.80"></script>
 </body>
 </html>

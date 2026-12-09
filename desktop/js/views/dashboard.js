@@ -108,34 +108,26 @@ window.Views.dashboard = function () {
           </div>
 
           <div style="display:flex;flex-direction:column;gap:10px;">
-            ${(() => {
-              const actCash = Number(net.totalActualCash || bank.pureUsdTotal || 0);
-              const pendCod = Number(net.pendingCodReceivables || 0);
-              const liqAssets = actCash + pendCod;
-              const payTotal = Number(net.totalAccountsPayable || 0);
-              const finalNet = liqAssets - payTotal;
-              return `
             <div style="display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px solid var(--border-subtle);">
               <span style="color:var(--text-secondary);">សរុបសាច់ប្រាក់ជាក់ស្តែង</span>
-              <strong class="mono">${ERP.fmtUSD(actCash)}</strong>
+              <strong class="mono">${ERP.fmtUSD(net.totalActualCash || bank.pureUsdTotal || 0)}</strong>
             </div>
             <div style="display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px solid var(--border-subtle);">
               <span style="color:var(--text-secondary);">លុយ COD រង់ចាំទូទាត់</span>
-              <strong class="mono" style="color:var(--blue-text);">+ ${ERP.fmtUSD(pendCod)}</strong>
+              <strong class="mono" style="color:var(--blue-text);">+ ${ERP.fmtUSD(net.pendingCodReceivables || 0)}</strong>
             </div>
             <div style="display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px solid var(--border-subtle);">
               <span style="color:var(--text-secondary);">សរុបទ្រព្យសកម្មរាវ</span>
-              <strong class="mono">${ERP.fmtUSD(liqAssets)}</strong>
+              <strong class="mono">${ERP.fmtUSD(net.totalLiquidAssets || 0)}</strong>
             </div>
             <div style="display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px solid var(--border-subtle);">
               <span style="color:var(--text-secondary);">សរុបបំណុលត្រូវទូទាត់</span>
-              <strong class="mono" style="color:var(--rose-text);">- ${ERP.fmtUSD(payTotal)}</strong>
+              <strong class="mono" style="color:var(--rose-text);">- ${ERP.fmtUSD(net.totalAccountsPayable || 0)}</strong>
             </div>
             <div style="margin-top:6px;padding:14px 16px;border-radius:12px;background:var(--banner-emerald-bg);border:1px solid var(--emerald-border);display:flex;align-items:center;justify-content:space-between;">
               <span style="font-weight:800;font-size:13.5px;">(=) ទឹកប្រាក់សុទ្ធពិតប្រាកដ</span>
-              <span class="mono" style="font-size:22px;font-weight:800;color:var(--emerald-text);">${ERP.fmtUSD(finalNet)}</span>
-            </div>`;
-            })()}
+              <span class="mono" style="font-size:22px;font-weight:800;color:var(--emerald-text);">${ERP.fmtUSD(net.netCashPositionFinal || 0)}</span>
+            </div>
           </div>
         </div>
       </div>
