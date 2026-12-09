@@ -21734,7 +21734,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '67.69';
+const CURRENT_APP_VERSION = '67.70';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -40491,8 +40491,11 @@ async function fetchTeam27PaymentsFromSheet() {
   const statusEl = document.getElementById('stock-2027-sheet-status');
   const dotEl = document.getElementById('stock-2027-sheet-dot');
   try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
     const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Team 27')}&t=${Date.now()}`;
-    const res = await fetch(url);
+    const res = await fetch(url, { signal: controller.signal });
+    clearTimeout(timer);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const csvText = await res.text();
     const grid = parseStock2027Csv(csvText);
@@ -40970,7 +40973,7 @@ function renderStock2027Dashboard() {
         : '<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 text-[10px] font-bold">មិនទាន់បង់</span>');
 
     const safeMember = r.member.replace(/'/g, "\\'");
-    const isExpanded = stock2027State.showAllDaily || stock2027State.expandedMembers.has(r.member);
+    const isExpanded = stock2027State.expandedMembers.has(r.member);
 
     const dailyHtml = isExpanded ? `
       <div class="mt-2 pt-2 border-t border-white/10 space-y-1.5">
@@ -41002,9 +41005,6 @@ function renderStock2027Dashboard() {
           </button>
           <div class="flex items-center gap-1.5 shrink-0">
             ${statusBadge}
-            <button type="button" onclick="copyStock2027Member('${safeMember}')" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-emerald-400 flex items-center justify-center" title="ចម្លងចូល Sheet">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-            </button>
             <button type="button" onclick="openStock2027InvoiceModal('${safeMember}')" class="w-7 h-7 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 active:scale-95 border border-amber-500/30 text-amber-300 flex items-center justify-center" title="វិក្កយបត្រ">
               <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
             </button>
@@ -41062,17 +41062,17 @@ function copyStock2027Member(memberName) {
 }
 
 async function refreshStock2027Data(forceRefresh = false) {
-  const icon = document.getElementById('stock-2027-refresh-icon');
-  if (icon) icon.classList.add('animate-spin');
+  const iconWrap = document.getElementById('stock-2027-refresh-icon');
+  if (iconWrap) iconWrap.classList.add('animate-spin');
   try {
     if (window.DataService && typeof window.DataService.getMasterDataSales === 'function') {
       await window.DataService.getMasterDataSales(forceRefresh);
     }
     await fetchTeam27PaymentsFromSheet();
-    populateStock2027Controls();
+    populateStock2027Controls(false);
     renderStock2027Dashboard();
   } finally {
-    if (icon) icon.classList.remove('animate-spin');
+    if (iconWrap) iconWrap.classList.remove('animate-spin');
   }
 }
 

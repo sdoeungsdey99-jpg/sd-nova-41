@@ -9723,8 +9723,10 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation();">
-          <button type="button" onclick="refreshStock2027Data(true)" class="h-8 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-[11px] font-bold text-slate-200 flex items-center gap-1 transition" title="ធ្វើបច្ចុប្បន្នភាព">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-sky-400" id="stock-2027-refresh-icon"></i>
+          <button type="button" id="stock-2027-refresh-btn" onclick="refreshStock2027Data(true)" class="h-8 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-[11px] font-bold text-slate-200 flex items-center gap-1 transition" title="ធ្វើបច្ចុប្បន្នភាព">
+            <span id="stock-2027-refresh-icon" class="inline-flex items-center justify-center">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-sky-400"></i>
+            </span>
             <span class="hidden sm:inline">ផ្ទៀងផ្ទាត់</span>
           </button>
           <button type="button" onclick="openStock2027InvoiceModal(null)" class="h-8 px-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 active:scale-95 text-slate-950 text-[11px] font-extrabold flex items-center gap-1 shadow-lg shadow-amber-500/20 transition">
@@ -9817,16 +9819,12 @@
         </div>
       </div>
 
-      <!-- Member List Header & Global Toggle for Daily Breakdown -->
+      <!-- Member List Header -->
       <div class="flex items-center justify-between gap-2 px-0.5 pt-0.5">
         <h4 class="text-xs font-bold text-slate-300 flex items-center gap-1.5 min-w-0">
           <i data-lucide="users" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
           <span id="stock-2027-list-title" class="truncate">សមាជិកក្នុងវគ្គនេះ</span>
         </h4>
-        <button type="button" onclick="toggleAllStock2027Daily()" id="stock-2027-toggle-all-daily" class="h-7 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-[10.5px] font-bold text-sky-400 flex items-center gap-1 shrink-0 transition">
-          <i data-lucide="calendar-days" class="w-3 h-3"></i>
-          <span>បង្ហាញតាមថ្ងៃ</span>
-        </button>
       </div>
 
       <!-- Member List Container -->
@@ -9877,7 +9875,7 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="dataService.js?v=67.69"></script>
-  <script src="app.js?v=67.69"></script>
+  <script src="dataService.js?v=67.70"></script>
+  <script src="app.js?v=67.70"></script>
 </body>
 </html>

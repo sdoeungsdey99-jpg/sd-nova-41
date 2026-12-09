@@ -2137,6 +2137,8 @@ window.DataService = {
     const rows = await fetchMasterDataSalesCSV();
     const sales = [];
     if (Array.isArray(rows) && rows.length > 1) {
+      const hdrRow = rows[0].map(h => String(h || '').trim().toLowerCase());
+      const isSheet26Col = rows[0].length >= 24 || hdrRow.some(h => h.includes('emmi') || h === 's.g' || h === 'sg');
       for (let i = 1; i < rows.length; i++) {
         const r = rows[i];
         if (!r || r.length < 7) continue;
@@ -2152,7 +2154,7 @@ window.DataService = {
         const location = String(r[5] || '').trim();
         const phone = String(r[6] || '').trim();
 
-        const is26Col = (r.length >= 24);
+        const is26Col = isSheet26Col || (r.length >= 24);
         let qtyYL = cleanNumber(r[7]);
         let qtyYLP = cleanNumber(r[8]);
         let qtyKN = cleanNumber(r[9]);

@@ -1,5 +1,5 @@
 {
-  "version": "67.69",
-  "buildTime": "2026-12-09T12:36:00+07:00",
-  "notes": "v67.69 (SD Nova 4.1): Fixed getStock2027OwnTeamContext() to read getProfileData().name first (instead of isMasterSheet override forcing Bech Nora) so it always jumps to the logged-in user's own Leader/Member, and synced version to 67.69."
+  "version": "67.70",
+  "buildTime": "2026-12-09T13:10:30+07:00",
+  "notes": "v67.70 (SD Nova 4.1): Fixed Emmi 26-column header detection in dataService.js (fixes Emmi=0 when GViz trims trailing empty columns), fixed endless refresh spinner on span wrapper + 10s timeout, removed global Show-Daily and Copy buttons."
 }
