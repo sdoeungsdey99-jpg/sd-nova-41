@@ -2538,7 +2538,8 @@
     .light-theme #exec-month-dropdown-menu,
     .light-theme #exec-year-dropdown-menu,
     .light-theme #order-mini-calendar-popup,
-    .light-theme #expense-mini-calendar-popup {
+    .light-theme #expense-mini-calendar-popup,
+    .light-theme #stock-2027-floating-menu {
       background-color: #FFFFFF !important;
       background: #FFFFFF !important;
       backdrop-filter: none !important;
@@ -2547,6 +2548,14 @@
       box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.18), 0 0 0 1px #E2E8F0 !important;
       color: #0F172A !important;
       z-index: 70 !important;
+    }
+    .light-theme #stock-2027-floating-menu {
+      z-index: 99999 !important;
+    }
+    .light-theme #stock-2027-floating-menu button[class*="bg-orange"] {
+      background: #FFF7ED !important;
+      border-color: #FDBA74 !important;
+      color: #C2410C !important;
     }
     .light-theme #day-dropdown-menu span,
     .light-theme #day-dropdown-menu button:not([class*="bg-orange"]),
@@ -2567,8 +2576,12 @@
     .light-theme #order-mini-calendar-popup span,
     .light-theme #order-mini-calendar-popup button:not([class*="bg-orange"]),
     .light-theme #expense-mini-calendar-popup span,
-    .light-theme #expense-mini-calendar-popup button:not([class*="bg-rose"]) {
+    .light-theme #expense-mini-calendar-popup button:not([class*="bg-rose"]),
+    .light-theme #stock-2027-floating-menu button:not([class*="bg-orange"]) {
       color: #1E293B !important;
+    }
+    .light-theme #stock-2027-floating-menu button:not([class*="bg-orange"]):hover {
+      background: #F1F5F9 !important;
     }
     .light-theme #day-dropdown-menu button:hover,
     .light-theme #month-dropdown-menu button:hover,
@@ -9894,8 +9907,8 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="shared/bostarCore.js?v=67.83"></script>
-  <script src="dataService.js?v=67.83"></script>
-  <script src="app.js?v=67.83"></script>
+  <script src="shared/bostarCore.js?v=67.84"></script>
+  <script src="dataService.js?v=67.84"></script>
+  <script src="app.js?v=67.84"></script>
 </body>
 </html>
