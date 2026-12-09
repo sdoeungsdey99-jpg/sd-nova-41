@@ -1,5 +1,5 @@
 {
-  "version": "67.81",
-  "buildTime": "2026-12-09T18:26:00+07:00",
-  "notes": "v67.81 (SD Nova 4.1 + /desktop/): Auto-linked Team 27 payment reader to Leader's personal Business Owner Data sheet (sd_custom_sheet_id), added automatic Date-to-Cycle conversion for simplified 3-column Team 27 sheets, and upgraded Mobile Stock 2027 dropdowns to compact Royal Navy/Gold popovers."
+  "version": "67.82",
+  "buildTime": "2026-12-09T18:32:00+07:00",
+  "notes": "v67.82 (SD Nova 4.1): Upgraded Mobile Stock 2027 dropdowns to fixed top-level iOS Light/Dark adaptive floating menus (fixes z-index clipping & Light Mode text contrast)."
 }

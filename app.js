@@ -21734,7 +21734,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '67.81';
+const CURRENT_APP_VERSION = '67.82';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -40756,29 +40756,59 @@ function syncStock2027DropdownLabels() {
   });
 }
 
+let activeStock2027DropdownKey = null;
+
 function closeAllStock2027Dropdowns() {
-  ['leader', 'year', 'month', 'cycle'].forEach(k => {
-    const m = document.getElementById(`stock-2027-${k}-menu`);
-    if (m) m.classList.add('hidden');
-  });
+  activeStock2027DropdownKey = null;
+  const floater = document.getElementById('stock-2027-floating-menu');
+  if (floater) floater.remove();
 }
 
 function toggleStock2027Dropdown(key, ev) {
   if (ev) ev.stopPropagation();
-  const menu = document.getElementById(`stock-2027-${key}-menu`);
+  const btn = document.getElementById(`stock-2027-${key}-btn`);
   const sel = document.getElementById(`stock-2027-${key}-select`);
-  if (!menu || !sel) return;
-  const wasHidden = menu.classList.contains('hidden');
+  if (!btn || !sel) return;
+  if (activeStock2027DropdownKey === key) {
+    closeAllStock2027Dropdowns();
+    return;
+  }
   closeAllStock2027Dropdowns();
-  if (!wasHidden) return;
+  activeStock2027DropdownKey = key;
+
+  const isLight = document.body.classList.contains('light-mode') || document.documentElement.classList.contains('light-mode');
+  const rect = btn.getBoundingClientRect();
+  const menu = document.createElement('div');
+  menu.id = 'stock-2027-floating-menu';
+  menu.style.cssText = [
+    'position:fixed',
+    `top:${Math.min(rect.bottom + 6, window.innerHeight - 240)}px`,
+    key === 'cycle' ? `right:${Math.max(8, window.innerWidth - rect.right)}px` : `left:${Math.max(8, rect.left)}px`,
+    `min-width:${Math.max(rect.width, 96)}px`,
+    'max-width:240px',
+    'max-height:240px',
+    'overflow-y:auto',
+    'z-index:99999',
+    'border-radius:14px',
+    'padding:4px',
+    'backdrop-filter:blur(22px)',
+    '-webkit-backdrop-filter:blur(22px)',
+    isLight
+      ? 'background:rgba(255,255,255,0.97);border:1px solid rgba(15,23,42,0.12);box-shadow:0 14px 36px rgba(15,23,42,0.18);'
+      : 'background:rgba(15,27,46,0.96);border:1px solid rgba(255,255,255,0.14);box-shadow:0 16px 40px rgba(0,0,0,0.48);'
+  ].join(';');
 
   const opts = Array.from(sel.options).filter(o => !o.classList.contains('hidden'));
   menu.innerHTML = opts.map(o => {
     const isSel = o.value === sel.value;
     const safeVal = String(o.value).replace(/'/g, "\\'");
-    return `<button type="button" onclick="selectStock2027DropdownOption('${key}', '${safeVal}', event)" class="w-full px-3 py-1.5 text-left text-[11px] font-bold flex items-center justify-between gap-2 transition ${isSel ? 'bg-amber-500/20 text-amber-300' : 'text-slate-200 hover:bg-white/10'}"><span class="truncate">${o.textContent}</span>${isSel ? '<span class="text-amber-400">✓</span>' : ''}</button>`;
+    const itemStyle = isSel
+      ? (isLight ? 'background:#fef3c7;color:#b45309;' : 'background:rgba(245,158,11,0.22);color:#fbbf24;')
+      : (isLight ? 'background:transparent;color:#0f172a;' : 'background:transparent;color:#f1f5f9;');
+    return `<button type="button" onclick="selectStock2027DropdownOption('${key}', '${safeVal}', event)" style="width:100%;padding:7px 10px;border-radius:10px;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;border:none;cursor:pointer;white-space:nowrap;${itemStyle}"><span>${o.textContent}</span>${isSel ? '<span style="font-size:12px;">✓</span>' : ''}</button>`;
   }).join('');
-  menu.classList.remove('hidden');
+
+  document.body.appendChild(menu);
 }
 
 function selectStock2027DropdownOption(key, val, ev) {

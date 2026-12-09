@@ -9746,11 +9746,10 @@
           <div class="flex items-center gap-1.5 min-w-0 flex-1">
             <span class="text-[11px] font-bold text-slate-400 shrink-0">ក្រុម:</span>
             <div class="relative flex-1 min-w-0" data-stock27-dropdown="leader">
-              <button type="button" id="stock-2027-leader-btn" onclick="toggleStock2027Dropdown('leader', event)" class="w-full h-8 pl-2.5 pr-6 rounded-xl bg-white/5 border border-white/10 text-[11px] font-bold text-white flex items-center justify-between gap-1 text-left truncate">
+              <button type="button" id="stock-2027-leader-btn" onclick="toggleStock2027Dropdown('leader', event)" class="w-full h-8 pl-2.5 pr-2 rounded-xl bg-white/5 border border-white/10 text-[11px] font-bold text-white flex items-center justify-between gap-1 text-left">
                 <span id="stock-2027-leader-label" class="truncate">ក្រុម</span>
                 <svg class="w-3 h-3 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
               </button>
-              <div id="stock-2027-leader-menu" class="hidden absolute left-0 top-full mt-1 min-w-[180px] max-w-[260px] max-h-56 overflow-y-auto rounded-xl bg-[#0D1829] border border-amber-500/30 shadow-2xl z-50 py-1"></div>
               <select id="stock-2027-leader-select" onchange="onStock2027FilterChange()" class="hidden"></select>
             </div>
             <button type="button" onclick="promptConfigureTeam27Sheet()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-300 flex items-center justify-center shrink-0 transition" title="ភ្ជាប់ Google Sheet (Team 27)">
@@ -9782,7 +9781,6 @@
               <span id="stock-2027-year-label">2026</span>
               <svg class="w-3 h-3 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
             </button>
-            <div id="stock-2027-year-menu" class="hidden absolute left-0 top-full mt-1 min-w-[82px] rounded-xl bg-[#0D1829] border border-amber-500/30 shadow-2xl z-50 py-1"></div>
             <select id="stock-2027-year-select" onchange="renderStock2027Dashboard()" class="hidden">
               <option value="2026">2026</option>
               <option value="2027">2027</option>
@@ -9793,7 +9791,6 @@
               <span id="stock-2027-month-label">ខែ 12</span>
               <svg class="w-3 h-3 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
             </button>
-            <div id="stock-2027-month-menu" class="hidden absolute left-0 top-full mt-1 min-w-[92px] max-h-56 overflow-y-auto rounded-xl bg-[#0D1829] border border-amber-500/30 shadow-2xl z-50 py-1"></div>
             <select id="stock-2027-month-select" onchange="onStock2027MonthChange()" class="hidden">
               <option value="1">ខែ 01</option><option value="2">ខែ 02</option><option value="3">ខែ 03</option>
               <option value="4">ខែ 04</option><option value="5">ខែ 05</option><option value="6">ខែ 06</option>
@@ -9806,7 +9803,6 @@
               <span id="stock-2027-cycle-label" class="truncate">វគ្គ 1 (01-04)</span>
               <svg class="w-3 h-3 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
             </button>
-            <div id="stock-2027-cycle-menu" class="hidden absolute right-0 top-full mt-1 min-w-[138px] max-h-60 overflow-y-auto rounded-xl bg-[#0D1829] border border-amber-500/30 shadow-2xl z-50 py-1"></div>
             <select id="stock-2027-cycle-select" onchange="renderStock2027Dashboard()" class="hidden">
               <option value="1">វគ្គ 1 (01-04)</option>
               <option value="2">វគ្គ 2 (05-08)</option>
@@ -9898,8 +9894,8 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="shared/bostarCore.js?v=67.81"></script>
-  <script src="dataService.js?v=67.81"></script>
-  <script src="app.js?v=67.81"></script>
+  <script src="shared/bostarCore.js?v=67.82"></script>
+  <script src="dataService.js?v=67.82"></script>
+  <script src="app.js?v=67.82"></script>
 </body>
 </html>
