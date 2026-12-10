@@ -381,7 +381,7 @@
     }
   }
 
-  function buildInvoiceHtml({ rows = [], periodLabel = '', leaderLabel = '', memberTarget = null, logoSrc = 'bostar-gold-emblem.jpg', profileName = '', invoiceConfig = null } = {}) {
+  function buildInvoiceHtml({ rows = [], periodLabel = '', leaderLabel = '', memberTarget = null, logoSrc = 'bostar-gold-emblem.jpg', profileName = '', invoiceConfig = null, issuedByLabel = 'BostarApps' } = {}) {
     const filtered = memberTarget ? rows.filter(r => r.member === memberTarget) : rows;
     const totalQty = filtered.reduce((s, r) => s + (Number(r.qty) || 0), 0);
     const totalCost = filtered.reduce((s, r) => s + (Number(r.cost) || 0), 0);
@@ -426,7 +426,7 @@
     const phoneLine = cfg.phone || '';
     const emailLine = cfg.email || '';
     const defaultIssuer = String(profileName || leaderLabel || 'BOSTAR GROUP').trim();
-    const issuedBy = 'BostarApps';
+    const issuedBy = issuedByLabel || 'BostarApps';
     const signatureName = cfg.signatureName || cfg.issuedBy || defaultIssuer;
     const billToLabel = memberTarget || 'សមាជិកក្រុម';
     const rawFooter = String(cfg.footerNote || '').trim();

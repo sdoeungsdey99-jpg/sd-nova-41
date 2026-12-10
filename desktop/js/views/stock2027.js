@@ -453,7 +453,7 @@
         }
       } catch (_) {}
       const invoiceHtml = (window.BostarCore && typeof window.BostarCore.buildInvoiceHtml === 'function')
-        ? window.BostarCore.buildInvoiceHtml({ rows, periodLabel, leaderLabel, memberTarget: memberName || null, logoSrc: 'assets/bostar-gold-emblem.jpg', profileName, invoiceConfig: s27.invoiceConfig || null })
+        ? window.BostarCore.buildInvoiceHtml({ rows, periodLabel, leaderLabel, memberTarget: memberName || null, logoSrc: 'assets/bostar-gold-emblem.jpg', profileName, invoiceConfig: s27.invoiceConfig || null, issuedByLabel: 'BostarWeb' })
         : '';
       if (titleEl) titleEl.textContent = 'BOSTAR INVOICE';
       const safeLabel = String(memberName || 'Team').replace(/'/g, "\\'");
