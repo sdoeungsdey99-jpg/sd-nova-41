@@ -1,5 +1,5 @@
 {
-  "version": "68.34",
-  "buildTime": "2026-12-10T18:59:00+07:00",
-  "notes": "v68.34 (SD Nova 4.1): Rollback code cleanly to v68.32 state with version bump so clients on v68.33 receive the update banner immediately."
+  "version": "68.35",
+  "buildTime": "2026-12-10T19:08:00+07:00",
+  "notes": "v68.35 (SD Nova 4.1): Expand Payables modal order breakdown list to full screen height (removed max-h-48 cap, expanded by default) without changing any formulas."
 }

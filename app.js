@@ -14566,7 +14566,7 @@ function closeSalesModal() {
 let activePayablesCycle = 'auto'; // 'auto' | 1 | 2 | 3 | 4 | 5 | 6
 let activePayablesYear = null;
 let activePayablesMonthNum = null;
-let isPayablesStockExpanded = false;
+let isPayablesStockExpanded = true;
 
 function initPayablesDate() {
   if (!activePayablesYear || !activePayablesMonthNum) {
@@ -14840,19 +14840,19 @@ function renderPayablesList() {
         }).join('')}
       </div>
 
-      <!-- Collapsible Order Breakdown List -->
+      <!-- Collapsible Order Breakdown List (Full Height) -->
       ${isPayablesStockExpanded ? `
-        <div class="pt-2 border-t border-white/5 space-y-1 max-h-48 overflow-y-auto no-scrollbar">
+        <div class="pt-2 border-t border-white/5 space-y-1.5">
           ${stockData.orders.length > 0 ? stockData.orders.map((o, idx) => `
-            <div class="py-1.5 px-2 rounded-lg bg-black/30 border border-white/5 flex items-center justify-between text-xs">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <span class="font-bold text-white text-[11px]">${o.orderId || '#'}</span>
-                <span class="text-slate-400 text-[10px] truncate max-w-[120px]">${o.customer || 'អតិថិជន'}</span>
-                <span class="text-slate-500 text-[10px]">(${o._standardBoxes} កំប៉ុង)</span>
+            <div class="py-2 px-2.5 rounded-xl bg-black/30 border border-white/5 flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                <span class="font-bold text-white text-[11px] shrink-0">${o.orderId || '#'}</span>
+                <span class="text-slate-300 text-[11px] truncate">${o.customer || 'អតិថិជន'}</span>
+                <span class="text-slate-400 text-[10px] shrink-0">(${o._standardBoxes} កំប៉ុង)</span>
               </div>
               <span class="font-mono text-rose-300 font-bold text-xs shrink-0">${formatUSD(o._orderStockCost)}</span>
             </div>
-          `).join('') : '<p class="text-[10px] text-slate-500 text-center py-2">គ្មានការកុម្ម៉ង់ក្នុងជុំនេះទេ</p>'}
+          `).join('') : '<p class="text-[10px] text-slate-500 text-center py-4">គ្មានការកុម្ម៉ង់ក្នុងជុំនេះទេ</p>'}
         </div>
       ` : ''}
     </div>
@@ -21724,7 +21724,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.34';
+const CURRENT_APP_VERSION = '68.35';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
