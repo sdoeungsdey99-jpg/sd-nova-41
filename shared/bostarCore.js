@@ -260,8 +260,8 @@
         img.complete ? Promise.resolve() : new Promise(r => { img.onload = r; img.onerror = r; })
       )));
 
-      const canvas = await html2canvas(clone, { scale: 1.85, useCORS: true, backgroundColor: '#ffffff', width: 540, windowWidth: 540 });
-      const imgData = canvas.toDataURL('image/jpeg', 0.88);
+      const canvas = await html2canvas(clone, { scale: 2.35, useCORS: true, backgroundColor: '#ffffff', width: 540, windowWidth: 540 });
+      const imgData = canvas.toDataURL('image/jpeg', 0.93);
       const { jsPDF } = global.jspdf;
       const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
       const pageW = pdf.internal.pageSize.getWidth();
