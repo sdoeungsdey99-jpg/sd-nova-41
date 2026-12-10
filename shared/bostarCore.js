@@ -224,6 +224,10 @@
     const topHdr = rootWrap && rootWrap.firstElementChild;
     if (topHdr) {
       const logoImg = topHdr.querySelector('img');
+      if (isMobilePdf && topHdr.firstElementChild) {
+        topHdr.firstElementChild.style.alignItems = 'flex-start';
+        if (logoImg) logoImg.style.marginTop = '4px';
+      }
       if (logoImg && logoImg.nextElementSibling) {
         logoImg.nextElementSibling.style.marginTop = headerLift;
       }
@@ -231,10 +235,10 @@
         topHdr.children[1].style.marginTop = headerLift;
       }
     }
-    const rowPadTop = isMobilePdf ? '2px' : '3px';
-    const rowPadBot = isMobilePdf ? '12px' : '11px';
-    const totPadTop = isMobilePdf ? '3px' : '4px';
-    const totPadBot = isMobilePdf ? '11px' : '10px';
+    const rowPadTop = isMobilePdf ? '2px' : '6px';
+    const rowPadBot = isMobilePdf ? '12px' : '8px';
+    const totPadTop = isMobilePdf ? '3px' : '7px';
+    const totPadBot = isMobilePdf ? '11px' : '7px';
     clone.querySelectorAll('th, tbody tr:not(:last-child) td').forEach(cell => {
       cell.style.paddingTop = rowPadTop;
       cell.style.paddingBottom = rowPadBot;
