@@ -106,13 +106,13 @@
     <div class="sidebar-footer" style="display:flex; flex-direction:column; gap:0.5rem;">
       <button class="erp-btn" onclick="window.location.href='../'" style="width:100%; justify-content:center; font-size:0.78rem;" title="ប្តូរទៅទម្រង់ទូរស័ព្ទ (Mobile)">
         <i data-lucide="smartphone"></i>
-        <span>ទម្រង់ទូរស័ព្ទ (Mobile)</span>
+        <span id="sidebar-mobile-label">ទម្រង់ទូរស័ព្ទ (Mobile)</span>
       </button>
-      <div class="user-profile-badge">
-        <img src="assets/leader-sdey-sdoeung.jpg" alt="Profile" class="user-avatar" onerror="this.src='assets/profile.png'">
+      <div class="user-profile-badge" onclick="DesktopActions.openEditProfileModal()" style="cursor:pointer;" title="កែប្រែ Profile ផ្ទាល់ខ្លួន">
+        <img id="sidebar-user-avatar" src="assets/profile.png" alt="Profile" class="user-avatar" onerror="this.src='assets/profile.png'">
         <div class="user-info">
-          <span class="user-name">លោក ស្ដី ស្ដើង</span>
-          <span class="user-role">Manager បច្ចេកទេស &amp; App</span>
+          <span id="sidebar-user-name" class="user-name">សមាជិក Bostar</span>
+          <span id="sidebar-user-role" class="user-role">BostarGroup</span>
         </div>
       </div>
     </div>
@@ -138,17 +138,17 @@
       <div class="header-right">
         <button class="header-btn primary" onclick="DesktopActions.openNewOrderModal()" title="បញ្ចូលកុម្ម៉ង់ថ្មី">
           <i data-lucide="plus-circle"></i>
-          <span>+ កុម្ម៉ង់</span>
+          <span id="hdr-btn-order">កុម្ម៉ង់</span>
         </button>
 
         <button class="header-btn" onclick="DesktopActions.openNewExpenseModal()" title="កត់ត្រាចំណាយថ្មី">
           <i data-lucide="receipt"></i>
-          <span>+ ចំណាយ</span>
+          <span id="hdr-btn-expense">ចំណាយ</span>
         </button>
 
         <button class="header-btn search-trigger" onclick="openSpotlightModal()" title="ស្វែងរករហ័ស (⌘K)">
           <i data-lucide="search"></i>
-          <span>ស្វែងរក...</span>
+          <span id="hdr-btn-search">ស្វែងរក...</span>
           <kbd>⌘K</kbd>
         </button>
 
@@ -270,16 +270,16 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="../shared/bostarCore.js?v=68.25"></script>
 <script src="js/views/customers.js?v=68.27"></script>
-<script src="js/views/stock2027.js?v=68.27"></script>
+<script src="js/views/stock2027.js?v=68.28"></script>
 <script src="js/views/hierarchy.js?v=68.26"></script>
-<script src="js/views/desktopActions.js?v=68.27"></script>
+<script src="js/views/desktopActions.js?v=68.28"></script>
 <script src="js/views/expenses.js?v=68.27"></script>
 <script src="js/views/dailyReport.js?v=2.0.0"></script>
 <script src="js/views/attendance.js?v=68.27"></script>
 <script src="js/views/learning.js?v=2.0.0"></script>
 <script src="js/views/honors.js?v=2.0.0"></script>
-<script src="js/views/settings.js?v=2.0.0"></script>
-<script src="js/app.js?v=68.27"></script>
+<script src="js/views/settings.js?v=68.28"></script>
+<script src="js/app.js?v=68.28"></script>
 
 </body>
 </html>

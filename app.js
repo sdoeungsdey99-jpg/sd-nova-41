@@ -40628,24 +40628,15 @@ function getStock2027LeaderOptions() {
   const role = (typeof getPagesReportUserRole === 'function') ? getPagesReportUserRole() : { role: 'member', name: '' };
   const ownCtx = getStock2027OwnTeamContext();
 
-  if (isMasterAdminUser() || role.role === 'director') {
-    const names = Array.from(new Set(leaders.map(l => String(l.km || '').trim()).filter(Boolean)));
-    if (ownCtx.ownLeader && names.includes(ownCtx.ownLeader)) {
-      return [ownCtx.ownLeader, ...names.filter(n => n !== ownCtx.ownLeader)];
-    }
-    return names;
+  if (ownCtx.isMemberOnly) {
+    if (ownCtx.ownLeader) return [ownCtx.ownLeader];
+    return role.name ? [role.name] : [];
   }
-  if (role.role === 'manager') {
-    const mgrClean = cleanKhmerTitlePrefix(role.name);
-    const subLeaders = Array.from(new Set(leaders.filter(l => {
-      const lMgr = cleanKhmerTitlePrefix(l.manager);
-      return lMgr === mgrClean || cleanKhmerTitlePrefix(l.km) === mgrClean;
-    }).map(l => String(l.km || '').trim()).filter(Boolean)));
-    if (ownCtx.ownLeader && subLeaders.includes(ownCtx.ownLeader)) {
-      return [ownCtx.ownLeader, ...subLeaders.filter(n => n !== ownCtx.ownLeader)];
-    }
-    return subLeaders.length > 0 ? subLeaders : [role.name];
+  const allLeaderNames = Array.from(new Set(leaders.map(l => String(l.km || '').trim()).filter(Boolean)));
+  if (ownCtx.ownLeader && allLeaderNames.includes(ownCtx.ownLeader)) {
+    return [ownCtx.ownLeader, ...allLeaderNames.filter(n => n !== ownCtx.ownLeader)];
   }
+  if (allLeaderNames.length > 0) return allLeaderNames;
   if (ownCtx.ownLeader) return [ownCtx.ownLeader];
   return role.name ? [role.name] : [];
 }
@@ -40715,13 +40706,31 @@ function populateStock2027Controls(forceDefaultOwnLeader = false) {
     }
   }
 
+  const invoiceTopBtn = document.getElementById('stock-2027-invoice-btn');
+  if (invoiceTopBtn) {
+    invoiceTopBtn.classList.toggle('hidden', !!ownCtx.isMemberOnly);
+  }
+
   if (scopeToggle) {
-    if (isMasterAdminUser() || role.role === 'director' || role.role === 'manager') {
-      scopeToggle.classList.remove('hidden');
+    const bLead = document.getElementById('stock-2027-scope-leader');
+    const bMgr = document.getElementById('stock-2027-scope-manager');
+    const isMgrOrAbove = isMasterAdminUser() || role.role === 'director' || role.role === 'manager';
+    scopeToggle.classList.remove('hidden');
+    if (ownCtx.isMemberOnly) {
+      if (stock2027State.scope !== 'self' && stock2027State.scope !== 'leader') stock2027State.scope = 'self';
+      if (forceDefaultOwnLeader) stock2027State.scope = 'self';
+      if (bLead) { bLead.textContent = 'ផ្ទាល់ខ្លួន'; bLead.setAttribute('onclick', "setStock2027Scope('self')"); bLead.classList.remove('hidden'); }
+      if (bMgr) { bMgr.textContent = 'សមាជិកក្រុម'; bMgr.setAttribute('onclick', "setStock2027Scope('leader')"); bMgr.classList.remove('hidden'); }
+    } else if (isMgrOrAbove) {
+      if (stock2027State.scope === 'self') stock2027State.scope = 'leader';
+      if (bLead) { bLead.textContent = 'Leader'; bLead.setAttribute('onclick', "setStock2027Scope('leader')"); bLead.classList.remove('hidden'); }
+      if (bMgr) { bMgr.textContent = 'Manager'; bMgr.setAttribute('onclick', "setStock2027Scope('manager')"); bMgr.classList.remove('hidden'); }
     } else {
-      scopeToggle.classList.add('hidden');
       stock2027State.scope = 'leader';
+      if (bLead) { bLead.textContent = 'សមាជិកក្រុម'; bLead.setAttribute('onclick', "setStock2027Scope('leader')"); bLead.classList.remove('hidden'); }
+      if (bMgr) { bMgr.classList.add('hidden'); }
     }
+    if (typeof syncStock2027ScopeButtons === 'function') syncStock2027ScopeButtons();
   }
 
   const dateInput = document.getElementById('stock-2027-date-input');
@@ -40851,19 +40860,28 @@ function setStock2027Mode(mode) {
   renderStock2027Dashboard();
 }
 
-function setStock2027Scope(scope) {
-  stock2027State.scope = scope;
+function syncStock2027ScopeButtons() {
   const bLead = document.getElementById('stock-2027-scope-leader');
   const bMgr = document.getElementById('stock-2027-scope-manager');
-  if (bLead && bMgr) {
-    if (scope === 'leader') {
-      bLead.className = 'px-2.5 h-8 rounded-lg text-xs font-bold transition bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow';
-      bMgr.className = 'px-2.5 h-8 rounded-lg text-xs font-bold transition text-slate-300';
-    } else {
-      bLead.className = 'px-2.5 h-8 rounded-lg text-xs font-bold transition text-slate-300';
-      bMgr.className = 'px-2.5 h-8 rounded-lg text-xs font-bold transition bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow';
-    }
+  if (!bLead || !bMgr) return;
+  const activeCls = 'px-2.5 h-8 rounded-lg text-xs font-bold transition bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow';
+  const idleCls = 'px-2.5 h-8 rounded-lg text-xs font-bold transition text-slate-300';
+  const ownCtx = getStock2027OwnTeamContext();
+  if (ownCtx.isMemberOnly) {
+    const isSelf = stock2027State.scope === 'self';
+    bLead.className = isSelf ? activeCls : idleCls;
+    bMgr.className = !isSelf ? activeCls : idleCls;
+  } else {
+    const isLead = stock2027State.scope !== 'manager';
+    bLead.className = isLead ? activeCls : idleCls;
+    bMgr.className = !isLead ? activeCls : idleCls;
+    if (bMgr.classList.contains('hidden')) bMgr.className += ' hidden';
   }
+}
+
+function setStock2027Scope(scope) {
+  stock2027State.scope = scope;
+  syncStock2027ScopeButtons();
   renderStock2027Dashboard();
 }
 
@@ -40970,8 +40988,8 @@ function renderStock2027Dashboard() {
     const sellerClean = cleanKhmerTitlePrefix(seller);
     const inScope = scopedMembers.size === 0 || scopedMembers.has(seller) || scopedMembers.has(sellerClean);
     if (!inScope) return;
-    // If logged-in user is a regular Member (not Leader/Manager/Admin), show only their own row so they can check what they owe/paid
-    if (ownCtx.isMemberOnly && ownCtx.myName) {
+    // If logged-in user is a regular Member viewing 'self', show only their own row; when toggling 'សមាជិកក្រុម' ('leader'), show their team
+    if (ownCtx.isMemberOnly && stock2027State.scope === 'self' && ownCtx.myName) {
       const myClean = cleanKhmerTitlePrefix(ownCtx.myName).toLowerCase();
       const sLower = sellerClean.toLowerCase();
       if (sLower !== myClean && !sLower.includes(myClean) && !myClean.includes(sLower)) return;
@@ -41119,12 +41137,13 @@ function renderStock2027Dashboard() {
             <div class="flex flex-wrap justify-end gap-1">${buildShortTags(d)}</div>
           </div>
         `).join('')}
+        ${ownCtx.isMemberOnly ? '' : `
         <div class="pt-1 flex justify-end">
           <button type="button" onclick="openStock2027InvoiceModal('${safeMember}')" class="h-8 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 active:scale-95 border border-amber-500/30 text-[11px] font-bold text-amber-300 flex items-center gap-1.5 transition">
             <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
             <span>វិក្កយបត្រ / ទាញយក PDF</span>
           </button>
-        </div>
+        </div>`}
       </div>` : '';
 
     return `

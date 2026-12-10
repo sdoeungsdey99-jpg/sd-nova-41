@@ -131,18 +131,20 @@
     const myClean = cleanKhmer(profName || 'ស្ដី ស្ដើង').toLowerCase();
     const isDir = (directors || []).some(d => cleanKhmer(d.km || d.name || '').toLowerCase() === myClean);
     const isMgr = (managers || []).some(m => cleanKhmer(m.km || m.name || '').toLowerCase() === myClean);
+    const isMgrOrAbove = isAdmin || isDir || isMgr;
     const exactL = leaders.find(l => cleanKhmer(l.km).toLowerCase() === myClean || cleanKhmer(l.km).toLowerCase().includes(myClean));
-    if (exactL) return { leader: exactL.km.trim(), selfName: profName || exactL.km.trim(), isMemberOnly: false };
+    if (exactL) return { leader: exactL.km.trim(), selfName: profName || exactL.km.trim(), isMemberOnly: false, isMgrOrAbove };
     const mem = members.find(m => cleanKhmer(m.km).toLowerCase() === myClean || cleanKhmer(m.km).toLowerCase().includes(myClean));
     if (mem && mem.leader) {
       const matchedL = leaders.find(l => cleanKhmer(l.km) === cleanKhmer(mem.leader));
       return {
         leader: matchedL ? matchedL.km.trim() : mem.leader.trim(),
         selfName: mem.km.trim(),
-        isMemberOnly: (!isAdmin && !isDir && !isMgr)
+        isMemberOnly: !isMgrOrAbove,
+        isMgrOrAbove
       };
     }
-    return { leader: leaders[0] ? leaders[0].km.trim() : '', selfName: profName, isMemberOnly: (!isAdmin && !isDir && !isMgr) };
+    return { leader: leaders[0] ? leaders[0].km.trim() : '', selfName: profName, isMemberOnly: !isMgrOrAbove, isMgrOrAbove };
   }
 
   function getScopedMembers(selectedLeader, scope, hierarchy) {
@@ -256,8 +258,10 @@
     const own = getOwnLeaderDefault(hierarchy.leaders, hierarchy.members, hierarchy.managers || [], hierarchy.directors || []);
     if (own.isMemberOnly) {
       if (own.leader) s27.selectedLeader = own.leader;
-      s27.scope = 'leader';
+      if (s27.scope !== 'self' && s27.scope !== 'leader') s27.scope = 'self';
     } else {
+      if (!own.isMgrOrAbove) s27.scope = 'leader';
+      else if (s27.scope === 'self') s27.scope = 'leader';
       if (!s27.selectedLeader && own.leader) s27.selectedLeader = own.leader;
       if (!s27.selectedLeader && leaders.length > 0) s27.selectedLeader = leaders[0];
     }
@@ -293,7 +297,7 @@
       const seller = String(o.seller || '').trim();
       if (!seller) return;
       if (scoped.size > 0 && !scoped.has(cleanKhmer(seller))) return;
-      if (own.isMemberOnly && own.selfName) {
+      if (own.isMemberOnly && s27.scope === 'self' && own.selfName) {
         const myClean = cleanKhmer(own.selfName).toLowerCase();
         const sLower = cleanKhmer(seller).toLowerCase();
         if (sLower !== myClean && !sLower.includes(myClean) && !myClean.includes(sLower)) return;
@@ -343,7 +347,7 @@
         <div style="display:flex; gap:0.5rem; align-items:center;">
           <button class="erp-btn" onclick="Stock2027Desktop.refreshData()" title="ទាញទិន្នន័យថ្មី"><i data-lucide="refresh-cw"></i> ទាញថ្មី</button>
           <button class="erp-btn" onclick="ERP.exportTableCsv('BOSTAR_STOCK_2027', '.erp-card table')" title="Export Excel/CSV"><i data-lucide="file-spreadsheet"></i> Excel</button>
-          <button class="erp-btn erp-btn-primary" onclick="Stock2027Desktop.openInvoice(null)"><i data-lucide="file-text"></i> វិក្កយបត្រ PDF</button>
+          ${own.isMemberOnly ? '' : '<button class="erp-btn erp-btn-primary" onclick="Stock2027Desktop.openInvoice(null)"><i data-lucide="file-text"></i> វិក្កយបត្រ PDF</button>'}
         </div>
       </div>
 
@@ -352,11 +356,15 @@
           <select class="erp-input" ${own.isMemberOnly ? 'disabled style="opacity:0.75; cursor:not-allowed;"' : ''} onchange="Stock2027Desktop.setLeader(this.value)">
             ${leaders.map(l => `<option value="${l}" ${l === s27.selectedLeader ? 'selected' : ''}>${l}</option>`).join('')}
           </select>
-          ${own.isMemberOnly ? '' : `
-          <select class="erp-input" onchange="Stock2027Desktop.setScope(this.value)">
-            <option value="leader" ${s27.scope === 'leader' ? 'selected' : ''}>ក្រុមផ្ទាល់</option>
-            <option value="manager" ${s27.scope === 'manager' ? 'selected' : ''}>Manager រួម</option>
-          </select>`}
+          ${own.isMemberOnly ? `
+            <button class="erp-btn ${s27.scope === 'self' ? 'erp-btn-primary' : ''}" onclick="Stock2027Desktop.setScope('self')">ផ្ទាល់ខ្លួន</button>
+            <button class="erp-btn ${s27.scope === 'leader' ? 'erp-btn-primary' : ''}" onclick="Stock2027Desktop.setScope('leader')">សមាជិកក្រុម</button>
+          ` : (own.isMgrOrAbove ? `
+            <button class="erp-btn ${s27.scope !== 'manager' ? 'erp-btn-primary' : ''}" onclick="Stock2027Desktop.setScope('leader')">Leader</button>
+            <button class="erp-btn ${s27.scope === 'manager' ? 'erp-btn-primary' : ''}" onclick="Stock2027Desktop.setScope('manager')">Manager</button>
+          ` : `
+            <span class="badge orange" style="padding:6px 12px;">សមាជិកក្រុម</span>
+          `)}
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
           <button class="erp-btn ${s27.mode === 'daily' ? 'erp-btn-primary' : ''}" onclick="Stock2027Desktop.setMode('daily')">ប្រចាំថ្ងៃ</button>
@@ -391,7 +399,7 @@
                   <th style="padding:10px 8px; text-align:right;">ត្រូវបង់ ($)</th>
                   <th style="padding:10px 8px; text-align:right;">បានទូទាត់ ($)</th>
                   <th style="padding:10px 8px; text-align:right;">នៅសល់ ($)</th>
-                  <th style="padding:10px 8px; text-align:center;">វិក្កយបត្រ</th>
+                  ${own.isMemberOnly ? '' : '<th style="padding:10px 8px; text-align:center;">វិក្កយបត្រ</th>'}
                 </tr>
               </thead>
               <tbody>
@@ -407,9 +415,9 @@
                       <td style="padding:9px 8px; text-align:right; color:#d97706; font-weight:700;">$${r.cost.toFixed(2)}</td>
                       <td style="padding:9px 8px; text-align:right; color:#059669; font-weight:700;">$${r.paid.toFixed(2)}</td>
                       <td style="padding:9px 8px; text-align:right; color:${r.remaining > 0 ? '#e11d48' : 'var(--text-muted)'}; font-weight:700;">$${r.remaining.toFixed(2)}</td>
-                      <td style="padding:9px 8px; text-align:center;" onclick="event.stopPropagation();"><button class="erp-btn" onclick="Stock2027Desktop.openInvoice('${safe}')"><i data-lucide="file-text"></i></button></td>
+                      ${own.isMemberOnly ? '' : `<td style="padding:9px 8px; text-align:center;" onclick="event.stopPropagation();"><button class="erp-btn" onclick="Stock2027Desktop.openInvoice('${safe}')"><i data-lucide="file-text"></i></button></td>`}
                     </tr>
-                    ${exp ? `<tr><td colspan="8" style="padding:8px 14px; background:var(--bg-surface-2); border-bottom:1px solid var(--border-subtle); color:var(--text-secondary);">
+                    ${exp ? `<tr data-no-sort="1"><td colspan="${own.isMemberOnly ? 7 : 8}" style="padding:8px 14px; background:var(--bg-surface-2); border-bottom:1px solid var(--border-subtle); color:var(--text-secondary);">
                       ${r.dailyList.map(d => `<div style="display:flex; justify-content:space-between; padding:4px 0; font-size:0.8rem; border-bottom:1px dashed var(--border-subtle);"><span><b style="color:var(--text-primary);">${d.label}</b> · ${d.orders} ដង · <b style="color:var(--text-primary);">${d.qty}</b> ប្រអប់</span><span>${[d.kn?`KN:${d.kn}`:'', d.pdo?`PDO:${d.pdo}`:'', d.yl?`YL:${d.yl}`:'', d.ylp?`YL+:${d.ylp}`:'', d.emmi?`Emmi:${d.emmi}`:'', d.sg?`SG:${d.sg}`:'', d.free?`Free:${d.free}`:''].filter(Boolean).join(' · ')}</span></div>`).join('')}
                     </td></tr>` : ''}
                   `;

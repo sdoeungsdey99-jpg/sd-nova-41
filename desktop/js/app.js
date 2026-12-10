@@ -44,7 +44,7 @@ window.switchView = function (viewName) {
   // Show Global Date Filter Bar on data-driven views
   const filterBar = document.getElementById('global-filter-bar');
   if (filterBar) {
-    const hideFilter = ['learning', 'honors', 'settings'].includes(viewName);
+    const hideFilter = ['stock2027', 'learning', 'honors', 'settings'].includes(viewName);
     filterBar.classList.toggle('hidden', hideFilter);
   }
 
@@ -103,13 +103,65 @@ window.toggleTheme = function () {
   if (window.ERP && ERP.showToast) ERP.showToast(`Theme: ${labels[AppState.theme]}`, 'info');
 };
 
+window.syncDesktopProfileBadge = function () {
+  let prof = {};
+  try {
+    const raw = localStorage.getItem('sd_profile_data');
+    if (raw) prof = JSON.parse(raw) || {};
+  } catch (_) {}
+  const nameEl = document.getElementById('sidebar-user-name');
+  const roleEl = document.getElementById('sidebar-user-role');
+  const avatarEl = document.getElementById('sidebar-user-avatar');
+  const name = (prof.name && prof.name.trim()) ? prof.name.trim() : 'សមាជិក Bostar';
+  const role = (prof.role || prof.work || '').trim() || 'BostarGroup';
+  if (nameEl) nameEl.textContent = name;
+  if (roleEl) roleEl.textContent = role;
+  if (avatarEl) {
+    if (prof.photo && String(prof.photo).trim()) {
+      avatarEl.src = prof.photo;
+    } else if (name.includes('ស្ដី') || name.includes('ស្តី')) {
+      avatarEl.src = 'assets/leader-sdey-sdoeung.jpg';
+    } else {
+      avatarEl.src = 'assets/profile.png';
+    }
+  }
+};
+
+window.applyDesktopLanguageUI = function () {
+  const isEn = AppState.language === 'en';
+  const navMap = {
+    dashboard: isEn ? 'Dashboard' : 'ទំព័រដើម',
+    analytics: isEn ? 'Analytics' : 'វិភាគទិន្នន័យ',
+    customers: isEn ? 'Customers & Sales' : 'អតិថិជន & ការលក់',
+    stock2027: isEn ? 'Stock 2027' : 'គ្រប់គ្រងស្តុក',
+    expenses: isEn ? 'Expenses' : 'ការចំណាយ',
+    daily_report: isEn ? 'Daily Report' : 'របាយការណ៍ប្រចាំថ្ងៃ',
+    attendance: isEn ? 'Attendance' : 'វត្តមានក្រុម',
+    hierarchy: isEn ? 'Team Structure' : 'រចនាសម្ព័ន្ធក្រុម',
+    learning: isEn ? 'Lessons & Docs' : 'មេរៀន & ឯកសារ',
+    honors: isEn ? 'Honors' : 'កាតកិត្តិយស',
+    settings: isEn ? 'Settings' : 'ការកំណត់'
+  };
+  document.querySelectorAll('#sidebar-nav .nav-item').forEach(btn => {
+    const v = btn.dataset.view;
+    const lbl = btn.querySelector('.nav-label');
+    if (lbl && navMap[v]) lbl.textContent = navMap[v];
+  });
+  const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+  setTxt('hdr-btn-order', isEn ? 'Order' : 'កុម្ម៉ង់');
+  setTxt('hdr-btn-expense', isEn ? 'Expense' : 'ចំណាយ');
+  setTxt('hdr-btn-search', isEn ? 'Search...' : 'ស្វែងរក...');
+  setTxt('sidebar-mobile-label', isEn ? 'Mobile Mode' : 'ទម្រង់ទូរស័ព្ទ (Mobile)');
+  const flag = document.getElementById('lang-flag');
+  const code = document.getElementById('lang-code');
+  if (flag) flag.textContent = isEn ? '🇬🇧' : '🇰🇭';
+  if (code) code.textContent = isEn ? 'EN' : 'KH';
+};
+
 window.toggleLanguage = function () {
   AppState.language = AppState.language === 'km' ? 'en' : 'km';
   try { localStorage.setItem('sd_lang', AppState.language); } catch (_) {}
-  const flag = document.getElementById('lang-flag');
-  const code = document.getElementById('lang-code');
-  if (flag) flag.textContent = AppState.language === 'en' ? '🇬🇧' : '🇰🇭';
-  if (code) code.textContent = AppState.language === 'en' ? 'EN' : 'KH';
+  window.applyDesktopLanguageUI();
   switchView(AppState.currentView);
   ERP.showToast(AppState.language === 'en' ? 'Switched to English' : 'បានប្តូរភាសាជា ភាសាខ្មែរ', 'info');
 };
@@ -524,6 +576,8 @@ window.addEventListener('keydown', (e) => {
 
 document.addEventListener('DOMContentLoaded', () => {
   applyTheme();
+  if (typeof window.syncDesktopProfileBadge === 'function') window.syncDesktopProfileBadge();
+  if (typeof window.applyDesktopLanguageUI === 'function') window.applyDesktopLanguageUI();
   initLucide();
 
   let hasAutoJumpedPeriod = false;

@@ -9742,7 +9742,7 @@
             </span>
             <span class="hidden sm:inline">ផ្ទៀងផ្ទាត់</span>
           </button>
-          <button type="button" onclick="openStock2027InvoiceModal(null)" class="h-9 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-orange-500/25 transition">
+          <button type="button" id="stock-2027-invoice-btn" onclick="openStock2027InvoiceModal(null)" class="h-9 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-orange-500/25 transition">
             <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
             <span>វិក្កយបត្រ</span>
           </button>
@@ -9771,8 +9771,8 @@
             </div>
           </div>
           <div id="stock-2027-scope-toggle" class="hidden inline-flex rounded-xl bg-white/5 p-0.5 border border-white/10 shrink-0">
-            <button type="button" onclick="setStock2027Scope('leader')" id="stock-2027-scope-leader" class="px-2.5 h-8 rounded-lg text-xs font-bold transition bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow">ក្រុមផ្ទាល់</button>
-            <button type="button" onclick="setStock2027Scope('manager')" id="stock-2027-scope-manager" class="px-2.5 h-8 rounded-lg text-xs font-bold transition text-slate-300">Manager រួម</button>
+            <button type="button" onclick="setStock2027Scope('leader')" id="stock-2027-scope-leader" class="px-2.5 h-8 rounded-lg text-xs font-bold transition bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow">Leader</button>
+            <button type="button" onclick="setStock2027Scope('manager')" id="stock-2027-scope-manager" class="px-2.5 h-8 rounded-lg text-xs font-bold transition text-slate-300">Manager</button>
           </div>
         </div>
 
@@ -9910,6 +9910,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="shared/bostarCore.js?v=68.25"></script>
   <script src="dataService.js?v=68.04"></script>
-  <script src="app.js?v=68.04"></script>
+  <script src="app.js?v=68.28"></script>
 </body>
 </html>

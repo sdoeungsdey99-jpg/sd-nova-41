@@ -39,8 +39,29 @@ window.saveCustomSheetConnection = async function () {
 
 window.resetMasterSheetConnection = async function () {
   await DataService.resetToMasterSheet();
-  ERP.showToast('បានត្រឡប់ទៅប្រើ Master Google Sheet វិញ ✓', 'success');
+  ERP.showToast('បានត្រឡប់ទៅប្រើ Master Google Sheet វិញ', 'success');
   renderCurrentView();
+};
+
+window.saveAppsScriptUrl = function () {
+  const inp = document.getElementById('settings-script-url-input');
+  const val = inp ? inp.value.trim() : '';
+  try {
+    if (val) localStorage.setItem('sd_apps_script_url', val);
+    else localStorage.removeItem('sd_apps_script_url');
+  } catch (_) {}
+  ERP.showToast('បានរក្សាទុក Apps Script URL ជោគជ័យ', 'success');
+};
+
+window.clearDesktopCache = function () {
+  try {
+    localStorage.removeItem('sd_offline_master_data');
+    localStorage.removeItem('sd_offline_custom_data');
+  } catch (_) {}
+  ERP.showToast('បានសម្អាត Cache រួចរាល់ — កំពុងទាញទិន្នន័យថ្មី...', 'info');
+  if (window.DataService && typeof DataService.fetchData === 'function') {
+    DataService.fetchData(false, true);
+  }
 };
 
 window.Views.settings = function () {
@@ -61,7 +82,15 @@ window.Views.settings = function () {
             <h2 style="font-size:19px;font-weight:800;">ភ្ជាប់ Google Sheet ផ្ទាល់ខ្លួន &amp; ការកំណត់ប្រព័ន្ធ</h2>
             <p style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">គ្រប់គ្រងការ Sync ទិន្នន័យការលក់ និងចំណាយដោយផ្ទាល់ពី Google Drive របស់អ្នក</p>
           </div>
-          <div style="display:flex;gap:8px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="header-btn" onclick="DesktopActions.openEditProfileModal()">
+              <i data-lucide="user-cog"></i>
+              <span>កែប្រែ Profile</span>
+            </button>
+            <button type="button" class="header-btn" onclick="clearDesktopCache()">
+              <i data-lucide="trash-2"></i>
+              <span>សម្អាត Cache</span>
+            </button>
             <button type="button" class="header-btn" onclick="toggleTheme()">
               <i data-lucide="${AppState.theme === 'dark' ? 'sun' : 'moon'}"></i>
               <span>${AppState.theme === 'dark' ? 'ប្តូរទៅ Light Mode' : 'ប្តូរទៅ Dark Mode'}</span>
@@ -139,6 +168,22 @@ window.Views.settings = function () {
               <i data-lucide="rotate-ccw"></i> ត្រឡប់ទៅ Master Sheet
             </button>
           ` : ''}
+        </div>
+      </div>
+
+      <!-- Apps Script Webhook URL Box -->
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="card-title"><i data-lucide="webhook" style="color:var(--orange);"></i> កំណត់ Google Apps Script URL (សម្រាប់បញ្ចូលកុម្ម៉ង់ &amp; ចំណាយ)</div>
+        <div>
+          <label class="form-label">Apps Script Web App URL (ទុកទទេដើម្បីប្រើតំណលំនាំដើម)</label>
+          <input type="text" id="settings-script-url-input" class="form-input mono"
+                 value="${ERP.escapeHtml((typeof localStorage !== 'undefined' && localStorage.getItem('sd_apps_script_url')) || '')}"
+                 placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
+        <div>
+          <button type="button" class="header-btn primary" onclick="saveAppsScriptUrl()">
+            <i data-lucide="save"></i> រក្សាទុក Apps Script URL
+          </button>
         </div>
       </div>
     </div>
