@@ -224,10 +224,6 @@
     const topHdr = rootWrap && rootWrap.firstElementChild;
     if (topHdr) {
       const logoImg = topHdr.querySelector('img');
-      if (isMobilePdf && topHdr.firstElementChild) {
-        topHdr.firstElementChild.style.alignItems = 'flex-start';
-        if (logoImg) logoImg.style.marginTop = '4px';
-      }
       if (logoImg && logoImg.nextElementSibling) {
         logoImg.nextElementSibling.style.marginTop = headerLift;
       }
