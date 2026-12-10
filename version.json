@@ -1,5 +1,5 @@
 {
-  "version": "67.98",
-  "buildTime": "2026-12-09T23:06:00+07:00",
-  "notes": "v67.98 (SD Nova 4.1): Fixed hardcoded qtySG: 0 in Mobile dataService.js getMasterDataSales() so SG boxes are counted identically to Desktop (fixes 2-box difference in Nov 2026)."
+  "version": "68.32",
+  "buildTime": "2026-12-10T17:36:00+07:00",
+  "notes": "v68.32 (SD Nova 4.1 & Desktop): Print-quality invoice PDF (BostarApps / BostarWeb), 4-tier Stock 2027 role governance, unlocked Sales Structure, Apps Assistant for all Leaders & Managers, and Desktop ERP upgrades."
 }
