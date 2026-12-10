@@ -1,5 +1,5 @@
 {
-  "version": "68.32",
-  "buildTime": "2026-12-10T17:36:00+07:00",
-  "notes": "v68.32 (SD Nova 4.1 & Desktop): Print-quality invoice PDF (BostarApps / BostarWeb), 4-tier Stock 2027 role governance, unlocked Sales Structure, Apps Assistant for all Leaders & Managers, and Desktop ERP upgrades."
+  "version": "68.34",
+  "buildTime": "2026-12-10T18:59:00+07:00",
+  "notes": "v68.34 (SD Nova 4.1): Rollback code cleanly to v68.32 state with version bump so clients on v68.33 receive the update banner immediately."
 }
