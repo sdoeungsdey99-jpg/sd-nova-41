@@ -217,7 +217,12 @@
     clone.style.padding = '20px';
     clone.style.boxSizing = 'border-box';
     // Compensate html2canvas downward Khmer baseline shift in PDF export without altering live UI preview
-    clone.querySelectorAll('th, td').forEach(cell => {
+    clone.querySelectorAll('th, tbody tr:not(:last-child) td').forEach(cell => {
+      cell.style.paddingTop = '3px';
+      cell.style.paddingBottom = '11px';
+      cell.style.verticalAlign = 'middle';
+    });
+    clone.querySelectorAll('tbody tr:last-child td').forEach(cell => {
       cell.style.paddingTop = '4px';
       cell.style.paddingBottom = '10px';
       cell.style.verticalAlign = 'middle';
@@ -225,8 +230,8 @@
     clone.querySelectorAll('div').forEach(box => {
       const bg = String(box.style.background || box.style.backgroundColor || '');
       if (bg.includes('f1f5f9') || bg.includes('241, 245, 249')) {
-        box.style.paddingTop = '4px';
-        box.style.paddingBottom = '10px';
+        box.style.paddingTop = '3px';
+        box.style.paddingBottom = '11px';
       }
     });
     document.body.appendChild(clone);
