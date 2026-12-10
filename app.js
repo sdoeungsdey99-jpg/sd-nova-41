@@ -14649,8 +14649,8 @@ function getPayablesCycleRange(cycleNum, monthKey) {
     startIso,
     endIso,
     monthNameKm,
-    labelKm: safeCycle === 8 ? `ជុំទី ៨ (២៩-ដាច់ខែ)` : `ជុំទី ${cNumKm} (${startDay}-${endDay})`,
-    shortLabel: safeCycle === 8 ? `ជុំ ៨ (29-End)` : `ជុំ ${cNumKm} (${startDay}-${endDay})`,
+    labelKm: safeCycle === 8 ? `វគ្គ ៨ (២៩-ដាច់ខែ)` : `វគ្គ ${cNumKm} (${startDay}-${endDay})`,
+    shortLabel: safeCycle === 8 ? `វគ្គ ៨ (29-End)` : `វគ្គ ${cNumKm} (${startDay}-${endDay})`,
     dateRangeLabel: `${String(startDay).padStart(2, '0')}/${moStr} ➔ ${String(endDay).padStart(2, '0')}/${moStr}`
   };
 }
@@ -14754,11 +14754,12 @@ function renderPayablesList() {
 
   if (footer) {
     const hasNonStock = nonStockItems.length > 0;
+    const currentMonthLabel = `ខែ${kmMonths[activePayablesMonthNum - 1] || activePayablesMonthNum}`;
     footer.innerHTML = `
-      <div class="w-full flex items-center justify-between gap-2">
+      <div class="w-full flex items-center justify-between gap-2 relative">
         <!-- Left: Order Count (or Combined Total if non-stock payables exist) -->
         <div class="flex items-center gap-1.5 min-w-0">
-          <span class="px-2.5 py-1 rounded-xl bg-white/10 border border-white/15 text-white font-bold text-[11px] font-mono shrink-0">
+          <span class="px-2.5 py-1 rounded-xl bg-white/10 border border-white/15 text-white font-bold text-[11px] font-mono shrink-0 payables-order-badge">
             ${stockData.orders.length} កុម្ម៉ង់
           </span>
           ${hasNonStock ? `
@@ -14768,26 +14769,48 @@ function renderPayablesList() {
           ` : ''}
         </div>
 
-        <!-- Right: Clean Standard Month & Year Dropdowns -->
+        <!-- Right: Custom Glass Popover Dropdowns (Matching Dashboard Outside) -->
         <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Custom Month Dropdown -->
           <div class="relative">
-            <select onchange="changePayablesMonthNum(this.value)" class="appearance-none bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 text-white text-[11px] font-semibold rounded-xl pl-2.5 pr-6 py-1.5 focus:outline-none focus:border-orange-500/50 cursor-pointer transition">
-              ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(m => {
-                const isSelected = m === activePayablesMonthNum;
-                return `<option value="${m}" ${isSelected ? 'selected' : ''} class="bg-[#0B1528] text-white">ខែ${kmMonths[m - 1]}</option>`;
-              }).join('')}
-            </select>
-            <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <button type="button" onclick="togglePayablesDropdown('month', event)"
+                    class="payables-filter-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 text-white text-[11px] font-semibold transition cursor-pointer">
+              <span>${currentMonthLabel}</span>
+              <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400"></i>
+            </button>
+            <div id="payables-month-popover" class="payables-popover hidden absolute right-0 top-full mt-1.5 w-60 p-2 rounded-2xl bg-[#0A1222]/95 backdrop-blur-2xl border border-white/15 shadow-[0_14px_40px_rgba(0,0,0,0.85)] z-[70] animate-fade-in">
+              <div class="grid grid-cols-3 gap-1">
+                ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(m => {
+                  const isSel = m === activePayablesMonthNum;
+                  return `
+                    <button type="button" onclick="selectPayablesMonth(${m}, event)"
+                            class="px-2 py-1.5 rounded-xl text-[11px] font-semibold transition active:scale-95 ${isSel ? 'bg-orange-500 text-white font-bold shadow-md shadow-orange-500/30' : 'text-slate-300 hover:bg-white/10 hover:text-white'}">
+                      ${kmMonths[m - 1]}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
           </div>
 
+          <!-- Custom Year Dropdown -->
           <div class="relative">
-            <select onchange="changePayablesYear(this.value)" class="appearance-none bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 text-white text-[11px] font-semibold rounded-xl pl-2.5 pr-6 py-1.5 focus:outline-none focus:border-orange-500/50 cursor-pointer transition">
+            <button type="button" onclick="togglePayablesDropdown('year', event)"
+                    class="payables-filter-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 text-white text-[11px] font-semibold font-mono transition cursor-pointer">
+              <span>${activePayablesYear}</span>
+              <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400"></i>
+            </button>
+            <div id="payables-year-popover" class="payables-popover hidden absolute right-0 top-full mt-1.5 w-28 p-1.5 rounded-2xl bg-[#0A1222]/95 backdrop-blur-2xl border border-white/15 shadow-[0_14px_40px_rgba(0,0,0,0.85)] z-[70] space-y-1 animate-fade-in">
               ${[2027, 2026, 2025].map(y => {
-                const isSelected = y === activePayablesYear;
-                return `<option value="${y}" ${isSelected ? 'selected' : ''} class="bg-[#0B1528] text-white">${y}</option>`;
+                const isSel = y === activePayablesYear;
+                return `
+                  <button type="button" onclick="selectPayablesYear(${y}, event)"
+                          class="w-full px-3 py-1.5 rounded-xl text-xs font-mono font-semibold text-center transition active:scale-95 ${isSel ? 'bg-orange-500 text-white font-bold shadow-md shadow-orange-500/30' : 'text-slate-300 hover:bg-white/10 hover:text-white'}">
+                    ${y}
+                  </button>
+                `;
               }).join('')}
-            </select>
-            <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            </div>
           </div>
         </div>
       </div>
@@ -14811,7 +14834,7 @@ function renderPayablesList() {
             <div class="flex items-center gap-1.5">
               <span class="font-bold text-xs text-white">ថ្លៃទំនិញចូលស្តុក</span>
             </div>
-            <span class="text-[10px] text-slate-400 block">${stockData.totalBoxes} កំប៉ុង • ជុំទី ${effectiveCycleNum} (ពីថ្ងៃ ${stockData.range.startDay} ដល់ថ្ងៃ ${stockData.range.endDay})</span>
+            <span class="text-[10px] text-slate-400 block">${stockData.totalBoxes} កំប៉ុង • វគ្គ ${effectiveCycleNum} (ពីថ្ងៃ ${stockData.range.startDay} ដល់ថ្ងៃ ${stockData.range.endDay})</span>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
@@ -14820,15 +14843,21 @@ function renderPayablesList() {
         </div>
       </div>
 
-      <!-- Middle: Unified Capsule Track (ជុំ · Auto + 1..8) -->
-      <div class="pt-2 border-t border-white/5 w-full select-none">
-        <div id="payables-cycle-tabs"
-             class="w-full flex items-center gap-1 p-1 rounded-full bg-black/40 border border-white/10 backdrop-blur-xl overflow-x-auto no-scrollbar shadow-inner transition-colors"
-             style="-webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;">
+      <!-- Middle: Pinned [វគ្គ + Auto] on Left + Scrollable Capsule Track [វគ្គ 1..8] on Right -->
+      <div class="pt-2 border-t border-white/5 w-full flex items-center gap-1.5 select-none">
+        <!-- Pinned Left Group: វគ្គ + Auto (stays fixed while scrolling វគ្គ 1..8) -->
+        <div id="payables-cycle-label" class="shrink-0 flex items-center gap-1 p-1 rounded-full bg-black/40 border border-white/10 shadow-inner transition-colors">
+          <span class="pl-2 pr-1 text-[11px] font-bold text-slate-300 whitespace-nowrap">វគ្គ</span>
           <button onclick="event.stopPropagation(); setPayablesCycle('auto');"
-                  class="shrink-0 px-3 py-1 rounded-full text-xs whitespace-nowrap transition active:scale-95 ${isAuto ? 'payables-cycle-active bg-orange-500 text-white font-bold shadow-md shadow-orange-500/30' : 'text-slate-300 hover:text-white font-semibold'}">
-            ជុំ · Auto
+                  class="px-2.5 py-1 rounded-full text-xs whitespace-nowrap transition active:scale-95 ${isAuto ? 'payables-cycle-active bg-orange-500 text-white font-bold shadow-md shadow-orange-500/30' : 'text-slate-300 hover:text-white font-semibold'}">
+            Auto
           </button>
+        </div>
+
+        <!-- Scrollable Right Capsule Track: វគ្គ 1 .. វគ្គ 8 -->
+        <div id="payables-cycle-tabs"
+             class="flex-1 flex items-center gap-1 p-1 rounded-full bg-black/40 border border-white/10 backdrop-blur-xl overflow-x-auto no-scrollbar shadow-inner transition-colors"
+             style="-webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;">
           ${[1, 2, 3, 4, 5, 6, 7, 8].map(cNum => {
             const isExplicitlySelected = !isAuto && activePayablesCycle === cNum;
             const isAutoTargetCycle = isAuto && effectiveCycleNum === cNum;
@@ -14840,8 +14869,8 @@ function renderPayablesList() {
             }
             return `
               <button onclick="event.stopPropagation(); setPayablesCycle(${cNum});"
-                      class="shrink-0 min-w-[32px] px-2.5 py-1 rounded-full text-xs font-mono whitespace-nowrap transition active:scale-95 ${pillClass}">
-                ${cNum}
+                      class="shrink-0 px-3 py-1 rounded-full text-xs whitespace-nowrap transition active:scale-95 ${pillClass}">
+                វគ្គ ${cNum}
               </button>
             `;
           }).join('')}
@@ -14893,6 +14922,46 @@ function renderPayablesList() {
     }
   }, 40);
 }
+
+function closePayablesDropdowns() {
+  const m = document.getElementById('payables-month-popover');
+  const y = document.getElementById('payables-year-popover');
+  if (m) m.classList.add('hidden');
+  if (y) y.classList.add('hidden');
+}
+
+function togglePayablesDropdown(kind, event) {
+  if (event) event.stopPropagation();
+  const targetId = kind === 'month' ? 'payables-month-popover' : 'payables-year-popover';
+  const otherId = kind === 'month' ? 'payables-year-popover' : 'payables-month-popover';
+  const target = document.getElementById(targetId);
+  const other = document.getElementById(otherId);
+  if (other) other.classList.add('hidden');
+  if (target) target.classList.toggle('hidden');
+}
+
+function selectPayablesMonth(m, event) {
+  if (event) event.stopPropagation();
+  closePayablesDropdowns();
+  changePayablesMonthNum(m);
+}
+
+function selectPayablesYear(y, event) {
+  if (event) event.stopPropagation();
+  closePayablesDropdowns();
+  changePayablesYear(y);
+}
+
+window.closePayablesDropdowns = closePayablesDropdowns;
+window.togglePayablesDropdown = togglePayablesDropdown;
+window.selectPayablesMonth = selectPayablesMonth;
+window.selectPayablesYear = selectPayablesYear;
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.payables-popover') && !e.target.closest('.payables-filter-btn')) {
+    closePayablesDropdowns();
+  }
+});
 
 function setPayablesCycle(cycle) {
   if (cycle === 'auto') {
@@ -21740,7 +21809,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.40';
+const CURRENT_APP_VERSION = '68.41';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {

@@ -1,5 +1,5 @@
 {
-  "version": "68.40",
-  "buildTime": "2026-12-10T22:22:30+07:00",
-  "notes": "v68.40 (SD Nova 4.1 & Desktop): Refined Payables top bar (Order Count + Month/Year, no duplicate total), unified ជុំ · Auto + 1..8 Capsule Track, and enhanced Khmer name prefix stripping (01/02/03 & លោកគ្រូ) for Team 27 matching."
+  "version": "68.41",
+  "buildTime": "2026-12-10T22:34:00+07:00",
+  "notes": "v68.41 (SD Nova 4.1): Replaced native iOS Month/Year selects in Payables modal with custom glass popover dropdowns matching Dashboard, renamed ជុំ to វគ្គ (វគ្គ 1..8), and pinned វគ្គ + Auto on the left."
 }
