@@ -1,5 +1,5 @@
 {
-  "version": "68.39",
-  "buildTime": "2026-12-10T22:01:00+07:00",
-  "notes": "v68.39 (SD Nova 4.1 & Desktop): Refined Stock Card 1 (small ប្រអប់ unit), updated Card 4 to Leader remaining (Card 2 - Card 3) with auto emerald PAID ✓ state, and added Paid + Balance Due / PAID ✓ accounting rows to Invoice PDF."
+  "version": "68.40",
+  "buildTime": "2026-12-10T22:22:30+07:00",
+  "notes": "v68.40 (SD Nova 4.1 & Desktop): Refined Payables top bar (Order Count + Month/Year, no duplicate total), unified ជុំ · Auto + 1..8 Capsule Track, and enhanced Khmer name prefix stripping (01/02/03 & លោកគ្រូ) for Team 27 matching."
 }
