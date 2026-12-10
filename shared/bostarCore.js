@@ -219,7 +219,7 @@
     clone.style.fontFamily = "'Kantumruy Pro', Arial, sans-serif";
     // Compensate html2canvas downward Khmer baseline shift in PDF export without altering live UI preview
     const isMobilePdf = typeof navigator !== 'undefined' && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
-    const headerLift = isMobilePdf ? '-3px' : '-2px';
+    const headerLift = isMobilePdf ? '-6px' : '-2px';
     const rootWrap = clone.firstElementChild;
     const topHdr = rootWrap && rootWrap.firstElementChild;
     if (topHdr) {
