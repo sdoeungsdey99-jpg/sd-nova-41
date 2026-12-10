@@ -264,8 +264,8 @@
         img.complete ? Promise.resolve() : new Promise(r => { img.onload = r; img.onerror = r; })
       )));
 
-      const canvas = await html2canvas(clone, { scale: 2.35, useCORS: true, backgroundColor: '#ffffff', width: 540, windowWidth: 540 });
-      const imgData = canvas.toDataURL('image/jpeg', 0.93);
+      const canvas = await html2canvas(clone, { scale: 3.2, useCORS: true, backgroundColor: '#ffffff', width: 540, windowWidth: 540 });
+      const imgData = canvas.toDataURL('image/jpeg', 0.98);
       const { jsPDF } = global.jspdf;
       const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
       const pageW = pdf.internal.pageSize.getWidth();
@@ -276,12 +276,12 @@
 
       let heightLeft = imgH;
       let position = margin;
-      pdf.addImage(imgData, 'JPEG', margin, position, imgW, imgH, undefined, 'FAST');
+      pdf.addImage(imgData, 'JPEG', margin, position, imgW, imgH);
       heightLeft -= (pageH - margin * 2);
       while (heightLeft > 2) {
         position = heightLeft - imgH + margin;
         pdf.addPage();
-        pdf.addImage(imgData, 'JPEG', margin, position, imgW, imgH, undefined, 'FAST');
+        pdf.addImage(imgData, 'JPEG', margin, position, imgW, imgH);
         heightLeft -= (pageH - margin * 2);
       }
 
