@@ -216,22 +216,28 @@
     clone.style.color = '#0f172a';
     clone.style.padding = '20px';
     clone.style.boxSizing = 'border-box';
+    clone.style.fontFamily = "'Kantumruy Pro', Arial, sans-serif";
     // Compensate html2canvas downward Khmer baseline shift in PDF export without altering live UI preview
+    const isMobilePdf = typeof navigator !== 'undefined' && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
+    const rowPadTop = isMobilePdf ? '0px' : '1px';
+    const rowPadBot = isMobilePdf ? '15px' : '13px';
+    const totPadTop = isMobilePdf ? '1px' : '2px';
+    const totPadBot = isMobilePdf ? '13px' : '12px';
     clone.querySelectorAll('th, tbody tr:not(:last-child) td').forEach(cell => {
-      cell.style.paddingTop = '1px';
-      cell.style.paddingBottom = '13px';
+      cell.style.paddingTop = rowPadTop;
+      cell.style.paddingBottom = rowPadBot;
       cell.style.verticalAlign = 'middle';
     });
     clone.querySelectorAll('tbody tr:last-child td').forEach(cell => {
-      cell.style.paddingTop = '2px';
-      cell.style.paddingBottom = '12px';
+      cell.style.paddingTop = totPadTop;
+      cell.style.paddingBottom = totPadBot;
       cell.style.verticalAlign = 'middle';
     });
     clone.querySelectorAll('div').forEach(box => {
       const bg = String(box.style.background || box.style.backgroundColor || '');
       if (bg.includes('f1f5f9') || bg.includes('241, 245, 249')) {
-        box.style.paddingTop = '1px';
-        box.style.paddingBottom = '13px';
+        box.style.paddingTop = rowPadTop;
+        box.style.paddingBottom = rowPadBot;
       }
     });
     document.body.appendChild(clone);
