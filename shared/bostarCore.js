@@ -231,10 +231,10 @@
         topHdr.children[1].style.marginTop = headerLift;
       }
     }
-    const rowPadTop = isMobilePdf ? '0px' : '1px';
-    const rowPadBot = isMobilePdf ? '15px' : '13px';
-    const totPadTop = isMobilePdf ? '1px' : '2px';
-    const totPadBot = isMobilePdf ? '13px' : '12px';
+    const rowPadTop = isMobilePdf ? '2px' : '3px';
+    const rowPadBot = isMobilePdf ? '12px' : '11px';
+    const totPadTop = isMobilePdf ? '3px' : '4px';
+    const totPadBot = isMobilePdf ? '11px' : '10px';
     clone.querySelectorAll('th, tbody tr:not(:last-child) td').forEach(cell => {
       cell.style.paddingTop = rowPadTop;
       cell.style.paddingBottom = rowPadBot;
