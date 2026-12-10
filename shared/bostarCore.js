@@ -224,10 +224,10 @@
         img.complete ? Promise.resolve() : new Promise(r => { img.onload = r; img.onerror = r; })
       )));
 
-      const canvas = await html2canvas(clone, { scale: 2, useCORS: true, backgroundColor: '#ffffff', width: 540, windowWidth: 540 });
-      const imgData = canvas.toDataURL('image/png');
+      const canvas = await html2canvas(clone, { scale: 1.85, useCORS: true, backgroundColor: '#ffffff', width: 540, windowWidth: 540 });
+      const imgData = canvas.toDataURL('image/jpeg', 0.88);
       const { jsPDF } = global.jspdf;
-      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
       const pageW = pdf.internal.pageSize.getWidth();
       const pageH = pdf.internal.pageSize.getHeight();
       const margin = 8;
@@ -236,12 +236,12 @@
 
       let heightLeft = imgH;
       let position = margin;
-      pdf.addImage(imgData, 'PNG', margin, position, imgW, imgH);
+      pdf.addImage(imgData, 'JPEG', margin, position, imgW, imgH, undefined, 'FAST');
       heightLeft -= (pageH - margin * 2);
       while (heightLeft > 2) {
         position = heightLeft - imgH + margin;
         pdf.addPage();
-        pdf.addImage(imgData, 'PNG', margin, position, imgW, imgH);
+        pdf.addImage(imgData, 'JPEG', margin, position, imgW, imgH, undefined, 'FAST');
         heightLeft -= (pageH - margin * 2);
       }
 
@@ -386,7 +386,7 @@
       : rawFooter;
 
     return `
-      <div style="font-family: 'Kantumruy Pro', Arial, sans-serif; color: #0f172a; font-size: 11px; line-height: 1.4;">
+      <div style="font-family: 'Kantumruy Pro', Arial, sans-serif; background: #ffffff; color: #0f172a; font-size: 11px; line-height: 1.4;">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; border-bottom:2px solid #0f2c59; padding-bottom:10px;">
           <div style="display:flex; align-items:center; gap:8px; min-width:0;">
             <img src="${logoSrc}" alt="Bostar" style="width:42px; height:42px; border-radius:8px; object-fit:cover; flex-shrink:0;">

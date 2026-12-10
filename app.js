@@ -5265,13 +5265,8 @@ window.navOpenedFromDrawer = {
 function openExecutiveHierarchyFromDrawer() {
   window.execHierarchyOpenedFromDrawer = true;
   if (window.navOpenedFromDrawer) window.navOpenedFromDrawer.execHierarchy = true;
-  const isUnlocked = (sessionStorage.getItem('sd_exec_unlocked') === 'true');
-  if (isUnlocked) {
-    if (typeof closeProfileDrawer === 'function') closeProfileDrawer();
-    openExecutiveHierarchyModal();
-  } else {
-    openExecutivePasscodeModal('drawer');
-  }
+  if (typeof closeProfileDrawer === 'function') closeProfileDrawer();
+  openExecutiveHierarchyModal();
 }
 
 function openExecutiveHierarchyModal() {
@@ -7725,7 +7720,7 @@ function getDashboardViewHTML() {
   // ==========================================
   // Executive Team Sales & Hierarchy Card Logic (1MBOSTAR)
   // ==========================================
-  const isExecUnlocked = (sessionStorage.getItem('sd_exec_unlocked') === 'true');
+  const isExecUnlocked = true;
   const hierarchy = (d && d.teamHierarchy) ? d.teamHierarchy : null;
 
   let cardTeamSales = '';
@@ -8215,11 +8210,6 @@ function getDashboardViewHTML() {
                     class="px-2.5 py-1 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 flex items-center gap-1 text-amber-300 text-[10px] font-semibold active:scale-95 transition" title="បើកផ្ទាំងពេញអេក្រង់">
               <i data-lucide="maximize-2" class="w-3 h-3 text-amber-400"></i>
               <span class="hidden sm:inline">ពេញអេក្រង់</span>
-            </button>
-            <button type="button" onclick="event.stopPropagation(); openExecutiveSecurityModal(event)" 
-                    class="w-7 h-7 rounded-full bg-rose-500/10 hover:bg-rose-500/20 active:scale-90 border border-rose-500/30 text-rose-400 flex items-center justify-center transition shrink-0" 
-                    title="សុវត្ថិភាព និងចាក់សោរ">
-              <i data-lucide="lock" class="w-3.5 h-3.5"></i>
             </button>
           </div>
         </div>
@@ -26004,9 +25994,6 @@ function renderProfileDrawerContent() {
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <span class="w-6 h-6 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 flex items-center justify-center shadow-inner">
-          <i data-lucide="lock" class="w-3 h-3 text-amber-400"></i>
-        </span>
         <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
       </div>
     </div>
@@ -40717,6 +40704,16 @@ function populateStock2027Controls(forceDefaultOwnLeader = false) {
     leaderSelect.innerHTML = `<option value="${role.name || 'ក្រុម'}">${role.name || 'ក្រុម'}</option>`;
     stock2027State.selectedLeader = role.name || '';
   }
+  const leaderBtn = document.getElementById('stock-2027-leader-btn');
+  if (leaderBtn) {
+    if (ownCtx.isMemberOnly) {
+      leaderBtn.setAttribute('disabled', 'disabled');
+      leaderBtn.classList.add('opacity-80', 'pointer-events-none');
+    } else {
+      leaderBtn.removeAttribute('disabled');
+      leaderBtn.classList.remove('opacity-80', 'pointer-events-none');
+    }
+  }
 
   if (scopeToggle) {
     if (isMasterAdminUser() || role.role === 'director' || role.role === 'manager') {
@@ -41318,7 +41315,7 @@ function scrollStock2027ToTop(event) {
       isRefreshing = true;
       if (ptr) { ptr.style.height = '44px'; ptr.style.opacity = '1'; }
       if (icon) { icon.style.transform = 'rotate(0deg)'; icon.classList.add('animate-spin'); }
-      if (text) text.textContent = 'កំពុងទាញទិន្នន័យថ្មី...';
+      if (text) text.textContent = '';
       try {
         if (typeof refreshStock2027Data === 'function') await refreshStock2027Data(true);
       } finally {

@@ -117,7 +117,7 @@
     };
   }
 
-  function getOwnLeaderDefault(leaders, members) {
+  function getOwnLeaderDefault(leaders, members, managers = [], directors = []) {
     let profName = '';
     try {
       const raw = localStorage.getItem('sd_profile_data');
@@ -126,15 +126,23 @@
         if (p && p.name && p.name !== 'សមាជិក Bostar') profName = p.name;
       }
     } catch (_) {}
+    const customSheet = (typeof localStorage !== 'undefined') ? (localStorage.getItem('sd_custom_sheet_id') || '') : '';
+    const isAdmin = !profName || customSheet === '1Qu70irzkvKyYN49eoquTModvm33WT5ZEyTTjUFoEbWU';
     const myClean = cleanKhmer(profName || 'ស្ដី ស្ដើង').toLowerCase();
+    const isDir = (directors || []).some(d => cleanKhmer(d.km || d.name || '').toLowerCase() === myClean);
+    const isMgr = (managers || []).some(m => cleanKhmer(m.km || m.name || '').toLowerCase() === myClean);
     const exactL = leaders.find(l => cleanKhmer(l.km).toLowerCase() === myClean || cleanKhmer(l.km).toLowerCase().includes(myClean));
-    if (exactL) return { leader: exactL.km.trim(), selfName: profName || exactL.km.trim() };
+    if (exactL) return { leader: exactL.km.trim(), selfName: profName || exactL.km.trim(), isMemberOnly: false };
     const mem = members.find(m => cleanKhmer(m.km).toLowerCase() === myClean || cleanKhmer(m.km).toLowerCase().includes(myClean));
     if (mem && mem.leader) {
       const matchedL = leaders.find(l => cleanKhmer(l.km) === cleanKhmer(mem.leader));
-      return { leader: matchedL ? matchedL.km.trim() : mem.leader.trim(), selfName: mem.km.trim() };
+      return {
+        leader: matchedL ? matchedL.km.trim() : mem.leader.trim(),
+        selfName: mem.km.trim(),
+        isMemberOnly: (!isAdmin && !isDir && !isMgr)
+      };
     }
-    return { leader: leaders[0] ? leaders[0].km.trim() : '', selfName: profName };
+    return { leader: leaders[0] ? leaders[0].km.trim() : '', selfName: profName, isMemberOnly: (!isAdmin && !isDir && !isMgr) };
   }
 
   function getScopedMembers(selectedLeader, scope, hierarchy) {
@@ -245,9 +253,14 @@
       members: Array.isArray(rawHier.members) ? rawHier.members : []
     };
     const leaders = Array.from(new Set(hierarchy.leaders.map(l => String(l.km || '').trim()).filter(Boolean)));
-    const own = getOwnLeaderDefault(hierarchy.leaders, hierarchy.members);
-    if (!s27.selectedLeader && own.leader) s27.selectedLeader = own.leader;
-    if (!s27.selectedLeader && leaders.length > 0) s27.selectedLeader = leaders[0];
+    const own = getOwnLeaderDefault(hierarchy.leaders, hierarchy.members, hierarchy.managers || [], hierarchy.directors || []);
+    if (own.isMemberOnly) {
+      if (own.leader) s27.selectedLeader = own.leader;
+      s27.scope = 'leader';
+    } else {
+      if (!s27.selectedLeader && own.leader) s27.selectedLeader = own.leader;
+      if (!s27.selectedLeader && leaders.length > 0) s27.selectedLeader = leaders[0];
+    }
 
     if ((!DataService.masterDataSalesCache || !s27.paymentsLoaded || hierarchy.members.length === 0) && !s27.loading) {
       setTimeout(() => ensureDataLoaded(false), 50);
@@ -280,6 +293,11 @@
       const seller = String(o.seller || '').trim();
       if (!seller) return;
       if (scoped.size > 0 && !scoped.has(cleanKhmer(seller))) return;
+      if (own.isMemberOnly && own.selfName) {
+        const myClean = cleanKhmer(own.selfName).toLowerCase();
+        const sLower = cleanKhmer(seller).toLowerCase();
+        if (sLower !== myClean && !sLower.includes(myClean) && !myClean.includes(sLower)) return;
+      }
 
       const qty = o.qtyYL + o.qtyYLP + o.qtyKN + o.qtyPDO + o.qtyEmmi + o.qtySG;
       if (qty <= 0 && o.freeQty <= 0) return;
@@ -330,13 +348,14 @@
 
       <div class="erp-card" style="padding:1rem; margin-bottom:1rem; display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center; justify-content:space-between;">
         <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
-          <select class="erp-input" onchange="Stock2027Desktop.setLeader(this.value)">
+          <select class="erp-input" ${own.isMemberOnly ? 'disabled style="opacity:0.75; cursor:not-allowed;"' : ''} onchange="Stock2027Desktop.setLeader(this.value)">
             ${leaders.map(l => `<option value="${l}" ${l === s27.selectedLeader ? 'selected' : ''}>${l}</option>`).join('')}
           </select>
+          ${own.isMemberOnly ? '' : `
           <select class="erp-input" onchange="Stock2027Desktop.setScope(this.value)">
             <option value="leader" ${s27.scope === 'leader' ? 'selected' : ''}>ក្រុមផ្ទាល់</option>
             <option value="manager" ${s27.scope === 'manager' ? 'selected' : ''}>Manager រួម</option>
-          </select>
+          </select>`}
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
           <button class="erp-btn ${s27.mode === 'daily' ? 'erp-btn-primary' : ''}" onclick="Stock2027Desktop.setMode('daily')">ប្រចាំថ្ងៃ</button>
@@ -360,7 +379,7 @@
 
       <div class="erp-card" style="padding:1rem; overflow-x:auto;">
         ${rows.length === 0
-          ? `<div style="text-align:center; padding:2rem; font-size:0.9rem; color:var(--text-muted);">${s27.loading ? 'កំពុងទាញទិន្នន័យ...' : `មិនមានទិន្នន័យសម្រាប់ ${periodLabel} ទេ`}</div>`
+          ? `<div style="text-align:center; padding:2rem; font-size:0.9rem; color:var(--text-muted);">${s27.loading ? '<i data-lucide="loader-2" class="spin"></i>' : `មិនមានទិន្នន័យសម្រាប់ ${periodLabel} ទេ`}</div>`
           : `<table class="erp-table" style="width:100%; border-collapse:collapse; font-size:0.88rem;">
               <thead>
                 <tr style="border-bottom:1px solid var(--border-strong); background:var(--bg-table-head); text-align:left; color:var(--text-secondary);">
