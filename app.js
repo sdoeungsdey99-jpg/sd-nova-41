@@ -41293,12 +41293,12 @@ function scrollStock2027ToTop(event) {
       if (dist >= 46 && !triggered) {
         triggered = true;
         if (icon) icon.style.transform = 'rotate(180deg)';
-        if (text) text.textContent = 'ព្រលែងដើម្បី Refresh ↻';
+        if (text) text.textContent = '';
         if (navigator.vibrate) try { navigator.vibrate(10); } catch (_) {}
       } else if (dist < 46 && triggered) {
         triggered = false;
         if (icon) icon.style.transform = 'rotate(0deg)';
-        if (text) text.textContent = 'ទាញចុះដើម្បី Refresh';
+        if (text) text.textContent = '';
       }
     }, { passive: true });
 

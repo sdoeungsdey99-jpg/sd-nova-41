@@ -9754,8 +9754,8 @@
     <div id="stock-2027-body" class="flex-1 overflow-y-auto no-scrollbar px-4 pt-3.5 pb-28 space-y-3 max-w-2xl w-full mx-auto" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain;">
       <!-- Pull-to-Refresh Indicator -->
       <div id="stock-2027-ptr" class="overflow-hidden transition-all duration-200 flex items-center justify-center gap-2 text-xs font-bold text-slate-400" style="height:0px; opacity:0;">
-        <i id="stock-2027-ptr-icon" data-lucide="arrow-down" class="w-4 h-4 text-amber-400 transition-transform duration-150"></i>
-        <span id="stock-2027-ptr-text">ទាញចុះដើម្បី Refresh</span>
+        <i id="stock-2027-ptr-icon" data-lucide="refresh-cw" class="w-4 h-4 text-amber-400 transition-transform duration-150"></i>
+        <span id="stock-2027-ptr-text" class="hidden"></span>
       </div>
       <!-- Controls Card (Leader / Scope + Period Mode + Filters) -->
       <div class="stock-2027-card ios-glass-card rounded-2xl p-3.5 border border-white/10 space-y-3 !mt-0">
@@ -9852,7 +9852,7 @@
         <div class="stock-2027-card ios-glass-card rounded-2xl p-3 border border-rose-500/25">
           <div class="text-[10.5px] text-rose-300 font-medium">នៅសល់ត្រូវទូទាត់</div>
           <div class="text-base font-extrabold font-mono text-rose-400 mt-0.5" id="stock-2027-kpi-remaining">$0.00</div>
-          <div class="text-[10px] text-slate-400">សមាជិក ➔ Leader</div>
+          <div class="text-[10px] text-slate-400">សមាជិក · Leader</div>
         </div>
       </div>
 
@@ -9911,6 +9911,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="shared/bostarCore.js?v=68.02"></script>
   <script src="dataService.js?v=68.02"></script>
-  <script src="app.js?v=68.02"></script>
+  <script src="app.js?v=68.03"></script>
 </body>
 </html>
