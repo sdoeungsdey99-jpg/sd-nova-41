@@ -33957,9 +33957,20 @@ function isScopedLeaderAssistantUser() {
   if (isMasterAdminUser()) return true;
   try {
     const role = (typeof getPagesReportUserRole === 'function') ? getPagesReportUserRole() : null;
-    if (!role || !role.isExecutive) return false;
-    const norm = String(role.name || '').replace(/^(លោក|អ្នកគ្រូ|កញ្ញា)\s+/g, '').trim().toLowerCase();
-    return EXISTING_LEADER_ASSISTANT_WHITELIST.some(w => norm.includes(w) || w.includes(norm));
+    if (role && (role.isExecutive || role.role === 'director' || role.role === 'manager' || role.role === 'leader')) {
+      return true;
+    }
+    const prof = (typeof getProfileData === 'function') ? getProfileData() : {};
+    const rawName = (role && role.name) ? role.name : (prof && prof.name ? prof.name : '');
+    const norm = String(rawName || '').replace(/^(លោកគ្រូ|អ្នកគ្រូ|លោក|កញ្ញា)\s+/g, '').trim().toLowerCase();
+    if (!norm) return false;
+    if (EXISTING_LEADER_ASSISTANT_WHITELIST.some(w => norm.includes(w) || w.includes(norm))) return true;
+    const h = (window.DataService && window.DataService.data && window.DataService.data.teamHierarchy) ? window.DataService.data.teamHierarchy : {};
+    const execPool = [...(h.directors || []), ...(h.managers || []), ...(h.leaders || [])];
+    return execPool.some(e => {
+      const en = String(e.km || e.name || '').replace(/^(លោកគ្រូ|អ្នកគ្រូ|លោក|កញ្ញា)\s+/g, '').trim().toLowerCase();
+      return en && (en === norm || en.includes(norm) || norm.includes(en));
+    });
   } catch (_) {
     return false;
   }
