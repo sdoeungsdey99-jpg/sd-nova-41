@@ -1,5 +1,5 @@
 {
-  "version": "68.42",
-  "buildTime": "2026-12-10T23:08:00+07:00",
-  "notes": "v68.42 (SD Nova 4.1 & Desktop): Added silent interactive tap on Stock KPI cards (1-2 expand/collapse all, 3 filter paid, 4 filter unpaid) and 2-stage short Invoice companion caption copy buttons (Check Cycle + Remind Unpaid with cycle & date range)."
+  "version": "68.43",
+  "buildTime": "2026-12-10T23:24:30+07:00",
+  "notes": "v68.43 (SD Nova 4.1 & Desktop): Removed tap-to-filter/expand from Stock KPI cards and updated the 2 distinct Invoice companion copy captions (Check Accuracy vs Payment Reminder)."
 }

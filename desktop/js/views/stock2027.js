@@ -40,8 +40,6 @@
     cycle: def.cycle,
     dateIso: def.dateIso,
     expandedMembers: new Set(),
-    showAllDaily: false,
-    statusFilter: 'all',
     payments: [],
     invoiceConfig: null,
     paymentsLoaded: false,
@@ -369,11 +367,6 @@
     const isLeaderFullyPaid = totCost > 0 && totLeaderRem <= 0;
     s27.summary = { rows, periodLabel, leaderLabel: s27.selectedLeader || 'ទាំងអស់', companyPaid: totCompanyPaid };
 
-    const activeFilter = s27.statusFilter || 'all';
-    const displayRows = activeFilter === 'paid'
-      ? rows.filter(r => r.paid > 0)
-      : (activeFilter === 'unpaid' ? rows.filter(r => r.remaining > 0) : rows);
-
     return `
       <div class="erp-section-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.75rem;">
         <div>
@@ -413,10 +406,10 @@
       </div>
 
       <div style="display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:0.75rem; margin-bottom:1rem;">
-        <div class="erp-card" onclick="Stock2027Desktop.onKpiTap('boxes')" style="padding:1rem; cursor:pointer; user-select:none;"><div style="font-size:0.82rem; color:var(--text-muted); font-weight:600;">ចេញពីស្តុក</div><div class="kpi-value" style="font-size:1.75rem; font-weight:800; color:var(--text-primary); margin:4px 0;">${totBoxes} <span style="font-size:0.82rem; font-weight:600; color:var(--text-muted);">ប្រអប់</span></div><div style="font-size:0.8rem; color:var(--text-secondary);">${totOrders} កុម្ម៉ង់</div></div>
-        <div class="erp-card" onclick="Stock2027Desktop.onKpiTap('cost')" style="padding:1rem; cursor:pointer; user-select:none;"><div style="font-size:0.82rem; color:#d97706; font-weight:600;">ថ្លៃដើមត្រូវបង់</div><div class="kpi-value" style="font-size:1.75rem; font-weight:800; color:#d97706; margin:4px 0;">$${totCost.toFixed(2)}</div><div style="font-size:0.8rem; color:var(--text-muted);">Master Data</div></div>
-        <div class="erp-card" onclick="Stock2027Desktop.onKpiTap('paid')" style="padding:1rem; cursor:pointer; user-select:none; ${activeFilter === 'paid' ? 'outline:2px solid #10b981; outline-offset:-2px;' : ''}"><div style="font-size:0.82rem; color:#059669; font-weight:600;">បានទូទាត់</div><div class="kpi-value" style="font-size:1.75rem; font-weight:800; color:#059669; margin:4px 0;">$${totCompanyPaid.toFixed(2)}</div><div style="font-size:0.8rem; color:var(--text-muted);">Team 27</div></div>
-        <div class="erp-card" onclick="Stock2027Desktop.onKpiTap('unpaid')" style="padding:1rem; cursor:pointer; user-select:none; ${activeFilter === 'unpaid' ? 'outline:2px solid #f43f5e; outline-offset:-2px;' : ''}">
+        <div class="erp-card" style="padding:1rem;"><div style="font-size:0.82rem; color:var(--text-muted); font-weight:600;">ចេញពីស្តុក</div><div class="kpi-value" style="font-size:1.75rem; font-weight:800; color:var(--text-primary); margin:4px 0;">${totBoxes} <span style="font-size:0.82rem; font-weight:600; color:var(--text-muted);">ប្រអប់</span></div><div style="font-size:0.8rem; color:var(--text-secondary);">${totOrders} កុម្ម៉ង់</div></div>
+        <div class="erp-card" style="padding:1rem;"><div style="font-size:0.82rem; color:#d97706; font-weight:600;">ថ្លៃដើមត្រូវបង់</div><div class="kpi-value" style="font-size:1.75rem; font-weight:800; color:#d97706; margin:4px 0;">$${totCost.toFixed(2)}</div><div style="font-size:0.8rem; color:var(--text-muted);">Master Data</div></div>
+        <div class="erp-card" style="padding:1rem;"><div style="font-size:0.82rem; color:#059669; font-weight:600;">បានទូទាត់</div><div class="kpi-value" style="font-size:1.75rem; font-weight:800; color:#059669; margin:4px 0;">$${totCompanyPaid.toFixed(2)}</div><div style="font-size:0.8rem; color:var(--text-muted);">Team 27</div></div>
+        <div class="erp-card" style="padding:1rem;">
           <div style="font-size:0.82rem; color:${isLeaderFullyPaid ? '#059669' : (totCost <= 0 ? 'var(--text-muted)' : '#e11d48')}; font-weight:600;">${isLeaderFullyPaid ? 'ទូទាត់រួចរាល់' : 'ថ្លៃដើមនៅខ្វះ'}</div>
           <div class="kpi-value" style="font-size:${isLeaderFullyPaid ? '1.35rem' : '1.75rem'}; font-weight:800; color:${isLeaderFullyPaid ? '#059669' : (totCost <= 0 ? 'var(--text-secondary)' : '#e11d48')}; margin:4px 0;">${isLeaderFullyPaid ? 'បង់គ្រប់ ✓' : `$${totLeaderRem.toFixed(2)}`}</div>
           <div style="font-size:0.8rem; color:var(--text-muted);">Leader</div>
@@ -424,8 +417,8 @@
       </div>
 
       <div class="erp-card" style="padding:1rem; overflow-x:auto;">
-        ${displayRows.length === 0
-          ? `<div style="text-align:center; padding:2rem; font-size:0.9rem; color:var(--text-muted);">${s27.loading ? '<i data-lucide="loader-2" class="spin"></i>' : (activeFilter === 'paid' ? 'មិនទាន់មានសមាជិកបានទូទាត់ក្នុងវគ្គនេះទេ' : (activeFilter === 'unpaid' ? 'សមាជិកទាំងអស់បានទូទាត់គ្រប់ ១០០% ហើយ!' : `មិនមានទិន្នន័យសម្រាប់ ${periodLabel} ទេ`))}</div>`
+        ${rows.length === 0
+          ? `<div style="text-align:center; padding:2rem; font-size:0.9rem; color:var(--text-muted);">${s27.loading ? '<i data-lucide="loader-2" class="spin"></i>' : `មិនមានទិន្នន័យសម្រាប់ ${periodLabel} ទេ`}</div>`
           : `<table class="erp-table" style="width:100%; border-collapse:collapse; font-size:0.88rem;">
               <thead>
                 <tr style="border-bottom:1px solid var(--border-strong); background:var(--bg-table-head); text-align:left; color:var(--text-secondary);">
@@ -440,7 +433,7 @@
                 </tr>
               </thead>
               <tbody>
-                ${displayRows.map((r, i) => {
+                ${rows.map((r, i) => {
                   const exp = s27.expandedMembers.has(r.member);
                   const safe = r.member.replace(/'/g, "\\'");
                   return `
@@ -517,28 +510,13 @@
       modal.classList.remove('hidden');
       initLucide();
     },
-    onKpiTap: (cardType) => {
-      if (cardType === 'boxes' || cardType === 'cost') {
-        s27.statusFilter = 'all';
-        s27.showAllDaily = !s27.showAllDaily;
-        s27.expandedMembers.clear();
-        if (s27.showAllDaily) {
-          (s27.summary.rows || []).forEach(r => s27.expandedMembers.add(r.member));
-        }
-      } else if (cardType === 'paid') {
-        s27.statusFilter = (s27.statusFilter === 'paid') ? 'all' : 'paid';
-      } else if (cardType === 'unpaid') {
-        s27.statusFilter = (s27.statusFilter === 'unpaid') ? 'all' : 'unpaid';
-      }
-      if (typeof ERP !== 'undefined') ERP.renderCurrentView();
-    },
     copyCaption: (stage) => {
       const raw = String((s27.summary && s27.summary.periodLabel) || '').trim();
       const m = raw.match(/^(.+?)\s*\((វគ្គ\s*\d+)\)$/);
       const periodText = m ? `${m[2]} (${m[1].trim()})` : raw;
       const text = (stage === 'remind')
-        ? `សូមរំលឹកបង/ប្អូនដែលមិនទាន់ទូទាត់ ${periodText} ជួយរៀបចំទូទាត់តាមវិក្កយបត្រផងណា។ សូមអរគុណដល់សមាជិកដែលបានបង់រួច — BOSTAR GROUP 🙏`
-        : `សូមបង/ប្អូនជួយពិនិត្យវិក្កយបត្រ ${periodText} ខាងលើ បើត្រឹមត្រូវហើយអាចរៀបចំទូទាត់បាន។ សូមអរគុណ — BOSTAR GROUP 🙏`;
+        ? `🔔 សូមរំលឹកបង/ប្អូនដែលនៅខ្វះថ្លៃដើមស្តុក ${periodText} សូមមេត្តារៀបចំទូទាត់តាមវិក្កយបត្រផងណា។ សូមអរគុណដល់សមាជិកដែលបានទូទាត់រួចរាល់ — BOSTAR GROUP 🙏`
+        : `📋 សូមបង/ប្អូនជួយពិនិត្យផ្ទៀងផ្ទាត់ចំនួនប្រអប់ និងទឹកប្រាក់ក្នុងវិក្កយបត្រ ${periodText} ប្រសិនបើមានចំណុចណាខុសឆ្គងសូមជូនដំណឹងមកវិញផងណា។ សូមអរគុណ 🙏`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => {
           if (typeof ERP !== 'undefined' && typeof ERP.showToast === 'function') {
