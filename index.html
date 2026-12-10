@@ -1864,7 +1864,38 @@
       color: #065F46 !important;
     }
 
-    /* BostarGift Modal - Light Theme Standard */
+    /* Quick Tools 4-App Icon Row - Light Theme Standard */
+    .light-theme .quick-tool-icon {
+      border-color: rgba(15, 23, 42, 0.12) !important;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.12), 0 1px 3px rgba(15, 23, 42, 0.08) !important;
+    }
+    .light-theme .quick-tool-label {
+      color: #0F172A !important;
+    }
+
+    /* Payables Cycle Capsule Track (matching Analytics Month Track) - Light Theme */
+    .light-theme #payables-cycle-tabs {
+      background-color: #F1F5F9 !important;
+      border-color: #E2E8F0 !important;
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+    }
+    .light-theme #payables-cycle-tabs button:not(.payables-cycle-active) {
+      color: #475569 !important;
+    }
+    .light-theme #payables-cycle-tabs button:not(.payables-cycle-active):hover {
+      color: #0F172A !important;
+    }
+    .light-theme #payables-cycle-tabs button.payables-cycle-soft {
+      background-color: rgba(249, 115, 22, 0.14) !important;
+      color: #C2410C !important;
+    }
+    .light-theme #payables-cycle-label {
+      background-color: #F1F5F9 !important;
+      border-color: #E2E8F0 !important;
+      color: #334155 !important;
+    }
+
+    /* BostarGift Modal - Light Theme Standard (Full Override) */
     .light-theme #bostargift-modal,
     .light-theme #bostargift-modal > div,
     .light-theme #bostargift-modal-body {
@@ -1873,30 +1904,50 @@
     }
     .light-theme #bostargift-modal .bg-\[\#0B1528\]\/95,
     .light-theme #bostargift-modal [class*="bg-[#0B1528]"],
-    .light-theme #bostargift-modal [class*="bg-[#070D18]"] {
+    .light-theme #bostargift-modal [class*="bg-[#070D18]"],
+    .light-theme #bostargift-modal [class*="bg-[#0F1B2E]"],
+    .light-theme #bostargift-modal [class*="bg-[#0F172A]"],
+    .light-theme #bostargift-modal [class*="bg-slate-900"] {
       background-color: #FFFFFF !important;
       border-color: #E2E8F0 !important;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
     }
     .light-theme #bostargift-modal h3,
     .light-theme #bostargift-modal h4 {
       color: #0F172A !important;
     }
-    .light-theme #bostargift-modal .bg-black\/30,
-    .light-theme #bostargift-modal .bg-black\/40 {
-      background-color: #FFFFFF !important;
-      border-color: #E2E8F0 !important;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05) !important;
+    .light-theme #bostargift-modal .bg-clip-text {
+      color: #B45309 !important;
+      -webkit-text-fill-color: #B45309 !important;
     }
-    .light-theme #bostargift-modal .text-slate-400 {
+    .light-theme #bostargift-modal [class*="bg-black/"] {
+      background-color: #F1F5F9 !important;
+      border-color: #E2E8F0 !important;
+      box-shadow: none !important;
+    }
+    .light-theme #bostargift-modal .text-slate-400,
+    .light-theme #bostargift-modal .text-slate-400\/80 {
       color: #64748B !important;
     }
+    .light-theme #bostargift-modal .text-slate-200,
+    .light-theme #bostargift-modal .text-slate-300,
     .light-theme #bostargift-modal .text-white {
       color: #0F172A !important;
     }
-    .light-theme #bostargift-modal .bg-white\/5 {
-      background-color: #F8FAFC !important;
+    .light-theme #bostargift-modal .text-amber-300,
+    .light-theme #bostargift-modal .text-amber-300\/90,
+    .light-theme #bostargift-modal .text-amber-400,
+    .light-theme #bostargift-modal .text-amber-400\/90 {
+      color: #B45309 !important;
+    }
+    .light-theme #bostargift-modal .bg-white\/5,
+    .light-theme #bostargift-modal .bg-white\/10 {
+      background-color: #F1F5F9 !important;
       border-color: #E2E8F0 !important;
       color: #0F172A !important;
+    }
+    .light-theme #bostargift-modal [class*="border-white/"] {
+      border-color: #E2E8F0 !important;
     }
     .light-theme #bostargift-leaderboard-modal {
       background-color: #F8FAFC !important;
@@ -9834,8 +9885,8 @@
       <!-- Summary KPI Strip (4 Cards) -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="stock-2027-kpi-grid">
         <div class="stock-2027-card ios-glass-card rounded-2xl p-3 border border-white/10">
-          <div class="text-[10.5px] text-slate-400 font-medium">ប្រអប់ចេញស្តុក</div>
-          <div class="text-base font-extrabold font-mono text-white mt-0.5" id="stock-2027-kpi-boxes">0</div>
+          <div class="text-[10.5px] text-slate-400 font-medium">ចេញពីស្តុក</div>
+          <div class="text-base font-extrabold font-mono text-white mt-0.5" id="stock-2027-kpi-boxes">0 ប្រអប់</div>
           <div class="text-[10px] text-slate-400 font-mono" id="stock-2027-kpi-orders">0 កុម្ម៉ង់</div>
         </div>
         <div class="stock-2027-card ios-glass-card rounded-2xl p-3 border border-amber-500/25">
@@ -9849,9 +9900,9 @@
           <div class="text-[10px] text-slate-400">Team 27</div>
         </div>
         <div class="stock-2027-card ios-glass-card rounded-2xl p-3 border border-rose-500/25">
-          <div class="text-[10.5px] text-rose-300 font-medium">នៅសល់ត្រូវទូទាត់</div>
+          <div class="text-[10.5px] text-rose-300 font-medium">ថ្លៃដើមនៅខ្វះ</div>
           <div class="text-base font-extrabold font-mono text-rose-400 mt-0.5" id="stock-2027-kpi-remaining">$0.00</div>
-          <div class="text-[10px] text-slate-400">សមាជិក · Leader</div>
+          <div class="text-[10px] text-slate-400">សមាជិក</div>
         </div>
       </div>
 
@@ -9908,8 +9959,8 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="shared/bostarCore.js?v=68.25"></script>
+  <script src="shared/bostarCore.js?v=68.38"></script>
   <script src="dataService.js?v=68.04"></script>
-  <script src="app.js?v=68.37"></script>
+  <script src="app.js?v=68.38"></script>
 </body>
 </html>

@@ -135,13 +135,14 @@
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const grid = parseCsv(await res.text());
 
-    let hdrIdx = -1, cCyc = -1, cPayDate = -1, cMem = -1, cDue = -1, cPaid = -1, cRem = -1;
+    let hdrIdx = -1, cCyc = -1, cPayDate = -1, cMem = -1, cType = -1, cDue = -1, cPaid = -1, cRem = -1;
     for (let r = 0; r < Math.min(grid.length, 15); r++) {
       const low = grid[r].map(c => c.toLowerCase());
       const mi = low.findIndex(c => c.includes('សមាជិក') || c.includes('member') || c.includes('ឈ្មោះ'));
-      let pi = low.findIndex(c => !c.includes('សរុប') && !c.includes('total') && (c.includes('បានទូទាត់') || c.includes('បានបង់') || c.includes('paid')));
+      let pi = low.findIndex(c => !c.includes('សរុប') && !c.includes('total') && (c.includes('បានទូទាត់') || c.includes('បានបង់') || c.includes('ទឹកប្រាក់') || c.includes('paid')));
       let ci = low.findIndex(c => !c.includes('សរុប') && (c.includes('ទូទាត់វគ្គ') || c.includes('វគ្គ') || c.includes('cycle')));
       let pdi = low.findIndex(c => !c.includes('សរុប') && (c.includes('ថ្ងៃទូទាត់') || c.includes('ថ្ងៃ') || c.includes('date')));
+      let ti = low.findIndex(c => c.includes('ប្រភេទ') || c.includes('type'));
 
       // Fallback when Google GViz strips Date/Currency header text into ""
       if (mi !== -1 && (pi === -1 || (ci === -1 && pdi === -1)) && r + 1 < grid.length) {
@@ -149,7 +150,7 @@
           const sample = grid[scan];
           if (!sample) continue;
           for (let col = 0; col < sample.length; col++) {
-            if (col === mi || low[col]) continue;
+            if (col === mi || col === ti || low[col]) continue;
             const val = String(sample[col] || '').trim();
             if (!val) continue;
             if (pdi === -1 && parseTeam27DateToCycle(val)) { pdi = col; continue; }
@@ -161,7 +162,7 @@
       }
 
       if (mi !== -1 && pi !== -1) {
-        hdrIdx = r; cMem = mi; cPaid = pi; cCyc = ci; cPayDate = pdi;
+        hdrIdx = r; cMem = mi; cPaid = pi; cCyc = ci; cPayDate = pdi; cType = ti;
         cDue = low.findIndex(c => c.includes('ត្រូវបង់') || c.includes('cost'));
         cRem = low.findIndex(c => c.includes('នៅសល់') || c.includes('remaining'));
         break;
@@ -172,7 +173,12 @@
     if (hdrIdx !== -1) {
       for (let r = hdrIdx + 1; r < grid.length; r++) {
         const name = String(grid[r][cMem] || '').trim();
-        if (!name || name.includes('សរុប') || name.toLowerCase() === 'total') continue;
+        const paymentType = cType !== -1 ? String(grid[r][cType] || '').trim() : '';
+        if ((!name && !paymentType) || name.includes('សរុប') || name.toLowerCase() === 'total') continue;
+        const combinedTypeCheck = `${paymentType} ${name}`.toLowerCase();
+        const isCompanyPayment = combinedTypeCheck.includes('ក្រុមហ៊ុន') ||
+                                 combinedTypeCheck.includes('bostar') ||
+                                 combinedTypeCheck.includes('company');
         const explicitCyc = cCyc !== -1 ? String(grid[r][cCyc] || '').trim() : '';
         const rawPayDate = cPayDate !== -1 ? String(grid[r][cPayDate] || '').trim() : '';
         const dateInfo = parseTeam27DateToCycle(rawPayDate || explicitCyc);
@@ -184,6 +190,8 @@
           monthKey: dateInfo ? dateInfo.monthKey : '',
           payDate: rawPayDate || (dateInfo ? `${dateInfo.isoDate.slice(8, 10)}/${dateInfo.isoDate.slice(5, 7)}` : ''),
           member: name,
+          paymentType,
+          isCompanyPayment,
           due: cDue !== -1 ? parseCurrency(grid[r][cDue]) : 0,
           paid: parseCurrency(grid[r][cPaid]),
           remaining: cRem !== -1 ? parseCurrency(grid[r][cRem]) : 0

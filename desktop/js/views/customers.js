@@ -182,7 +182,6 @@ window.Views.customers = function () {
                    placeholder="ស្វែងរកឈ្មោះ, លេខទូរស័ព្ទ, លេខកុម្ម៉ង់..."
                    value="${ERP.escapeHtml(AppState.customersSearch)}"
                    oninput="handleCustomersSearch(this.value)">
-            <button type="button" class="erp-btn" onclick="ERP.exportTableCsv('BOSTAR_CUSTOMERS_SALES')"><i data-lucide="file-spreadsheet"></i> Excel</button>
             <a href="${sheetUrl}" target="_blank" class="header-btn emerald">
               <i data-lucide="external-link"></i> បើក Google Sheet
             </a>

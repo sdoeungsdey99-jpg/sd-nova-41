@@ -1,5 +1,5 @@
 {
-  "version": "68.37",
-  "buildTime": "2026-12-10T19:45:30+07:00",
-  "notes": "v68.37 (SD Nova 4.1): Renamed tools card to ឧបករណ៍ជំនួយ, added 3D Stock iOS icon for Leaders/Managers (Gemini for Members), auto-disabled BostarGift live pulse when campaign ended, and restored Team Members (56) in Profile Drawer & Profile Grid."
+  "version": "68.38",
+  "buildTime": "2026-12-10T20:42:00+07:00",
+  "notes": "v68.38 (SD Nova 4.1 & Desktop): Removed Desktop Excel buttons, unified Stock icon label, fixed Light Mode for BostarGift & 4-icon Quick Tools, upgraded Payables to 4-day cycles (8 cycles) with Analytics-style Capsule Track, and implemented 2-tier Team 27 payment logic (Company Paid vs Member Remaining) + updated Stock KPI titles."
 }

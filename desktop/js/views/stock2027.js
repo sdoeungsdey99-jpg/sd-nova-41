@@ -173,28 +173,40 @@
     return set;
   }
 
-  function findPaid(memberName, periodLabel) {
-    const target = cleanKhmer(memberName).toLowerCase();
-    let matched = (s27.payments || []).filter(p => {
-      const pc = cleanKhmer(p.member).toLowerCase();
-      return pc === target || pc.includes(target) || target.includes(pc);
-    });
-    if (matched.length === 0) return 0;
+  function filterByActivePeriod(list, periodLabel) {
+    if (!Array.isArray(list) || list.length === 0) return [];
     if (periodLabel && s27.mode === 'cycle') {
       const short = periodLabel.split(' ')[0];
       const mKey = `${String(s27.month).padStart(2, '0')}/${s27.year}`;
-      matched = matched.filter(p => {
+      return list.filter(p => {
         const cStr = p.cycleAuto || p.cycle || '';
         if (!cStr) return true;
         if (p.monthKey && p.monthKey !== mKey) return false;
         return cStr.includes(short) || cStr.includes(`វគ្គ ${s27.cycle}`);
       });
     } else if (s27.mode === 'daily' && s27.dateIso) {
-      matched = matched.filter(p => !p.isoDate || p.isoDate === s27.dateIso);
+      return list.filter(p => !p.isoDate || p.isoDate === s27.dateIso);
     } else if (s27.mode === 'monthly') {
       const mKey = `${String(s27.month).padStart(2, '0')}/${s27.year}`;
-      matched = matched.filter(p => !(p.monthKey || p.cycle) || (p.monthKey === mKey) || String(p.cycle || '').includes(mKey));
+      return list.filter(p => !(p.monthKey || p.cycle) || (p.monthKey === mKey) || String(p.cycle || '').includes(mKey));
     }
+    return list;
+  }
+
+  function findPaid(memberName, periodLabel) {
+    const target = cleanKhmer(memberName).toLowerCase();
+    const byMember = (s27.payments || []).filter(p => {
+      if (p.isCompanyPayment) return false;
+      const pc = cleanKhmer(p.member).toLowerCase();
+      return pc === target || pc.includes(target) || target.includes(pc);
+    });
+    const matched = filterByActivePeriod(byMember, periodLabel);
+    return matched.reduce((acc, x) => acc + (Number(x.paid) || 0), 0);
+  }
+
+  function findCompanyPaid(periodLabel) {
+    const companyRows = (s27.payments || []).filter(p => p.isCompanyPayment === true);
+    const matched = filterByActivePeriod(companyRows, periodLabel);
     return matched.reduce((acc, x) => acc + (Number(x.paid) || 0), 0);
   }
 
@@ -350,8 +362,8 @@
     const totBoxes = rows.reduce((s, r) => s + r.qty, 0);
     const totOrders = rows.reduce((s, r) => s + r.orders, 0);
     const totCost = rows.reduce((s, r) => s + r.cost, 0);
-    const totPaid = rows.reduce((s, r) => s + r.paid, 0);
-    const totRem = Math.max(0, totCost - totPaid);
+    const totCompanyPaid = findCompanyPaid(periodLabel);
+    const totRem = rows.reduce((s, r) => s + r.remaining, 0);
     s27.summary = { rows, periodLabel, leaderLabel: s27.selectedLeader || 'ទាំងអស់' };
 
     return `
@@ -362,7 +374,6 @@
         </div>
         <div style="display:flex; gap:0.5rem; align-items:center;">
           <button class="erp-btn" onclick="Stock2027Desktop.refreshData()" title="ទាញទិន្នន័យថ្មី"><i data-lucide="refresh-cw"></i> ទាញថ្មី</button>
-          <button class="erp-btn" onclick="ERP.exportTableCsv('BOSTAR_STOCK_2027', '.erp-card table')" title="Export Excel/CSV"><i data-lucide="file-spreadsheet"></i> Excel</button>
           ${own.isMemberOnly ? '' : '<button class="erp-btn erp-btn-primary" onclick="Stock2027Desktop.openInvoice(null)"><i data-lucide="file-text"></i> វិក្កយបត្រ PDF</button>'}
         </div>
       </div>
@@ -394,10 +405,10 @@
       </div>
 
       <div style="display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:0.75rem; margin-bottom:1rem;">
-        <div class="erp-card" style="padding:1rem;"><div style="font-size:0.82rem; color:var(--text-muted); font-weight:600;">ប្រអប់ចេញស្តុក</div><div class="kpi-value" style="font-size:1.75rem; font-weight:800; color:var(--text-primary); margin:4px 0;">${totBoxes} <span style="font-size:0.95rem; font-weight:700;">ប្រអប់</span></div><div style="font-size:0.8rem; color:var(--text-secondary);">${totOrders} កុម្ម៉ង់</div></div>
+        <div class="erp-card" style="padding:1rem;"><div style="font-size:0.82rem; color:var(--text-muted); font-weight:600;">ចេញពីស្តុក</div><div class="kpi-value" style="font-size:1.75rem; font-weight:800; color:var(--text-primary); margin:4px 0;">${totBoxes} <span style="font-size:0.95rem; font-weight:700;">ប្រអប់</span></div><div style="font-size:0.8rem; color:var(--text-secondary);">${totOrders} កុម្ម៉ង់</div></div>
         <div class="erp-card" style="padding:1rem;"><div style="font-size:0.82rem; color:#d97706; font-weight:600;">ថ្លៃដើមត្រូវបង់</div><div class="kpi-value" style="font-size:1.75rem; font-weight:800; color:#d97706; margin:4px 0;">$${totCost.toFixed(2)}</div><div style="font-size:0.8rem; color:var(--text-muted);">Master Data</div></div>
-        <div class="erp-card" style="padding:1rem;"><div style="font-size:0.82rem; color:#059669; font-weight:600;">បានទូទាត់</div><div class="kpi-value" style="font-size:1.75rem; font-weight:800; color:#059669; margin:4px 0;">$${totPaid.toFixed(2)}</div><div style="font-size:0.8rem; color:var(--text-muted);">Team 27</div></div>
-        <div class="erp-card" style="padding:1rem;"><div style="font-size:0.82rem; color:#e11d48; font-weight:600;">នៅសល់ត្រូវទូទាត់</div><div class="kpi-value" style="font-size:1.75rem; font-weight:800; color:#e11d48; margin:4px 0;">$${totRem.toFixed(2)}</div><div style="font-size:0.8rem; color:var(--text-muted);">សមាជិក · Leader</div></div>
+        <div class="erp-card" style="padding:1rem;"><div style="font-size:0.82rem; color:#059669; font-weight:600;">បានទូទាត់</div><div class="kpi-value" style="font-size:1.75rem; font-weight:800; color:#059669; margin:4px 0;">$${totCompanyPaid.toFixed(2)}</div><div style="font-size:0.8rem; color:var(--text-muted);">Team 27</div></div>
+        <div class="erp-card" style="padding:1rem;"><div style="font-size:0.82rem; color:#e11d48; font-weight:600;">ថ្លៃដើមនៅខ្វះ</div><div class="kpi-value" style="font-size:1.75rem; font-weight:800; color:#e11d48; margin:4px 0;">$${totRem.toFixed(2)}</div><div style="font-size:0.8rem; color:var(--text-muted);">សមាជិក</div></div>
       </div>
 
       <div class="erp-card" style="padding:1rem; overflow-x:auto;">

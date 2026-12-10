@@ -88,7 +88,6 @@ window.Views.expenses = function () {
           </div>
 
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <button type="button" class="erp-btn" onclick="ERP.exportTableCsv('BOSTAR_EXPENSES')"><i data-lucide="file-spreadsheet"></i> Excel</button>
             <select class="form-input" style="width:190px;" onchange="handleExpensesCategory(this.value)">
               <option value="ALL" ${catFilter === 'ALL' ? 'selected' : ''}>គ្រប់ប្រភេទចំណាយ</option>
               ${categories.map(c => `<option value="${ERP.escapeHtml(c)}" ${catFilter === c ? 'selected' : ''}>${ERP.escapeHtml(c)}</option>`).join('')}
