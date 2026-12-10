@@ -456,15 +456,26 @@
         ? window.BostarCore.buildInvoiceHtml({ rows, periodLabel, leaderLabel, memberTarget: memberName || null, logoSrc: 'assets/bostar-gold-emblem.jpg', profileName, invoiceConfig: s27.invoiceConfig || null })
         : '';
       if (titleEl) titleEl.textContent = 'BOSTAR INVOICE';
+      const safeLabel = String(memberName || 'Team').replace(/'/g, "\\'");
       bodyEl.innerHTML = `
-        <div style="display:flex; justify-content:flex-end; gap:8px; margin-bottom:10px;">
-          <button class="erp-btn erp-btn-primary" onclick="Stock2027Desktop.downloadPDF('${memberName || 'Team'}')">ទាញយក PDF</button>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+          <button class="erp-btn erp-btn-primary" onclick="Stock2027Desktop.downloadVectorPDF('${safeLabel}')"><i data-lucide="printer"></i> ទាញយក PDF (ច្បាស់ 100%)</button>
+          <button class="erp-btn" onclick="Stock2027Desktop.downloadPDF('${safeLabel}')"><i data-lucide="download"></i> រក្សាទុកភ្លាម (1 ចុច)</button>
         </div>
         <div id="desktop-invoice-paper" style="background:#fff; color:#0f172a; padding:20px; border-radius:8px;">
           ${invoiceHtml}
         </div>`;
       modal.classList.remove('hidden');
       initLucide();
+    },
+    downloadVectorPDF: (label) => {
+      const paper = document.getElementById('desktop-invoice-paper');
+      const fileName = `BOSTAR_INVOICE_${String(label).replace(/\s+/g, '_')}.pdf`;
+      if (window.BostarCore && typeof window.BostarCore.printElementAsVectorPdf === 'function') {
+        window.BostarCore.printElementAsVectorPdf(paper, fileName);
+      } else {
+        window.print();
+      }
     },
     downloadPDF: async (label) => {
       const paper = document.getElementById('desktop-invoice-paper');

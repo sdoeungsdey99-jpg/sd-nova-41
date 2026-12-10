@@ -216,7 +216,7 @@
     clone.style.color = '#0f172a';
     clone.style.padding = '20px';
     clone.style.boxSizing = 'border-box';
-    clone.style.fontFamily = "'Kantumruy Pro', Arial, sans-serif";
+    clone.style.fontFamily = "'Plus Jakarta Sans', 'Kantumruy Pro', Arial, sans-serif";
     // Compensate html2canvas downward Khmer baseline shift in PDF export without altering live UI preview
     const isMobilePdf = typeof navigator !== 'undefined' && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
     const headerLift = isMobilePdf ? '-6px' : '-2px';
@@ -435,7 +435,7 @@
       : rawFooter;
 
     return `
-      <div style="font-family: 'Kantumruy Pro', Arial, sans-serif; background: #ffffff; color: #0f172a; font-size: 11px; line-height: 1.4;">
+      <div style="font-family: 'Plus Jakarta Sans', 'Kantumruy Pro', Arial, sans-serif; background: #ffffff; color: #0f172a; font-size: 11px; line-height: 1.4;">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; border-bottom:2px solid #0f2c59; padding-bottom:10px;">
           <div style="display:flex; align-items:center; gap:8px; min-width:0;">
             <img src="${logoSrc}" alt="Bostar" style="width:42px; height:42px; border-radius:8px; object-fit:cover; flex-shrink:0;">
@@ -472,17 +472,17 @@
           <tbody>
             ${lineItems.map((it, i) => `
               <tr style="border-bottom:1px solid #e2e8f0; background:${i % 2 === 1 ? '#f8fafc' : '#ffffff'};">
-                <td style="padding:7px 4px; text-align:center; vertical-align:middle; line-height:1.35;">${i + 1}</td>
-                <td style="padding:7px 6px; font-weight:700; color:#0f172a; white-space:nowrap; vertical-align:middle; line-height:1.35;">${it.labelCol}</td>
-                <td style="padding:7px 6px; color:#475569; vertical-align:middle; line-height:1.35;">${it.productHtml}</td>
-                <td style="padding:7px 4px; text-align:center; font-weight:700; vertical-align:middle; line-height:1.35;">${it.qty}</td>
-                <td style="padding:7px 6px; text-align:right; font-weight:700; color:#0f2c59; white-space:nowrap; vertical-align:middle; line-height:1.35;">$${it.cost.toFixed(2)}</td>
+                <td style="padding:7px 4px; text-align:center; vertical-align:middle; line-height:1.35; letter-spacing:0.25px;">${i + 1}</td>
+                <td style="padding:7px 6px; font-weight:700; color:#0f172a; white-space:nowrap; vertical-align:middle; line-height:1.35; letter-spacing:0.25px;">${it.labelCol}</td>
+                <td style="padding:7px 6px; color:#475569; vertical-align:middle; line-height:1.35; letter-spacing:0.15px;">${it.productHtml}</td>
+                <td style="padding:7px 4px; text-align:center; font-weight:700; vertical-align:middle; line-height:1.35; letter-spacing:0.25px;">${it.qty}</td>
+                <td style="padding:7px 6px; text-align:right; font-weight:700; color:#0f2c59; white-space:nowrap; vertical-align:middle; line-height:1.35; letter-spacing:0.25px;">$${it.cost.toFixed(2)}</td>
               </tr>
             `).join('')}
-            <tr style="background:#f8fafc; font-weight:800; border-top:2px solid #0f2c59;">
+            <tr style="background:#f8fafc; font-weight:700; border-top:2px solid #0f2c59;">
               <td colspan="3" style="padding:8px 6px; text-align:right; vertical-align:middle; line-height:1.35;">សរុបរួម (TOTAL)</td>
-              <td style="padding:8px 4px; text-align:center; vertical-align:middle; line-height:1.35;">${totalQty}</td>
-              <td style="padding:8px 6px; text-align:right; color:#0f2c59; white-space:nowrap; vertical-align:middle; line-height:1.35;">$${totalCost.toFixed(2)}</td>
+              <td style="padding:8px 4px; text-align:center; vertical-align:middle; line-height:1.35; letter-spacing:0.25px;">${totalQty}</td>
+              <td style="padding:8px 6px; text-align:right; color:#0f2c59; white-space:nowrap; vertical-align:middle; line-height:1.35; letter-spacing:0.25px;">$${totalCost.toFixed(2)}</td>
             </tr>
           </tbody>
         </table>
@@ -495,6 +495,63 @@
           </div>
         </div>
       </div>`;
+  }
+
+  function printElementAsVectorPdf(paperEl, fileName) {
+    if (!paperEl || typeof document === 'undefined' || typeof window === 'undefined') return { ok: false };
+    const cleanTitle = String(fileName || 'BOSTAR_INVOICE').replace(/\.pdf$/i, '');
+    const prevTitle = document.title;
+    const oldRoot = document.getElementById('bostar-vector-print-root');
+    const oldStyle = document.getElementById('bostar-vector-print-style');
+    if (oldRoot) oldRoot.remove();
+    if (oldStyle) oldStyle.remove();
+
+    const style = document.createElement('style');
+    style.id = 'bostar-vector-print-style';
+    style.textContent = `
+      @page { size: A4 portrait; margin: 12mm; }
+      @media screen { #bostar-vector-print-root { display: none !important; } }
+      @media print {
+        html, body { margin: 0 !important; padding: 0 !important; background: #ffffff !important; height: auto !important; overflow: visible !important; }
+        body > *:not(#bostar-vector-print-root) { display: none !important; }
+        #bostar-vector-print-root {
+          display: block !important;
+          width: 100% !important;
+          background: #ffffff !important;
+          color: #0f172a !important;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+        #bostar-vector-print-root * {
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+      }
+    `;
+    const root = document.createElement('div');
+    root.id = 'bostar-vector-print-root';
+    root.innerHTML = paperEl.innerHTML;
+    document.head.appendChild(style);
+    document.body.appendChild(root);
+
+    let cleaned = false;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      document.title = prevTitle;
+      const r = document.getElementById('bostar-vector-print-root');
+      const s = document.getElementById('bostar-vector-print-style');
+      if (r) r.remove();
+      if (s) s.remove();
+      window.removeEventListener('afterprint', cleanup);
+    };
+    document.title = cleanTitle;
+    window.addEventListener('afterprint', cleanup);
+    setTimeout(() => {
+      window.print();
+      setTimeout(cleanup, 1500);
+    }, 60);
+    return { ok: true, method: 'vector_print' };
   }
 
   global.BostarCore = {
@@ -510,6 +567,7 @@
     fetchTeam27Payments,
     fetchInvoiceConfig,
     exportElementAsPdf,
+    printElementAsVectorPdf,
     formatProductBreakdown,
     buildInvoiceHtml
   };
