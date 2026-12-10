@@ -8264,9 +8264,9 @@ function getDashboardViewHTML() {
           </div>
           <div>
             <h3 class="font-bold text-xs uppercase text-white leading-tight">
-              ឧបករណ៍ AI & បកប្រែ
+              ឧបករណ៍ជំនួយ
             </h3>
-            <p class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5 card-subtitle">AI & Translation Tools</p>
+            <p class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5 card-subtitle">Bostar Quick Tools</p>
           </div>
         </div>
         <span class="px-2.5 py-1 rounded-full bg-purple-500/15 border border-purple-500/30 text-[10px] text-purple-400 font-mono font-bold shadow-sm shrink-0">
@@ -8276,21 +8276,27 @@ function getDashboardViewHTML() {
 
       <!-- Pure iPhone Springboard Icon Grid (64px Icons for iPhone 16/17 Pro Standard) -->
       <div class="flex items-center justify-between sm:justify-around px-1.5 sm:px-3">
-        <!-- 1. BostarGift (Apps in App) -->
+        <!-- 1. BostarGift (Apps in App — pulse dot only while campaign is active) -->
+        ${(() => {
+          const isGiftLive = (typeof checkIsCampaignPeriod === 'function') ? checkIsCampaignPeriod() : false;
+          return `
         <button onclick="openBostarGiftModal()" 
                 class="flex flex-col items-center gap-1.5 active:scale-95 transition group text-center cursor-pointer relative"
-                title="BostarGift យុទ្ធនាការបង្វិលយករង្វាន់">
+                title="${isGiftLive ? 'BostarGift យុទ្ធនាការបង្វិលយករង្វាន់' : 'BostarGift — យុទ្ធនាការបានបញ្ចប់'}">
           <div class="relative">
             <img src="bostargift-ios.png" alt="BostarGift" 
-                 class="w-16 h-16 rounded-[16px] object-cover shadow-xl shadow-amber-500/20 group-hover:scale-105 transition border border-amber-400/30">
+                 class="w-16 h-16 rounded-[16px] object-cover shadow-xl ${isGiftLive ? 'shadow-amber-500/20 border-amber-400/30' : 'shadow-black/50 border-white/10 opacity-85'} group-hover:scale-105 transition border">
+            ${isGiftLive ? `
             <!-- Subtle Live Gift Notification Pulse -->
             <span class="absolute -top-1 -right-1 flex h-3.5 w-3.5">
               <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
               <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-gradient-to-r from-amber-500 to-orange-500 border border-white/40"></span>
             </span>
+            ` : ''}
           </div>
-          <span class="text-xs font-semibold text-amber-300 tracking-tight mt-0.5">BostarGift</span>
-        </button>
+          <span class="text-xs font-semibold ${isGiftLive ? 'text-amber-300' : 'text-slate-300'} tracking-tight mt-0.5">BostarGift</span>
+        </button>`;
+        })()}
 
         <!-- 2. ចរិយា (Bostar AI Assistant @chakriya_Assistant_bot) -->
         <button onclick="launchNativeOrWeb('tg://resolve?domain=chakriya_Assistant_bot', 'https://t.me/chakriya_Assistant_bot')" 
@@ -8301,20 +8307,24 @@ function getDashboardViewHTML() {
           <span class="text-xs font-semibold text-slate-200 tracking-tight mt-0.5">ចរិយា</span>
         </button>
 
-        <!-- 3. Nova 4.1 (Bostar Ai ជំនួយការឆ្លាតវៃ) -->
-        <button onclick="window.location.href='nova_demo.html?open=1'" 
+        <!-- 3. Stock (Leader / Manager / Director / Admin) OR Gemini (Member) -->
+        ${(typeof isScopedLeaderAssistantUser === 'function' && isScopedLeaderAssistantUser()) ? `
+        <button onclick="openStock2027Modal()" 
                 class="flex flex-col items-center gap-1.5 active:scale-95 transition group text-center cursor-pointer relative"
-                title="Bostar Ai ជំនួយការឆ្លាតវៃ (Nova 4.1)">
-          <div class="relative">
-            <img src="nova-icon.png" alt="Nova 4.1" 
-                 class="w-16 h-16 rounded-[16px] object-cover shadow-xl shadow-purple-500/30 group-hover:scale-105 transition border-2 border-amber-400/60 ring-2 ring-purple-500/40">
-            <span class="absolute -top-1 -right-1 flex h-4 w-4">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-4 w-4 bg-gradient-to-r from-purple-500 to-indigo-500 border border-white/60 items-center justify-center text-[7px] font-black text-white font-mono">4.1</span>
-            </span>
-          </div>
-          <span class="text-xs font-bold text-amber-300 tracking-tight font-mono mt-0.5">Nova 4.1</span>
+                title="គ្រប់គ្រងស្តុក ២០២៧">
+          <img src="stock-ios.png" alt="Stock" 
+               class="w-16 h-16 rounded-[16px] object-cover shadow-xl shadow-emerald-500/25 group-hover:scale-105 transition border border-amber-400/40">
+          <span class="text-xs font-semibold text-emerald-300 tracking-tight mt-0.5">Stock</span>
         </button>
+        ` : `
+        <button onclick="launchNativeOrWeb('gemini://', 'https://gemini.google.com')" 
+                class="flex flex-col items-center gap-1.5 active:scale-95 transition group text-center cursor-pointer"
+                title="Google Gemini">
+          <img src="gemini-ios.png" alt="Gemini" 
+               class="w-16 h-16 rounded-[16px] object-cover shadow-xl shadow-black/50 group-hover:scale-105 transition border border-white/10">
+          <span class="text-xs font-semibold text-slate-200 tracking-tight mt-0.5">Gemini</span>
+        </button>
+        `}
 
         <!-- 4. Google Translate -->
         <button onclick="launchNativeOrWeb('googletranslate://', 'https://translate.google.com/?sl=en&tl=km')" 
@@ -21723,7 +21733,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.36';
+const CURRENT_APP_VERSION = '68.37';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -25907,20 +25917,20 @@ function renderProfileDrawerContent() {
         </div>
 
         ${hasAuthenticatedAccount() ? `
-        <!-- 5. គ្រប់គ្រងស្តុក (គ្រប់គ្រងស្តុក ២០២៧ - បង្ហាញចំពោះអ្នកមានគណនី) -->
-        <div onclick="closeProfileDrawer(); openStock2027Modal();" 
-             class="ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-emerald-500/40">
+        <!-- 5. សមាជិកក្រុម (Team Members - បង្ហាញតែចំពោះអ្នកមានគណនី) -->
+        <div onclick="closeProfileDrawer(); openTeamMembersModal(null, true);" 
+             class="ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-blue-500/40">
           <div class="flex items-center justify-between mb-1.5">
-            <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
-              <i data-lucide="layers" class="w-4 h-4"></i>
+            <div class="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center">
+              <i data-lucide="contact-round" class="w-4 h-4"></i>
             </div>
-            <span class="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-mono font-bold text-[10px]">
-              2027
+            <span class="px-1.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400 font-mono font-bold text-[10px]">
+              ${membersCount} ${isEn ? 'Members' : 'នាក់'}
             </span>
           </div>
           <div>
-            <h3 class="font-bold text-xs text-white leading-tight">គ្រប់គ្រងស្តុក</h3>
-            <p class="text-[9.5px] text-emerald-400 mt-0.5 card-subtitle">គ្រប់គ្រងស្តុក ២០២៧</p>
+            <h3 class="font-bold text-xs text-white leading-tight">${isEn ? 'Team Members' : 'សមាជិកក្រុម'}</h3>
+            <p class="text-[9.5px] text-slate-400 mt-0.5 card-subtitle">${isEn ? 'Structure & active roles' : 'រចនាសម្ព័ន្ធ និងតួនាទីសរុប'}</p>
           </div>
         </div>
         ` : ''}
@@ -26252,20 +26262,20 @@ function getProfileViewHTML() {
           </div>
 
           ${hasAuthenticatedAccount() ? `
-          <!-- 4. គ្រប់គ្រងស្តុក (គ្រប់គ្រងស្តុក ២០២៧) -->
-          <div onclick="openStock2027Modal()" 
-               class="ios-glass-card rounded-2xl p-3.5 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-emerald-500/40">
+          <!-- 4. សមាជិកក្រុម (Team Members - បង្ហាញតែចំពោះអ្នកមានគណនី) -->
+          <div onclick="openTeamMembersModal()" 
+               class="ios-glass-card rounded-2xl p-3.5 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-blue-500/40">
             <div class="flex items-center justify-between mb-2">
-              <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
-                <i data-lucide="layers" class="w-4.5 h-4.5"></i>
+              <div class="w-9 h-9 rounded-xl bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center">
+                <i data-lucide="contact-round" class="w-4.5 h-4.5"></i>
               </div>
-              <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-mono font-bold text-[10px]">
-                2027
+              <span class="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 font-mono font-bold text-[10px]">
+                ${membersCount} ${appState.language === 'en' ? 'Members' : 'នាក់'}
               </span>
             </div>
             <div>
-              <h3 class="font-bold text-xs text-white leading-tight">គ្រប់គ្រងស្តុក</h3>
-              <p class="text-[10px] text-emerald-400 mt-0.5 card-subtitle">គ្រប់គ្រងស្តុក ២០២៧</p>
+              <h3 class="font-bold text-xs text-white leading-tight">${appState.language === 'en' ? 'Team Members' : 'សមាជិកក្រុម'}</h3>
+              <p class="text-[10px] text-slate-400 mt-0.5 card-subtitle">${appState.language === 'en' ? 'Team Members' : 'បញ្ជីសមាជិកក្រុម'}</p>
             </div>
           </div>
           ` : ''}
@@ -32595,7 +32605,9 @@ function renderProfileSettingsSearchResults(query) {
 
   const isEn = appState.language === 'en';
   const q = (query || '').toLowerCase().trim();
+  const canSeeStock2027 = (typeof isScopedLeaderAssistantUser === 'function') ? isScopedLeaderAssistantUser() : false;
   const filtered = PROFILE_SETTINGS_SEARCH_ITEMS.filter(item => {
+    if (item.id === 'stock-2027' && !canSeeStock2027) return false;
     if (!q) return true;
     const t = isEn ? (item.titleEn || item.title) : item.title;
     const s = isEn ? (item.subtitleEn || item.subtitle) : item.subtitle;
@@ -39632,23 +39644,30 @@ function renderBostarGiftUI() {
   if (campaignOrdersEl) campaignOrdersEl.textContent = rawOrders;
 
   const isCampaign = checkIsCampaignPeriod();
+  const isCampaignEnded = new Date() > new Date('2026-11-30T23:59:59+07:00');
   const statusLine = document.getElementById('bostargift-campaign-status-line');
   if (statusLine) {
     if (isCampaign) {
       statusLine.textContent = '🚀 យុទ្ធនាការផ្លូវការ (២០-៣០ វិច្ឆិកា) — គិតការកុម្ម៉ង់ជាក់ស្តែង';
       statusLine.className = 'text-[10px] text-emerald-300 font-medium truncate';
+    } else if (isCampaignEnded) {
+      statusLine.textContent = 'យុទ្ធនាការបានបញ្ចប់ — រង់ចាំកម្មវិធីថ្មី';
+      statusLine.className = 'text-[10px] text-slate-400 font-medium truncate';
     } else {
       statusLine.textContent = '🎮 បង្វិលលេងសេរី (យុទ្ធនាការផ្លូវការ ២០-៣០ វិច្ឆិកា)';
       statusLine.className = 'text-[10px] text-amber-300 font-medium truncate';
     }
   }
 
-  // Header Badge (Demo / Practice vs Official)
+  // Header Badge (Demo / Practice vs Official vs Ended)
   const headerBadge = document.getElementById('bostargift-header-badge');
   if (headerBadge) {
     if (isCampaign) {
       headerBadge.textContent = '🚀 ផ្លូវការ';
       headerBadge.className = 'px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-emerald-300';
+    } else if (isCampaignEnded) {
+      headerBadge.textContent = 'បានបញ្ចប់';
+      headerBadge.className = 'px-2 py-0.5 rounded-full bg-slate-500/20 border border-slate-500/30 text-[10px] font-bold text-slate-300';
     } else {
       headerBadge.textContent = '🎮 Demo';
       headerBadge.className = 'px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-[10px] font-bold text-amber-300';

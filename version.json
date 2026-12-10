@@ -1,5 +1,5 @@
 {
-  "version": "68.36",
-  "buildTime": "2026-12-10T19:26:30+07:00",
-  "notes": "v68.36 (SD Nova 4.1): Remove hardcoded $24 badge from Payables stock card since $19 products (Emmi) are also included."
+  "version": "68.37",
+  "buildTime": "2026-12-10T19:45:30+07:00",
+  "notes": "v68.37 (SD Nova 4.1): Renamed tools card to ឧបករណ៍ជំនួយ, added 3D Stock iOS icon for Leaders/Managers (Gemini for Members), auto-disabled BostarGift live pulse when campaign ended, and restored Team Members (56) in Profile Drawer & Profile Grid."
 }
