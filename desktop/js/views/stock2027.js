@@ -131,9 +131,10 @@
     const myClean = cleanKhmer(profName || 'ស្ដី ស្ដើង').toLowerCase();
     const isDir = (directors || []).some(d => cleanKhmer(d.km || d.name || '').toLowerCase() === myClean);
     const isMgr = (managers || []).some(m => cleanKhmer(m.km || m.name || '').toLowerCase() === myClean);
-    const isMgrOrAbove = isAdmin || isDir || isMgr;
+    const isDirectorOrAdmin = isAdmin || isDir;
+    const isMgrOrAbove = isDirectorOrAdmin || isMgr;
     const exactL = leaders.find(l => cleanKhmer(l.km).toLowerCase() === myClean || cleanKhmer(l.km).toLowerCase().includes(myClean));
-    if (exactL) return { leader: exactL.km.trim(), selfName: profName || exactL.km.trim(), isMemberOnly: false, isMgrOrAbove };
+    if (exactL) return { leader: exactL.km.trim(), selfName: profName || exactL.km.trim(), isMemberOnly: false, isMgrOrAbove, isDirectorOrAdmin };
     const mem = members.find(m => cleanKhmer(m.km).toLowerCase() === myClean || cleanKhmer(m.km).toLowerCase().includes(myClean));
     if (mem && mem.leader) {
       const matchedL = leaders.find(l => cleanKhmer(l.km) === cleanKhmer(mem.leader));
@@ -141,10 +142,11 @@
         leader: matchedL ? matchedL.km.trim() : mem.leader.trim(),
         selfName: mem.km.trim(),
         isMemberOnly: !isMgrOrAbove,
-        isMgrOrAbove
+        isMgrOrAbove,
+        isDirectorOrAdmin
       };
     }
-    return { leader: leaders[0] ? leaders[0].km.trim() : '', selfName: profName, isMemberOnly: !isMgrOrAbove, isMgrOrAbove };
+    return { leader: leaders[0] ? leaders[0].km.trim() : '', selfName: profName, isMemberOnly: !isMgrOrAbove, isMgrOrAbove, isDirectorOrAdmin };
   }
 
   function getScopedMembers(selectedLeader, scope, hierarchy) {
@@ -254,16 +256,30 @@
       leaders: (Array.isArray(rawHier.leaders) && rawHier.leaders.length > 0) ? rawHier.leaders : FALLBACK_LEADERS,
       members: Array.isArray(rawHier.members) ? rawHier.members : []
     };
-    const leaders = Array.from(new Set(hierarchy.leaders.map(l => String(l.km || '').trim()).filter(Boolean)));
+    const allLeaders = Array.from(new Set(hierarchy.leaders.map(l => String(l.km || '').trim()).filter(Boolean)));
     const own = getOwnLeaderDefault(hierarchy.leaders, hierarchy.members, hierarchy.managers || [], hierarchy.directors || []);
+    let leaders = allLeaders;
+    if (!own.isDirectorOrAdmin) {
+      if (own.isMgrOrAbove) {
+        const mgrClean = cleanKhmer(own.selfName || own.leader);
+        const sub = Array.from(new Set(hierarchy.leaders.filter(l => cleanKhmer(l.manager) === mgrClean || cleanKhmer(l.km) === mgrClean).map(l => String(l.km || '').trim()).filter(Boolean)));
+        leaders = sub.length > 0 ? sub : (own.leader ? [own.leader] : allLeaders);
+      } else {
+        leaders = own.leader ? [own.leader] : allLeaders.slice(0, 1);
+      }
+    }
+    const lockLeaderSelect = !own.isMgrOrAbove || leaders.length <= 1;
     if (own.isMemberOnly) {
       if (own.leader) s27.selectedLeader = own.leader;
       if (s27.scope !== 'self' && s27.scope !== 'leader') s27.scope = 'self';
+    } else if (!own.isMgrOrAbove) {
+      if (own.leader) s27.selectedLeader = own.leader;
+      s27.scope = 'leader';
     } else {
-      if (!own.isMgrOrAbove) s27.scope = 'leader';
-      else if (s27.scope === 'self') s27.scope = 'leader';
-      if (!s27.selectedLeader && own.leader) s27.selectedLeader = own.leader;
-      if (!s27.selectedLeader && leaders.length > 0) s27.selectedLeader = leaders[0];
+      if (s27.scope === 'self') s27.scope = 'leader';
+      if (!s27.selectedLeader || !leaders.includes(s27.selectedLeader)) {
+        s27.selectedLeader = (own.leader && leaders.includes(own.leader)) ? own.leader : (leaders[0] || '');
+      }
     }
 
     if ((!DataService.masterDataSalesCache || !s27.paymentsLoaded || hierarchy.members.length === 0) && !s27.loading) {
@@ -353,7 +369,7 @@
 
       <div class="erp-card" style="padding:1rem; margin-bottom:1rem; display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center; justify-content:space-between;">
         <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
-          <select class="erp-input" ${own.isMemberOnly ? 'disabled style="opacity:0.75; cursor:not-allowed;"' : ''} onchange="Stock2027Desktop.setLeader(this.value)">
+          <select class="erp-input" ${lockLeaderSelect ? 'disabled style="opacity:0.75; cursor:not-allowed;"' : ''} onchange="Stock2027Desktop.setLeader(this.value)">
             ${leaders.map(l => `<option value="${l}" ${l === s27.selectedLeader ? 'selected' : ''}>${l}</option>`).join('')}
           </select>
           ${own.isMemberOnly ? `
@@ -410,9 +426,9 @@
                       <td style="padding:9px 8px; font-weight:700;">${r.member} ${r.isSelf ? '<span style="color:#0284c7; font-size:0.75rem;">(ខ្ញុំ)</span>' : ''} ${r.emmi > 0 ? `<span style="color:#db2777; font-size:0.75rem;">Emmi:${r.emmi}</span>` : ''}</td>
                       <td style="padding:9px 8px; text-align:center;">${r.orders}</td>
                       <td style="padding:9px 8px; text-align:center; font-weight:700;">${r.qty}</td>
-                      <td style="padding:9px 8px; text-align:right; color:#d97706; font-weight:700;">$${r.cost.toFixed(2)}</td>
-                      <td style="padding:9px 8px; text-align:right; color:#059669; font-weight:700;">$${r.paid.toFixed(2)}</td>
-                      <td style="padding:9px 8px; text-align:right; color:${r.remaining > 0 ? '#e11d48' : 'var(--text-muted)'}; font-weight:700;">$${r.remaining.toFixed(2)}</td>
+                      <td style="padding:9px 8px; text-align:right; color:#d97706; font-weight:700;">${(own.isMemberOnly && !r.isSelf) ? '•••' : `$${r.cost.toFixed(2)}`}</td>
+                      <td style="padding:9px 8px; text-align:right; color:#059669; font-weight:700;">${(own.isMemberOnly && !r.isSelf) ? '•••' : `$${r.paid.toFixed(2)}`}</td>
+                      <td style="padding:9px 8px; text-align:right; color:${(own.isMemberOnly && !r.isSelf) ? 'var(--text-muted)' : (r.remaining > 0 ? '#e11d48' : 'var(--text-muted)')}; font-weight:700;">${(own.isMemberOnly && !r.isSelf) ? '•••' : `$${r.remaining.toFixed(2)}`}</td>
                       ${own.isMemberOnly ? '' : `<td style="padding:9px 8px; text-align:center;" onclick="event.stopPropagation();"><button class="erp-btn" onclick="Stock2027Desktop.openInvoice('${safe}')"><i data-lucide="file-text"></i></button></td>`}
                     </tr>
                     ${exp ? `<tr data-no-sort="1"><td colspan="${own.isMemberOnly ? 7 : 8}" style="padding:8px 14px; background:var(--bg-surface-2); border-bottom:1px solid var(--border-subtle); color:var(--text-secondary);">

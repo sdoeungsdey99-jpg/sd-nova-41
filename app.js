@@ -40628,15 +40628,24 @@ function getStock2027LeaderOptions() {
   const role = (typeof getPagesReportUserRole === 'function') ? getPagesReportUserRole() : { role: 'member', name: '' };
   const ownCtx = getStock2027OwnTeamContext();
 
-  if (ownCtx.isMemberOnly) {
-    if (ownCtx.ownLeader) return [ownCtx.ownLeader];
-    return role.name ? [role.name] : [];
+  if (isMasterAdminUser() || role.role === 'director') {
+    const names = Array.from(new Set(leaders.map(l => String(l.km || '').trim()).filter(Boolean)));
+    if (ownCtx.ownLeader && names.includes(ownCtx.ownLeader)) {
+      return [ownCtx.ownLeader, ...names.filter(n => n !== ownCtx.ownLeader)];
+    }
+    return names;
   }
-  const allLeaderNames = Array.from(new Set(leaders.map(l => String(l.km || '').trim()).filter(Boolean)));
-  if (ownCtx.ownLeader && allLeaderNames.includes(ownCtx.ownLeader)) {
-    return [ownCtx.ownLeader, ...allLeaderNames.filter(n => n !== ownCtx.ownLeader)];
+  if (role.role === 'manager') {
+    const mgrClean = cleanKhmerTitlePrefix(role.name || ownCtx.myName);
+    const subLeaders = Array.from(new Set(leaders.filter(l => {
+      const lMgr = cleanKhmerTitlePrefix(l.manager);
+      return lMgr === mgrClean || cleanKhmerTitlePrefix(l.km) === mgrClean;
+    }).map(l => String(l.km || '').trim()).filter(Boolean)));
+    if (ownCtx.ownLeader && subLeaders.includes(ownCtx.ownLeader)) {
+      return [ownCtx.ownLeader, ...subLeaders.filter(n => n !== ownCtx.ownLeader)];
+    }
+    return subLeaders.length > 0 ? subLeaders : (ownCtx.ownLeader ? [ownCtx.ownLeader] : []);
   }
-  if (allLeaderNames.length > 0) return allLeaderNames;
   if (ownCtx.ownLeader) return [ownCtx.ownLeader];
   return role.name ? [role.name] : [];
 }
@@ -40696,8 +40705,10 @@ function populateStock2027Controls(forceDefaultOwnLeader = false) {
     stock2027State.selectedLeader = role.name || '';
   }
   const leaderBtn = document.getElementById('stock-2027-leader-btn');
+  const isMgrOrAbove = isMasterAdminUser() || role.role === 'director' || role.role === 'manager';
+  const lockLeaderDropdown = !isMgrOrAbove || options.length <= 1;
   if (leaderBtn) {
-    if (ownCtx.isMemberOnly) {
+    if (lockLeaderDropdown) {
       leaderBtn.setAttribute('disabled', 'disabled');
       leaderBtn.classList.add('opacity-80', 'pointer-events-none');
     } else {
@@ -41145,6 +41156,7 @@ function renderStock2027Dashboard() {
         </div>`}
       </div>` : '';
 
+    const maskMoney = Boolean(ownCtx.isMemberOnly && !r.isSelf);
     return `
       <div class="stock-2027-card ios-glass-card rounded-2xl p-3.5 border border-white/10 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
@@ -41162,9 +41174,10 @@ function renderStock2027Dashboard() {
             </div>
           </button>
           <div class="flex items-center gap-1.5 shrink-0">
-            ${statusBadge}
+            ${maskMoney ? '' : statusBadge}
           </div>
         </div>
+        ${maskMoney ? '' : `
         <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/10 text-center text-[11px]">
           <div class="rounded-xl bg-white/5 py-1.5 px-2">
             <div class="text-[9.5px] text-slate-300 font-medium">ត្រូវបង់</div>
@@ -41178,7 +41191,7 @@ function renderStock2027Dashboard() {
             <div class="text-[9.5px] text-slate-300 font-medium">នៅសល់</div>
             <div class="font-mono font-bold ${r.remaining > 0 ? 'text-rose-400' : 'text-slate-300'} mt-0.5">$${r.remaining.toFixed(2)}</div>
           </div>
-        </div>
+        </div>`}
         ${dailyHtml}
       </div>`;
   }).join('');
