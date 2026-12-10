@@ -21739,7 +21739,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.38';
+const CURRENT_APP_VERSION = '68.39';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -41125,6 +41125,8 @@ function renderStock2027Dashboard() {
   }, { orders: 0, boxes: 0, free: 0, cost: 0, paid: 0, remaining: 0 });
 
   const companyPaid = getStock2027CompanyPaid(periodLabel);
+  const leaderRemaining = Math.max(0, totals.cost - companyPaid);
+  const isLeaderFullyPaid = totals.cost > 0 && leaderRemaining <= 0;
 
   stock2027State.currentSummary = {
     rows,
@@ -41133,18 +41135,35 @@ function renderStock2027Dashboard() {
     totalFree: totals.free,
     totalCost: totals.cost,
     totalPaid: companyPaid,
+    companyPaid,
     totalMemberPaid: totals.paid,
-    totalRemaining: totals.remaining,
+    totalRemaining: leaderRemaining,
     periodLabel,
     leaderLabel: selectedLeader || 'ទាំងអស់'
   };
 
   const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
-  setText('stock-2027-kpi-boxes', `${totals.boxes} ប្រអប់`);
+  setText('stock-2027-kpi-boxes', `${totals.boxes}`);
   setText('stock-2027-kpi-orders', `${totals.orders} កុម្ម៉ង់${totals.free > 0 ? ` (+${totals.free} Free)` : ''}`);
   setText('stock-2027-kpi-cost', `$${totals.cost.toFixed(2)}`);
   setText('stock-2027-kpi-paid', `$${companyPaid.toFixed(2)}`);
-  setText('stock-2027-kpi-remaining', `$${totals.remaining.toFixed(2)}`);
+
+  const remCard = document.getElementById('stock-2027-kpi-remaining-card');
+  const remTitle = document.getElementById('stock-2027-kpi-remaining-title');
+  const remVal = document.getElementById('stock-2027-kpi-remaining');
+  if (isLeaderFullyPaid) {
+    if (remCard) remCard.className = 'stock-2027-card ios-glass-card rounded-2xl p-3 border border-emerald-500/35';
+    if (remTitle) { remTitle.className = 'text-[10.5px] text-emerald-300 font-medium'; remTitle.textContent = 'ទូទាត់រួចរាល់'; }
+    if (remVal) { remVal.className = 'text-base font-extrabold text-emerald-400 mt-0.5'; remVal.textContent = 'បង់គ្រប់ ✓'; }
+  } else if (totals.cost <= 0) {
+    if (remCard) remCard.className = 'stock-2027-card ios-glass-card rounded-2xl p-3 border border-white/10';
+    if (remTitle) { remTitle.className = 'text-[10.5px] text-slate-400 font-medium'; remTitle.textContent = 'ថ្លៃដើមនៅខ្វះ'; }
+    if (remVal) { remVal.className = 'text-base font-extrabold font-mono text-slate-300 mt-0.5'; remVal.textContent = '$0.00'; }
+  } else {
+    if (remCard) remCard.className = 'stock-2027-card ios-glass-card rounded-2xl p-3 border border-rose-500/25';
+    if (remTitle) { remTitle.className = 'text-[10.5px] text-rose-300 font-medium'; remTitle.textContent = 'ថ្លៃដើមនៅខ្វះ'; }
+    if (remVal) { remVal.className = 'text-base font-extrabold font-mono text-rose-400 mt-0.5'; remVal.textContent = `$${leaderRemaining.toFixed(2)}`; }
+  }
   setText('stock-2027-list-title', `សមាជិក ${rows.length} នាក់ · ${periodLabel.split(' ')[0]}`);
 
   const toggleAllBtn = document.getElementById('stock-2027-toggle-all-daily');
@@ -41459,7 +41478,7 @@ function renderStock2027InvoiceContent() {
   const paper = document.getElementById('stock-2027-invoice-paper');
   if (!paper) return;
 
-  const { rows, periodLabel, leaderLabel } = stock2027State.currentSummary;
+  const { rows, periodLabel, leaderLabel, companyPaid } = stock2027State.currentSummary;
   const subEl = document.getElementById('stock-2027-invoice-subtitle');
   if (subEl) subEl.textContent = `${periodLabel} · ${currentInvoiceMemberTarget || leaderLabel}`;
 
@@ -41473,7 +41492,8 @@ function renderStock2027InvoiceContent() {
       memberTarget: currentInvoiceMemberTarget,
       logoSrc: 'bostar-gold-emblem.jpg',
       profileName,
-      invoiceConfig: stock2027State.invoiceConfig || null
+      invoiceConfig: stock2027State.invoiceConfig || null,
+      companyPaid: Number.isFinite(Number(companyPaid)) ? Number(companyPaid) : null
     });
   }
 }

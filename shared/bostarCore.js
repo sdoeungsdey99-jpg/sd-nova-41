@@ -389,12 +389,17 @@
     }
   }
 
-  function buildInvoiceHtml({ rows = [], periodLabel = '', leaderLabel = '', memberTarget = null, logoSrc = 'bostar-gold-emblem.jpg', profileName = '', invoiceConfig = null, issuedByLabel = 'BostarApps' } = {}) {
+  function buildInvoiceHtml({ rows = [], periodLabel = '', leaderLabel = '', memberTarget = null, logoSrc = 'bostar-gold-emblem.jpg', profileName = '', invoiceConfig = null, issuedByLabel = 'BostarApps', companyPaid = null } = {}) {
     const filtered = memberTarget ? rows.filter(r => r.member === memberTarget) : rows;
     const totalQty = filtered.reduce((s, r) => s + (Number(r.qty) || 0), 0);
     const totalCost = filtered.reduce((s, r) => s + (Number(r.cost) || 0), 0);
-    const totalPaid = filtered.reduce((s, r) => s + (Number(r.paid) || 0), 0);
+    const memberPaidSum = filtered.reduce((s, r) => s + (Number(r.paid) || 0), 0);
+    // Individual Member Invoice -> use member's payments; Group/Leader Invoice -> use Leader's company payments when provided
+    const totalPaid = (!memberTarget && companyPaid !== null && companyPaid !== undefined && Number.isFinite(Number(companyPaid)))
+      ? Number(companyPaid)
+      : memberPaidSum;
     const totalRem = Math.max(0, totalCost - totalPaid);
+    const isFullyPaid = totalCost > 0 && totalRem <= 0;
 
     const now = new Date();
     const dateStr = `${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}.${now.getFullYear()}`;
@@ -492,6 +497,21 @@
               <td style="padding:8px 4px; text-align:center; vertical-align:middle; line-height:1.35; letter-spacing:0.25px;">${totalQty}</td>
               <td style="padding:8px 6px; text-align:right; color:#0f2c59; white-space:nowrap; vertical-align:middle; line-height:1.35; letter-spacing:0.25px;">$${totalCost.toFixed(2)}</td>
             </tr>
+            <tr style="background:#ffffff; font-weight:700; border-top:1px solid #e2e8f0;">
+              <td colspan="4" style="padding:7px 6px; text-align:right; color:#475569; vertical-align:middle; line-height:1.35;">បានទូទាត់ (Paid)</td>
+              <td style="padding:7px 6px; text-align:right; color:#059669; white-space:nowrap; vertical-align:middle; line-height:1.35; letter-spacing:0.25px;">$${totalPaid.toFixed(2)}</td>
+            </tr>
+            ${isFullyPaid ? `
+            <tr style="background:#ecfdf5; font-weight:800; border-top:1px solid #a7f3d0;">
+              <td colspan="4" style="padding:8px 6px; text-align:right; color:#065f46; vertical-align:middle; line-height:1.35;">ស្ថានភាព (Status)</td>
+              <td style="padding:8px 6px; text-align:right; color:#059669; white-space:nowrap; vertical-align:middle; line-height:1.35;">បានទូទាត់គ្រប់ (PAID ✓)</td>
+            </tr>
+            ` : `
+            <tr style="background:#fff1f2; font-weight:800; border-top:1px solid #fecdd3;">
+              <td colspan="4" style="padding:8px 6px; text-align:right; color:#9f1239; vertical-align:middle; line-height:1.35;">នៅសល់ត្រូវទូទាត់ (Balance Due)</td>
+              <td style="padding:8px 6px; text-align:right; color:#e11d48; white-space:nowrap; vertical-align:middle; line-height:1.35; letter-spacing:0.25px;">$${totalRem.toFixed(2)}</td>
+            </tr>
+            `}
           </tbody>
         </table>
 

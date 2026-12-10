@@ -363,8 +363,9 @@
     const totOrders = rows.reduce((s, r) => s + r.orders, 0);
     const totCost = rows.reduce((s, r) => s + r.cost, 0);
     const totCompanyPaid = findCompanyPaid(periodLabel);
-    const totRem = rows.reduce((s, r) => s + r.remaining, 0);
-    s27.summary = { rows, periodLabel, leaderLabel: s27.selectedLeader || 'ទាំងអស់' };
+    const totLeaderRem = Math.max(0, totCost - totCompanyPaid);
+    const isLeaderFullyPaid = totCost > 0 && totLeaderRem <= 0;
+    s27.summary = { rows, periodLabel, leaderLabel: s27.selectedLeader || 'ទាំងអស់', companyPaid: totCompanyPaid };
 
     return `
       <div class="erp-section-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.75rem;">
@@ -405,10 +406,14 @@
       </div>
 
       <div style="display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:0.75rem; margin-bottom:1rem;">
-        <div class="erp-card" style="padding:1rem;"><div style="font-size:0.82rem; color:var(--text-muted); font-weight:600;">ចេញពីស្តុក</div><div class="kpi-value" style="font-size:1.75rem; font-weight:800; color:var(--text-primary); margin:4px 0;">${totBoxes} <span style="font-size:0.95rem; font-weight:700;">ប្រអប់</span></div><div style="font-size:0.8rem; color:var(--text-secondary);">${totOrders} កុម្ម៉ង់</div></div>
+        <div class="erp-card" style="padding:1rem;"><div style="font-size:0.82rem; color:var(--text-muted); font-weight:600;">ចេញពីស្តុក</div><div class="kpi-value" style="font-size:1.75rem; font-weight:800; color:var(--text-primary); margin:4px 0;">${totBoxes} <span style="font-size:0.82rem; font-weight:600; color:var(--text-muted);">ប្រអប់</span></div><div style="font-size:0.8rem; color:var(--text-secondary);">${totOrders} កុម្ម៉ង់</div></div>
         <div class="erp-card" style="padding:1rem;"><div style="font-size:0.82rem; color:#d97706; font-weight:600;">ថ្លៃដើមត្រូវបង់</div><div class="kpi-value" style="font-size:1.75rem; font-weight:800; color:#d97706; margin:4px 0;">$${totCost.toFixed(2)}</div><div style="font-size:0.8rem; color:var(--text-muted);">Master Data</div></div>
         <div class="erp-card" style="padding:1rem;"><div style="font-size:0.82rem; color:#059669; font-weight:600;">បានទូទាត់</div><div class="kpi-value" style="font-size:1.75rem; font-weight:800; color:#059669; margin:4px 0;">$${totCompanyPaid.toFixed(2)}</div><div style="font-size:0.8rem; color:var(--text-muted);">Team 27</div></div>
-        <div class="erp-card" style="padding:1rem;"><div style="font-size:0.82rem; color:#e11d48; font-weight:600;">ថ្លៃដើមនៅខ្វះ</div><div class="kpi-value" style="font-size:1.75rem; font-weight:800; color:#e11d48; margin:4px 0;">$${totRem.toFixed(2)}</div><div style="font-size:0.8rem; color:var(--text-muted);">សមាជិក</div></div>
+        <div class="erp-card" style="padding:1rem;">
+          <div style="font-size:0.82rem; color:${isLeaderFullyPaid ? '#059669' : (totCost <= 0 ? 'var(--text-muted)' : '#e11d48')}; font-weight:600;">${isLeaderFullyPaid ? 'ទូទាត់រួចរាល់' : 'ថ្លៃដើមនៅខ្វះ'}</div>
+          <div class="kpi-value" style="font-size:${isLeaderFullyPaid ? '1.35rem' : '1.75rem'}; font-weight:800; color:${isLeaderFullyPaid ? '#059669' : (totCost <= 0 ? 'var(--text-secondary)' : '#e11d48')}; margin:4px 0;">${isLeaderFullyPaid ? 'បង់គ្រប់ ✓' : `$${totLeaderRem.toFixed(2)}`}</div>
+          <div style="font-size:0.8rem; color:var(--text-muted);">Leader</div>
+        </div>
       </div>
 
       <div class="erp-card" style="padding:1rem; overflow-x:auto;">
@@ -477,7 +482,7 @@
       const titleEl = document.getElementById('erp-modal-title');
       const bodyEl = document.getElementById('erp-modal-body');
       if (!modal || !bodyEl) return;
-      const { rows, periodLabel, leaderLabel } = s27.summary;
+      const { rows, periodLabel, leaderLabel, companyPaid } = s27.summary;
       let profileName = '';
       try {
         const raw = localStorage.getItem('sd_profile_data');
@@ -487,7 +492,7 @@
         }
       } catch (_) {}
       const invoiceHtml = (window.BostarCore && typeof window.BostarCore.buildInvoiceHtml === 'function')
-        ? window.BostarCore.buildInvoiceHtml({ rows, periodLabel, leaderLabel, memberTarget: memberName || null, logoSrc: 'assets/bostar-gold-emblem.jpg', profileName, invoiceConfig: s27.invoiceConfig || null, issuedByLabel: 'BostarWeb' })
+        ? window.BostarCore.buildInvoiceHtml({ rows, periodLabel, leaderLabel, memberTarget: memberName || null, logoSrc: 'assets/bostar-gold-emblem.jpg', profileName, invoiceConfig: s27.invoiceConfig || null, issuedByLabel: 'BostarWeb', companyPaid: Number.isFinite(Number(companyPaid)) ? Number(companyPaid) : null })
         : '';
       if (titleEl) titleEl.textContent = 'BOSTAR INVOICE';
       const safeLabel = String(memberName || 'Team').replace(/'/g, "\\'");

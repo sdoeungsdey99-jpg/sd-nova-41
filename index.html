@@ -9886,7 +9886,10 @@
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="stock-2027-kpi-grid">
         <div class="stock-2027-card ios-glass-card rounded-2xl p-3 border border-white/10">
           <div class="text-[10.5px] text-slate-400 font-medium">ចេញពីស្តុក</div>
-          <div class="text-base font-extrabold font-mono text-white mt-0.5" id="stock-2027-kpi-boxes">0 ប្រអប់</div>
+          <div class="mt-0.5 flex items-baseline gap-1">
+            <span class="text-base font-extrabold font-mono text-white" id="stock-2027-kpi-boxes">0</span>
+            <span class="text-[10px] text-slate-400 font-medium">ប្រអប់</span>
+          </div>
           <div class="text-[10px] text-slate-400 font-mono" id="stock-2027-kpi-orders">0 កុម្ម៉ង់</div>
         </div>
         <div class="stock-2027-card ios-glass-card rounded-2xl p-3 border border-amber-500/25">
@@ -9899,10 +9902,10 @@
           <div class="text-base font-extrabold font-mono text-emerald-400 mt-0.5" id="stock-2027-kpi-paid">$0.00</div>
           <div class="text-[10px] text-slate-400">Team 27</div>
         </div>
-        <div class="stock-2027-card ios-glass-card rounded-2xl p-3 border border-rose-500/25">
-          <div class="text-[10.5px] text-rose-300 font-medium">ថ្លៃដើមនៅខ្វះ</div>
+        <div class="stock-2027-card ios-glass-card rounded-2xl p-3 border border-rose-500/25" id="stock-2027-kpi-remaining-card">
+          <div class="text-[10.5px] text-rose-300 font-medium" id="stock-2027-kpi-remaining-title">ថ្លៃដើមនៅខ្វះ</div>
           <div class="text-base font-extrabold font-mono text-rose-400 mt-0.5" id="stock-2027-kpi-remaining">$0.00</div>
-          <div class="text-[10px] text-slate-400">សមាជិក</div>
+          <div class="text-[10px] text-slate-400">Leader</div>
         </div>
       </div>
 
@@ -9959,8 +9962,8 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="shared/bostarCore.js?v=68.38"></script>
+  <script src="shared/bostarCore.js?v=68.39"></script>
   <script src="dataService.js?v=68.04"></script>
-  <script src="app.js?v=68.38"></script>
+  <script src="app.js?v=68.39"></script>
 </body>
 </html>
