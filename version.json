@@ -1,5 +1,5 @@
 {
-  "version": "68.35",
-  "buildTime": "2026-12-10T19:08:00+07:00",
-  "notes": "v68.35 (SD Nova 4.1): Expand Payables modal order breakdown list to full screen height (removed max-h-48 cap, expanded by default) without changing any formulas."
+  "version": "68.36",
+  "buildTime": "2026-12-10T19:26:30+07:00",
+  "notes": "v68.36 (SD Nova 4.1): Remove hardcoded $24 badge from Payables stock card since $19 products (Emmi) are also included."
 }

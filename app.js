@@ -14804,7 +14804,6 @@ function renderPayablesList() {
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <span class="font-bold text-xs text-white">ថ្លៃទំនិញចូលស្តុក</span>
-              <span class="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono font-semibold">$24</span>
             </div>
             <span class="text-[10px] text-slate-400 block">${stockData.totalBoxes} កំប៉ុង • ជុំទី ${effectiveCycleNum} (ពីថ្ងៃ ${stockData.range.startDay} ដល់ថ្ងៃ ${stockData.range.endDay})</span>
           </div>
@@ -21724,7 +21723,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.35';
+const CURRENT_APP_VERSION = '68.36';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
