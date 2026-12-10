@@ -41292,13 +41292,11 @@ function scrollStock2027ToTop(event) {
       }
       if (dist >= 46 && !triggered) {
         triggered = true;
-        if (icon) icon.style.transform = 'rotate(180deg)';
-        if (text) text.textContent = '';
+        if (text) text.textContent = 'ព្រលែងដើម្បីទាញទិន្នន័យ...';
         if (navigator.vibrate) try { navigator.vibrate(10); } catch (_) {}
       } else if (dist < 46 && triggered) {
         triggered = false;
-        if (icon) icon.style.transform = 'rotate(0deg)';
-        if (text) text.textContent = '';
+        if (text) text.textContent = 'កំពុងទាញទិន្នន័យ...';
       }
     }, { passive: true });
 
@@ -41315,7 +41313,7 @@ function scrollStock2027ToTop(event) {
       isRefreshing = true;
       if (ptr) { ptr.style.height = '44px'; ptr.style.opacity = '1'; }
       if (icon) { icon.style.transform = 'rotate(0deg)'; icon.classList.add('animate-spin'); }
-      if (text) text.textContent = '';
+      if (text) text.textContent = 'កំពុងទាញទិន្នន័យ...';
       try {
         if (typeof refreshStock2027Data === 'function') await refreshStock2027Data(true);
       } finally {

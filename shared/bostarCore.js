@@ -405,7 +405,7 @@
           </div>
         </div>
 
-        <div style="display:flex; justify-content:space-between; align-items:center; background:#f1f5f9; padding:4px 10px 10px 10px; line-height:1.25; margin-top:10px; border-radius:6px; font-size:11px; font-weight:700; gap:8px; flex-wrap:wrap;">
+        <div style="display:flex; justify-content:space-between; align-items:center; background:#f1f5f9; padding:7px 10px; line-height:1.35; margin-top:10px; border-radius:6px; font-size:11px; font-weight:700; gap:8px; flex-wrap:wrap;">
           <span>Grand Total: ${totalQty} boxes · ${periodLabel}</span>
           <span style="color:#0f2c59;">Amount: $${totalCost.toFixed(2)}</span>
         </div>
@@ -413,27 +413,27 @@
         <table style="width:100%; border-collapse:collapse; margin-top:10px; font-size:10.5px;">
           <thead>
             <tr style="background:#0f2c59; color:#ffffff;">
-              <th style="padding:4px 4px 10px 4px; text-align:center; width:30px; vertical-align:middle; line-height:1.25;">ល.រ</th>
-              <th style="padding:4px 6px 10px 6px; text-align:left; white-space:nowrap; vertical-align:middle; line-height:1.25;">${col2Header}</th>
-              <th style="padding:4px 6px 10px 6px; text-align:left; vertical-align:middle; line-height:1.25;">ផលិតផល</th>
-              <th style="padding:4px 4px 10px 4px; text-align:center; width:42px; white-space:nowrap; vertical-align:middle; line-height:1.25;">ចំនួន</th>
-              <th style="padding:4px 6px 10px 6px; text-align:right; width:64px; white-space:nowrap; vertical-align:middle; line-height:1.25;">តម្លៃ</th>
+              <th style="padding:7px 4px; text-align:center; width:30px; vertical-align:middle; line-height:1.35;">ល.រ</th>
+              <th style="padding:7px 6px; text-align:left; white-space:nowrap; vertical-align:middle; line-height:1.35;">${col2Header}</th>
+              <th style="padding:7px 6px; text-align:left; vertical-align:middle; line-height:1.35;">ផលិតផល</th>
+              <th style="padding:7px 4px; text-align:center; width:42px; white-space:nowrap; vertical-align:middle; line-height:1.35;">ចំនួន</th>
+              <th style="padding:7px 6px; text-align:right; width:64px; white-space:nowrap; vertical-align:middle; line-height:1.35;">តម្លៃ</th>
             </tr>
           </thead>
           <tbody>
             ${lineItems.map((it, i) => `
               <tr style="border-bottom:1px solid #e2e8f0; background:${i % 2 === 1 ? '#f8fafc' : '#ffffff'};">
-                <td style="padding:5px 4px 9px 4px; text-align:center; vertical-align:middle; line-height:1.3;">${i + 1}</td>
-                <td style="padding:5px 6px 9px 6px; font-weight:700; color:#0f172a; white-space:nowrap; vertical-align:middle; line-height:1.3;">${it.labelCol}</td>
-                <td style="padding:5px 6px 9px 6px; color:#475569; vertical-align:middle; line-height:1.3;">${it.productHtml}</td>
-                <td style="padding:5px 4px 9px 4px; text-align:center; font-weight:700; vertical-align:middle; line-height:1.3;">${it.qty}</td>
-                <td style="padding:5px 6px 9px 6px; text-align:right; font-weight:700; color:#0f2c59; white-space:nowrap; vertical-align:middle; line-height:1.3;">$${it.cost.toFixed(2)}</td>
+                <td style="padding:7px 4px; text-align:center; vertical-align:middle; line-height:1.35;">${i + 1}</td>
+                <td style="padding:7px 6px; font-weight:700; color:#0f172a; white-space:nowrap; vertical-align:middle; line-height:1.35;">${it.labelCol}</td>
+                <td style="padding:7px 6px; color:#475569; vertical-align:middle; line-height:1.35;">${it.productHtml}</td>
+                <td style="padding:7px 4px; text-align:center; font-weight:700; vertical-align:middle; line-height:1.35;">${it.qty}</td>
+                <td style="padding:7px 6px; text-align:right; font-weight:700; color:#0f2c59; white-space:nowrap; vertical-align:middle; line-height:1.35;">$${it.cost.toFixed(2)}</td>
               </tr>
             `).join('')}
             <tr style="background:#f8fafc; font-weight:800; border-top:2px solid #0f2c59;">
-              <td colspan="3" style="padding:5px 6px 10px 6px; text-align:right; vertical-align:middle; line-height:1.25;">សរុបរួម (TOTAL)</td>
-              <td style="padding:5px 4px 10px 4px; text-align:center; vertical-align:middle; line-height:1.25;">${totalQty}</td>
-              <td style="padding:5px 6px 10px 6px; text-align:right; color:#0f2c59; white-space:nowrap; vertical-align:middle; line-height:1.25;">$${totalCost.toFixed(2)}</td>
+              <td colspan="3" style="padding:8px 6px; text-align:right; vertical-align:middle; line-height:1.35;">សរុបរួម (TOTAL)</td>
+              <td style="padding:8px 4px; text-align:center; vertical-align:middle; line-height:1.35;">${totalQty}</td>
+              <td style="padding:8px 6px; text-align:right; color:#0f2c59; white-space:nowrap; vertical-align:middle; line-height:1.35;">$${totalCost.toFixed(2)}</td>
             </tr>
           </tbody>
         </table>
