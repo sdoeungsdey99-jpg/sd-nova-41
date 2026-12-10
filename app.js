@@ -40727,8 +40727,7 @@ function populateStock2027Controls(forceDefaultOwnLeader = false) {
       if (bMgr) { bMgr.textContent = 'Manager'; bMgr.setAttribute('onclick', "setStock2027Scope('manager')"); bMgr.classList.remove('hidden'); }
     } else {
       stock2027State.scope = 'leader';
-      if (bLead) { bLead.textContent = 'សមាជិកក្រុម'; bLead.setAttribute('onclick', "setStock2027Scope('leader')"); bLead.classList.remove('hidden'); }
-      if (bMgr) { bMgr.classList.add('hidden'); }
+      scopeToggle.classList.add('hidden');
     }
     if (typeof syncStock2027ScopeButtons === 'function') syncStock2027ScopeButtons();
   }

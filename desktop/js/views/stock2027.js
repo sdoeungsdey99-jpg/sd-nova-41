@@ -362,9 +362,7 @@
           ` : (own.isMgrOrAbove ? `
             <button class="erp-btn ${s27.scope !== 'manager' ? 'erp-btn-primary' : ''}" onclick="Stock2027Desktop.setScope('leader')">Leader</button>
             <button class="erp-btn ${s27.scope === 'manager' ? 'erp-btn-primary' : ''}" onclick="Stock2027Desktop.setScope('manager')">Manager</button>
-          ` : `
-            <span class="badge orange" style="padding:6px 12px;">សមាជិកក្រុម</span>
-          `)}
+          ` : '')}
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
           <button class="erp-btn ${s27.mode === 'daily' ? 'erp-btn-primary' : ''}" onclick="Stock2027Desktop.setMode('daily')">ប្រចាំថ្ងៃ</button>
