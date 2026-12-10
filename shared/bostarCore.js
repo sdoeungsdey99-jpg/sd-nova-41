@@ -224,14 +224,24 @@
     const topHdr = rootWrap && rootWrap.firstElementChild;
     if (topHdr) {
       const logoImg = topHdr.querySelector('img');
-      if (isMobilePdf && logoImg) {
-        logoImg.style.marginTop = '2px';
-      }
-      if (logoImg && logoImg.nextElementSibling) {
-        logoImg.nextElementSibling.style.marginTop = headerLift;
-      }
-      if (topHdr.children && topHdr.children[1]) {
-        topHdr.children[1].style.marginTop = headerLift;
+      if (isMobilePdf) {
+        topHdr.style.paddingBottom = '15px';
+        if (logoImg) logoImg.style.marginTop = '4px';
+        if (logoImg && logoImg.nextElementSibling) {
+          logoImg.nextElementSibling.style.marginTop = '-4px';
+          logoImg.nextElementSibling.style.paddingBottom = '4px';
+        }
+        if (topHdr.children && topHdr.children[1]) {
+          topHdr.children[1].style.marginTop = '-4px';
+          topHdr.children[1].style.paddingBottom = '4px';
+        }
+      } else {
+        if (logoImg && logoImg.nextElementSibling) {
+          logoImg.nextElementSibling.style.marginTop = headerLift;
+        }
+        if (topHdr.children && topHdr.children[1]) {
+          topHdr.children[1].style.marginTop = headerLift;
+        }
       }
     }
     const rowPadTop = isMobilePdf ? '2px' : '6px';
