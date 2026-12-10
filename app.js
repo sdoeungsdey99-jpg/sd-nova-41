@@ -21809,7 +21809,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.41';
+const CURRENT_APP_VERSION = '68.42';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -40475,6 +40475,7 @@ const stock2027State = {
   dateIso: '2026-12-04',
   expandedMembers: new Set(),
   showAllDaily: false,
+  statusFilter: 'all',  // 'all' | 'paid' | 'unpaid'
   team27Payments: [],   // Parsed rows from personal Google Sheet "Team 27"
   team27Loaded: false,
   team27Error: '',
@@ -41219,23 +41220,34 @@ function renderStock2027Dashboard() {
   setText('stock-2027-kpi-cost', `$${totals.cost.toFixed(2)}`);
   setText('stock-2027-kpi-paid', `$${companyPaid.toFixed(2)}`);
 
+  const paidCard = document.getElementById('stock-2027-kpi-paid-card');
   const remCard = document.getElementById('stock-2027-kpi-remaining-card');
   const remTitle = document.getElementById('stock-2027-kpi-remaining-title');
   const remVal = document.getElementById('stock-2027-kpi-remaining');
+  const activeFilter = stock2027State.statusFilter || 'all';
+  if (paidCard) {
+    paidCard.className = `stock-2027-card ios-glass-card rounded-2xl p-3 border border-emerald-500/25 cursor-pointer active:scale-[0.98] transition select-none${activeFilter === 'paid' ? ' ring-2 ring-emerald-400/70' : ''}`;
+  }
+  const remRing = activeFilter === 'unpaid' ? ' ring-2 ring-rose-400/70' : '';
   if (isLeaderFullyPaid) {
-    if (remCard) remCard.className = 'stock-2027-card ios-glass-card rounded-2xl p-3 border border-emerald-500/35';
+    if (remCard) remCard.className = `stock-2027-card ios-glass-card rounded-2xl p-3 border border-emerald-500/35 cursor-pointer active:scale-[0.98] transition select-none${remRing}`;
     if (remTitle) { remTitle.className = 'text-[10.5px] text-emerald-300 font-medium'; remTitle.textContent = 'ទូទាត់រួចរាល់'; }
     if (remVal) { remVal.className = 'text-base font-extrabold text-emerald-400 mt-0.5'; remVal.textContent = 'បង់គ្រប់ ✓'; }
   } else if (totals.cost <= 0) {
-    if (remCard) remCard.className = 'stock-2027-card ios-glass-card rounded-2xl p-3 border border-white/10';
+    if (remCard) remCard.className = `stock-2027-card ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer active:scale-[0.98] transition select-none${remRing}`;
     if (remTitle) { remTitle.className = 'text-[10.5px] text-slate-400 font-medium'; remTitle.textContent = 'ថ្លៃដើមនៅខ្វះ'; }
     if (remVal) { remVal.className = 'text-base font-extrabold font-mono text-slate-300 mt-0.5'; remVal.textContent = '$0.00'; }
   } else {
-    if (remCard) remCard.className = 'stock-2027-card ios-glass-card rounded-2xl p-3 border border-rose-500/25';
+    if (remCard) remCard.className = `stock-2027-card ios-glass-card rounded-2xl p-3 border border-rose-500/25 cursor-pointer active:scale-[0.98] transition select-none${remRing}`;
     if (remTitle) { remTitle.className = 'text-[10.5px] text-rose-300 font-medium'; remTitle.textContent = 'ថ្លៃដើមនៅខ្វះ'; }
     if (remVal) { remVal.className = 'text-base font-extrabold font-mono text-rose-400 mt-0.5'; remVal.textContent = `$${leaderRemaining.toFixed(2)}`; }
   }
-  setText('stock-2027-list-title', `សមាជិក ${rows.length} នាក់ · ${periodLabel.split(' ')[0]}`);
+
+  const displayRows = activeFilter === 'paid'
+    ? rows.filter(r => r.paid > 0)
+    : (activeFilter === 'unpaid' ? rows.filter(r => r.remaining > 0) : rows);
+
+  setText('stock-2027-list-title', `សមាជិក ${displayRows.length} នាក់ · ${periodLabel.split(' ')[0]}`);
 
   const toggleAllBtn = document.getElementById('stock-2027-toggle-all-daily');
   if (toggleAllBtn) {
@@ -41243,11 +41255,11 @@ function renderStock2027Dashboard() {
     if (span) span.textContent = stock2027State.showAllDaily ? 'លាក់តាមថ្ងៃ' : 'បង្ហាញតាមថ្ងៃ';
   }
 
-  if (rows.length === 0) {
+  if (displayRows.length === 0) {
     listEl.innerHTML = `
       <div class="stock-2027-card ios-glass-card rounded-2xl p-6 border border-white/10 text-center">
-        <p class="text-xs font-bold text-slate-300">មិនមានទិន្នន័យចេញស្តុកសម្រាប់ ${periodLabel} ទេ</p>
-        <p class="text-[10.5px] text-slate-400 mt-1">សូមជ្រើសរើសថ្ងៃ ខែ ឬវគ្គផ្សេងទៀតនៅខាងលើ</p>
+        <p class="text-xs font-bold text-slate-300">${activeFilter === 'paid' ? 'មិនទាន់មានសមាជិកបានទូទាត់ក្នុងវគ្គនេះទេ' : (activeFilter === 'unpaid' ? 'សមាជិកទាំងអស់បានទូទាត់គ្រប់ ១០០% ហើយ!' : `មិនមានទិន្នន័យចេញស្តុកសម្រាប់ ${periodLabel} ទេ`)}</p>
+        <p class="text-[10.5px] text-slate-400 mt-1">${activeFilter !== 'all' ? 'ប៉ះកាតម្តងទៀតដើម្បីបង្ហាញសមាជិកទាំងអស់' : 'សូមជ្រើសរើសថ្ងៃ ខែ ឬវគ្គផ្សេងទៀតនៅខាងលើ'}</p>
       </div>`;
     if (window.lucide) window.lucide.createIcons();
     return;
@@ -41265,7 +41277,7 @@ function renderStock2027Dashboard() {
     return tags.join(' ');
   };
 
-  listEl.innerHTML = rows.map((r, idx) => {
+  listEl.innerHTML = displayRows.map((r, idx) => {
     const statusBadge = r.paid >= r.cost
       ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">បង់រួច</span>'
       : (r.paid > 0
@@ -41347,6 +41359,44 @@ function toggleStock2027MemberDaily(memberName) {
   if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) {}
   renderStock2027Dashboard();
 }
+
+function onStock2027KpiCardTap(cardType) {
+  if (cardType === 'boxes' || cardType === 'cost') {
+    stock2027State.statusFilter = 'all';
+    toggleAllStock2027Daily();
+    return;
+  }
+  if (cardType === 'paid') {
+    stock2027State.statusFilter = (stock2027State.statusFilter === 'paid') ? 'all' : 'paid';
+  } else if (cardType === 'unpaid') {
+    stock2027State.statusFilter = (stock2027State.statusFilter === 'unpaid') ? 'all' : 'unpaid';
+  }
+  if (navigator.vibrate) try { navigator.vibrate(10); } catch (_) {}
+  renderStock2027Dashboard();
+}
+window.onStock2027KpiCardTap = onStock2027KpiCardTap;
+
+function formatStock2027CaptionPeriod(periodLabel) {
+  const raw = String(periodLabel || '').trim();
+  const m = raw.match(/^(.+?)\s*\((វគ្គ\s*\d+)\)$/);
+  if (m) return `${m[2]} (${m[1].trim()})`;
+  return raw;
+}
+
+function copyStock2027InvoiceCaption(stage) {
+  const { periodLabel } = stock2027State.currentSummary || {};
+  const periodText = formatStock2027CaptionPeriod(periodLabel);
+  const text = (stage === 'remind')
+    ? `សូមរំលឹកបង/ប្អូនដែលមិនទាន់ទូទាត់ ${periodText} ជួយរៀបចំទូទាត់តាមវិក្កយបត្រផងណា។ សូមអរគុណដល់សមាជិកដែលបានបង់រួច — BOSTAR GROUP 🙏`
+    : `សូមបង/ប្អូនជួយពិនិត្យវិក្កយបត្រ ${periodText} ខាងលើ បើត្រឹមត្រូវហើយអាចរៀបចំទូទាត់បាន។ សូមអរគុណ — BOSTAR GROUP 🙏`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      if (typeof showToast === 'function') showToast(stage === 'remind' ? 'បានចម្លងសាររំលឹក!' : 'បានចម្លងសារពិនិត្យ!');
+    }).catch(() => {});
+  }
+  if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) {}
+}
+window.copyStock2027InvoiceCaption = copyStock2027InvoiceCaption;
 
 function toggleAllStock2027Daily() {
   stock2027State.showAllDaily = !stock2027State.showAllDaily;
@@ -41552,6 +41602,15 @@ function renderStock2027InvoiceContent() {
   const { rows, periodLabel, leaderLabel, companyPaid } = stock2027State.currentSummary;
   const subEl = document.getElementById('stock-2027-invoice-subtitle');
   if (subEl) subEl.textContent = `${periodLabel} · ${currentInvoiceMemberTarget || leaderLabel}`;
+
+  // Show Reminder Copy Button ONLY when unpaid balance > 0
+  const remindBtn = document.getElementById('btn-copy-invoice-remind');
+  if (remindBtn) {
+    const filteredRows = currentInvoiceMemberTarget ? (rows || []).filter(r => r.member === currentInvoiceMemberTarget) : (rows || []);
+    const hasUnpaid = filteredRows.some(r => (Number(r.remaining) || 0) > 0);
+    if (hasUnpaid) remindBtn.classList.remove('hidden');
+    else remindBtn.classList.add('hidden');
+  }
 
   if (window.BostarCore && typeof window.BostarCore.buildInvoiceHtml === 'function') {
     const prof = (typeof getProfileData === 'function') ? getProfileData() : {};

@@ -9906,9 +9906,9 @@
         </div>
       </div>
 
-      <!-- Summary KPI Strip (4 Cards) -->
+      <!-- Summary KPI Strip (4 Cards - Silent Interactive Tap) -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="stock-2027-kpi-grid">
-        <div class="stock-2027-card ios-glass-card rounded-2xl p-3 border border-white/10">
+        <div onclick="onStock2027KpiCardTap('boxes')" class="stock-2027-card ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer active:scale-[0.98] transition select-none" id="stock-2027-kpi-boxes-card">
           <div class="text-[10.5px] text-slate-400 font-medium">ចេញពីស្តុក</div>
           <div class="mt-0.5 flex items-baseline gap-1">
             <span class="text-base font-extrabold font-mono text-white" id="stock-2027-kpi-boxes">0</span>
@@ -9916,17 +9916,17 @@
           </div>
           <div class="text-[10px] text-slate-400 font-mono" id="stock-2027-kpi-orders">0 កុម្ម៉ង់</div>
         </div>
-        <div class="stock-2027-card ios-glass-card rounded-2xl p-3 border border-amber-500/25">
+        <div onclick="onStock2027KpiCardTap('cost')" class="stock-2027-card ios-glass-card rounded-2xl p-3 border border-amber-500/25 cursor-pointer active:scale-[0.98] transition select-none" id="stock-2027-kpi-cost-card">
           <div class="text-[10.5px] text-amber-300 font-medium">ថ្លៃដើមត្រូវបង់</div>
           <div class="text-base font-extrabold font-mono text-amber-400 mt-0.5" id="stock-2027-kpi-cost">$0.00</div>
           <div class="text-[10px] text-slate-400">Master Data</div>
         </div>
-        <div class="stock-2027-card ios-glass-card rounded-2xl p-3 border border-emerald-500/25">
+        <div onclick="onStock2027KpiCardTap('paid')" class="stock-2027-card ios-glass-card rounded-2xl p-3 border border-emerald-500/25 cursor-pointer active:scale-[0.98] transition select-none" id="stock-2027-kpi-paid-card">
           <div class="text-[10.5px] text-emerald-300 font-medium">បានទូទាត់</div>
           <div class="text-base font-extrabold font-mono text-emerald-400 mt-0.5" id="stock-2027-kpi-paid">$0.00</div>
           <div class="text-[10px] text-slate-400">Team 27</div>
         </div>
-        <div class="stock-2027-card ios-glass-card rounded-2xl p-3 border border-rose-500/25" id="stock-2027-kpi-remaining-card">
+        <div onclick="onStock2027KpiCardTap('unpaid')" class="stock-2027-card ios-glass-card rounded-2xl p-3 border border-rose-500/25 cursor-pointer active:scale-[0.98] transition select-none" id="stock-2027-kpi-remaining-card">
           <div class="text-[10.5px] text-rose-300 font-medium" id="stock-2027-kpi-remaining-title">ថ្លៃដើមនៅខ្វះ</div>
           <div class="text-base font-extrabold font-mono text-rose-400 mt-0.5" id="stock-2027-kpi-remaining">$0.00</div>
           <div class="text-[10px] text-slate-400">Leader</div>
@@ -9977,7 +9977,18 @@
     </div>
 
     <!-- Printable / PDF Invoice Paper -->
-    <div class="flex-1 overflow-y-auto p-3 sm:p-5 pb-20" style="-webkit-overflow-scrolling: touch;">
+    <div class="flex-1 overflow-y-auto p-3 sm:p-5 pb-20 space-y-2.5" style="-webkit-overflow-scrolling: touch;">
+      <!-- Short Companion Caption Buttons (Stage 1: Check Cycle, Stage 2: Remind Unpaid) -->
+      <div class="max-w-xl mx-auto flex items-center justify-end gap-2">
+        <button type="button" onclick="copyStock2027InvoiceCaption('check')" class="h-8 px-3 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 text-slate-200 text-[11px] font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="copy" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span>ចម្លងសារពិនិត្យ</span>
+        </button>
+        <button type="button" id="btn-copy-invoice-remind" onclick="copyStock2027InvoiceCaption('remind')" class="hidden h-8 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 active:scale-95 border border-rose-500/35 text-rose-300 text-[11px] font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-rose-400"></i>
+          <span>ចម្លងសាររំលឹក</span>
+        </button>
+      </div>
       <div id="stock-2027-invoice-paper" class="max-w-xl mx-auto bg-white text-slate-900 rounded-xl shadow-2xl border border-slate-200" style="background:#ffffff; color:#0f172a; padding:20px;">
         <!-- Rendered dynamically by renderStock2027InvoiceContent() -->
       </div>
@@ -9988,6 +9999,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="shared/bostarCore.js?v=68.39"></script>
   <script src="dataService.js?v=68.04"></script>
-  <script src="app.js?v=68.41"></script>
+  <script src="app.js?v=68.42"></script>
 </body>
 </html>
