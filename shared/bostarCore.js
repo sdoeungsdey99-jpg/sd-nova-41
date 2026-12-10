@@ -219,18 +219,6 @@
     clone.style.fontFamily = "'Kantumruy Pro', Arial, sans-serif";
     // Compensate html2canvas downward Khmer baseline shift in PDF export without altering live UI preview
     const isMobilePdf = typeof navigator !== 'undefined' && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
-    const headerLift = isMobilePdf ? '-5px' : '-3px';
-    const rootWrap = clone.firstElementChild;
-    const topHdr = rootWrap && rootWrap.firstElementChild;
-    if (topHdr) {
-      const logoImg = topHdr.querySelector('img');
-      if (logoImg && logoImg.nextElementSibling) {
-        logoImg.nextElementSibling.style.marginTop = headerLift;
-      }
-      if (topHdr.children && topHdr.children[1]) {
-        topHdr.children[1].style.marginTop = headerLift;
-      }
-    }
     const rowPadTop = isMobilePdf ? '0px' : '1px';
     const rowPadBot = isMobilePdf ? '15px' : '13px';
     const totPadTop = isMobilePdf ? '1px' : '2px';
@@ -424,8 +412,8 @@
     return `
       <div style="font-family: 'Kantumruy Pro', Arial, sans-serif; background: #ffffff; color: #0f172a; font-size: 11px; line-height: 1.4;">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; border-bottom:2px solid #0f2c59; padding-bottom:10px;">
-          <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-            <img src="${logoSrc}" alt="Bostar" style="width:42px; height:42px; border-radius:8px; object-fit:cover; flex-shrink:0;">
+          <div style="display:flex; align-items:flex-start; gap:9px; min-width:0;">
+            <img src="${logoSrc}" alt="Bostar" style="width:42px; height:42px; border-radius:8px; object-fit:cover; flex-shrink:0; margin-top:3px;">
             <div style="min-width:0;">
               <div style="font-weight:800; font-size:12.5px; color:#0f2c59;">${companyName}</div>
               <div style="font-size:9px; color:#475569; line-height:1.3;">${addressLine}</div>
