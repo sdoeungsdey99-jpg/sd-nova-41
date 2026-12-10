@@ -14600,32 +14600,36 @@ window.changePayablesMonthNum = changePayablesMonthNum;
 
 function getActivePayablesCycleNum(mode, monthKey) {
   if (mode !== 'auto') {
-    const parsed = parseInt(mode, 10);
-    return (parsed >= 1 && parsed <= 8) ? parsed : 1;
+    return parseInt(mode, 10) || 1;
   }
   const today = new Date();
-  const localIso = typeof getLocalIsoDate === 'function' ? getLocalIsoDate(today) : today.toISOString().slice(0, 10);
-  const currentMonth = localIso.slice(0, 7);
-  let day = parseInt(localIso.slice(8, 10), 10) || today.getDate();
-  if (monthKey < currentMonth) {
-    return 8; // Completed historical month -> latest cycle (29-End)
+  const currentMonth = today.toISOString().slice(0, 7);
+  let day = today.getDate();
+  if (monthKey !== currentMonth) {
+    day = 25; // Default to cycle 5 for completed/historical month
   }
-  if (monthKey > currentMonth) {
-    return 1;
-  }
-  return Math.min(8, Math.floor((day - 1) / 4) + 1);
+  if (day <= 5) return 1;
+  if (day <= 10) return 2;
+  if (day <= 15) return 3;
+  if (day <= 20) return 4;
+  if (day <= 25) return 5;
+  return 6;
 }
 
 function getPayablesCycleRange(cycleNum, monthKey) {
-  const safeCycle = Math.max(1, Math.min(8, parseInt(cycleNum, 10) || 1));
   const parts = monthKey.split('-');
   const yr = parseInt(parts[0], 10);
   const mo = parseInt(parts[1], 10);
   const moStr = String(mo).padStart(2, '0');
   const lastDay = new Date(yr, mo, 0).getDate();
 
-  const startDay = (safeCycle - 1) * 4 + 1;
-  const endDay = safeCycle === 8 ? lastDay : Math.min(safeCycle * 4, lastDay);
+  let startDay = 1, endDay = 5;
+  if (cycleNum === 1) { startDay = 1; endDay = 5; }
+  else if (cycleNum === 2) { startDay = 6; endDay = 10; }
+  else if (cycleNum === 3) { startDay = 11; endDay = 15; }
+  else if (cycleNum === 4) { startDay = 16; endDay = 20; }
+  else if (cycleNum === 5) { startDay = 21; endDay = 25; }
+  else if (cycleNum === 6) { startDay = 26; endDay = lastDay; }
 
   const startIso = `${yr}-${moStr}-${String(startDay).padStart(2, '0')}`;
   const endIso = `${yr}-${moStr}-${String(endDay).padStart(2, '0')}`;
@@ -14633,21 +14637,19 @@ function getPayablesCycleRange(cycleNum, monthKey) {
   const kmMonths = ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
   const monthNameKm = kmMonths[mo - 1] || `ខែ ${mo}`;
 
-  const kmNums = { 1: '០១', 2: '០២', 3: '០៣', 4: '០៤', 5: '០៥', 6: '០៦', 7: '០៧', 8: '០៨' };
-  const cNumKm = kmNums[safeCycle] || String(safeCycle).padStart(2, '0');
-  const startPad = String(startDay).padStart(2, '0');
-  const endPad = String(endDay).padStart(2, '0');
+  const kmNums = { 1: '១', 2: '២', 3: '៣', 4: '៤', 5: '៥', 6: '៦' };
+  const cNumKm = kmNums[cycleNum] || cycleNum;
 
   return {
-    cycleNum: safeCycle,
+    cycleNum,
     startDay,
     endDay,
     startIso,
     endIso,
     monthNameKm,
-    labelKm: safeCycle === 8 ? `ជុំទី ០៨ (29-ចុងខែ)` : `ជុំទី ${cNumKm} (${startPad}-${endPad})`,
-    shortLabel: safeCycle === 8 ? `ជុំទី ០៨ (29-${endPad})` : `ជុំទី ${cNumKm} (${startPad}-${endPad})`,
-    dateRangeLabel: `${startPad}/${moStr} – ${endPad}/${moStr}`
+    labelKm: cycleNum === 6 ? 'ជុំទី ៦ (២៦-ដាច់ខែ)' : `ជុំទី ${cNumKm} (${startDay}-${endDay})`,
+    shortLabel: cycleNum === 6 ? 'ជុំ ៦ (26-End)' : `ជុំ ${cNumKm} (${startDay}-${endDay})`,
+    dateRangeLabel: `${String(startDay).padStart(2, '0')}/${moStr} ➔ ${String(endDay).padStart(2, '0')}/${moStr}`
   };
 }
 
@@ -14655,12 +14657,13 @@ function getPayablesCycleStockData(cycleNum, monthKey) {
   const d = DataService.data;
   const range = getPayablesCycleRange(cycleNum, monthKey);
   if (!d || !d.personalSales) {
-    return { orders: [], dailyRows: [], totalOrders: 0, totalBoxes: 0, totalFree: 0, stockCost: 0, range };
+    return { orders: [], totalBoxes: 0, stockCost: 0, range };
   }
 
-  // Filter ONLY standard sales [លក់ធម្មតា] (Emmi $19 / Other $24)
+  // Filter ONLY standard sales [លក់ធម្មតា] ➔ $24/កំប៉ុង
   // Exclude reward sales (isReward, note contains 'រង្វាន់')
   // Exclude return sales (isReturn, note contains 'ត្រឡប់')
+  // DO NOT exclude canceled orders: stock is committed to supplier ($24/box)
   const orders = d.personalSales.filter(o => {
     if (!o.isoDate) return false;
     if (o.isoDate < range.startIso || o.isoDate > range.endIso) return false;
@@ -14676,72 +14679,29 @@ function getPayablesCycleStockData(cycleNum, monthKey) {
   orders.sort((a, b) => (b.isoDate || '').localeCompare(a.isoDate || ''));
 
   let totalBoxes = 0;
-  let totalFree = 0;
   let totalStockCost = 0;
-  const dailyMap = new Map();
-
   orders.forEach(o => {
-    const qtyYL = cleanNumber(o.qtyYL) || 0;
-    const qtyYLP = cleanNumber(o.qtyYLP) || 0;
-    const qtyKN = cleanNumber(o.qtyKN) || 0;
-    const qtyPDO = cleanNumber(o.qtyPDO) || 0;
-    const qtySG = cleanNumber(o.qtySG || o.qtySGP) || 0;
-    const qtyEmmi = cleanNumber(o.qtyEmmi) || 0;
-    const qtyFree = cleanNumber(o.freeQty || o.qtyFree) || 0;
-
-    const stdBoxes = qtyYL + qtyYLP + qtyKN + qtyPDO + qtySG;
-    const billedBoxes = stdBoxes + qtyEmmi;
-    const orderBox = billedBoxes > 0 ? billedBoxes : Math.max(0, (cleanNumber(o.totalBoxQty) || 0) - qtyFree);
+    const stdBoxes = (cleanNumber(o.qtyYL) || 0) + 
+                     (cleanNumber(o.qtyYLP) || 0) + 
+                     (cleanNumber(o.qtyKN) || 0) + 
+                     (cleanNumber(o.qtyPDO) || 0) + 
+                     (cleanNumber(o.qtySG) || 0);
+    const emmiBoxes = (cleanNumber(o.qtyEmmi) || 0);
     const orderCost = (cleanNumber(o.stockCost) > 0)
       ? cleanNumber(o.stockCost)
-      : ((stdBoxes * 24.00) + (qtyEmmi * 19.00));
-
+      : ((stdBoxes * 24.00) + (emmiBoxes * 19.00));
+    const orderBox = (stdBoxes + emmiBoxes) > 0 ? (stdBoxes + emmiBoxes) : (cleanNumber(o.totalBoxQty) || 0);
     o._standardBoxes = orderBox;
     o._orderStockCost = orderCost;
     totalBoxes += orderBox;
-    totalFree += qtyFree;
     totalStockCost += orderCost;
-
-    const key = o.isoDate;
-    if (!dailyMap.has(key)) {
-      const [y, m, day] = key.split('-');
-      dailyMap.set(key, {
-        isoDate: key,
-        displayDate: (day && m && y) ? `${day}/${m}/${y}` : key,
-        orderCount: 0,
-        totalBoxes: 0,
-        qtyYL: 0,
-        qtyYLP: 0,
-        qtyKN: 0,
-        qtyPDO: 0,
-        qtySG: 0,
-        qtyEmmi: 0,
-        qtyFree: 0,
-        stockCost: 0
-      });
-    }
-    const row = dailyMap.get(key);
-    row.orderCount += 1;
-    row.totalBoxes += orderBox;
-    row.qtyYL += qtyYL;
-    row.qtyYLP += qtyYLP;
-    row.qtyKN += qtyKN;
-    row.qtyPDO += qtyPDO;
-    row.qtySG += qtySG;
-    row.qtyEmmi += qtyEmmi;
-    row.qtyFree += qtyFree;
-    row.stockCost += orderCost;
   });
 
-  const dailyRows = Array.from(dailyMap.values()).sort((a, b) => b.isoDate.localeCompare(a.isoDate));
-
+  const stockCost = totalStockCost;
   return {
     orders,
-    dailyRows,
-    totalOrders: orders.length,
     totalBoxes,
-    totalFree,
-    stockCost: totalStockCost,
+    stockCost,
     range
   };
 }
@@ -14767,143 +14727,152 @@ function renderPayablesList() {
   const monthKey = getPayablesActiveMonthKey();
   const effectiveCycleNum = getActivePayablesCycleNum(activePayablesCycle, monthKey);
   const stockData = getPayablesCycleStockData(effectiveCycleNum, monthKey);
-  const kmMonths = ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
 
-  if (subtitle) {
-    subtitle.textContent = `ថ្លៃដើមស្តុក • ជុំទូទាត់ ៤ ថ្ងៃម្តង (${stockData.range.dateRangeLabel})`;
+  // Raw payables from Bank & Cash Balance
+  const rawPayables = (d.bank && d.bank.payables) ? [...d.bank.payables] : [];
+
+  // Separate stock item vs non-stock items
+  let stockItem = rawPayables.find(p => p.isStock || (p.title && (p.title.includes('ស្តុក') || p.title.toLowerCase().includes('stock'))));
+  // Filter out any payable item with amount <= 0 AND exclude all stock items to prevent duplicate stock rows
+  const nonStockItems = rawPayables.filter(p => !p.isStock && p.title && !p.title.includes('ស្តុក') && !p.title.toLowerCase().includes('stock') && (cleanNumber(p.amount) > 0));
+
+  if (!stockItem) {
+    stockItem = { title: 'ថ្លៃទំនិញចូលស្តុក (Stock)', noteTag: '⚡ Auto', amount: stockData.stockCost, isStock: true };
   }
 
-  // Single clean Filter Bar at top: Month + Year + Cycle (Auto / ជុំទី ០១..០៨)
-  if (footer) {
-    const autoRange = getPayablesCycleRange(getActivePayablesCycleNum('auto', monthKey), monthKey);
-    const cycleSelectVal = activePayablesCycle === 'auto' ? 'auto' : String(effectiveCycleNum);
+  // Calculate live total accounts payable
+  const totalPayables = nonStockItems.reduce((sum, p) => sum + (cleanNumber(p.amount) || 0), 0) + stockData.stockCost;
+  const activeCount = nonStockItems.length + 1;
 
+  if (subtitle) {
+    subtitle.textContent = `ទិន្នន័យជាក់ស្តែងពី Bank & Cash Balance`;
+  }
+
+  const kmMonths = ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
+
+  if (footer) {
     footer.innerHTML = `
-      <div class="w-full grid grid-cols-12 gap-1.5 items-center">
-        <!-- Month Dropdown -->
-        <div class="relative col-span-4">
-          <select onchange="changePayablesMonthNum(this.value)" class="w-full appearance-none bg-white/10 hover:bg-white/15 border border-white/15 text-white text-[11px] font-semibold rounded-xl pl-2.5 pr-6 py-2 focus:outline-none focus:border-orange-500/60 cursor-pointer transition truncate">
+      <div class="text-slate-300 font-semibold text-xs shrink-0">
+        <span class="text-slate-400 font-normal">ចំនួន:</span> <span class="font-mono text-white font-bold">${activeCount} មុខ</span>
+      </div>
+
+      <!-- Center: Month and Year side-by-side like on the outside -->
+      <div class="flex items-center gap-1.5">
+        <!-- Month Selector Pill -->
+        <div class="relative">
+          <select onchange="changePayablesMonthNum(this.value)" class="appearance-none bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 text-white text-[11px] font-semibold rounded-lg pl-2 pr-5 py-1 focus:outline-none focus:border-orange-500/50 cursor-pointer transition">
             ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(m => {
               const isSelected = m === activePayablesMonthNum;
               return `<option value="${m}" ${isSelected ? 'selected' : ''} class="bg-[#0B1528] text-white">ខែ${kmMonths[m - 1]}</option>`;
             }).join('')}
           </select>
-          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400 absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
         </div>
 
-        <!-- Year Dropdown -->
-        <div class="relative col-span-3">
-          <select onchange="changePayablesYear(this.value)" class="w-full appearance-none bg-white/10 hover:bg-white/15 border border-white/15 text-white text-[11px] font-semibold rounded-xl pl-2.5 pr-6 py-2 focus:outline-none focus:border-orange-500/60 cursor-pointer transition">
+        <!-- Year Selector Pill -->
+        <div class="relative">
+          <select onchange="changePayablesYear(this.value)" class="appearance-none bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 text-white text-[11px] font-semibold rounded-lg pl-2 pr-5 py-1 focus:outline-none focus:border-orange-500/50 cursor-pointer transition">
             ${[2027, 2026, 2025].map(y => {
               const isSelected = y === activePayablesYear;
-              return `<option value="${y}" ${isSelected ? 'selected' : ''} class="bg-[#0B1528] text-white">${y}</option>`;
+              return `<option value="${y}" ${isSelected ? 'selected' : ''} class="bg-[#0B1528] text-white">ឆ្នាំ ${y}</option>`;
             }).join('')}
           </select>
-          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400 absolute right-1.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
         </div>
+      </div>
 
-        <!-- Cycle Dropdown (4-Day Cycles: Auto + ជុំទី ០១..០៨) -->
-        <div class="relative col-span-5">
-          <select onchange="setPayablesCycle(this.value === 'auto' ? 'auto' : parseInt(this.value, 10))" class="w-full appearance-none bg-orange-500/15 hover:bg-orange-500/20 border border-orange-500/35 text-orange-300 text-[11px] font-bold rounded-xl pl-2.5 pr-6 py-2 focus:outline-none focus:border-orange-400 cursor-pointer transition truncate">
-            <option value="auto" ${cycleSelectVal === 'auto' ? 'selected' : ''} class="bg-[#0B1528] text-white">Auto (${autoRange.shortLabel})</option>
-            ${[1, 2, 3, 4, 5, 6, 7, 8].map(cNum => {
-              const r = getPayablesCycleRange(cNum, monthKey);
-              return `<option value="${cNum}" ${cycleSelectVal === String(cNum) ? 'selected' : ''} class="bg-[#0B1528] text-white">${r.labelKm}</option>`;
-            }).join('')}
-          </select>
-          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-orange-300 absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-        </div>
+      <div class="flex items-center gap-1.5 font-mono font-bold text-sm text-rose-400 text-right shrink-0">
+        <span class="text-[11px] text-slate-400 font-sans font-normal">សរុប:</span>
+        <span>${formatUSD(totalPayables)}</span>
       </div>
     `;
   }
 
-  // Helper for compact product tags (matching គ្រប់គ្រងស្តុក style)
-  const buildProductTags = (row) => {
-    const tags = [];
-    if (row.qtyYL > 0) tags.push(`<span class="px-1.5 py-0.5 rounded-md bg-white/5 border border-white/10 text-slate-300 font-mono text-[10px]">YL:${row.qtyYL}</span>`);
-    if (row.qtyYLP > 0) tags.push(`<span class="px-1.5 py-0.5 rounded-md bg-white/5 border border-white/10 text-slate-300 font-mono text-[10px]">YL+:${row.qtyYLP}</span>`);
-    if (row.qtyKN > 0) tags.push(`<span class="px-1.5 py-0.5 rounded-md bg-white/5 border border-white/10 text-slate-300 font-mono text-[10px]">KN:${row.qtyKN}</span>`);
-    if (row.qtyPDO > 0) tags.push(`<span class="px-1.5 py-0.5 rounded-md bg-white/5 border border-white/10 text-slate-300 font-mono text-[10px]">PDO:${row.qtyPDO}</span>`);
-    if (row.qtySG > 0) tags.push(`<span class="px-1.5 py-0.5 rounded-md bg-white/5 border border-white/10 text-slate-300 font-mono text-[10px]">SG:${row.qtySG}</span>`);
-    if (row.qtyEmmi > 0) tags.push(`<span class="px-1.5 py-0.5 rounded-md bg-rose-500/15 border border-rose-500/30 text-rose-300 font-mono font-semibold text-[10px]">Emmi:${row.qtyEmmi}</span>`);
-    if (row.qtyFree > 0) tags.push(`<span class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-mono text-[10px]">Free:${row.qtyFree}</span>`);
-    return tags.join('');
-  };
+  // Render cards
+  let html = '';
 
-  // 1. SINGLE KPI SUMMARY CARD (No duplicate totals!)
-  let html = `
-    <div class="rounded-2xl bg-gradient-to-br from-[#101D35] to-[#0B1528] border border-white/10 p-3.5 shadow-lg">
-      <div class="flex items-center justify-between mb-2.5">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
-            <i data-lucide="package" class="w-3.5 h-3.5"></i>
+  // 1. STOCK CARD WITH EMBEDDED CYCLE SELECTOR (Tap empty area to expand/collapse)
+  const isAuto = activePayablesCycle === 'auto';
+  html += `
+    <div class="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
+      <!-- Clickable Bar (Tap on empty area or title/price to toggle) -->
+      <div onclick="togglePayablesStockBreakdown()" class="flex items-center justify-between cursor-pointer select-none active:scale-[0.99] transition" title="ចុចដើម្បីមើលបញ្ជី Orders">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="package" class="w-4 h-4"></i>
           </span>
           <div class="min-w-0">
-            <div class="text-xs font-bold text-white truncate">${stockData.range.labelKm} • ខែ${stockData.range.monthNameKm}</div>
-            <div class="text-[10px] text-slate-400">Emmi $19 / ផ្សេងៗ $24</div>
-          </div>
-        </div>
-        <span class="px-2 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-mono text-slate-300 shrink-0">${stockData.range.dateRangeLabel}</span>
-      </div>
-
-      <div class="grid grid-cols-3 gap-2 pt-2.5 border-t border-white/10">
-        <div class="rounded-xl bg-black/25 border border-white/5 px-2.5 py-2 text-center">
-          <div class="text-[10px] text-slate-400">ចំនួនដង</div>
-          <div class="font-mono font-bold text-sm text-white mt-0.5">${formatInt(stockData.totalOrders)}</div>
-        </div>
-        <div class="rounded-xl bg-black/25 border border-white/5 px-2.5 py-2 text-center">
-          <div class="text-[10px] text-slate-400">ចំនួនប្រអប់</div>
-          <div class="font-mono font-bold text-sm text-amber-300 mt-0.5">${formatInt(stockData.totalBoxes)}</div>
-        </div>
-        <div class="rounded-xl bg-rose-500/10 border border-rose-500/25 px-2.5 py-2 text-center">
-          <div class="text-[10px] text-rose-300">សរុបត្រូវទូទាត់</div>
-          <div class="font-mono font-extrabold text-sm text-rose-400 mt-0.5">${formatUSD(stockData.stockCost)}</div>
-        </div>
-      </div>
-    </div>
-  `;
-
-  // 2. DAILY SUMMARY LIST (Full-screen scrollable, clean like គ្រប់គ្រងស្តុក)
-  html += `
-    <div class="flex items-center justify-between px-1 pt-2 pb-1">
-      <span class="text-[11px] font-bold text-slate-300">សង្ខេបតាមថ្ងៃ (${stockData.dailyRows.length} ថ្ងៃ)</span>
-      <span class="text-[10px] text-slate-500">ថ្ងៃទី • ចំនួនដង • ចំនួនប្រអប់</span>
-    </div>
-  `;
-
-  if (stockData.dailyRows.length > 0) {
-    html += `<div class="space-y-2">`;
-    stockData.dailyRows.forEach(row => {
-      const tagsHtml = buildProductTags(row);
-      html += `
-        <div class="rounded-2xl bg-white/[0.04] border border-white/10 p-3 flex items-start justify-between gap-3">
-          <div class="min-w-0 flex-1 space-y-1.5">
-            <div class="flex items-center flex-wrap gap-1.5">
-              <span class="font-mono font-bold text-xs text-white">${row.displayDate}</span>
-              <span class="px-1.5 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/25 text-sky-300 text-[10px] font-semibold">${formatInt(row.orderCount)} ដង</span>
-              <span class="px-1.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/25 text-amber-300 text-[10px] font-semibold">${formatInt(row.totalBoxes)} ប្រអប់</span>
+            <div class="flex items-center gap-1.5">
+              <span class="font-bold text-xs text-white">ថ្លៃទំនិញចូលស្តុក</span>
+              <span class="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono font-semibold">$24</span>
             </div>
-            ${tagsHtml ? `<div class="flex items-center flex-wrap gap-1">${tagsHtml}</div>` : ''}
-          </div>
-          <div class="text-right shrink-0">
-            <div class="font-mono font-bold text-sm text-rose-400">${formatUSD(row.stockCost)}</div>
-            <div class="text-[10px] text-slate-500 mt-0.5">ថ្លៃដើម</div>
+            <span class="text-[10px] text-slate-400 block">${stockData.totalBoxes} កំប៉ុង • ជុំទី ${effectiveCycleNum} (ពីថ្ងៃ ${stockData.range.startDay} ដល់ថ្ងៃ ${stockData.range.endDay})</span>
           </div>
         </div>
-      `;
-    });
-    html += `</div>`;
-  } else {
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="font-mono text-rose-400 font-bold text-sm">${formatUSD(stockData.stockCost)}</span>
+          <i data-lucide="${isPayablesStockExpanded ? 'chevron-up' : 'chevron-down'}" class="w-3.5 h-3.5 text-slate-400"></i>
+        </div>
+      </div>
+
+      <!-- Middle: Minimalist Cycle Selector Pills (Plain Auto without icon, soft highlight on active cycle) -->
+      <div class="pt-2 border-t border-white/5 flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5 text-xs">
+        <button onclick="event.stopPropagation(); setPayablesCycle('auto');" class="py-1 px-2.5 rounded-lg text-xs font-semibold shrink-0 transition active:scale-95 ${isAuto ? 'bg-orange-500/20 text-orange-400 border border-orange-500/30' : 'bg-white/5 text-slate-400 border border-white/5 hover:text-white'}">
+          Auto
+        </button>
+        ${[1, 2, 3, 4, 5, 6].map(cNum => {
+          const isExplicitlySelected = !isAuto && activePayablesCycle === cNum;
+          const isAutoTargetCycle = isAuto && effectiveCycleNum === cNum;
+
+          let pillClass = 'bg-white/5 text-slate-400 border border-white/5 hover:text-white';
+          if (isExplicitlySelected) {
+            pillClass = 'bg-orange-500/20 text-orange-400 border border-orange-500/30 font-bold shadow-sm';
+          } else if (isAutoTargetCycle) {
+            // ពណ៌ស្រាលៗលើជុំនោះ (Subtle soft highlight on active cycle when in Auto mode)
+            pillClass = 'bg-orange-500/10 text-orange-300 border border-orange-500/25 font-semibold';
+          }
+
+          return `
+            <button onclick="event.stopPropagation(); setPayablesCycle(${cNum});" class="py-1 px-2.5 rounded-lg text-xs transition active:scale-95 ${pillClass}">
+              ជុំ ${cNum}
+            </button>
+          `;
+        }).join('')}
+      </div>
+
+      <!-- Collapsible Order Breakdown List -->
+      ${isPayablesStockExpanded ? `
+        <div class="pt-2 border-t border-white/5 space-y-1 max-h-48 overflow-y-auto no-scrollbar">
+          ${stockData.orders.length > 0 ? stockData.orders.map((o, idx) => `
+            <div class="py-1.5 px-2 rounded-lg bg-black/30 border border-white/5 flex items-center justify-between text-xs">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="font-bold text-white text-[11px]">${o.orderId || '#'}</span>
+                <span class="text-slate-400 text-[10px] truncate max-w-[120px]">${o.customer || 'អតិថិជន'}</span>
+                <span class="text-slate-500 text-[10px]">(${o._standardBoxes} កំប៉ុង)</span>
+              </div>
+              <span class="font-mono text-rose-300 font-bold text-xs shrink-0">${formatUSD(o._orderStockCost)}</span>
+            </div>
+          `).join('') : '<p class="text-[10px] text-slate-500 text-center py-2">គ្មានការកុម្ម៉ង់ក្នុងជុំនេះទេ</p>'}
+        </div>
+      ` : ''}
+    </div>
+  `;
+
+  // 2. NON-STOCK PAYABLE ITEMS (Filtered > 0 amount, clean minimal layout)
+  nonStockItems.forEach((item, idx) => {
+    const iconMeta = getPayableItemIcon(item.title);
     html += `
-      <div class="rounded-2xl bg-white/[0.03] border border-white/10 py-10 px-4 text-center space-y-2">
-        <div class="w-11 h-11 rounded-2xl bg-white/5 border border-white/10 text-slate-500 flex items-center justify-center mx-auto">
-          <i data-lucide="calendar-x" class="w-5 h-5"></i>
+      <div class="p-3 rounded-2xl bg-white/5 border border-white/5 hover:border-white/10 transition flex items-center justify-between">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-8 h-8 rounded-xl ${iconMeta.bg} ${iconMeta.color} flex items-center justify-center shrink-0">
+            <i data-lucide="${iconMeta.icon}" class="w-4 h-4"></i>
+          </span>
+          <span class="font-bold text-xs text-white truncate">${item.title}</span>
         </div>
-        <p class="text-xs font-semibold text-slate-300">គ្មានទិន្នន័យលក់ក្នុង${stockData.range.labelKm} ទេ</p>
-        <p class="text-[11px] text-slate-500">សូមជ្រើសរើសជុំ ឬខែផ្សេងទៀតនៅរបារខាងលើ</p>
+        <span class="font-mono text-rose-400 font-bold text-sm shrink-0">${formatUSD(item.amount)}</span>
       </div>
     `;
-  }
+  });
 
   listEl.innerHTML = html;
   if (window.lucide) window.lucide.createIcons();
@@ -21585,15 +21554,22 @@ function getModalShareText(modalType) {
     const effectiveCycleNum = getActivePayablesCycleNum(activePayablesCycle, monthKey);
     const stockData = getPayablesCycleStockData(effectiveCycleNum, monthKey);
 
-    let txt = `💳 ${isKm ? 'បញ្ជីបំណុលថ្លៃដើមស្តុកត្រូវទូទាត់' : 'Stock Cost Payables'} (${dateStr})\n`;
-    txt += `📅 ${isKm ? 'វដ្តទូទាត់' : 'Cycle'}: ខែ${stockData.range.monthNameKm} • ${stockData.range.labelKm}\n`;
+    const rawPayables = (d.bank && d.bank.payables) ? [...d.bank.payables] : [];
+    const stockItem = rawPayables.find(p => p.isStock || (p.title && (p.title.includes('ស្តុក') || p.title.toLowerCase().includes('stock'))));
+    const nonStockItems = rawPayables.filter(p => !p.isStock && p.title && !p.title.includes('ស្តុក') && !p.title.toLowerCase().includes('stock') && (cleanNumber(p.amount) > 0));
+
+    const totalPayables = nonStockItems.reduce((sum, p) => sum + (cleanNumber(p.amount) || 0), 0) + stockData.stockCost;
+    const activeCount = nonStockItems.length + 1;
+
+    let txt = `💳 ${isKm ? 'បញ្ជីបំណុលត្រូវទូទាត់' : 'Accounts Payable'} (${dateStr})\n`;
+    txt += `📅 ${isKm ? 'វដ្តទូទាត់' : 'Cycle'}: ${stockData.range.monthNameKm} ${stockData.range.labelKm}\n`;
     txt += `------------------------------------\n`;
-    txt += `${isKm ? 'ចំនួនដង' : 'Total Orders'}: ${formatInt(stockData.totalOrders)}\n`;
-    txt += `${isKm ? 'ចំនួនប្រអប់' : 'Total Boxes'}: ${formatInt(stockData.totalBoxes)}\n`;
-    txt += `${isKm ? 'សរុបត្រូវទូទាត់' : 'Total Payable'}: ${formatUSD(stockData.stockCost)}\n`;
+    txt += `${isKm ? 'ចំនួនមុខ' : 'Total Items'}: ${activeCount}\n`;
+    txt += `${isKm ? 'ទឹកប្រាក់សរុប' : 'Total Amount'}: ${formatUSD(totalPayables)}\n`;
     txt += `------------------------------------\n`;
-    stockData.dailyRows.forEach((row, i) => {
-      txt += `${i + 1}. ${row.displayDate} | ${row.orderCount} ដង | ${row.totalBoxes} ប្រអប់ | ${formatUSD(row.stockCost)}\n`;
+    txt += `1. ថ្លៃទំនិញចូលស្តុក (${stockData.range.labelKm}): ${formatUSD(stockData.stockCost)} (${stockData.totalBoxes} កំប៉ុង @ $24)\n`;
+    nonStockItems.forEach((p, i) => {
+      txt += `${i + 2}. ${p.title} - ${formatUSD(p.amount)}\n`;
     });
     return txt;
   } else if (modalType === 'expenses') {
@@ -21748,7 +21724,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.33';
+const CURRENT_APP_VERSION = '68.32';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -25932,20 +25908,20 @@ function renderProfileDrawerContent() {
         </div>
 
         ${hasAuthenticatedAccount() ? `
-        <!-- 5. សមាជិកក្រុម (Team Members - បង្ហាញតែចំពោះអ្នកមានគណនី) -->
-        <div onclick="closeProfileDrawer(); openTeamMembersModal(null, true);" 
-             class="ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-blue-500/40">
+        <!-- 5. គ្រប់គ្រងស្តុក (គ្រប់គ្រងស្តុក ២០២៧ - បង្ហាញចំពោះអ្នកមានគណនី) -->
+        <div onclick="closeProfileDrawer(); openStock2027Modal();" 
+             class="ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-emerald-500/40">
           <div class="flex items-center justify-between mb-1.5">
-            <div class="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center">
-              <i data-lucide="contact-round" class="w-4 h-4"></i>
+            <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
+              <i data-lucide="layers" class="w-4 h-4"></i>
             </div>
-            <span class="px-1.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400 font-mono font-bold text-[10px]">
-              ${membersCount} ${isEn ? 'Members' : 'នាក់'}
+            <span class="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-mono font-bold text-[10px]">
+              2027
             </span>
           </div>
           <div>
-            <h3 class="font-bold text-xs text-white leading-tight">${isEn ? 'Team Members' : 'សមាជិកក្រុម'}</h3>
-            <p class="text-[9.5px] text-slate-400 mt-0.5 card-subtitle">${isEn ? 'Structure & active roles' : 'រចនាសម្ព័ន្ធ និងតួនាទីសរុប'}</p>
+            <h3 class="font-bold text-xs text-white leading-tight">គ្រប់គ្រងស្តុក</h3>
+            <p class="text-[9.5px] text-emerald-400 mt-0.5 card-subtitle">គ្រប់គ្រងស្តុក ២០២៧</p>
           </div>
         </div>
         ` : ''}
@@ -26276,9 +26252,8 @@ function getProfileViewHTML() {
             </div>
           </div>
 
-          ${hasAuthenticatedAccount() ? (
-            (typeof isScopedLeaderAssistantUser === 'function' && isScopedLeaderAssistantUser()) ? `
-          <!-- 4. គ្រប់គ្រងស្តុក (គ្រប់គ្រងស្តុក ២០២៧ - Leader / Manager / Director / Admin) -->
+          ${hasAuthenticatedAccount() ? `
+          <!-- 4. គ្រប់គ្រងស្តុក (គ្រប់គ្រងស្តុក ២០២៧) -->
           <div onclick="openStock2027Modal()" 
                class="ios-glass-card rounded-2xl p-3.5 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-emerald-500/40">
             <div class="flex items-center justify-between mb-2">
@@ -26294,25 +26269,7 @@ function getProfileViewHTML() {
               <p class="text-[10px] text-emerald-400 mt-0.5 card-subtitle">គ្រប់គ្រងស្តុក ២០២៧</p>
             </div>
           </div>
-          ` : `
-          <!-- 4. សមាជិកក្រុម (Team Members - បង្ហាញចំពោះសមាជិកធម្មតា) -->
-          <div onclick="openTeamMembersModal()" 
-               class="ios-glass-card rounded-2xl p-3.5 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-blue-500/40">
-            <div class="flex items-center justify-between mb-2">
-              <div class="w-9 h-9 rounded-xl bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center">
-                <i data-lucide="contact-round" class="w-4.5 h-4.5"></i>
-              </div>
-              <span class="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 font-mono font-bold text-[10px]">
-                ${membersCount} ${appState.language === 'en' ? 'Members' : 'នាក់'}
-              </span>
-            </div>
-            <div>
-              <h3 class="font-bold text-xs text-white leading-tight">${appState.language === 'en' ? 'Team Members' : 'សមាជិកក្រុម'}</h3>
-              <p class="text-[10px] text-slate-400 mt-0.5 card-subtitle">${appState.language === 'en' ? 'Team Members' : 'បញ្ជីសមាជិកក្រុម'}</p>
-            </div>
-          </div>
-          `
-          ) : ''}
+          ` : ''}
 
           <!-- 5. របាយការណ៍ប្រចាំថ្ងៃ (Daily Sales Report) -->
           <div onclick="openDailyReportModal(true)" 
@@ -32639,9 +32596,7 @@ function renderProfileSettingsSearchResults(query) {
 
   const isEn = appState.language === 'en';
   const q = (query || '').toLowerCase().trim();
-  const canSeeStock2027 = (typeof isScopedLeaderAssistantUser === 'function') ? isScopedLeaderAssistantUser() : false;
   const filtered = PROFILE_SETTINGS_SEARCH_ITEMS.filter(item => {
-    if (item.id === 'stock-2027' && !canSeeStock2027) return false;
     if (!q) return true;
     const t = isEn ? (item.titleEn || item.title) : item.title;
     const s = isEn ? (item.subtitleEn || item.subtitle) : item.subtitle;
