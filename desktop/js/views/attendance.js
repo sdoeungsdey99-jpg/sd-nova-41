@@ -76,6 +76,7 @@ window.Views.attendance = function () {
             </div>
             <div class="card-subtitle">បង្ហាញទិន្នន័យតាមថ្ងៃ ឬរយៈពេលដែលបានជ្រើសរើសប៉ុណ្ណោះ</div>
           </div>
+          <button type="button" class="erp-btn" onclick="ERP.exportTableCsv('BOSTAR_ATTENDANCE')"><i data-lucide="file-spreadsheet"></i> Export Excel</button>
         </div>
 
         <div class="erp-table-wrap">

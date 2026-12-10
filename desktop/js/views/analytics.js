@@ -750,14 +750,7 @@ window.Views.analytics = function () {
       </div>
     `;
   } else {
-    // Annual View: Full-Width Dual-Pill Animated SVG Trend (Matching Desktop Video) + Product Mix
-    setTimeout(() => {
-      const isDark = AppState.theme !== 'light';
-      if (window.BostarCharts) {
-        BostarCharts.renderBarChart('analytics-product-canvas', Object.keys(prodTotals), Object.values(prodTotals), isDark);
-      }
-    }, 30);
-
+    // Annual View: Full-Width Dual-Pill Animated SVG Trend
     mainChartSectionHtml = `
       <div class="card">
         <div class="card-header">
@@ -776,14 +769,6 @@ window.Views.analytics = function () {
           ` : '<span class="badge gold">Annual Trend</span>'}
         </div>
         ${renderAnnualTrendSvg(monthlyStats, tab, year)}
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div class="card-title"><i data-lucide="package" style="color:var(--emerald);"></i> ចំនួនលក់តាមផលិតផល (ប្រអប់)</div>
-          <span class="badge emerald">ឆ្នាំ ${year}</span>
-        </div>
-        <div class="chart-canvas-wrap" style="height:240px;"><canvas id="analytics-product-canvas"></canvas></div>
       </div>
     `;
 
@@ -858,7 +843,7 @@ window.Views.analytics = function () {
           ${monthlyStats.map(m => `
             <button type="button" onclick="selectAnalyticsMonth('${m.monthKey}')"
                     class="filter-pill ${drillKey === m.monthKey ? 'active' : ''}" style="white-space:nowrap;">
-              ${m.label}
+              ${m.name}
             </button>
           `).join('')}
         </div>

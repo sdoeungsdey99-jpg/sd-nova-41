@@ -450,7 +450,66 @@ document.addEventListener('click', (e) => {
   if (!e.target.closest('.filter-dropdown-wrap')) {
     closeAllFilterPopovers();
   }
+  const th = e.target.closest('.erp-table thead th');
+  if (th) {
+    const table = th.closest('table');
+    const tbody = table && table.querySelector('tbody');
+    if (!tbody) return;
+    const rows = Array.from(tbody.querySelectorAll('tr')).filter(r => !r.querySelector('.empty-state') && !r.dataset.noSort);
+    if (rows.length < 2) return;
+    const idx = Array.from(th.parentNode.children).indexOf(th);
+    const asc = th.dataset.sortDir !== 'asc';
+    Array.from(th.parentNode.children).forEach(h => { delete h.dataset.sortDir; h.classList.remove('sort-asc', 'sort-desc'); });
+    th.dataset.sortDir = asc ? 'asc' : 'desc';
+    th.classList.add(asc ? 'sort-asc' : 'sort-desc');
+    const parseVal = (cell) => {
+      const txt = (cell ? cell.textContent : '').trim();
+      const numStr = txt.replace(/[$,៛,\s%]/g, '');
+      if (numStr !== '' && !isNaN(Number(numStr))) return { isNum: true, v: Number(numStr) };
+      return { isNum: false, v: txt.toLowerCase() };
+    };
+    rows.sort((a, b) => {
+      const av = parseVal(a.children[idx]);
+      const bv = parseVal(b.children[idx]);
+      if (av.isNum && bv.isNum) return asc ? av.v - bv.v : bv.v - av.v;
+      return asc ? String(av.v).localeCompare(String(bv.v)) : String(bv.v).localeCompare(String(av.v));
+    });
+    rows.forEach(r => tbody.appendChild(r));
+  }
 });
+
+if (window.ERP) {
+  window.ERP.exportTableCsv = function (fileName, tableSelector = '.erp-table') {
+    const table = document.querySelector(tableSelector);
+    if (!table) {
+      if (typeof ERP.showToast === 'function') ERP.showToast('មិនមានតារាងសម្រាប់ទាញយកទេ', 'error');
+      return;
+    }
+    const esc = (s) => `"${String(s || '').replace(/\s+/g, ' ').trim().replace(/"/g, '""')}"`;
+    const lines = [];
+    const ths = Array.from(table.querySelectorAll('thead th')).map(th => esc(th.textContent));
+    if (ths.length) lines.push(ths.join(','));
+    const trs = Array.from(table.querySelectorAll('tbody tr')).filter(r => !r.querySelector('.empty-state'));
+    if (trs.length === 0) {
+      if (typeof ERP.showToast === 'function') ERP.showToast('មិនមានទិន្នន័យសម្រាប់ Export ទេ', 'error');
+      return;
+    }
+    trs.forEach(tr => {
+      const tds = Array.from(tr.children).map(td => esc(td.textContent));
+      lines.push(tds.join(','));
+    });
+    const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${String(fileName || 'BOSTAR_EXPORT').replace(/\.csv$/i, '')}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    if (typeof ERP.showToast === 'function') ERP.showToast(`បានទាញយក ${a.download} (${trs.length} ជួរ) រួចរាល់!`, 'success');
+  };
+}
 
 window.addEventListener('keydown', (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {

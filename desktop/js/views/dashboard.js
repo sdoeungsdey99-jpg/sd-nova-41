@@ -21,6 +21,29 @@ window.Views.dashboard = function () {
   const totalExpenses = expenses.reduce((sum, e) => sum + (e.amount || 0), 0);
   const periodLabel = ERP.getActivePeriodLabel();
 
+  // Month-over-Month Growth Badges (when viewing a specific month)
+  let momBoxesBadge = '', momRevBadge = '', momProfBadge = '', momExpBadge = '';
+  if (AppState.periodFilter === 'month' && AppState.selectedMonthKey && AppState.selectedMonthKey.includes('-')) {
+    const [cy, cm] = AppState.selectedMonthKey.split('-').map(Number);
+    const py = cm === 1 ? cy - 1 : cy;
+    const pm = cm === 1 ? 12 : cm - 1;
+    const prevKey = `${py}-${String(pm).padStart(2, '0')}`;
+    const prevSales = (data.personalSales || []).filter(s => String(s.isoDate || '').startsWith(prevKey));
+    const prevExp = (data.expenses || []).filter(e => String(e.isoDate || '').startsWith(prevKey));
+    const fmtDelta = (cur, prev, invertGood = false) => {
+      if (!prev || prev <= 0) return '';
+      const pct = ((cur - prev) / prev) * 100;
+      const up = pct >= 0;
+      const good = invertGood ? !up : up;
+      const cls = good ? 'emerald' : 'rose';
+      return `<span class="badge ${cls}" style="margin-left:6px;">${up ? '+' : ''}${pct.toFixed(1)}% vs ខែមុន</span>`;
+    };
+    momBoxesBadge = fmtDelta(totalBoxes, prevSales.reduce((s, r) => s + (r.totalBoxQty || 0), 0));
+    momRevBadge = fmtDelta(totalRevenue, prevSales.reduce((s, r) => s + (r.totalAmount || 0), 0));
+    momProfBadge = fmtDelta(totalProfit, prevSales.reduce((s, r) => s + (r.profit || 0), 0));
+    momExpBadge = fmtDelta(totalExpenses, prevExp.reduce((s, r) => s + (r.amount || 0), 0), true);
+  }
+
   return `
     <div class="view-wrap">
       <!-- KPI Row -->
@@ -31,7 +54,7 @@ window.Views.dashboard = function () {
             <span class="kpi-icon orange"><i data-lucide="package"></i></span>
           </div>
           <div class="kpi-value">${ERP.fmtInt(totalBoxes)} <span style="font-size:15px;color:var(--text-muted);font-weight:600;">ប្រអប់</span></div>
-          <div class="kpi-sub">កុម្ម៉ង់សរុប ${ERP.fmtInt(sales.length)} វិក្កយបត្រ</div>
+          <div class="kpi-sub">កុម្ម៉ង់សរុប ${ERP.fmtInt(sales.length)} វិក្កយបត្រ${momBoxesBadge}</div>
         </div>
 
         <div class="kpi-card card-lift">
@@ -40,7 +63,7 @@ window.Views.dashboard = function () {
             <span class="kpi-icon emerald"><i data-lucide="trending-up"></i></span>
           </div>
           <div class="kpi-value" style="color:var(--emerald-text);">${ERP.fmtUSD(totalRevenue)}</div>
-          <div class="kpi-sub">មធ្យម ${sales.length ? ERP.fmtUSD(totalRevenue / sales.length) : '$0.00'} / កុម្ម៉ង់</div>
+          <div class="kpi-sub">មធ្យម ${sales.length ? ERP.fmtUSD(totalRevenue / sales.length) : '$0.00'} / កុម្ម៉ង់${momRevBadge}</div>
         </div>
 
         <div class="kpi-card card-lift">
@@ -49,7 +72,7 @@ window.Views.dashboard = function () {
             <span class="kpi-icon gold"><i data-lucide="coins"></i></span>
           </div>
           <div class="kpi-value" style="color:var(--gold-text);">${ERP.fmtUSD(totalProfit)}</div>
-          <div class="kpi-sub">អត្រាចំណេញ ${totalRevenue > 0 ? ((totalProfit / totalRevenue) * 100).toFixed(1) : '0.0'}%</div>
+          <div class="kpi-sub">អត្រាចំណេញ ${totalRevenue > 0 ? ((totalProfit / totalRevenue) * 100).toFixed(1) : '0.0'}%${momProfBadge}</div>
         </div>
 
         <div class="kpi-card card-lift">
@@ -58,7 +81,7 @@ window.Views.dashboard = function () {
             <span class="kpi-icon rose"><i data-lucide="receipt"></i></span>
           </div>
           <div class="kpi-value" style="color:var(--rose-text);">${ERP.fmtUSD(totalExpenses)}</div>
-          <div class="kpi-sub">${ERP.fmtInt(expenses.length)} ប្រតិបត្តិការចំណាយ</div>
+          <div class="kpi-sub">${ERP.fmtInt(expenses.length)} ប្រតិបត្តិការចំណាយ${momExpBadge}</div>
         </div>
       </div>
 

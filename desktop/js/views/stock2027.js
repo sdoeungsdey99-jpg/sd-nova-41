@@ -342,6 +342,7 @@
         </div>
         <div style="display:flex; gap:0.5rem; align-items:center;">
           <button class="erp-btn" onclick="Stock2027Desktop.refreshData()" title="ទាញទិន្នន័យថ្មី"><i data-lucide="refresh-cw"></i> ទាញថ្មី</button>
+          <button class="erp-btn" onclick="ERP.exportTableCsv('BOSTAR_STOCK_2027', '.erp-card table')" title="Export Excel/CSV"><i data-lucide="file-spreadsheet"></i> Excel</button>
           <button class="erp-btn erp-btn-primary" onclick="Stock2027Desktop.openInvoice(null)"><i data-lucide="file-text"></i> វិក្កយបត្រ PDF</button>
         </div>
       </div>
