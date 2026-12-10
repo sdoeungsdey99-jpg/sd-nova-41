@@ -235,3 +235,4 @@ const BostarCharts = {
     ctx.fillText('សរុប Orders', centerX, centerY + 16);
   }
 };
+if (typeof window !== 'undefined') window.BostarCharts = BostarCharts;

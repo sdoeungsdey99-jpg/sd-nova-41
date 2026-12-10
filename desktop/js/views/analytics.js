@@ -626,6 +626,7 @@ window.Views.analytics = function () {
     'P D.O': scopeSales.reduce((s, r) => s + (r.qtyPDO || 0), 0),
     'YL': scopeSales.reduce((s, r) => s + (r.qtyYL || 0), 0),
     'YLP': scopeSales.reduce((s, r) => s + (r.qtyYLP || 0), 0),
+    'Emmi': scopeSales.reduce((s, r) => s + (r.qtyEmmi || 0), 0),
     'SG Pro': scopeSales.reduce((s, r) => s + (r.qtySG || 0), 0)
   };
 

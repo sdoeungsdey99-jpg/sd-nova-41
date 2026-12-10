@@ -113,8 +113,6 @@
         </div>
         <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
           <input class="erp-input" style="min-width:220px;" placeholder="ស្វែងរកឈ្មោះ, Bostar ID..." value="${searchQ}" oninput="HierarchyDesktop.setSearch(this.value)">
-          <button class="erp-btn" onclick="DesktopActions.openBankDetailModal()"><i data-lucide="landmark"></i> ធនាគារ</button>
-          <button class="erp-btn" onclick="DesktopActions.openThaiCodModal()"><i data-lucide="truck"></i> Thai COD</button>
         </div>
       </div>
 

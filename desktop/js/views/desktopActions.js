@@ -33,7 +33,7 @@
   }
 
   function showModal(title, html) {
-    const bd = document.getElementById('erp-modal-backdrop');
+    const bd = document.getElementById('erp-modal') || document.getElementById('erp-modal-backdrop');
     const t = document.getElementById('erp-modal-title');
     const b = document.getElementById('erp-modal-body');
     if (!bd || !b) return;
@@ -44,7 +44,7 @@
   }
 
   function closeModal() {
-    const bd = document.getElementById('erp-modal-backdrop');
+    const bd = document.getElementById('erp-modal') || document.getElementById('erp-modal-backdrop');
     if (bd) bd.classList.add('hidden');
   }
 
@@ -201,6 +201,9 @@
         }
         closeModal();
         if (window.ERP) ERP.showToast('បានបញ្ជូនទិន្នន័យកុម្ម៉ង់ជោគជ័យ!', 'success');
+        if (window.DataService && typeof DataService.fetchData === 'function') {
+          setTimeout(() => DataService.fetchData(true, true), 1200);
+        }
       } catch (e) {
         if (window.ERP) ERP.showToast('បរាជ័យក្នុងការបញ្ជូន៖ ' + e.message, 'error');
       }
@@ -236,6 +239,9 @@
         });
         closeModal();
         if (window.ERP) ERP.showToast('បានរក្សាទុកចំណាយជោគជ័យ!', 'success');
+        if (window.DataService && typeof DataService.fetchData === 'function') {
+          setTimeout(() => DataService.fetchData(true, true), 1200);
+        }
       } catch (e) {
         if (window.ERP) ERP.showToast('បរាជ័យ៖ ' + e.message, 'error');
       }
