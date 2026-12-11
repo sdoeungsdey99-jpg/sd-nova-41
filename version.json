@@ -1,5 +1,5 @@
 {
-  "version": "68.46",
-  "buildTime": "2026-12-11T15:16:00+07:00",
-  "notes": "v68.46 (SD Nova 4.1 & Desktop): Removed [Leader|Manager] toggle, restricted group dropdown to Manager names only, moved វិក្កយបត្រ button next to Manager dropdown, and matched Member & Leader personal card cleanly to Image 1."
+  "version": "68.47",
+  "buildTime": "2026-12-11T15:47:00+07:00",
+  "notes": "v68.47 (SD Nova 4.1 & Desktop): Cleaned subtitle to ថ្លៃដើមតាមវគ្គ · BostarApps, changed Card 2 subtitle to BostarApps, hid KPI grid completely for Member/Leader with top-right payable amount in personal card (removed Emmi from subtitle), and wired Dashboard Box 4 to live current 4-day cycle stock cost by role."
 }

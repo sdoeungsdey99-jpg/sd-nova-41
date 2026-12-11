@@ -7616,12 +7616,12 @@ function getDashboardViewHTML() {
           <span class="font-mono text-blue-400 font-bold text-base tracking-tight mt-auto">${formatUSD(netCash.totalLiquidAssets || 0)}</span>
         </div>
 
-        <!-- Box 4: Accounts Payable (Touch to view Accounts Payable Modal) -->
+        <!-- Box 4: ថ្លៃដើមត្រូវទូទាត់ (Live Current 4-Day Cycle Stock Cost by Role) -->
         <div onclick="openPayablesModal()" 
-             title="ចុចដើម្បីមើលបញ្ជីបំណុលទាំងអស់"
+             title="ចុចដើម្បីមើលថ្លៃដើមត្រូវទូទាត់តាមវគ្គ"
              class="p-2.5 rounded-xl bg-black/25 border border-white/5 cursor-pointer hover:border-rose-500/30 transition ios-touch-item flex flex-col justify-between select-none">
           <span class="text-slate-400 text-[10px] block leading-tight mb-1">${t('payablesTotal')}:</span>
-          <span class="font-mono text-rose-400 font-bold text-base tracking-tight mt-0.5">${formatUSD(netCash.totalAccountsPayable || 0)}</span>
+          <span id="dashboard-cycle-stock-payable" class="font-mono text-rose-400 font-bold text-base tracking-tight mt-0.5">${formatUSD(typeof getDashboardCurrentCycleStockCost === 'function' ? getDashboardCurrentCycleStockCost() : (netCash.totalAccountsPayable || 0))}</span>
         </div>
       </div>
       <div class="mt-2 p-2.5 rounded-xl bg-gradient-to-r from-emerald-950/40 to-blue-950/40 border border-emerald-500/20 flex items-center justify-between">
@@ -21805,7 +21805,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.46';
+const CURRENT_APP_VERSION = '68.47';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -40863,7 +40863,7 @@ function populateStock2027Controls(forceDefaultOwnLeader = false) {
   const paidCardEl = document.getElementById('stock-2027-kpi-paid-card');
   const remCardEl = document.getElementById('stock-2027-kpi-remaining-card');
   if (kpiGrid) {
-    kpiGrid.className = isMgrOrAbove ? 'grid grid-cols-2 sm:grid-cols-4 gap-2.5' : 'grid grid-cols-2 gap-2.5';
+    kpiGrid.className = isMgrOrAbove ? 'grid grid-cols-2 sm:grid-cols-4 gap-2.5' : 'hidden';
   }
   if (paidCardEl) paidCardEl.classList.toggle('hidden', !isMgrOrAbove);
   if (remCardEl) remCardEl.classList.toggle('hidden', !isMgrOrAbove);
@@ -41311,9 +41311,13 @@ function renderStock2027Dashboard() {
                 <span class="text-[13px] font-bold text-white truncate">${myRow.member}</span>
               </div>
               <div class="text-[10.5px] text-slate-300 truncate mt-0.5">
-                ${myRow.orders} ដង · ${myRow.qty} ប្រអប់${myRow.emmi > 0 ? ` · <span class="text-amber-300 font-bold">Emmi:${myRow.emmi}</span>` : ''}${myRow.free > 0 ? ` · <span class="text-emerald-300 font-bold">Free:${myRow.free}</span>` : ''}
+                ${myRow.orders} ដង · ${myRow.qty} ប្រអប់${myRow.free > 0 ? ` · <span class="text-emerald-300 font-bold">Free:${myRow.free}</span>` : ''}
               </div>
             </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="font-mono font-extrabold text-sm text-amber-400">$${myRow.cost.toFixed(2)}</div>
+            <div class="text-[9.5px] text-slate-400 leading-tight">ថ្លៃដើមត្រូវបង់</div>
           </div>
         </div>
         <div class="mt-2 pt-2 border-t border-white/10 space-y-1.5">
@@ -41477,6 +41481,77 @@ async function refreshStock2027Data(forceRefresh = false) {
     if (btn) btn.classList.add('hidden');
   }
 }
+
+function getDashboardCurrentCycleStockCost() {
+  try {
+    const def = (window.BostarCore && typeof window.BostarCore.getCurrentCycleDefaults === 'function')
+      ? window.BostarCore.getCurrentCycleDefaults()
+      : (() => {
+          const now = new Date();
+          const y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+          return { year: y, month: m, cycle: Math.min(8, Math.floor((d - 1) / 4) + 1) };
+        })();
+    const bounds = get4DayCycleBoundsMethod1(def.year, def.month, def.cycle);
+    const isMgrOrAbove = (typeof isManagerOrAboveUser === 'function') ? isManagerOrAboveUser() : false;
+    const ownCtx = getStock2027OwnTeamContext();
+    const masterSales = (window.DataService && Array.isArray(window.DataService.masterDataSalesCache) && window.DataService.masterDataSalesCache.length > 0)
+      ? window.DataService.masterDataSalesCache
+      : null;
+
+    if (!masterSales) {
+      // Trigger background load of Master Data once so Box 4 updates to exact team/personal cycle cost
+      if (!window._dashboardCycleStockFetching && window.DataService && typeof window.DataService.getMasterDataSales === 'function') {
+        window._dashboardCycleStockFetching = true;
+        window.DataService.getMasterDataSales(false).then(() => {
+          window._dashboardCycleStockFetching = false;
+          const el = document.getElementById('dashboard-cycle-stock-payable');
+          if (el) el.textContent = formatUSD(getDashboardCurrentCycleStockCost());
+        }).catch(() => { window._dashboardCycleStockFetching = false; });
+      }
+      // Fallback for Member/Leader while Master Data loads: use personalSales for current 4-day cycle
+      const pSales = (window.DataService && window.DataService.data && Array.isArray(window.DataService.data.personalSales))
+        ? window.DataService.data.personalSales : [];
+      return pSales.reduce((sum, o) => {
+        const iso = String(o.isoDate || '').trim();
+        if (!iso || iso.length < 10) return sum;
+        if (Number(iso.slice(0, 4)) !== def.year || Number(iso.slice(5, 7)) !== def.month) return sum;
+        const od = Number(iso.slice(8, 10));
+        if (od < bounds.startDay || od > bounds.endDay) return sum;
+        if (o.isReward || o.isReturn || (o.note && (o.note.includes('រង្វាន់') || o.note.includes('ត្រឡប់')))) return sum;
+        return sum + calculateStock2027OrderCost(o);
+      }, 0);
+    }
+
+    let scopedMembers = null;
+    if (isMgrOrAbove) {
+      const opts = getStock2027LeaderOptions();
+      const targetMgr = stock2027State.selectedLeader || (opts && opts[0]) || ownCtx.myName || '';
+      scopedMembers = getStock2027ScopedMembers(targetMgr, 'manager');
+    }
+    const myClean = cleanKhmerTitlePrefix(ownCtx.myName).toLowerCase();
+
+    return masterSales.reduce((sum, order) => {
+      const iso = String(order.isoDate || '').trim();
+      if (!iso || iso.length < 10) return sum;
+      if (Number(iso.slice(0, 4)) !== def.year || Number(iso.slice(5, 7)) !== def.month) return sum;
+      const od = Number(iso.slice(8, 10));
+      if (od < bounds.startDay || od > bounds.endDay) return sum;
+      const seller = String(order.seller || '').trim();
+      if (!seller) return sum;
+      const sellerClean = cleanKhmerTitlePrefix(seller);
+      if (isMgrOrAbove) {
+        if (scopedMembers && scopedMembers.size > 0 && !scopedMembers.has(seller) && !scopedMembers.has(sellerClean)) return sum;
+      } else {
+        const sLower = sellerClean.toLowerCase();
+        if (!myClean || (sLower !== myClean && !sLower.includes(myClean) && !myClean.includes(sLower))) return sum;
+      }
+      return sum + calculateStock2027OrderCost(order);
+    }, 0);
+  } catch (_) {
+    return 0;
+  }
+}
+window.getDashboardCurrentCycleStockCost = getDashboardCurrentCycleStockCost;
 
 async function openStock2027Modal() {
   const modal = document.getElementById('stock-2027-modal');
