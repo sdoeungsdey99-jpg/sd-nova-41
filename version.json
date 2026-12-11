@@ -1,5 +1,5 @@
 {
-  "version": "68.45",
-  "buildTime": "2026-12-11T14:55:00+07:00",
-  "notes": "v68.45 (SD Nova 4.1 & Desktop): Unified Box 4 (ថ្លៃដើមត្រូវទូទាត់) to open the new Stock & Payables modal for all roles (Manager/Director/Admin -> Full 4-KPI Team View with Manager Card 4 & PDF Invoice; Member & Leader -> identical clean 2-KPI Personal Daily View), and restricted Apps Assistant strictly to Manager/Director/Admin."
+  "version": "68.46",
+  "buildTime": "2026-12-11T15:16:00+07:00",
+  "notes": "v68.46 (SD Nova 4.1 & Desktop): Removed [Leader|Manager] toggle, restricted group dropdown to Manager names only, moved វិក្កយបត្រ button next to Manager dropdown, and matched Member & Leader personal card cleanly to Image 1."
 }

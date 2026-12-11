@@ -21805,7 +21805,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.45';
+const CURRENT_APP_VERSION = '68.46';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -40743,28 +40743,38 @@ function getStock2027OwnTeamContext() {
 function getStock2027LeaderOptions() {
   const d = (window.DataService && window.DataService.data) ? window.DataService.data : {};
   const hierarchy = d.teamHierarchy || {};
+  const managers = Array.isArray(hierarchy.managers) ? hierarchy.managers : [];
   const leaders = Array.isArray(hierarchy.leaders) ? hierarchy.leaders : [];
   const role = (typeof getPagesReportUserRole === 'function') ? getPagesReportUserRole() : { role: 'member', name: '' };
   const ownCtx = getStock2027OwnTeamContext();
 
+  // Manager-only dropdown options (exclude individual Leaders)
+  const mgrSet = new Set();
+  managers.forEach(m => {
+    const nm = String(m.km || m.name || '').trim();
+    if (nm) mgrSet.add(nm);
+  });
+  leaders.forEach(l => {
+    const nm = String(l.manager || '').trim();
+    if (nm) mgrSet.add(nm);
+  });
+  const allManagers = Array.from(mgrSet);
+  const myClean = cleanKhmerTitlePrefix(ownCtx.myName || role.name).toLowerCase();
+  const matchedOwnMgr = allManagers.find(n => {
+    const c = cleanKhmerTitlePrefix(n).toLowerCase();
+    return c && myClean && (c === myClean || c.includes(myClean) || myClean.includes(c));
+  }) || '';
+
   if (isMasterAdminUser() || role.role === 'director') {
-    const names = Array.from(new Set(leaders.map(l => String(l.km || '').trim()).filter(Boolean)));
-    if (ownCtx.ownLeader && names.includes(ownCtx.ownLeader)) {
-      return [ownCtx.ownLeader, ...names.filter(n => n !== ownCtx.ownLeader)];
+    if (matchedOwnMgr) {
+      return [matchedOwnMgr, ...allManagers.filter(n => n !== matchedOwnMgr)];
     }
-    return names;
+    return allManagers;
   }
   if (role.role === 'manager') {
-    const mgrClean = cleanKhmerTitlePrefix(role.name || ownCtx.myName);
-    const subLeaders = Array.from(new Set(leaders.filter(l => {
-      const lMgr = cleanKhmerTitlePrefix(l.manager);
-      return lMgr === mgrClean || cleanKhmerTitlePrefix(l.km) === mgrClean;
-    }).map(l => String(l.km || '').trim()).filter(Boolean)));
-    if (ownCtx.ownLeader && subLeaders.includes(ownCtx.ownLeader)) {
-      return [ownCtx.ownLeader, ...subLeaders.filter(n => n !== ownCtx.ownLeader)];
-    }
-    return subLeaders.length > 0 ? subLeaders : (ownCtx.ownLeader ? [ownCtx.ownLeader] : []);
+    return matchedOwnMgr ? [matchedOwnMgr] : (allManagers.length > 0 ? [allManagers[0]] : [ownCtx.myName || role.name || 'Manager']);
   }
+  if (matchedOwnMgr) return [matchedOwnMgr];
   if (ownCtx.ownLeader) return [ownCtx.ownLeader];
   return role.name ? [role.name] : [];
 }
@@ -40858,19 +40868,13 @@ function populateStock2027Controls(forceDefaultOwnLeader = false) {
   if (paidCardEl) paidCardEl.classList.toggle('hidden', !isMgrOrAbove);
   if (remCardEl) remCardEl.classList.toggle('hidden', !isMgrOrAbove);
 
+  if (isMgrOrAbove) {
+    stock2027State.scope = 'manager';
+  } else {
+    stock2027State.scope = 'self';
+  }
   if (scopeToggle) {
-    const bLead = document.getElementById('stock-2027-scope-leader');
-    const bMgr = document.getElementById('stock-2027-scope-manager');
-    if (isMgrOrAbove) {
-      scopeToggle.classList.remove('hidden');
-      if (stock2027State.scope === 'self') stock2027State.scope = 'leader';
-      if (bLead) { bLead.textContent = 'Leader'; bLead.setAttribute('onclick', "setStock2027Scope('leader')"); bLead.classList.remove('hidden'); }
-      if (bMgr) { bMgr.textContent = 'Manager'; bMgr.setAttribute('onclick', "setStock2027Scope('manager')"); bMgr.classList.remove('hidden'); }
-    } else {
-      stock2027State.scope = 'self';
-      scopeToggle.classList.add('hidden');
-    }
-    if (typeof syncStock2027ScopeButtons === 'function') syncStock2027ScopeButtons();
+    scopeToggle.classList.add('hidden');
   }
 
   const dateInput = document.getElementById('stock-2027-date-input');
@@ -41295,24 +41299,36 @@ function renderStock2027Dashboard() {
   const isMgrOrAboveView = (typeof isManagerOrAboveUser === 'function') ? isManagerOrAboveUser() : false;
   if (!isMgrOrAboveView) {
     const myRow = rows[0];
-    const dailyList = myRow ? [...myRow.dailyList].sort((a, b) => b.iso.localeCompare(a.iso)) : [];
-    setText('stock-2027-list-title', `សង្ខេបតាមថ្ងៃ (${dailyList.length} ថ្ងៃ) · ${periodLabel.split(' ')[0]}`);
-    listEl.innerHTML = dailyList.map(d => `
-      <div class="stock-2027-card ios-glass-card rounded-2xl p-3.5 border border-white/10 flex items-start justify-between gap-3">
-        <div class="min-w-0 flex-1 space-y-1.5">
-          <div class="flex items-center flex-wrap gap-1.5">
-            <span class="font-mono font-bold text-xs text-white">${d.label}</span>
-            <span class="px-1.5 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/25 text-sky-300 text-[10px] font-semibold">${d.orders} ដង</span>
-            <span class="px-1.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/25 text-amber-300 text-[10px] font-semibold">${d.qty} ប្រអប់</span>
+    const dailyList = myRow ? [...myRow.dailyList].sort((a, b) => a.iso.localeCompare(b.iso)) : [];
+    setText('stock-2027-list-title', `${myRow ? myRow.member : (ownCtx.myName || 'ផ្ទាល់ខ្លួន')} · ${periodLabel.split(' ')[0]}`);
+    listEl.innerHTML = myRow ? `
+      <div class="stock-2027-card ios-glass-card rounded-2xl p-3.5 border border-white/10 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <span class="w-6 h-6 rounded-lg bg-white/10 text-[11px] font-mono font-bold text-slate-300 flex items-center justify-center shrink-0">1</span>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[13px] font-bold text-white truncate">${myRow.member}</span>
+              </div>
+              <div class="text-[10.5px] text-slate-300 truncate mt-0.5">
+                ${myRow.orders} ដង · ${myRow.qty} ប្រអប់${myRow.emmi > 0 ? ` · <span class="text-amber-300 font-bold">Emmi:${myRow.emmi}</span>` : ''}${myRow.free > 0 ? ` · <span class="text-emerald-300 font-bold">Free:${myRow.free}</span>` : ''}
+              </div>
+            </div>
           </div>
-          <div class="flex flex-wrap gap-1">${buildShortTags(d)}</div>
         </div>
-        <div class="text-right shrink-0">
-          <div class="font-mono font-bold text-sm text-amber-400">$${d.cost.toFixed(2)}</div>
-          <div class="text-[10px] text-slate-400 mt-0.5">ថ្លៃដើម</div>
+        <div class="mt-2 pt-2 border-t border-white/10 space-y-1.5">
+          ${dailyList.map(d => `
+            <div class="flex items-center justify-between gap-2 rounded-xl bg-black/20 px-2.5 py-1.5 text-[10.5px]">
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-mono font-bold text-slate-200">${d.label}</span>
+                <span class="text-slate-300">${d.orders} ដង · <b class="text-white">${d.qty}</b> ប្រអប់</span>
+              </div>
+              <div class="flex flex-wrap justify-end gap-1">${buildShortTags(d)}</div>
+            </div>
+          `).join('')}
         </div>
       </div>
-    `).join('');
+    ` : '';
     if (window.lucide) window.lucide.createIcons();
     return;
   }

@@ -268,27 +268,41 @@
       leaders: (Array.isArray(rawHier.leaders) && rawHier.leaders.length > 0) ? rawHier.leaders : FALLBACK_LEADERS,
       members: Array.isArray(rawHier.members) ? rawHier.members : []
     };
-    const allLeaders = Array.from(new Set(hierarchy.leaders.map(l => String(l.km || '').trim()).filter(Boolean)));
+    const mgrSet = new Set();
+    (Array.isArray(hierarchy.managers) ? hierarchy.managers : []).forEach(m => {
+      const nm = String(m.km || m.name || '').trim();
+      if (nm) mgrSet.add(nm);
+    });
+    hierarchy.leaders.forEach(l => {
+      const nm = String(l.manager || '').trim();
+      if (nm) mgrSet.add(nm);
+    });
+    const allManagers = Array.from(mgrSet);
     const own = getOwnLeaderDefault(hierarchy.leaders, hierarchy.members, hierarchy.managers || [], hierarchy.directors || []);
-    let leaders = allLeaders;
+    const selfCleanMgr = cleanKhmer(own.selfName || own.leader).toLowerCase();
+    const matchedOwnMgr = allManagers.find(n => {
+      const c = cleanKhmer(n).toLowerCase();
+      return c && selfCleanMgr && (c === selfCleanMgr || c.includes(selfCleanMgr) || selfCleanMgr.includes(c));
+    }) || '';
+    let leaders = allManagers;
     if (!own.isDirectorOrAdmin) {
       if (own.isMgrOrAbove) {
-        const mgrClean = cleanKhmer(own.selfName || own.leader);
-        const sub = Array.from(new Set(hierarchy.leaders.filter(l => cleanKhmer(l.manager) === mgrClean || cleanKhmer(l.km) === mgrClean).map(l => String(l.km || '').trim()).filter(Boolean)));
-        leaders = sub.length > 0 ? sub : (own.leader ? [own.leader] : allLeaders);
+        leaders = matchedOwnMgr ? [matchedOwnMgr] : allManagers.slice(0, 1);
       } else {
-        leaders = own.leader ? [own.leader] : allLeaders.slice(0, 1);
+        leaders = own.leader ? [own.leader] : allManagers.slice(0, 1);
       }
+    } else if (matchedOwnMgr) {
+      leaders = [matchedOwnMgr, ...allManagers.filter(n => n !== matchedOwnMgr)];
     }
     const isPersonalOnly = !own.isMgrOrAbove;
-    const lockLeaderSelect = !own.isMgrOrAbove || leaders.length <= 1;
+    const lockLeaderSelect = !own.isDirectorOrAdmin || leaders.length <= 1;
     if (isPersonalOnly) {
       if (own.leader) s27.selectedLeader = own.leader;
       s27.scope = 'self';
     } else {
-      if (s27.scope === 'self') s27.scope = 'leader';
+      s27.scope = 'manager';
       if (!s27.selectedLeader || !leaders.includes(s27.selectedLeader)) {
-        s27.selectedLeader = (own.leader && leaders.includes(own.leader)) ? own.leader : (leaders[0] || '');
+        s27.selectedLeader = (matchedOwnMgr && leaders.includes(matchedOwnMgr)) ? matchedOwnMgr : (leaders[0] || '');
       }
     }
 
@@ -374,7 +388,6 @@
         </div>
         <div style="display:flex; gap:0.5rem; align-items:center;">
           <button class="erp-btn" onclick="Stock2027Desktop.refreshData()" title="ទាញទិន្នន័យថ្មី"><i data-lucide="refresh-cw"></i> ទាញថ្មី</button>
-          ${isPersonalOnly ? '' : '<button class="erp-btn erp-btn-primary" onclick="Stock2027Desktop.openInvoice(null)"><i data-lucide="file-text"></i> វិក្កយបត្រ PDF</button>'}
         </div>
       </div>
 
@@ -383,8 +396,7 @@
           <select class="erp-input" ${lockLeaderSelect ? 'disabled style="opacity:0.75; cursor:not-allowed;"' : ''} onchange="Stock2027Desktop.setLeader(this.value)">
             ${leaders.map(l => `<option value="${l}" ${l === s27.selectedLeader ? 'selected' : ''}>${l}</option>`).join('')}
           </select>
-          <button class="erp-btn ${s27.scope !== 'manager' ? 'erp-btn-primary' : ''}" onclick="Stock2027Desktop.setScope('leader')">Leader</button>
-          <button class="erp-btn ${s27.scope === 'manager' ? 'erp-btn-primary' : ''}" onclick="Stock2027Desktop.setScope('manager')">Manager</button>
+          <button class="erp-btn erp-btn-primary" onclick="Stock2027Desktop.openInvoice(null)"><i data-lucide="file-text"></i> វិក្កយបត្រ PDF</button>
         </div>`}
         <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
           <button class="erp-btn ${s27.mode === 'daily' ? 'erp-btn-primary' : ''}" onclick="Stock2027Desktop.setMode('daily')">ប្រចាំថ្ងៃ</button>

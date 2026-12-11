@@ -9817,10 +9817,6 @@
             </span>
             <span class="hidden sm:inline">ផ្ទៀងផ្ទាត់</span>
           </button>
-          <button type="button" id="stock-2027-invoice-btn" onclick="openStock2027InvoiceModal(null)" class="h-9 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-orange-500/25 transition">
-            <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
-            <span>វិក្កយបត្រ</span>
-          </button>
         </div>
       </div>
     </div>
@@ -9833,7 +9829,7 @@
       </div>
       <!-- Controls Card (Leader / Scope + Period Mode + Filters) -->
       <div class="stock-2027-card ios-glass-card rounded-2xl p-3.5 border border-white/10 space-y-3 !mt-0">
-        <!-- Scope & Leader Row (Manager+ Only) -->
+        <!-- Manager Dropdown + Invoice Button Row (Manager+ Only) -->
         <div id="stock-2027-scope-row" class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 min-w-0 flex-1">
             <span class="text-[11px] font-bold text-slate-400 shrink-0">ក្រុម:</span>
@@ -9845,10 +9841,10 @@
               <select id="stock-2027-leader-select" onchange="onStock2027FilterChange()" class="hidden"></select>
             </div>
           </div>
-          <div id="stock-2027-scope-toggle" class="hidden inline-flex rounded-xl bg-white/5 p-0.5 border border-white/10 shrink-0">
-            <button type="button" onclick="setStock2027Scope('leader')" id="stock-2027-scope-leader" class="px-2.5 h-8 rounded-lg text-xs font-bold transition bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow">Leader</button>
-            <button type="button" onclick="setStock2027Scope('manager')" id="stock-2027-scope-manager" class="px-2.5 h-8 rounded-lg text-xs font-bold transition text-slate-300">Manager</button>
-          </div>
+          <button type="button" id="stock-2027-invoice-btn" onclick="openStock2027InvoiceModal(null)" class="h-9 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-orange-500/25 transition shrink-0">
+            <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+            <span>វិក្កយបត្រ</span>
+          </button>
         </div>
 
         <!-- 3 Period Tabs: ប្រចាំថ្ងៃ | វគ្គ ៤ ថ្ងៃ | ប្រចាំខែ -->
@@ -9999,6 +9995,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="shared/bostarCore.js?v=68.39"></script>
   <script src="dataService.js?v=68.04"></script>
-  <script src="app.js?v=68.45"></script>
+  <script src="app.js?v=68.46"></script>
 </body>
 </html>
