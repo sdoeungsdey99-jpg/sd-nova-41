@@ -1,5 +1,5 @@
 {
-  "version": "68.48",
-  "buildTime": "2026-12-11T16:12:30+07:00",
-  "notes": "v68.48 (SD Nova 4.1): Polished Stock & Payables UI/UX and Light Mode (white floating dropdown menu, pure white text on orange buttons/tabs, crisp pastel product badges, clean Invoice chrome buttons while guaranteeing 100% identical exported Invoice PDF regardless of Dark/Light theme, and zero top-gap in Member/Leader controls card)."
+  "version": "68.49",
+  "buildTime": "2026-12-11T16:28:00+07:00",
+  "notes": "v68.49 (SD Nova 4.1 Desktop ERP): Synced Dashboard Payables & Sidebar Stock labels with Mobile v68.48, added 1-row Smart Executive Pulse quick-jump bar on Dashboard, and upgraded ⌘K Spotlight Search to find views, team members, orders, and expenses with Enter-to-jump."
 }

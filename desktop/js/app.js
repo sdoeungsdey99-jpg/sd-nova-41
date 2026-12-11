@@ -8,7 +8,7 @@ const VIEW_TITLES = {
   dashboard: { km: 'ផ្ទាំងទិន្នន័យថ្នាក់ដឹកនាំ', en: 'Executive Dashboard' },
   analytics: { km: 'ផ្ទាំងវិភាគទិន្នន័យ', en: 'Performance Analytics' },
   customers: { km: 'បញ្ជីអតិថិជន & ការលក់', en: 'Customers & Sales' },
-  stock2027: { km: 'គ្រប់គ្រងស្តុក ២០២៧', en: 'Stock Management 2027' },
+  stock2027: { km: 'គ្រប់គ្រងស្តុក & ទូទាត់', en: 'Stock & Payables' },
   expenses: { km: 'តារាងចំណាយជាក់ស្តែង', en: 'Master Expenses' },
   daily_report: { km: 'របាយការណ៍លក់ប្រចាំថ្ងៃ', en: 'Daily Sales Report' },
   attendance: { km: 'កត់ត្រាវត្តមានក្រុមការងារ', en: 'HR Attendance' },
@@ -16,6 +16,27 @@ const VIEW_TITLES = {
   learning: { km: 'ឯកសារ និងមេរៀន', en: 'Documents & Lessons' },
   honors: { km: 'កាតកិត្តិយស & ការដឹងគុណ', en: 'Honors & Gratitude' },
   settings: { km: 'ការកំណត់ & Google Sheet', en: 'Settings & Sheet Sync' }
+};
+
+window.isDesktopManagerOrAbove = function () {
+  try {
+    const raw = localStorage.getItem('sd_profile_data');
+    const p = raw ? JSON.parse(raw) : {};
+    const name = String((p && p.name) || '').trim();
+    const clean = (s) => String(s || '').replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/្ត/g, '្ដ').replace(/^\d+\s*/g, '').replace(/^(លោកគ្រូ|អ្នកគ្រូ|លោក|កញ្ញា)\s+/g, '').trim().toLowerCase();
+    const myClean = clean(name);
+    if (!myClean || myClean.includes('សមាជិក bost') || myClean.includes('ស្ដី') || myClean.includes('sdey') || myClean.includes('នោរ៉ា') || myClean.includes('nora')) {
+      return true;
+    }
+    const h = (DataService && DataService.data && DataService.data.teamHierarchy) ? DataService.data.teamHierarchy : {};
+    const pool = [...(h.directors || []), ...(h.managers || [])];
+    return pool.some(e => {
+      const ec = clean(e.km || e.name);
+      return ec && (ec === myClean || ec.includes(myClean) || myClean.includes(ec));
+    });
+  } catch (_) {
+    return true;
+  }
 };
 
 function initLucide() {
@@ -38,7 +59,11 @@ window.switchView = function (viewName) {
   const titleEl = document.getElementById('top-view-title');
   if (titleEl) {
     const lang = AppState.language === 'en' ? 'en' : 'km';
-    titleEl.textContent = (VIEW_TITLES[viewName] && VIEW_TITLES[viewName][lang]) || viewName;
+    if (viewName === 'stock2027' && typeof isDesktopManagerOrAbove === 'function' && !isDesktopManagerOrAbove()) {
+      titleEl.textContent = lang === 'en' ? 'Stock Payables' : 'ថ្លៃដើមត្រូវទូទាត់';
+    } else {
+      titleEl.textContent = (VIEW_TITLES[viewName] && VIEW_TITLES[viewName][lang]) || viewName;
+    }
   }
 
   // Show Global Date Filter Bar on data-driven views
@@ -129,11 +154,12 @@ window.syncDesktopProfileBadge = function () {
 
 window.applyDesktopLanguageUI = function () {
   const isEn = AppState.language === 'en';
+  const isMgrPlus = (typeof isDesktopManagerOrAbove === 'function') ? isDesktopManagerOrAbove() : true;
   const navMap = {
     dashboard: isEn ? 'Dashboard' : 'ទំព័រដើម',
     analytics: isEn ? 'Analytics' : 'វិភាគទិន្នន័យ',
     customers: isEn ? 'Customers & Sales' : 'អតិថិជន & ការលក់',
-    stock2027: isEn ? 'Stock 2027' : 'គ្រប់គ្រងស្តុក',
+    stock2027: isMgrPlus ? (isEn ? 'Stock & Payables' : 'គ្រប់គ្រងស្តុក & ទូទាត់') : (isEn ? 'Stock Payables' : 'ថ្លៃដើមត្រូវទូទាត់'),
     expenses: isEn ? 'Expenses' : 'ការចំណាយ',
     daily_report: isEn ? 'Daily Report' : 'របាយការណ៍ប្រចាំថ្ងៃ',
     attendance: isEn ? 'Attendance' : 'វត្តមានក្រុម',
@@ -437,14 +463,66 @@ window.handleSpotlightInput = function (query) {
   const box = document.getElementById('spotlight-results');
   if (!box) return;
   const q = (query || '').trim().toLowerCase();
+  const isMgrPlus = (typeof isDesktopManagerOrAbove === 'function') ? isDesktopManagerOrAbove() : true;
+
+  const quickPages = [
+    { view: 'dashboard', badge: 'ផ្ទាំង', badgeCls: 'blue', title: 'ទំព័រដើម (Executive Dashboard)', sub: 'ទិដ្ឋភាពរួម លក់ ចំណេញ & ស្ថានភាពសាច់ប្រាក់', right: '↵', keys: 'dashboard home ទំព័រដើម' },
+    { view: 'stock2027', badge: 'ស្តុក', badgeCls: 'orange', title: isMgrPlus ? 'គ្រប់គ្រងស្តុក & ទូទាត់' : 'ថ្លៃដើមត្រូវទូទាត់', sub: 'ថ្លៃដើមតាមវគ្គ ៤ ថ្ងៃ & វិក្កយបត្រ PDF', right: '↵', keys: 'stock 2027 invoice គ្រប់គ្រងស្តុក ថ្លៃដើម វគ្គ វិក្កយបត្រ' },
+    { view: 'customers', badge: 'លក់', badgeCls: 'emerald', title: 'អតិថិជន & ការលក់', sub: 'បញ្ជីការកុម្ម៉ង់ និងព័ត៌មានអតិថិជន', right: '↵', keys: 'customers sales order អតិថិជន លក់ កុម្ម៉ង់' },
+    { view: 'analytics', badge: 'វិភាគ', badgeCls: 'gold', title: 'វិភាគទិន្នន័យ', sub: 'ក្រាហ្វិក និងស្ថិតិប្រចាំខែ (មករា–ធ្នូ)', right: '↵', keys: 'analytics chart វិភាគ ក្រាហ្វិក' },
+    { view: 'attendance', badge: 'វត្តមាន', badgeCls: 'blue', title: 'វត្តមានក្រុម', sub: 'Check-in / Check-out ប្រចាំថ្ងៃ', right: '↵', keys: 'attendance checkin វត្តមាន' },
+    { view: 'hierarchy', badge: 'ក្រុម', badgeCls: 'emerald', title: 'រចនាសម្ព័ន្ធក្រុម', sub: 'តារាង Manager, Leader & សមាជិក', right: '↵', keys: 'hierarchy team រចនាសម្ព័ន្ធ ក្រុម សមាជិក' },
+    { view: 'expenses', badge: 'ចំណាយ', badgeCls: 'rose', title: 'ការចំណាយ', sub: 'តារាងចំណាយជាក់ស្តែង', right: '↵', keys: 'expenses ចំណាយ' }
+  ];
+
   if (!q) {
-    box.innerHTML = '<div class="spotlight-empty">វាយពាក្យគន្លឹះដើម្បីស្វែងរកអតិថិជន, លេខកុម្ម៉ង់, ចំណាយ ឬមេរៀន...</div>';
+    window._lastSpotlightResults = quickPages;
+    box.innerHTML = quickPages.map((r, i) => `
+      <div class="spotlight-item" onclick="executeSpotlightResult(${i})">
+        <div style="min-width:0;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="badge ${r.badgeCls}">${r.badge}</span>
+            <strong style="font-size:13px;" class="truncate">${ERP.escapeHtml(r.title)}</strong>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${ERP.escapeHtml(r.sub)}</div>
+        </div>
+        <strong class="mono" style="font-size:12px;color:var(--text-muted);flex-shrink:0;">${ERP.escapeHtml(r.right)}</strong>
+      </div>
+    `).join('');
     return;
   }
 
   const data = DataService.data || {};
   const results = [];
 
+  // 1. Matching Pages / Views
+  quickPages.forEach(p => {
+    if (p.title.toLowerCase().includes(q) || p.keys.toLowerCase().includes(q)) {
+      results.push(p);
+    }
+  });
+
+  // 2. Matching Team Members / Leaders / Managers
+  const h = data.teamHierarchy || {};
+  const seenMembers = new Set();
+  [...(h.managers || []), ...(h.leaders || []), ...(h.members || [])].forEach(m => {
+    const nm = String(m.km || m.name || '').trim();
+    const en = String(m.en || '').trim();
+    if (!nm || seenMembers.has(nm)) return;
+    if (nm.toLowerCase().includes(q) || en.toLowerCase().includes(q) || String(m.id || '').toLowerCase().includes(q)) {
+      seenMembers.add(nm);
+      results.push({
+        view: 'stock2027',
+        badge: 'សមាជិក',
+        badgeCls: 'orange',
+        title: nm,
+        sub: `${m.leader ? `ក្រុម: ${m.leader}` : (m.role || 'BostarGroup')}${en ? ` • ${en}` : ''}`,
+        right: 'ស្តុក ↵'
+      });
+    }
+  });
+
+  // 3. Matching Customers & Orders (auto-fills Customers search!)
   (data.personalSales || []).forEach(s => {
     if (
       (s.customer || '').toLowerCase().includes(q) ||
@@ -454,15 +532,17 @@ window.handleSpotlightInput = function (query) {
     ) {
       results.push({
         view: 'customers',
+        searchPrefill: s.orderId || s.customer || '',
         badge: 'ការលក់',
         badgeCls: 'emerald',
-        title: `${s.customer} (${s.orderId})`,
-        sub: `${s.date} • ${s.phone || '—'} • ${s.location || '—'}`,
-        right: ERP.fmtUSD(s.totalAmount)
+        title: `${s.customer || 'អតិថិជន'} ${s.orderId ? `(${s.orderId})` : ''}`,
+        sub: `${s.date || ''} • ${s.phone || '—'} • ${s.location || '—'}`,
+        right: ERP.fmtUSD(s.totalAmount || 0)
       });
     }
   });
 
+  // 4. Matching Expenses
   (data.expenses || []).forEach(e => {
     if ((e.description || '').toLowerCase().includes(q) || (e.category || '').toLowerCase().includes(q)) {
       results.push({
@@ -477,12 +557,15 @@ window.handleSpotlightInput = function (query) {
   });
 
   if (!results.length) {
+    window._lastSpotlightResults = [];
     box.innerHTML = '<div class="spotlight-empty">រកមិនឃើញទិន្នន័យដែលត្រូវនឹងពាក្យគន្លឹះនេះទេ</div>';
     return;
   }
 
-  box.innerHTML = results.slice(0, 25).map(r => `
-    <div class="spotlight-item" onclick="closeSpotlightModal(); switchView('${r.view}');">
+  const sliced = results.slice(0, 25);
+  window._lastSpotlightResults = sliced;
+  box.innerHTML = sliced.map((r, i) => `
+    <div class="spotlight-item" onclick="executeSpotlightResult(${i})">
       <div style="min-width:0;">
         <div style="display:flex;align-items:center;gap:8px;">
           <span class="badge ${r.badgeCls}">${r.badge}</span>
@@ -494,6 +577,27 @@ window.handleSpotlightInput = function (query) {
     </div>
   `).join('');
 };
+
+window.executeSpotlightResult = function (idx) {
+  const list = window._lastSpotlightResults || [];
+  const item = list[idx];
+  if (!item) return;
+  closeSpotlightModal();
+  if (item.view === 'customers' && item.searchPrefill) {
+    AppState.customersSearch = item.searchPrefill;
+  }
+  switchView(item.view);
+};
+
+document.addEventListener('keydown', (e) => {
+  const m = document.getElementById('spotlight-modal');
+  if (e.key === 'Enter' && m && !m.classList.contains('hidden')) {
+    if (window._lastSpotlightResults && window._lastSpotlightResults.length > 0) {
+      e.preventDefault();
+      executeSpotlightResult(0);
+    }
+  }
+});
 
 // ============================================================================
 // BOOTSTRAP

@@ -21,6 +21,46 @@ window.Views.dashboard = function () {
   const totalExpenses = expenses.reduce((sum, e) => sum + (e.amount || 0), 0);
   const periodLabel = ERP.getActivePeriodLabel();
 
+  // Smart Executive Pulse Metrics (Live Current 4-Day Cycle Stock Cost + Today Attendance)
+  const cycleDef = (window.BostarCore && typeof window.BostarCore.getCurrentCycleDefaults === 'function')
+    ? window.BostarCore.getCurrentCycleDefaults()
+    : (() => {
+        const now = new Date();
+        return { year: now.getFullYear(), month: now.getMonth() + 1, cycle: Math.min(8, Math.floor((now.getDate() - 1) / 4) + 1) };
+      })();
+  const cycleBounds = (window.BostarCore && typeof window.BostarCore.get4DayCycleBoundsMethod1 === 'function')
+    ? window.BostarCore.get4DayCycleBoundsMethod1(cycleDef.year, cycleDef.month, cycleDef.cycle)
+    : { startDay: 1, endDay: 4, label: `វគ្គ ${cycleDef.cycle}` };
+  const cycleShortLabel = `វគ្គ ${cycleDef.cycle} (${String(cycleBounds.startDay).padStart(2, '0')}-${String(cycleBounds.endDay).padStart(2, '0')}/${String(cycleDef.month).padStart(2, '0')})`;
+
+  const isMgrPlus = (typeof isDesktopManagerOrAbove === 'function') ? isDesktopManagerOrAbove() : true;
+  const masterSales = Array.isArray(DataService.masterDataSalesCache) && DataService.masterDataSalesCache.length > 0
+    ? DataService.masterDataSalesCache
+    : null;
+  if (!masterSales && !window._desktopDashCycleFetching && typeof DataService.getMasterDataSales === 'function') {
+    window._desktopDashCycleFetching = true;
+    DataService.getMasterDataSales(false).then(() => {
+      window._desktopDashCycleFetching = false;
+      if (AppState.currentView === 'dashboard') ERP.renderCurrentView();
+    }).catch(() => { window._desktopDashCycleFetching = false; });
+  }
+  const cycleSource = masterSales || (data.personalSales || []);
+  const currentCycleStockCost = cycleSource.reduce((sum, o) => {
+    const iso = String(o.isoDate || '').trim();
+    if (!iso || iso.length < 10) return sum;
+    if (Number(iso.slice(0, 4)) !== cycleDef.year || Number(iso.slice(5, 7)) !== cycleDef.month) return sum;
+    const od = Number(iso.slice(8, 10));
+    if (od < cycleBounds.startDay || od > cycleBounds.endDay) return sum;
+    if (o.isReward || o.isReturn) return sum;
+    const std = (Number(o.qtyYL) || 0) + (Number(o.qtyYLP) || 0) + (Number(o.qtyKN) || 0) + (Number(o.qtyPDO) || 0) + (Number(o.qtySG) || 0);
+    const emmi = Number(o.qtyEmmi) || 0;
+    return sum + (std * 24) + (emmi * 19);
+  }, 0);
+
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayAttCount = (data.attendance || []).filter(a => String(a.isoDate || '') === todayIso).length;
+  const codTotalAmt = pendingCod.reduce((s, c) => s + (Number(c.amount) || 0), 0);
+
   // Month-over-Month Growth Badges (when viewing a specific month)
   let momBoxesBadge = '', momRevBadge = '', momProfBadge = '', momExpBadge = '';
   if (AppState.periodFilter === 'month' && AppState.selectedMonthKey && AppState.selectedMonthKey.includes('-')) {
@@ -46,6 +86,32 @@ window.Views.dashboard = function () {
 
   return `
     <div class="view-wrap">
+      <!-- Smart Executive Pulse Bar (1-Row Live Status & Quick Jump) -->
+      <div class="erp-card" style="padding:10px 14px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; background:var(--bg-surface);">
+        <div style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:700; color:var(--text-primary);">
+          <span style="width:8px; height:8px; border-radius:999px; background:#10b981; box-shadow:0 0 8px rgba(16,185,129,0.65); display:inline-block;"></span>
+          <span>សង្ខេបរហ័ស</span>
+        </div>
+        <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
+          <button type="button" class="erp-btn" style="padding:5px 11px; font-size:12px;" onclick="switchView('stock2027')">
+            <i data-lucide="calendar-range" style="width:14px;height:14px;color:var(--orange);"></i>
+            <span>${ERP.escapeHtml(cycleShortLabel)}</span>
+          </button>
+          <button type="button" class="erp-btn" style="padding:5px 11px; font-size:12px;" onclick="switchView('stock2027')">
+            <i data-lucide="layers" style="width:14px;height:14px;color:#d97706;"></i>
+            <span>${isMgrPlus ? 'ថ្លៃដើមស្តុកវគ្គនេះ' : 'ថ្លៃដើមវគ្គនេះ'}: <strong class="mono" style="color:#d97706;">${ERP.fmtUSD(currentCycleStockCost)}</strong></span>
+          </button>
+          <button type="button" class="erp-btn" style="padding:5px 11px; font-size:12px;" onclick="switchView('customers')">
+            <i data-lucide="truck" style="width:14px;height:14px;color:var(--blue-text);"></i>
+            <span>COD រង់ចាំ: <strong class="mono" style="color:var(--blue-text);">${pendingCod.length}</strong> (${ERP.fmtUSD(codTotalAmt)})</span>
+          </button>
+          <button type="button" class="erp-btn" style="padding:5px 11px; font-size:12px;" onclick="switchView('attendance')">
+            <i data-lucide="clock-check" style="width:14px;height:14px;color:var(--emerald-text);"></i>
+            <span>វត្តមានថ្ងៃនេះ: <strong class="mono" style="color:var(--emerald-text);">${todayAttCount}</strong></span>
+          </button>
+        </div>
+      </div>
+
       <!-- KPI Row -->
       <div class="grid-4">
         <div class="kpi-card card-lift">
@@ -143,9 +209,9 @@ window.Views.dashboard = function () {
               <span style="color:var(--text-secondary);">សរុបទ្រព្យសកម្មរាវ</span>
               <strong class="mono">${ERP.fmtUSD(net.totalLiquidAssets || 0)}</strong>
             </div>
-            <div style="display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px solid var(--border-subtle);">
-              <span style="color:var(--text-secondary);">សរុបបំណុលត្រូវទូទាត់</span>
-              <strong class="mono" style="color:var(--rose-text);">- ${ERP.fmtUSD(net.totalAccountsPayable || 0)}</strong>
+            <div onclick="switchView('stock2027')" style="display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:8px 6px;margin:0 -6px;border-radius:8px;border-bottom:1px solid var(--border-subtle);cursor:pointer;transition:background 0.15s;" onmouseover="this.style.background='var(--bg-surface-2)'" onmouseout="this.style.background='transparent'" title="ចុចដើម្បីបើកផ្ទាំងគ្រប់គ្រងស្តុក & ទូទាត់">
+              <span style="color:var(--text-secondary);display:flex;align-items:center;gap:6px;">ថ្លៃដើមត្រូវទូទាត់ <span class="badge orange" style="font-size:10px;padding:1px 6px;">${ERP.escapeHtml(cycleShortLabel)}</span></span>
+              <strong class="mono" style="color:var(--rose-text);">- ${ERP.fmtUSD(currentCycleStockCost)}</strong>
             </div>
             <div style="margin-top:6px;padding:14px 16px;border-radius:12px;background:var(--banner-emerald-bg);border:1px solid var(--emerald-border);display:flex;align-items:center;justify-content:space-between;">
               <span style="font-weight:800;font-size:13.5px;">(=) ទឹកប្រាក់សុទ្ធពិតប្រាកដ</span>
