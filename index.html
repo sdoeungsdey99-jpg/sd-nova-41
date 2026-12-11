@@ -2039,9 +2039,14 @@
       border-color: #E2E8F0 !important;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
     }
-    .light-theme #stock-2027-modal .text-white,
-    .light-theme #stock-2027-invoice-modal .text-white {
+    .light-theme #stock-2027-modal .text-white:not([class*="from-orange-"]),
+    .light-theme #stock-2027-invoice-modal .stock-2027-header .text-white:not([class*="from-orange-"]) {
       color: #0F172A !important;
+    }
+    .light-theme #stock-2027-modal [class*="from-orange-"],
+    .light-theme #stock-2027-modal [class*="from-orange-"] *,
+    .light-theme #stock-2027-invoice-modal [class*="from-orange-"] {
+      color: #FFFFFF !important;
     }
     .light-theme #stock-2027-modal .text-slate-200,
     .light-theme #stock-2027-modal .text-slate-300,
@@ -2068,6 +2073,13 @@
     .light-theme #stock-2027-modal .text-orange-300 { color: #C2410C !important; }
     .light-theme #stock-2027-modal .text-pink-300 { color: #BE185D !important; }
     .light-theme #stock-2027-modal .text-teal-300 { color: #0F766E !important; }
+    .light-theme #stock-2027-modal .bg-sky-500\/15 { background-color: #E0F2FE !important; }
+    .light-theme #stock-2027-modal .bg-indigo-500\/15 { background-color: #E0E7FF !important; }
+    .light-theme #stock-2027-modal .bg-amber-500\/15 { background-color: #FEF3C7 !important; }
+    .light-theme #stock-2027-modal .bg-orange-500\/15 { background-color: #FFEDD5 !important; }
+    .light-theme #stock-2027-modal .bg-pink-500\/15 { background-color: #FCE7F3 !important; }
+    .light-theme #stock-2027-modal .bg-teal-500\/15 { background-color: #CCFBF1 !important; }
+    .light-theme #stock-2027-modal .bg-emerald-500\/15 { background-color: #D1FAE5 !important; }
     .light-theme #stock-2027-modal .bg-black\/25,
     .light-theme #stock-2027-modal .bg-black\/20,
     .light-theme #stock-2027-modal .bg-white\/5,
@@ -2083,6 +2095,34 @@
       background-color: #FFFFFF !important;
       color: #0F172A !important;
       border-color: #CBD5E1 !important;
+    }
+    /* Stock 2027 Floating Dropdown Menu - Light Theme */
+    .light-theme #stock-2027-floating-menu {
+      background-color: #FFFFFF !important;
+      border-color: #CBD5E1 !important;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.16) !important;
+    }
+    .light-theme #stock-2027-floating-menu button:not([class*="from-orange-"]):not(.bg-orange-500) {
+      color: #1E293B !important;
+    }
+    .light-theme #stock-2027-floating-menu button:not([class*="from-orange-"]):not(.bg-orange-500):hover {
+      background-color: #F1F5F9 !important;
+      color: #0F172A !important;
+    }
+    /* Stock 2027 Invoice Modal Controls (Chrome Only - NEVER touch #stock-2027-invoice-paper) */
+    .light-theme #stock-2027-invoice-modal .invoice-chrome-btn {
+      background-color: #FFFFFF !important;
+      border-color: #CBD5E1 !important;
+      color: #0F172A !important;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05) !important;
+    }
+    .light-theme #stock-2027-invoice-modal #btn-copy-invoice-remind {
+      background-color: #FFF1F2 !important;
+      border-color: #FECDD3 !important;
+      color: #BE123C !important;
+    }
+    .light-theme #stock-2027-invoice-modal #btn-copy-invoice-remind i {
+      color: #E11D48 !important;
     }
     .light-theme #bostargift-leaderboard-modal .lb-points-val {
       color: #EA580C !important;
@@ -9827,8 +9867,8 @@
       <div id="stock-2027-ptr" class="overflow-hidden transition-all duration-200 flex items-center justify-center text-xs font-bold text-slate-400" style="height:0px; opacity:0;">
         <span id="stock-2027-ptr-text">កំពុងទាញទិន្នន័យ...</span>
       </div>
-      <!-- Controls Card (Leader / Scope + Period Mode + Filters) -->
-      <div class="stock-2027-card ios-glass-card rounded-2xl p-3.5 border border-white/10 space-y-3 !mt-0">
+      <!-- Controls Card (Manager + Period Mode + Filters) -->
+      <div class="stock-2027-card ios-glass-card rounded-2xl p-3.5 border border-white/10 flex flex-col gap-3 !mt-0">
         <!-- Manager Dropdown + Invoice Button Row (Manager+ Only) -->
         <div id="stock-2027-scope-row" class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 min-w-0 flex-1">
@@ -9965,7 +10005,7 @@
             <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
             <span>ទាញយក PDF</span>
           </button>
-          <button type="button" onclick="printStock2027Invoice()" class="h-8 w-8 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 text-white flex items-center justify-center" title="បោះពុម្ព / Print">
+          <button type="button" onclick="printStock2027Invoice()" class="invoice-chrome-btn h-8 w-8 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 text-white flex items-center justify-center" title="បោះពុម្ព / Print">
             <i data-lucide="printer" class="w-3.5 h-3.5"></i>
           </button>
         </div>
@@ -9976,7 +10016,7 @@
     <div class="flex-1 overflow-y-auto p-3 sm:p-5 pb-20 space-y-2.5" style="-webkit-overflow-scrolling: touch;">
       <!-- Short Companion Caption Buttons (Stage 1: Check Cycle, Stage 2: Remind Unpaid) -->
       <div class="max-w-xl mx-auto flex items-center justify-end gap-2">
-        <button type="button" onclick="copyStock2027InvoiceCaption('check')" class="h-8 px-3 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 text-slate-200 text-[11px] font-semibold flex items-center gap-1.5 transition">
+        <button type="button" onclick="copyStock2027InvoiceCaption('check')" class="invoice-chrome-btn h-8 px-3 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 text-slate-200 text-[11px] font-semibold flex items-center gap-1.5 transition">
           <i data-lucide="copy" class="w-3.5 h-3.5 text-amber-400"></i>
           <span>ចម្លងសារពិនិត្យ</span>
         </button>
@@ -9995,6 +10035,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="shared/bostarCore.js?v=68.39"></script>
   <script src="dataService.js?v=68.04"></script>
-  <script src="app.js?v=68.47"></script>
+  <script src="app.js?v=68.48"></script>
 </body>
 </html>
