@@ -1,5 +1,5 @@
 {
-  "version": "68.54",
-  "buildTime": "2026-12-11T18:18:00+07:00",
-  "notes": "v68.54 (SD Nova 4.1 Mobile Stock Modal): Streamlined ••• popover menu to compact w-44 with 2 universal actions (Share + Refresh) for all roles and added frosted backdrop-blur-sm overlay matching other modals."
+  "version": "68.55",
+  "buildTime": "2026-12-11T22:52:00+07:00",
+  "notes": "v68.55 (SD Nova 4.1 Mobile Light Mode Polish): Fixed solid white backdrop occlusion on ••• menus, Thai COD popup, and Profile Drawer; added crisp Light Mode contrast for pastel badges/buttons (Demo banner, Personal Sales, Thai COD, Expenses CTA, Attendance Sick Leave & Late, Honors Founder); covered #111C2E/#050B14/#0D1829/#080E1C; and hid #bottom-dock when Profile Drawer or Attendance Modal is open."
 }

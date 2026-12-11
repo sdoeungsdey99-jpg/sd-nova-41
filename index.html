@@ -2890,21 +2890,49 @@
       color: #0F172A !important;
     }
 
-    /* 3. All Cards & Modules (Converted from Dark Navy / Black to Clean White) */
+    /* 3. All Cards & Modules (Converted from Dark Navy / Black to Clean White — exclude overlay backdrops) */
     .light-theme [class*="bg-[#0F1B2E]"],
     .light-theme [class*="bg-[#101D33]"],
-    .light-theme .bg-black\/20,
-    .light-theme .bg-black\/25,
-    .light-theme .bg-black\/30,
-    .light-theme .bg-black\/40,
-    .light-theme .bg-black\/50,
-    .light-theme .bg-black\/60,
-    .light-theme .bg-black\/70,
-    .light-theme .bg-black\/80 {
+    .light-theme [class*="bg-[#111C2E]"],
+    .light-theme [class*="bg-[#131F33]"],
+    .light-theme [class*="bg-[#0D1829]"]:not(#stock-2027-invoice-paper):not(#stock-2027-invoice-paper *),
+    .light-theme .bg-black\/20:not(.fixed):not(.absolute):not(.modal-context-backdrop):not(#stock-2027-menu-backdrop),
+    .light-theme .bg-black\/25:not(.fixed):not(.absolute):not(.modal-context-backdrop):not(#stock-2027-menu-backdrop),
+    .light-theme .bg-black\/30:not(.fixed):not(.absolute):not(.modal-context-backdrop):not(#stock-2027-menu-backdrop),
+    .light-theme .bg-black\/40:not(.fixed):not(.absolute):not(.modal-context-backdrop):not(#stock-2027-menu-backdrop),
+    .light-theme .bg-black\/50:not(.fixed):not(.absolute):not(.modal-context-backdrop):not(#stock-2027-menu-backdrop),
+    .light-theme .bg-black\/60:not(.fixed):not(.absolute):not(.modal-context-backdrop):not(#stock-2027-menu-backdrop),
+    .light-theme .bg-black\/70:not(.fixed):not(.absolute):not(.modal-context-backdrop):not(#stock-2027-menu-backdrop),
+    .light-theme .bg-black\/80:not(.fixed):not(.absolute):not(.modal-context-backdrop):not(#stock-2027-menu-backdrop) {
       background-color: #FFFFFF !important;
       border-color: #E2E8F0 !important;
       color: #0F172A !important;
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05) !important;
+    }
+
+    /* 3b. Translucent Dimmed Scrim for Modal/Drawer/Context-Menu Backdrops (Never opaque white!) */
+    .light-theme .modal-context-backdrop,
+    .light-theme #stock-2027-menu-backdrop,
+    .light-theme #thai-cod-schedule-modal,
+    .light-theme #profile-drawer-modal > div:first-child,
+    .light-theme .fixed.inset-0[class*="bg-black/"],
+    .light-theme .absolute.inset-0[class*="bg-black/"] {
+      background-color: rgba(15, 23, 42, 0.38) !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+    }
+
+    /* 3c. Filter Bars, Preview Boxes & Uncovered Dark Surfaces */
+    .light-theme [class*="bg-[#050B14]"],
+    .light-theme [class*="bg-[#091122]"],
+    .light-theme [class*="bg-[#080E1C]"] {
+      background-color: #F1F5F9 !important;
+      border-color: #CBD5E1 !important;
+      color: #0F172A !important;
+    }
+    .light-theme [class*="hover:bg-[#16253D]"]:hover,
+    .light-theme [class*="hover:bg-[#0E1B33]"]:hover {
+      background-color: #F1F5F9 !important;
     }
 
     /* 4. Soft Inner Chips, Inactive Pills, Sub-Containers */
@@ -2944,6 +2972,29 @@
     }
     .light-theme .text-slate-500 {
       color: #64748B !important;
+    }
+    /* 6b. Readable Pastel Text Contrast on Light Surfaces (Zero-specificity :where guard so Solid Buttons & Invoice PDF stay intact) */
+    .light-theme .text-amber-200:where(:not(#stock-2027-invoice-paper):not(#stock-2027-invoice-paper *)) { color: #92400E !important; }
+    .light-theme .text-orange-200:where(:not(#stock-2027-invoice-paper):not(#stock-2027-invoice-paper *)),
+    .light-theme .text-orange-300:where(:not(#stock-2027-invoice-paper):not(#stock-2027-invoice-paper *)) { color: #C2410C !important; }
+    .light-theme .text-yellow-300:where(:not(#stock-2027-invoice-paper):not(#stock-2027-invoice-paper *)),
+    .light-theme .text-yellow-400:where(:not(#stock-2027-invoice-paper):not(#stock-2027-invoice-paper *)) { color: #A16207 !important; }
+    .light-theme .text-rose-200:where(:not(#stock-2027-invoice-paper):not(#stock-2027-invoice-paper *)),
+    .light-theme .text-rose-300:where(:not(#stock-2027-invoice-paper):not(#stock-2027-invoice-paper *)) { color: #BE123C !important; }
+    .light-theme .text-emerald-200:where(:not(#stock-2027-invoice-paper):not(#stock-2027-invoice-paper *)),
+    .light-theme .text-emerald-300:where(:not(#stock-2027-invoice-paper):not(#stock-2027-invoice-paper *)) { color: #047857 !important; }
+    .light-theme .text-sky-200:where(:not(#stock-2027-invoice-paper):not(#stock-2027-invoice-paper *)),
+    .light-theme .text-sky-300:where(:not(#stock-2027-invoice-paper):not(#stock-2027-invoice-paper *)),
+    .light-theme .text-cyan-200:where(:not(#stock-2027-invoice-paper):not(#stock-2027-invoice-paper *)),
+    .light-theme .text-cyan-300:where(:not(#stock-2027-invoice-paper):not(#stock-2027-invoice-paper *)) { color: #0369A1 !important; }
+    .light-theme .text-blue-200:where(:not(#stock-2027-invoice-paper):not(#stock-2027-invoice-paper *)),
+    .light-theme .text-blue-300:where(:not(#stock-2027-invoice-paper):not(#stock-2027-invoice-paper *)) { color: #1D4ED8 !important; }
+    .light-theme .text-indigo-200:where(:not(#stock-2027-invoice-paper):not(#stock-2027-invoice-paper *)),
+    .light-theme .text-indigo-300:where(:not(#stock-2027-invoice-paper):not(#stock-2027-invoice-paper *)) { color: #4338CA !important; }
+    .light-theme #demo-mode-indicator-bar button {
+      background-color: #FEF3C7 !important;
+      border-color: rgba(217, 119, 6, 0.45) !important;
+      color: #92400E !important;
     }
 
     /* 7. Solid action buttons retain white text */
@@ -4834,11 +4885,15 @@
     body:not(.light-theme) #expenses-modal-list .ios-glass-card {
       background: linear-gradient(135deg, rgba(20, 36, 61, 0.96) 0%, rgba(10, 20, 36, 0.98) 100%);
     }
-    /* Complete Dock & Blur Backdrop Suppression when Daily Report is open */
+    /* Complete Dock & Blur Backdrop Suppression when Daily Report, Profile Drawer, or Attendance Modal is open */
     body.report-modal-open #bottom-dock,
     body.report-modal-open #dock-blur-backdrop,
     body:has(#daily-report-modal:not(.hidden)) #bottom-dock,
-    body:has(#daily-report-modal:not(.hidden)) #dock-blur-backdrop {
+    body:has(#daily-report-modal:not(.hidden)) #dock-blur-backdrop,
+    body:has(#profile-drawer-modal:not(.hidden)) #bottom-dock,
+    body:has(#profile-drawer-modal:not(.hidden)) #dock-blur-backdrop,
+    body:has(#attendance-modal:not(.hidden)) #bottom-dock,
+    body:has(#attendance-modal:not(.hidden)) #dock-blur-backdrop {
       display: none !important;
       opacity: 0 !important;
       visibility: hidden !important;
@@ -10066,6 +10121,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="shared/bostarCore.js?v=68.39"></script>
   <script src="dataService.js?v=68.04"></script>
-  <script src="app.js?v=68.54"></script>
+  <script src="app.js?v=68.55"></script>
 </body>
 </html>
