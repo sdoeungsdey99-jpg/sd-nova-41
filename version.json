@@ -1,5 +1,5 @@
 {
-  "version": "68.52",
-  "buildTime": "2026-12-11T18:02:00+07:00",
-  "notes": "v68.52 (SD Nova 4.1 Mobile Stock Modal): Kept top-right Refresh icon button permanently visible and steady (w-9 h-9 symmetrical with Back button) for all roles (Member, Leader, Manager, Director, Admin)."
+  "version": "68.53",
+  "buildTime": "2026-12-11T18:10:00+07:00",
+  "notes": "v68.53 (SD Nova 4.1 Mobile Stock Modal): Replaced top-right Refresh button with modern frosted-glass ••• menu (Manager+: 3 actions [Expand/Collapse All Daily, Native Share, Refresh]; Member/Leader: 2 actions [Native Share, Refresh]) with full Dark & Light Mode support."
 }

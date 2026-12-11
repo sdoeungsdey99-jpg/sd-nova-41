@@ -21805,7 +21805,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.52';
+const CURRENT_APP_VERSION = '68.53';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -40858,6 +40858,10 @@ function populateStock2027Controls(forceDefaultOwnLeader = false) {
   if (invoiceTopBtn) {
     invoiceTopBtn.classList.toggle('hidden', !isMgrOrAbove);
   }
+  const toggleDailyMenuItem = document.getElementById('stock-2027-menu-toggle-daily');
+  if (toggleDailyMenuItem) {
+    toggleDailyMenuItem.classList.toggle('hidden', !isMgrOrAbove);
+  }
 
   const kpiGrid = document.getElementById('stock-2027-kpi-grid');
   const paidCardEl = document.getElementById('stock-2027-kpi-paid-card');
@@ -40970,7 +40974,10 @@ function selectStock2027DropdownOption(key, val, ev) {
   closeAllStock2027Dropdowns();
 }
 
-document.addEventListener('click', () => closeAllStock2027Dropdowns());
+document.addEventListener('click', () => {
+  closeAllStock2027Dropdowns();
+  if (typeof closeStock2027MoreMenu === 'function') closeStock2027MoreMenu();
+});
 window.toggleStock2027Dropdown = toggleStock2027Dropdown;
 window.selectStock2027DropdownOption = selectStock2027DropdownOption;
 
@@ -41273,6 +41280,10 @@ function renderStock2027Dashboard() {
     const span = toggleAllBtn.querySelector('span');
     if (span) span.textContent = stock2027State.showAllDaily ? 'លាក់តាមថ្ងៃ' : 'បង្ហាញតាមថ្ងៃ';
   }
+  const menuDailyLabel = document.getElementById('stock-2027-menu-toggle-daily-label');
+  if (menuDailyLabel) {
+    menuDailyLabel.textContent = stock2027State.showAllDaily ? 'បង្រួមតាមថ្ងៃទាំងអស់' : 'ពន្លាតាមថ្ងៃទាំងអស់';
+  }
 
   if (rows.length === 0) {
     listEl.innerHTML = `
@@ -41462,14 +41473,8 @@ function copyStock2027Member(memberName) {
   if (navigator.vibrate) try { navigator.vibrate(10); } catch (_) {}
 }
 
-async function refreshStock2027Data(forceRefresh = false) {
-  const btn = document.getElementById('stock-2027-refresh-btn');
+async function refreshStock2027Data(forceRefresh = false, showSuccessToast = false) {
   const iconWrap = document.getElementById('stock-2027-refresh-icon');
-  if (btn) {
-    btn.classList.remove('hidden');
-    btn.disabled = true;
-    btn.classList.add('opacity-70');
-  }
   if (iconWrap) iconWrap.classList.add('animate-spin');
   try {
     if (window.DataService && typeof window.DataService.getMasterDataSales === 'function') {
@@ -41480,14 +41485,111 @@ async function refreshStock2027Data(forceRefresh = false) {
     }
     populateStock2027Controls(false);
     renderStock2027Dashboard();
+    if (showSuccessToast && typeof showToast === 'function') {
+      showToast('បានផ្ទៀងផ្ទាត់ទិន្នន័យរួចរាល់!');
+    }
   } finally {
     if (iconWrap) iconWrap.classList.remove('animate-spin');
-    if (btn) {
-      btn.disabled = false;
-      btn.classList.remove('opacity-70');
-    }
   }
 }
+
+function closeStock2027MoreMenu() {
+  const menu = document.getElementById('stock-2027-more-menu');
+  if (menu) menu.classList.add('hidden');
+}
+
+function toggleStock2027MoreMenu(ev) {
+  if (ev) ev.stopPropagation();
+  if (typeof closeAllStock2027Dropdowns === 'function') closeAllStock2027Dropdowns();
+  const menu = document.getElementById('stock-2027-more-menu');
+  if (!menu) return;
+  const isOpening = menu.classList.contains('hidden');
+  menu.classList.toggle('hidden');
+  if (isOpening) {
+    const isMgrOrAbove = (typeof isManagerOrAboveUser === 'function') ? isManagerOrAboveUser() : false;
+    const toggleDailyItem = document.getElementById('stock-2027-menu-toggle-daily');
+    if (toggleDailyItem) toggleDailyItem.classList.toggle('hidden', !isMgrOrAbove);
+    const label = document.getElementById('stock-2027-menu-toggle-daily-label');
+    if (label) label.textContent = stock2027State.showAllDaily ? 'បង្រួមតាមថ្ងៃទាំងអស់' : 'ពន្លាតាមថ្ងៃទាំងអស់';
+    if (window.lucide) window.lucide.createIcons();
+    if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) {}
+  }
+}
+
+async function shareStock2027Summary() {
+  const s = stock2027State.currentSummary || {};
+  const rows = Array.isArray(s.rows) ? s.rows : [];
+  if (rows.length === 0) {
+    if (typeof showToast === 'function') showToast('មិនមានទិន្នន័យសម្រាប់ចែករំលែកទេ');
+    return;
+  }
+  const isMgrOrAbove = (typeof isManagerOrAboveUser === 'function') ? isManagerOrAboveUser() : false;
+  const periodText = formatStock2027CaptionPeriod(s.periodLabel || '');
+  let text = '';
+  if (isMgrOrAbove) {
+    const remLine = (Number(s.totalRemaining) <= 0 && Number(s.totalCost) > 0)
+      ? '• ស្ថានភាព: បង់គ្រប់ ✓'
+      : `• នៅខ្វះ: $${Number(s.totalRemaining || 0).toFixed(2)}`;
+    const memberLines = rows.map((r, i) => `${i + 1}. ${r.member} — ${r.qty} ប្រអប់ · $${r.cost.toFixed(2)}`).join('\n');
+    text = [
+      `📦 សង្ខេបថ្លៃដើមស្តុក · ${periodText}`,
+      `👥 ក្រុម: ${s.leaderLabel || 'ទាំងអស់'}`,
+      `• ចេញពីស្តុក: ${s.totalBoxes || 0} ប្រអប់ (${s.totalOrders || 0} កុម្ម៉ង់)`,
+      `• ថ្លៃដើមត្រូវបង់: $${Number(s.totalCost || 0).toFixed(2)}`,
+      `• បានទូទាត់ (Team 27): $${Number(s.companyPaid || 0).toFixed(2)}`,
+      remLine,
+      '',
+      memberLines
+    ].join('\n');
+  } else {
+    const r = rows[0];
+    const dailyLines = (r.dailyList || [])
+      .slice()
+      .sort((a, b) => a.iso.localeCompare(b.iso))
+      .map(d => `  - ${d.label}: ${d.orders} ដង · ${d.qty} ប្រអប់`)
+      .join('\n');
+    text = [
+      `📦 ថ្លៃដើមត្រូវទូទាត់ · ${periodText}`,
+      `👤 ${r.member}`,
+      `• សរុប: ${r.orders} ដង · ${r.qty} ប្រអប់`,
+      `• ថ្លៃដើមត្រូវបង់: $${r.cost.toFixed(2)}`,
+      dailyLines ? `\nលម្អិតតាមថ្ងៃ:\n${dailyLines}` : ''
+    ].filter(Boolean).join('\n');
+  }
+
+  try {
+    if (navigator.share) {
+      await navigator.share({
+        title: isMgrOrAbove ? 'គ្រប់គ្រងស្តុក & ទូទាត់' : 'ថ្លៃដើមត្រូវទូទាត់',
+        text
+      });
+      return;
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      if (typeof showToast === 'function') showToast('បានចម្លងសង្ខេបសម្រាប់ចែករំលែក!');
+    }).catch(() => {});
+  }
+}
+
+function handleStock2027MenuAction(action) {
+  closeStock2027MoreMenu();
+  if (action === 'toggle-daily') {
+    toggleAllStock2027Daily();
+  } else if (action === 'share') {
+    shareStock2027Summary();
+  } else if (action === 'refresh') {
+    refreshStock2027Data(true, true);
+  }
+}
+
+window.closeStock2027MoreMenu = closeStock2027MoreMenu;
+window.toggleStock2027MoreMenu = toggleStock2027MoreMenu;
+window.handleStock2027MenuAction = handleStock2027MenuAction;
+window.shareStock2027Summary = shareStock2027Summary;
 
 function getDashboardCurrentCycleStockCost() {
   try {
@@ -41582,6 +41684,8 @@ async function openStock2027Modal() {
 }
 
 function closeStock2027Modal() {
+  if (typeof closeStock2027MoreMenu === 'function') closeStock2027MoreMenu();
+  if (typeof closeAllStock2027Dropdowns === 'function') closeAllStock2027Dropdowns();
   const modal = document.getElementById('stock-2027-modal');
   if (modal) modal.classList.add('hidden');
   document.body.classList.remove('overflow-hidden');
