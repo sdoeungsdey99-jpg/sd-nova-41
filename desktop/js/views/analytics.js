@@ -261,7 +261,7 @@ function renderAnnualTrendSvg(monthlyStats, tab, year) {
 window.openBoostModal = function (yearOverride) {
   const data = DataService.data || {};
   const boostByMonth = data.boostByMonth || {};
-  const year = yearOverride || AppState.selectedYear || '2026';
+  const year = yearOverride || AppState.selectedYear || String(new Date().getFullYear());
   let totalActual = 0;
 
   const cardsHtml = window.KH_MONTHS.map((mName, idx) => {
@@ -564,7 +564,7 @@ function renderAnalyticsKpiBlock(tab, stats, scopeLabel, yearNum) {
 
 window.Views.analytics = function () {
   const data = DataService.data || {};
-  const year = AppState.selectedYear || '2026';
+  const year = AppState.selectedYear || String(new Date().getFullYear());
   const tab = AppState.analyticsTab || 'all';
   const drillKey = AppState.analyticsMonthKey; // null = Annual, 'YYYY-MM' = Month
   const expMode = AppState.analyticsExpenseChartMode || 'donut';
@@ -826,7 +826,7 @@ window.Views.analytics = function () {
           <!-- Year Selector + Boost Modal Button -->
           <div style="display:flex;align-items:center;gap:10px;">
             <select class="form-input mono" style="width:110px;height:36px;font-weight:700;" onchange="setAnalyticsYear(this.value)">
-              ${['2025', '2026', '2027'].map(y => `<option value="${y}" ${year === y ? 'selected' : ''}>ឆ្នាំ ${y}</option>`).join('')}
+              ${[...new Set(['2025', '2026', '2027', String(new Date().getFullYear()), year])].sort().map(y => `<option value="${y}" ${year === y ? 'selected' : ''}>ឆ្នាំ ${y}</option>`).join('')}
             </select>
             <button type="button" class="header-btn primary" onclick="openBoostModal(${year})">
               <i data-lucide="flame"></i> ផែនការ Boost

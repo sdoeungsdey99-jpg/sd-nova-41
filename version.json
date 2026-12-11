@@ -1,5 +1,5 @@
 {
-  "version": "68.57",
-  "buildTime": "2026-12-12T00:10:00+07:00",
-  "notes": "v68.57 (SD Nova 4.1 iPhone 17 Pro & Desktop ERP Standard): Standardized all Mobile modal header controls to symmetrical w-8 h-8 rounded-xl (32x32 iPhone 17 Pro standard), added automatic PC/Mac redirect to /desktop/ with 1-click Mobile<->Desktop switcher & Vercel /desktop trailing-slash rule, and unified Desktop ERP 16px view-wrap grid rhythm & Lucide SVG icons."
+  "version": "68.58",
+  "buildTime": "2026-12-12T01:40:00+07:00",
+  "notes": "v68.58: Smart iOS Keyboard Auto-Lift + inputmode='decimal' on New Expense Modal, clean Seller Phone placeholder (0** *** *** without stale/demo autofill), Light Mode Profile Avatar white online-dot ring & unified amber-500 border, seamless Light Mode Capsule Search bars (all 5 search inputs), dynamic 2027 year rollover, and Mobile duplicate button emoji & Khmer spelling cleanup."
 }

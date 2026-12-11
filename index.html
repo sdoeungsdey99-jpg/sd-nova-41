@@ -1620,9 +1620,9 @@
       border-color: #E2E8F0 !important;
       box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.05) !important;
     }
-    .light-theme #all-customers-search-container > div {
-      background-color: #F1F5F9 !important;
-      border-color: #E2E8F0 !important;
+    .light-theme #all-customers-search-bar > div {
+      background-color: #FFFFFF !important;
+      border-color: #CBD5E1 !important;
     }
     .light-theme #all-customers-search-input {
       color: #0F172A !important;
@@ -2965,6 +2965,37 @@
       background-color: #FFFFFF !important;
       border-color: #CBD5E1 !important;
       color: #0F172A !important;
+    }
+    /* Keep inputs inside rounded-full Capsule Search Bars 100% seamless in Light Mode */
+    .light-theme input.bg-transparent,
+    .light-theme #customer-view-search-input,
+    .light-theme #all-customers-search-input,
+    .light-theme #team-members-search-input,
+    .light-theme #global-search-input,
+    .light-theme #profile-settings-search-input {
+      background-color: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+    }
+    .light-theme #customer-view-search-bar > div.rounded-full,
+    .light-theme #all-customers-search-bar > div.rounded-full,
+    .light-theme #team-members-search-bar > div.rounded-full,
+    .light-theme #global-search-modal .rounded-full.bg-white\/10,
+    .light-theme #profile-settings-search-modal .rounded-full.bg-white\/10 {
+      background-color: #FFFFFF !important;
+      border-color: #CBD5E1 !important;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06) !important;
+    }
+    /* Light Mode Avatar Online Dots, Badges & Camera Button */
+    .light-theme [class*="border-[#070D18]"].rounded-full,
+    .light-theme [class*="border-[#09111D]"].rounded-full {
+      border-color: #FFFFFF !important;
+    }
+    .light-theme .bg-\[\#16243D\] {
+      background-color: #FFFFFF !important;
+      color: #334155 !important;
+      border-color: #CBD5E1 !important;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12) !important;
     }
     .light-theme select option {
       background-color: #FFFFFF !important;
@@ -5326,7 +5357,7 @@
           <a href="https://docs.google.com/spreadsheets/d/1a7aqCSKWRGKuBiV8BoaNlJFT9Uarfx9ijoV5hLH-Beg/copy" target="_blank" rel="noopener noreferrer" 
              class="w-full py-2.5 px-3 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 active:scale-95 border border-orange-500/30 text-orange-400 text-xs font-bold flex items-center justify-center gap-2 transition">
             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-            <span>ចម្លងឯកសារ Google Sheet គំរូ 🚀</span>
+            <span>ចម្លងឯកសារ Google Sheet គំរូ</span>
             <i data-lucide="external-link" class="w-3 h-3 text-orange-400/70"></i>
           </a>
         </div>
@@ -5379,7 +5410,7 @@
             <button type="button" onclick="submitMemberLogin()" 
                     class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 active:scale-95 text-white font-bold text-xs shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2 transition">
               <i data-lucide="log-in" class="w-4 h-4"></i>
-              <span>ចូលប្រើប្រាស់គណនី 🚀</span>
+              <span>ចូលប្រើប្រាស់គណនី</span>
             </button>
 
             <div class="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-300 text-[10.5px] leading-relaxed flex items-start gap-1.5">
@@ -5409,7 +5440,7 @@
             <button type="button" onclick="submitNewAccount()" 
                     class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 active:scale-95 text-white font-bold text-xs shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2 transition">
               <i data-lucide="sparkles" class="w-4 h-4"></i>
-              <span>បង្កើតគណនី និងចាប់ផ្តើម 🚀</span>
+              <span>បង្កើតគណនី និងចាប់ផ្តើម</span>
             </button>
 
             <!-- Safe Zero Data Notice -->
@@ -5876,7 +5907,7 @@
           <button onclick="toggleBoostYearDropdown(event)" 
                   class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-white font-mono font-bold text-xs flex items-center gap-1.5 transition shadow-sm" 
                   title="ជ្រើសរើសឆ្នាំ">
-            <span id="boost-modal-year-display">2026</span>
+            <span id="boost-modal-year-display">2027</span>
             <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-rose-400"></i>
           </button>
           
@@ -7077,7 +7108,7 @@
         <button type="button" id="btn-save-edit-order" onclick="submitEditSalesOrder()" 
                 class="w-full max-w-xs mx-auto py-3 px-6 rounded-full bg-gradient-to-r from-orange-500 via-amber-500 to-orange-500 hover:from-orange-400 hover:to-amber-400 active:scale-95 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_8px_25px_rgba(249,115,22,0.35)] border border-orange-400/30 transition-all cursor-pointer">
           <i data-lucide="check" class="w-4 h-4 stroke-[2.5]"></i>
-          <span>រក្សាទុកការកែប្រែ ✏️</span>
+          <span>រក្សាទុកការកែប្រែ</span>
         </button>
       </div>
     </div>
@@ -7369,7 +7400,7 @@
         <button onclick="confirmLateCheckIn()" 
                 class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition shadow-lg shadow-amber-500/25">
           <i data-lucide="check" class="w-4 h-4"></i>
-          <span>បញ្ជាក់ & ចូលធ្វើការ (Check-In 🚀)</span>
+          <span>បញ្ជាក់ & ចូលធ្វើការ (Check-In)</span>
         </button>
       </div>
     </div>
@@ -7613,7 +7644,7 @@
           <button type="button" onclick="submitAttendanceLeaveRequest()" 
                   class="flex-1 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold text-xs transition active:scale-95 flex items-center justify-center gap-1.5 shadow-lg shadow-blue-600/30">
             <i data-lucide="send" class="w-3.5 h-3.5"></i>
-            <span>ដាក់ស្នើសុំច្បាប់ 🚀</span>
+            <span>ដាក់ស្នើសុំច្បាប់</span>
           </button>
         </div>
       </div>
@@ -8587,7 +8618,7 @@
                 </label>
               </div>
               <div class="relative flex items-center">
-                <input type="tel" id="order-field-seller-phone" placeholder="0** *** ***" 
+                <input type="tel" id="order-field-seller-phone" placeholder="0** *** ***" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" 
                        class="w-full bg-black/50 border border-white/10 rounded-xl py-2 pl-2.5 pr-8 text-white font-mono focus:outline-none focus:border-orange-500 text-xs">
                 <!-- 1-Tap Clear Button [✕] inside placeholder / field -->
                 <button type="button" id="btn-clear-seller-phone" onclick="clearOrderSellerPhone()" 
@@ -9269,6 +9300,7 @@
           <div>
             <label id="expense-label-note" class="block text-[11px] text-slate-400 mb-1.5 font-semibold">សម្គាល់បន្ថែម (ស្រេចចិត្ត):</label>
             <input type="text" id="expense-field-note" placeholder="ឧ. ទីតាំង ឬហាង..." 
+                   onfocus="if (typeof ensureExpenseInputAboveKeyboard === 'function') ensureExpenseInputAboveKeyboard(this);"
                    class="w-full h-11 bg-black/50 border border-white/10 rounded-xl px-3.5 text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-rose-500 transition">
           </div>
         </div>
@@ -9279,7 +9311,7 @@
       <div class="p-3 border-t border-white/10 bg-[#0B1528]/95 backdrop-blur-xl flex items-center justify-center shrink-0">
         <button type="button" id="btn-submit-expense" onclick="submitNewExpense()" class="w-full max-w-xs mx-auto py-3 rounded-full bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-bold text-sm flex items-center justify-center gap-2 active:scale-95 transition shadow-lg shadow-rose-500/25">
           <i data-lucide="check" class="w-4 h-4"></i>
-          <span>រក្សាទុកចំណាយ 💸</span>
+          <span>រក្សាទុកចំណាយ</span>
         </button>
       </div>
 
@@ -9532,7 +9564,7 @@
               <i data-lucide="send" class="w-3.5 h-3.5 text-sky-400"></i>
               <span>ទម្រង់ផ្ញើចេញ (Preview):</span>
             </span>
-            <span class="text-[10px] text-slate-400" id="seller-reward-preview-subtitle">ស្តង់ដា ៤ ជួរ</span>
+            <span class="text-[10px] text-slate-400" id="seller-reward-preview-subtitle">ស្តង់ដារ ៤ ជួរ</span>
           </div>
           <pre id="seller-reward-preview-text" class="p-3 rounded-xl bg-[#080E1C] border border-white/5 text-amber-200/95 font-mono text-[11.5px] leading-relaxed whitespace-pre-wrap select-all shadow-inner"></pre>
 
@@ -10102,6 +10134,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="shared/bostarCore.js?v=68.39"></script>
   <script src="dataService.js?v=68.04"></script>
-  <script src="app.js?v=68.57"></script>
+  <script src="app.js?v=68.58"></script>
 </body>
 </html>

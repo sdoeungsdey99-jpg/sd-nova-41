@@ -472,6 +472,8 @@ if (typeof window !== 'undefined') {
   });
   const resetViewportDrift = () => {
     try {
+      const activeTag = document.activeElement ? document.activeElement.tagName : '';
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag)) return;
       if (window.scrollY !== 0 || window.scrollX !== 0) {
         window.scrollTo(0, 0);
       }
@@ -490,14 +492,43 @@ if (typeof window !== 'undefined') {
     } catch (_) {}
   };
 
-  window.addEventListener('resize', resetViewportDrift);
-  window.addEventListener('scroll', resetViewportDrift, { passive: true });
+  function ensureExpenseInputAboveKeyboard(el) {
+    const scrollContainer = document.getElementById('new-expense-modal-body');
+    if (!scrollContainer || !el) return;
+    scrollContainer.style.paddingBottom = '380px';
+    const lift = () => {
+      try {
+        if (!document.body.contains(el)) return;
+        const vvH = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : window.innerHeight;
+        const rect = el.getBoundingClientRect();
+        const safeBottom = vvH - 120;
+        if (rect.bottom > safeBottom || rect.top < 76) {
+          const targetTop = Math.max(88, Math.round(vvH * 0.24));
+          const delta = rect.top - targetTop;
+          scrollContainer.scrollBy({ top: delta, behavior: 'smooth' });
+        }
+      } catch (_) {}
+    };
+    setTimeout(lift, 120);
+    setTimeout(lift, 320);
+  }
+  window.ensureExpenseInputAboveKeyboard = ensureExpenseInputAboveKeyboard;
+
   document.addEventListener('focusout', (e) => {
     if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) {
-      setTimeout(resetViewportDrift, 50);
-      setTimeout(resetViewportDrift, 200);
+      setTimeout(() => {
+        const expBody = document.getElementById('new-expense-modal-body');
+        const activeEl = document.activeElement;
+        if (expBody && (!activeEl || !expBody.contains(activeEl))) {
+          expBody.style.paddingBottom = '';
+        }
+        resetViewportDrift();
+      }, 120);
     }
   }, { passive: true });
+
+  window.addEventListener('resize', resetViewportDrift);
+  window.addEventListener('scroll', resetViewportDrift, { passive: true });
 
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', () => {
@@ -11184,7 +11215,7 @@ const BECH_UDOM_TOPICS = [
     id: 'udom-1',
     num: 1,
     category: 'system',
-    title: 'ការរៀបចំប្រព័ន្ធគ្រប់គ្រងទិន្នន័យអតិថិជន និងការតាមដានស្តង់ដា',
+    title: 'ការរៀបចំប្រព័ន្ធគ្រប់គ្រងទិន្នន័យអតិថិជន និងការតាមដានស្តង់ដារ',
     tag: 'ប្រព័ន្ធការងារ',
     tagColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
     iconBg: 'from-emerald-500 to-teal-500',
@@ -11329,8 +11360,8 @@ const SDEY_SDOEUNG_TOPICS = [
     tag: 'FB Page & Ads',
     tagColor: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
     iconBg: 'from-blue-600 to-indigo-600',
-    summary: 'គន្លឹះរៀបចំ Facebook Page ឱ្យមានស្តង់ដាវិជ្ជាជីវៈ ការរៀបចំប្រព័ន្ធឆ្លើយតប Inbox ស្វ័យប្រវត្តិ ការជ្រើសរើសម៉ោងផុស និងការបង្កើតទំនុកចិត្តខ្ពស់ជាមួយភ្ញៀវ។',
-    motto: '«Facebook Page មានស្តង់ដា និងឆ្លើយតបរហ័ស បង្កើតទំនុកចិត្ត និងទាក់ទាញភ្ញៀវឥតឈប់ឈរ!»',
+    summary: 'គន្លឹះរៀបចំ Facebook Page ឱ្យមានស្តង់ដារវិជ្ជាជីវៈ ការរៀបចំប្រព័ន្ធឆ្លើយតប Inbox ស្វ័យប្រវត្តិ ការជ្រើសរើសម៉ោងផុស និងការបង្កើតទំនុកចិត្តខ្ពស់ជាមួយភ្ញៀវ។',
+    motto: '«Facebook Page មានស្តង់ដារ និងឆ្លើយតបរហ័ស បង្កើតទំនុកចិត្ត និងទាក់ទាញភ្ញៀវឥតឈប់ឈរ!»',
     status: 'coming_soon'
   },
   {
@@ -12860,7 +12891,7 @@ function renderSalesResetContent() {
               <div class="p-2 rounded-xl bg-white/5 border border-white/5">
                 <span class="text-xs">🎯</span>
                 <p class="text-[10px] font-bold text-teal-400 mt-0.5">គុណភាព</p>
-                <span class="text-[8.5px] text-slate-400 block">ស្តង់ដា Checklist</span>
+                <span class="text-[8.5px] text-slate-400 block">ស្តង់ដារ Checklist</span>
               </div>
             </div>
           </div>
@@ -13971,7 +14002,7 @@ function getSettingsViewHTML() {
            title="បើក Profile Dashboard">
         <div class="relative shrink-0">
           <img src="${prof.avatar || 'profile.png'}" alt="${prof.name || 'SDEY SDOEUNG'}" 
-               class="w-13 h-13 rounded-full object-cover border-2 border-[var(--accent-solid)] shadow-lg group-hover:border-orange-400 transition"
+               class="w-13 h-13 rounded-full object-cover border-2 border-amber-500 shadow-lg group-hover:border-orange-400 transition"
                style="width: 52px; height: 52px;">
           <span class="absolute bottom-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-[#070D18]"></span>
         </div>
@@ -14159,7 +14190,7 @@ function getSettingsViewHTML() {
           ${active === 'accent' ? `
             <div class="p-4 bg-black/40 border-t border-white/5 space-y-3 animate-fade-in">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-white">${isKm ? 'ជ្រើសរើសពណ៌ចម្បង (៣ ពណ៌ស្តង់ដា)' : 'Choose Accent Color (3 Standard Colors)'}</span>
+                <span class="text-xs font-bold text-white">${isKm ? 'ជ្រើសរើសពណ៌ចម្បង (៣ ពណ៌ស្តង់ដារ)' : 'Choose Accent Color (3 Standard Colors)'}</span>
                 <span class="text-[10px] text-slate-400">${isKm ? 'ស្វ័យប្រវត្តិ Contrast' : 'Auto Contrast'}</span>
               </div>
 
@@ -16371,11 +16402,11 @@ window.submitEditBankAccount = submitEditBankAccount;
 // ==========================================
 // Boost Management & Modal Logic (Google Sheet Priority + Touch-to-Edit & Planning)
 // ==========================================
-let activeBoostYear = 2026;
+let activeBoostYear = new Date().getFullYear();
 let inlineEditingMonth = null;
 let boostClickTimeout = null;
 let lastBoostClickTime = 0;
-let quickBoostActiveYear = 2026;
+let quickBoostActiveYear = new Date().getFullYear();
 let quickBoostActiveMonth = 10;
 
 const BOOST_KHMER_MONTHS = ['', 'មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
@@ -18771,7 +18802,7 @@ function renderAboutModalContent() {
     <!-- Centered Profile Photo with Green Status Dot -->
     <div class="relative">
       <img src="profile.png" alt="SDEY SDOEUNG" 
-           class="w-24 h-24 rounded-full object-cover border-4 border-[var(--accent-solid)] shadow-2xl">
+           class="w-24 h-24 rounded-full object-cover border-4 border-amber-500 shadow-2xl">
       <span class="absolute bottom-1 right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-[#070D18] shadow-md"></span>
     </div>
 
@@ -21789,7 +21820,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.57';
+const CURRENT_APP_VERSION = '68.58';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -25528,7 +25559,7 @@ function renderAttendanceContent() {
           </div>
           <div>
             <h4 class="text-xs font-bold text-white leading-tight">${isEn ? 'Monthly Matrix' : 'ប្រតិទិនវត្តមានប្រចាំខែ'}</h4>
-            <p class="text-[9.5px] text-slate-400 mt-0.5">${monthName} ${yearNum === 2026 ? '២០២៦' : yearNum} (${now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })})</p>
+            <p class="text-[9.5px] text-slate-400 mt-0.5">${monthName} ${String(yearNum).replace(/\d/g, d => '០១២៣៤៥៦៧៨៩'[d])} (${now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })})</p>
           </div>
         </div>
 
@@ -26204,7 +26235,7 @@ function getProfileViewHTML() {
         <div class="relative inline-block mx-auto mb-2.5">
           <img src="${p.avatar || 'profile.png'}" alt="${p.name}" 
                onclick="openEditProfileModal()"
-               class="w-20 h-20 rounded-full object-cover border-[2.5px] border-orange-500 shadow-xl cursor-pointer mx-auto">
+               class="w-20 h-20 rounded-full object-cover border-[2.5px] border-amber-500 shadow-xl cursor-pointer mx-auto">
           <span class="absolute bottom-1 right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-[#070D18]" title="Online"></span>
           <button onclick="openEditProfileModal()" 
                   title="ប្តូររូប Profile"
@@ -34302,16 +34333,8 @@ function openNewOrderModal(mode = 'dock') {
     if (sellerPhoneInput) {
       sellerPhoneInput.readOnly = false;
       sellerPhoneInput.classList.remove('opacity-80', 'bg-white/5', 'cursor-not-allowed');
-      const currentDeliv = (document.getElementById('order-field-delivery')?.value || '').trim();
-      const isThai = currentDeliv.toLowerCase().includes('thai') || currentOrderCurrency === 'THB';
-      if (isThai) {
-        sellerPhoneInput.value = '';
-        sellerPhoneInput.placeholder = '0** *** ***';
-      } else {
-        const savedPhone = profile.phone || localStorage.getItem('sd_last_seller_phone') || '';
-        sellerPhoneInput.value = savedPhone ? formatKhmerPhone(savedPhone) : '';
-        sellerPhoneInput.placeholder = '0** *** ***';
-      }
+      sellerPhoneInput.value = '';
+      sellerPhoneInput.placeholder = '0** *** ***';
     }
   } else {
     // Telegram Mode
@@ -34323,19 +34346,11 @@ function openNewOrderModal(mode = 'dock') {
       sellerInput.setAttribute('list', 'bostar-sellers-list');
       onSellerNameChange(savedSeller);
     }
-    const savedSellerPhone = localStorage.getItem('sd_last_seller_phone') || profile.phone || '';
     if (sellerPhoneInput) {
       sellerPhoneInput.readOnly = false;
       sellerPhoneInput.classList.remove('opacity-80', 'bg-white/5', 'cursor-not-allowed');
-      const currentDeliv = (document.getElementById('order-field-delivery')?.value || '').trim();
-      const isThai = currentDeliv.toLowerCase().includes('thai') || currentOrderCurrency === 'THB';
-      if (isThai) {
-        sellerPhoneInput.value = '';
-        sellerPhoneInput.placeholder = '0** *** ***';
-      } else {
-        sellerPhoneInput.value = savedSellerPhone ? formatKhmerPhone(savedSellerPhone) : '';
-        sellerPhoneInput.placeholder = '0** *** ***';
-      }
+      sellerPhoneInput.value = '';
+      sellerPhoneInput.placeholder = '0** *** ***';
     }
   }
   if (typeof syncOrderSellerPhoneUI === 'function') syncOrderSellerPhoneUI();
@@ -35100,14 +35115,8 @@ function clearOrderInput() {
     if (sellerPhoneInput) {
       sellerPhoneInput.readOnly = false;
       sellerPhoneInput.classList.remove('opacity-80', 'bg-white/5', 'cursor-not-allowed');
-      if (isThai) {
-        sellerPhoneInput.value = '';
-        sellerPhoneInput.placeholder = '0** *** ***';
-      } else {
-        const savedPhone = prof.phone || localStorage.getItem('sd_last_seller_phone') || '';
-        sellerPhoneInput.value = savedPhone ? formatKhmerPhone(savedPhone) : '';
-        sellerPhoneInput.placeholder = '0** *** ***';
-      }
+      sellerPhoneInput.value = '';
+      sellerPhoneInput.placeholder = '0** *** ***';
     }
   } else {
     if (sellerInput) {
@@ -35927,10 +35936,7 @@ async function submitNewOrder() {
     // 🛡️ DOUBLE-LAYER SAFETY FOR THAILAND: NEVER ATTACH SELLER PHONE TO THAI ORDERS
     sellerPhone = '';
   } else {
-    sellerPhone = getVal('order-field-seller-phone') || (activeProf.phone || '');
-    if (sellerPhone) {
-      try { localStorage.setItem('sd_last_seller_phone', sellerPhone); } catch (_) {}
-    }
+    sellerPhone = getVal('order-field-seller-phone');
   }
 
   let thaiBaht = '';
@@ -36697,7 +36703,7 @@ function renderExpenseItemRows(highlightIdx = -1) {
           <input type="text" 
                  value="${safeDesc}" 
                  placeholder="ឧ. កាហ្វេ, បាយ, សាំង..." 
-                 onfocus="activeExpenseRowFocusIdx = ${idx}; updateActiveCurrencyButtons();"
+                 onfocus="activeExpenseRowFocusIdx = ${idx}; updateActiveCurrencyButtons(); if (typeof ensureExpenseInputAboveKeyboard === 'function') ensureExpenseInputAboveKeyboard(this);"
                  oninput="onExpenseItemRowChange(${idx}, 'desc', this.value)"
                  class="expense-row-desc-input w-full h-11 bg-black/50 border border-white/10 rounded-xl px-3.5 text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 font-medium text-xs sm:text-sm transition">
           <input type="hidden" class="expense-row-cat-input" value="${safeCat}">
@@ -36712,11 +36718,12 @@ function renderExpenseItemRows(highlightIdx = -1) {
             ${sym}
           </button>
           <input type="number" 
+                 inputmode="decimal"
                  step="${stepAmt}" 
                  min="0" 
                  placeholder="${placeholderAmt}" 
                  value="${item.amount !== '' && item.amount !== undefined ? item.amount : ''}"
-                 onfocus="showExpenseQuickAmount(${idx})"
+                 onfocus="showExpenseQuickAmount(${idx}); if (typeof ensureExpenseInputAboveKeyboard === 'function') ensureExpenseInputAboveKeyboard(this);"
                  onclick="showExpenseQuickAmount(${idx})"
                  oninput="onExpenseItemRowChange(${idx}, 'amount', this.value)"
                  class="expense-row-amt-input w-full h-11 bg-black/50 border border-white/10 rounded-xl pl-9 pr-2 text-white font-mono font-bold text-sm sm:text-base focus:outline-none focus:border-rose-500 transition [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
@@ -37549,11 +37556,7 @@ function updateDeliveryShippingDefault() {
       shipInput.value = '2.00';
       setOrderCurrency('USD');
     }
-    // Restore phone from profile/saved if currently empty
     if (sellerPhoneInput && !sellerPhoneInput.value) {
-      const prof = (typeof getProfileData === 'function') ? getProfileData() : {};
-      const savedPhone = prof.phone || localStorage.getItem('sd_last_seller_phone') || '';
-      if (savedPhone) sellerPhoneInput.value = formatKhmerPhone(savedPhone);
       sellerPhoneInput.placeholder = '0** *** ***';
     }
   }
