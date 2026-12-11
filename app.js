@@ -15092,11 +15092,100 @@ function clearAllTickedCodOrders() {
   }
 }
 
-function updateTickedCodBadgeCount() {
-  const badge = document.getElementById('thai-cod-tick-count-badge');
-  if (badge) {
-    badge.textContent = tickedCodOrderKeys.size;
+function isActivePendingThaiCodOrder(o, respectPeriodFilter = true) {
+  if (!o) return false;
+  const st = String(o.codStatus || '').trim();
+  if (!st || st.includes('បានទូទាត់') || st.includes('Canceled') || st.includes('ហ្វ្រី') || st.toLowerCase().includes('free')) {
+    return false;
   }
+  const validPendingStatuses = [
+    'បានដាក់ការកុម្ម៉ង់',
+    'បានដាក់ការកុម្មង់',
+    'បានរៀបចំ',
+    'ដល់អតិថិជន 1st',
+    'ដល់អតិថិជន 2nd',
+    'ដល់អតិថិជន 3rd',
+    'មិនទាន់ទូទាត់'
+  ];
+  if (!validPendingStatuses.some(v => st.includes(v))) return false;
+  if (respectPeriodFilter && appState.periodFilter === 'month' && appState.selectedMonthKey) {
+    if (o.isoDate && !o.isoDate.startsWith(appState.selectedMonthKey)) {
+      return false;
+    }
+  }
+  const deliv = String(o.deliveryMethod || '').toLowerCase();
+  const loc = String(o.location || '');
+  const baht = cleanNumber(o.thaiBaht);
+  return deliv.includes('thai') || loc.includes('ថៃ') || baht > 0;
+}
+
+function pruneStaleTickedCodOrders() {
+  if (tickedCodOrderKeys.size === 0) return;
+  const d = (typeof DataService !== 'undefined') ? DataService.data : null;
+  if (!d || !Array.isArray(d.personalSales) || d.personalSales.length === 0) return;
+
+  const isSettled = (st) => {
+    const s = String(st || '').trim();
+    if (!s) return false;
+    return s.includes('បានទូទាត់') || s.includes('Canceled') || s.includes('ហ្វ្រី') || s.toLowerCase().includes('free');
+  };
+  const validPendingStatuses = [
+    'បានដាក់ការកុម្ម៉ង់',
+    'បានដាក់ការកុម្មង់',
+    'បានរៀបចំ',
+    'ដល់អតិថិជន 1st',
+    'ដល់អតិថិជន 2nd',
+    'ដល់អតិថិជន 3rd',
+    'មិនទាន់ទូទាត់'
+  ];
+
+  const validActiveKeys = new Set();
+  d.personalSales.forEach(o => {
+    const st = String(o.codStatus || '').trim();
+    if (st && !isSettled(st) && validPendingStatuses.some(v => st.includes(v))) {
+      const k = getCodOrderUniqueKey(o);
+      if (k) validActiveKeys.add(String(k));
+    }
+  });
+  (d.pendingCodReceivables || []).forEach(item => {
+    if (!isSettled(item.status)) {
+      const k = getCodOrderUniqueKey({
+        no: item.no || '',
+        orderId: item.no || '',
+        date: item.date || '',
+        customer: item.customer || 'អតិថិជន COD',
+        amount: cleanNumber(item.amount)
+      });
+      if (k) validActiveKeys.add(String(k));
+    }
+  });
+  if (Array.isArray(activeCodSummaryItems)) {
+    activeCodSummaryItems.forEach(it => {
+      const k = getCodOrderUniqueKey(it);
+      if (k) validActiveKeys.add(String(k));
+    });
+  }
+
+  let changed = false;
+  for (const k of [...tickedCodOrderKeys]) {
+    if (!validActiveKeys.has(String(k))) {
+      tickedCodOrderKeys.delete(k);
+      changed = true;
+    }
+  }
+  if (changed) saveTickedCodOrders();
+}
+
+function updateTickedCodBadgeCount() {
+  pruneStaleTickedCodOrders();
+  const badge = document.getElementById('thai-cod-tick-count-badge');
+  if (!badge) return;
+  const d = (typeof DataService !== 'undefined') ? DataService.data : null;
+  let activeThaiTickedCount = 0;
+  if (d && Array.isArray(d.personalSales)) {
+    activeThaiTickedCount = d.personalSales.filter(o => isActivePendingThaiCodOrder(o, true) && isCodOrderTicked(getCodOrderUniqueKey(o))).length;
+  }
+  badge.textContent = activeThaiTickedCount;
 }
 
 window.toggleTickThaiCodOrder = toggleTickThaiCodOrder;
@@ -15613,35 +15702,16 @@ function getFilteredThaiCodOrders() {
                           appState.selectedMonthKey : 
                           getLocalIsoDate(new Date()).slice(0, 7);
 
-  // Filter Thai COD orders
+  // Filter Thai COD orders (always enforce active pending + Thai check before phase/tick filter)
   let orders = d.personalSales.filter(o => {
+    if (!isActivePendingThaiCodOrder(o, true)) return false;
+
     const st = String(o.codStatus || '').trim();
-    // Exclude if empty, settled, cancelled, or free
-    if (!st || st.includes('បានទូទាត់') || st.includes('Canceled') || st.includes('ហ្វ្រី')) {
-      return false;
-    }
-
-    // Only include genuinely pending statuses
-    const isPending = validPendingStatuses.some(v => st.includes(v));
-    if (!isPending) return false;
-
-    // Filter by period: if specific month is chosen via month dropdown, match it; otherwise show all active pending orders
-    if (appState.periodFilter === 'month' && appState.selectedMonthKey) {
-      if (o.isoDate && !o.isoDate.startsWith(appState.selectedMonthKey)) {
-        return false;
-      }
-    }
 
     // If standing on 'tick' phase pill: filter specifically by ticked status!
     if (thaiCodPhaseFilter === 'tick') {
       return isCodOrderTicked(getCodOrderUniqueKey(o));
     }
-
-    const deliv = String(o.deliveryMethod || '').toLowerCase();
-    const loc = String(o.location || '');
-    const baht = cleanNumber(o.thaiBaht);
-    const isThai = deliv.includes('thai') || loc.includes('ថៃ') || baht > 0;
-    if (!isThai) return false;
 
     if (thaiCodPhaseFilter === '1st') return st.includes('1st');
     if (thaiCodPhaseFilter === '2nd') return st.includes('2nd');
@@ -21820,7 +21890,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.58';
+const CURRENT_APP_VERSION = '68.59';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
