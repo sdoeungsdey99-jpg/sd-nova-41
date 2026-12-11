@@ -1,5 +1,5 @@
 {
-  "version": "68.50",
-  "buildTime": "2026-12-11T17:35:00+07:00",
-  "notes": "v68.50 (SD Nova 4.1 Desktop ERP): Tightened Desktop role detection (isDesktopManagerOrAbove & getOwnLeaderDefault) to strictly require Master Admin / Coach Sheet / Director / Manager profile (matching Mobile v68.48), and scoped Desktop Dashboard currentCycleStockCost strictly by role (Manager team vs Member/Leader personal orders)."
+  "version": "68.51",
+  "buildTime": "2026-12-11T17:46:00+07:00",
+  "notes": "v68.51 (SD Nova 4.1 Mobile Stock Modal): Disabled .ios-glass-card :active spring bounce and heavy backdrop-filter blur on #stock-2027-modal cards for rock-solid 60fps iOS/Android scrolling, and removed PTR transition fighting during drag."
 }

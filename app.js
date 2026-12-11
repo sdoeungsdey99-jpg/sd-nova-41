@@ -21805,7 +21805,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.50';
+const CURRENT_APP_VERSION = '68.51';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -41591,7 +41591,11 @@ function scrollStock2027ToTop(event) {
   const THRESHOLD = 64;
 
   function resetPtr(ptr, icon, text) {
-    if (ptr) { ptr.style.height = '0px'; ptr.style.opacity = '0'; }
+    if (ptr) {
+      ptr.style.transition = 'height 0.2s ease, opacity 0.2s ease';
+      ptr.style.height = '0px';
+      ptr.style.opacity = '0';
+    }
     if (icon) { icon.classList.remove('animate-spin'); icon.style.transform = 'rotate(0deg)'; }
     if (text) text.textContent = 'ទាញចុះដើម្បី Refresh';
   }
@@ -41624,6 +41628,7 @@ function scrollStock2027ToTop(event) {
       const text = document.getElementById('stock-2027-ptr-text');
       const dist = Math.min(82, dy * 0.55);
       if (ptr && dist > 6) {
+        ptr.style.transition = 'none';
         ptr.style.height = `${Math.round(dist)}px`;
         ptr.style.opacity = String(Math.min(1, dist / 45));
       }
@@ -41648,7 +41653,11 @@ function scrollStock2027ToTop(event) {
         return;
       }
       isRefreshing = true;
-      if (ptr) { ptr.style.height = '44px'; ptr.style.opacity = '1'; }
+      if (ptr) {
+        ptr.style.transition = 'height 0.2s ease, opacity 0.2s ease';
+        ptr.style.height = '44px';
+        ptr.style.opacity = '1';
+      }
       if (icon) { icon.style.transform = 'rotate(0deg)'; icon.classList.add('animate-spin'); }
       if (text) text.textContent = 'កំពុងទាញទិន្នន័យ...';
       try {
