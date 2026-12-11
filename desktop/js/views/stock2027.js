@@ -280,13 +280,11 @@
         leaders = own.leader ? [own.leader] : allLeaders.slice(0, 1);
       }
     }
+    const isPersonalOnly = !own.isMgrOrAbove;
     const lockLeaderSelect = !own.isMgrOrAbove || leaders.length <= 1;
-    if (own.isMemberOnly) {
+    if (isPersonalOnly) {
       if (own.leader) s27.selectedLeader = own.leader;
-      if (s27.scope !== 'self' && s27.scope !== 'leader') s27.scope = 'self';
-    } else if (!own.isMgrOrAbove) {
-      if (own.leader) s27.selectedLeader = own.leader;
-      s27.scope = 'leader';
+      s27.scope = 'self';
     } else {
       if (s27.scope === 'self') s27.scope = 'leader';
       if (!s27.selectedLeader || !leaders.includes(s27.selectedLeader)) {
@@ -324,11 +322,12 @@
       }
       const seller = String(o.seller || '').trim();
       if (!seller) return;
-      if (scoped.size > 0 && !scoped.has(cleanKhmer(seller))) return;
-      if (own.isMemberOnly && s27.scope === 'self' && own.selfName) {
+      if (isPersonalOnly && own.selfName) {
         const myClean = cleanKhmer(own.selfName).toLowerCase();
         const sLower = cleanKhmer(seller).toLowerCase();
         if (sLower !== myClean && !sLower.includes(myClean) && !myClean.includes(sLower)) return;
+      } else {
+        if (scoped.size > 0 && !scoped.has(cleanKhmer(seller))) return;
       }
 
       const qty = o.qtyYL + o.qtyYLP + o.qtyKN + o.qtyPDO + o.qtyEmmi + o.qtySG;
@@ -370,28 +369,23 @@
     return `
       <div class="erp-section-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.75rem;">
         <div>
-          <h2 style="font-size:1.25rem; font-weight:800;">គ្រប់គ្រងស្តុក</h2>
-          <p style="font-size:0.8rem; opacity:0.75;">គ្រប់គ្រងស្តុក ២០២៧ · Emmi $19 / ផ្សេងៗ $24</p>
+          <h2 style="font-size:1.25rem; font-weight:800;">${isPersonalOnly ? 'ថ្លៃដើមត្រូវទូទាត់' : 'គ្រប់គ្រងស្តុក & ទូទាត់'}</h2>
+          <p style="font-size:0.8rem; opacity:0.75;">ថ្លៃដើមស្តុកតាមវគ្គ · Emmi $19 / ផ្សេងៗ $24</p>
         </div>
         <div style="display:flex; gap:0.5rem; align-items:center;">
           <button class="erp-btn" onclick="Stock2027Desktop.refreshData()" title="ទាញទិន្នន័យថ្មី"><i data-lucide="refresh-cw"></i> ទាញថ្មី</button>
-          ${own.isMemberOnly ? '' : '<button class="erp-btn erp-btn-primary" onclick="Stock2027Desktop.openInvoice(null)"><i data-lucide="file-text"></i> វិក្កយបត្រ PDF</button>'}
+          ${isPersonalOnly ? '' : '<button class="erp-btn erp-btn-primary" onclick="Stock2027Desktop.openInvoice(null)"><i data-lucide="file-text"></i> វិក្កយបត្រ PDF</button>'}
         </div>
       </div>
 
       <div class="erp-card" style="padding:1rem; margin-bottom:1rem; display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center; justify-content:space-between;">
-        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
+        ${isPersonalOnly ? '<div></div>' : `<div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
           <select class="erp-input" ${lockLeaderSelect ? 'disabled style="opacity:0.75; cursor:not-allowed;"' : ''} onchange="Stock2027Desktop.setLeader(this.value)">
             ${leaders.map(l => `<option value="${l}" ${l === s27.selectedLeader ? 'selected' : ''}>${l}</option>`).join('')}
           </select>
-          ${own.isMemberOnly ? `
-            <button class="erp-btn ${s27.scope === 'self' ? 'erp-btn-primary' : ''}" onclick="Stock2027Desktop.setScope('self')">ផ្ទាល់ខ្លួន</button>
-            <button class="erp-btn ${s27.scope === 'leader' ? 'erp-btn-primary' : ''}" onclick="Stock2027Desktop.setScope('leader')">សមាជិកក្រុម</button>
-          ` : (own.isMgrOrAbove ? `
-            <button class="erp-btn ${s27.scope !== 'manager' ? 'erp-btn-primary' : ''}" onclick="Stock2027Desktop.setScope('leader')">Leader</button>
-            <button class="erp-btn ${s27.scope === 'manager' ? 'erp-btn-primary' : ''}" onclick="Stock2027Desktop.setScope('manager')">Manager</button>
-          ` : '')}
-        </div>
+          <button class="erp-btn ${s27.scope !== 'manager' ? 'erp-btn-primary' : ''}" onclick="Stock2027Desktop.setScope('leader')">Leader</button>
+          <button class="erp-btn ${s27.scope === 'manager' ? 'erp-btn-primary' : ''}" onclick="Stock2027Desktop.setScope('manager')">Manager</button>
+        </div>`}
         <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
           <button class="erp-btn ${s27.mode === 'daily' ? 'erp-btn-primary' : ''}" onclick="Stock2027Desktop.setMode('daily')">ប្រចាំថ្ងៃ</button>
           <button class="erp-btn ${s27.mode === 'cycle' ? 'erp-btn-primary' : ''}" onclick="Stock2027Desktop.setMode('cycle')">វគ្គ ៤ ថ្ងៃ</button>
@@ -405,15 +399,16 @@
         </div>
       </div>
 
-      <div style="display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:0.75rem; margin-bottom:1rem;">
+      <div style="display:grid; grid-template-columns:repeat(${isPersonalOnly ? 2 : 4}, minmax(0,1fr)); gap:0.75rem; margin-bottom:1rem;">
         <div class="erp-card" style="padding:1rem;"><div style="font-size:0.82rem; color:var(--text-muted); font-weight:600;">ចេញពីស្តុក</div><div class="kpi-value" style="font-size:1.75rem; font-weight:800; color:var(--text-primary); margin:4px 0;">${totBoxes} <span style="font-size:0.82rem; font-weight:600; color:var(--text-muted);">ប្រអប់</span></div><div style="font-size:0.8rem; color:var(--text-secondary);">${totOrders} កុម្ម៉ង់</div></div>
         <div class="erp-card" style="padding:1rem;"><div style="font-size:0.82rem; color:#d97706; font-weight:600;">ថ្លៃដើមត្រូវបង់</div><div class="kpi-value" style="font-size:1.75rem; font-weight:800; color:#d97706; margin:4px 0;">$${totCost.toFixed(2)}</div><div style="font-size:0.8rem; color:var(--text-muted);">Master Data</div></div>
+        ${isPersonalOnly ? '' : `
         <div class="erp-card" style="padding:1rem;"><div style="font-size:0.82rem; color:#059669; font-weight:600;">បានទូទាត់</div><div class="kpi-value" style="font-size:1.75rem; font-weight:800; color:#059669; margin:4px 0;">$${totCompanyPaid.toFixed(2)}</div><div style="font-size:0.8rem; color:var(--text-muted);">Team 27</div></div>
         <div class="erp-card" style="padding:1rem;">
           <div style="font-size:0.82rem; color:${isLeaderFullyPaid ? '#059669' : (totCost <= 0 ? 'var(--text-muted)' : '#e11d48')}; font-weight:600;">${isLeaderFullyPaid ? 'ទូទាត់រួចរាល់' : 'ថ្លៃដើមនៅខ្វះ'}</div>
           <div class="kpi-value" style="font-size:${isLeaderFullyPaid ? '1.35rem' : '1.75rem'}; font-weight:800; color:${isLeaderFullyPaid ? '#059669' : (totCost <= 0 ? 'var(--text-secondary)' : '#e11d48')}; margin:4px 0;">${isLeaderFullyPaid ? 'បង់គ្រប់ ✓' : `$${totLeaderRem.toFixed(2)}`}</div>
-          <div style="font-size:0.8rem; color:var(--text-muted);">Leader</div>
-        </div>
+          <div style="font-size:0.8rem; color:var(--text-muted);">Manager</div>
+        </div>`}
       </div>
 
       <div class="erp-card" style="padding:1rem; overflow-x:auto;">

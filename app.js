@@ -14977,8 +14977,8 @@ window.setPayablesCycle = setPayablesCycle;
 window.togglePayablesStockBreakdown = togglePayablesStockBreakdown;
 
 function openPayablesModal() {
-  // Leader / Manager / Director / Admin -> open full គ្រប់គ្រងស្តុក & ទូទាត់ directly
-  if (typeof isScopedLeaderAssistantUser === 'function' && isScopedLeaderAssistantUser() && typeof openStock2027Modal === 'function') {
+  // Unified new Stock & Payables system for ALL roles (display adapts: Manager+ full view, Member & Leader personal view)
+  if (typeof openStock2027Modal === 'function') {
     openStock2027Modal();
     return;
   }
@@ -21805,7 +21805,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.44';
+const CURRENT_APP_VERSION = '68.45';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -32677,7 +32677,7 @@ function renderProfileSettingsSearchResults(query) {
 
   const isEn = appState.language === 'en';
   const q = (query || '').toLowerCase().trim();
-  const canSeeStock2027 = (typeof isScopedLeaderAssistantUser === 'function') ? isScopedLeaderAssistantUser() : false;
+  const canSeeStock2027 = true; // Unified ថ្លៃដើមត្រូវទូទាត់ / គ្រប់គ្រងស្តុក & ទូទាត់ adapts cleanly by role
   const filtered = PROFILE_SETTINGS_SEARCH_ITEMS.filter(item => {
     if (item.id === 'stock-2027' && !canSeeStock2027) return false;
     if (!q) return true;
@@ -34036,27 +34036,44 @@ const EXISTING_LEADER_ASSISTANT_WHITELIST = [
   'ស្ដី ស្ដើង', 'sdey sdoeung'
 ];
 
-function isScopedLeaderAssistantUser() {
+function isManagerOrAboveUser() {
   if (isMasterAdminUser()) return true;
   try {
     const role = (typeof getPagesReportUserRole === 'function') ? getPagesReportUserRole() : null;
-    if (role && (role.isExecutive || role.role === 'director' || role.role === 'manager' || role.role === 'leader')) {
+    if (role && (role.role === 'director' || role.role === 'manager')) {
       return true;
     }
     const prof = (typeof getProfileData === 'function') ? getProfileData() : {};
     const rawName = (role && role.name) ? role.name : (prof && prof.name ? prof.name : '');
-    const norm = String(rawName || '').replace(/^(លោកគ្រូ|អ្នកគ្រូ|លោក|កញ្ញា)\s+/g, '').trim().toLowerCase();
+    const norm = String(rawName || '')
+      .replace(/[\u200B-\u200D\uFEFF]/g, '')
+      .replace(/្ត/g, '្ដ')
+      .replace(/^\d+\s+/g, '')
+      .replace(/^(លោកគ្រូ|អ្នកគ្រូ|លោក|កញ្ញា)\s+/g, '')
+      .trim()
+      .toLowerCase();
     if (!norm) return false;
-    if (EXISTING_LEADER_ASSISTANT_WHITELIST.some(w => norm.includes(w) || w.includes(norm))) return true;
     const h = (window.DataService && window.DataService.data && window.DataService.data.teamHierarchy) ? window.DataService.data.teamHierarchy : {};
-    const execPool = [...(h.directors || []), ...(h.managers || []), ...(h.leaders || [])];
-    return execPool.some(e => {
-      const en = String(e.km || e.name || '').replace(/^(លោកគ្រូ|អ្នកគ្រូ|លោក|កញ្ញា)\s+/g, '').trim().toLowerCase();
+    const mgrPool = [...(h.directors || []), ...(h.managers || [])];
+    return mgrPool.some(e => {
+      const en = String(e.km || e.name || '')
+        .replace(/[\u200B-\u200D\uFEFF]/g, '')
+        .replace(/្ត/g, '្ដ')
+        .replace(/^\d+\s+/g, '')
+        .replace(/^(លោកគ្រូ|អ្នកគ្រូ|លោក|កញ្ញា)\s+/g, '')
+        .trim()
+        .toLowerCase();
       return en && (en === norm || en.includes(norm) || norm.includes(en));
     });
   } catch (_) {
     return false;
   }
+}
+window.isManagerOrAboveUser = isManagerOrAboveUser;
+
+// Apps Assistant is restricted strictly to Manager / Director / Admin
+function isScopedLeaderAssistantUser() {
+  return isManagerOrAboveUser();
 }
 window.isScopedLeaderAssistantUser = isScopedLeaderAssistantUser;
 
@@ -40807,7 +40824,7 @@ function populateStock2027Controls(forceDefaultOwnLeader = false) {
     stock2027State.selectedLeader = role.name || '';
   }
   const leaderBtn = document.getElementById('stock-2027-leader-btn');
-  const isMgrOrAbove = isMasterAdminUser() || role.role === 'director' || role.role === 'manager';
+  const isMgrOrAbove = (typeof isManagerOrAboveUser === 'function') ? isManagerOrAboveUser() : (isMasterAdminUser() || role.role === 'director' || role.role === 'manager');
   const lockLeaderDropdown = !isMgrOrAbove || options.length <= 1;
   if (leaderBtn) {
     if (lockLeaderDropdown) {
@@ -40819,27 +40836,38 @@ function populateStock2027Controls(forceDefaultOwnLeader = false) {
     }
   }
 
+  // Adapt Modal Header & Controls by Role: Manager+ = Full View, Member & Leader = Identical Personal View
+  const modalTitleEl = document.getElementById('stock-2027-modal-title');
+  if (modalTitleEl) {
+    modalTitleEl.textContent = isMgrOrAbove ? 'គ្រប់គ្រងស្តុក & ទូទាត់' : 'ថ្លៃដើមត្រូវទូទាត់';
+  }
+  const scopeRow = document.getElementById('stock-2027-scope-row');
+  if (scopeRow) scopeRow.classList.toggle('hidden', !isMgrOrAbove);
+
   const invoiceTopBtn = document.getElementById('stock-2027-invoice-btn');
   if (invoiceTopBtn) {
-    invoiceTopBtn.classList.toggle('hidden', !!ownCtx.isMemberOnly);
+    invoiceTopBtn.classList.toggle('hidden', !isMgrOrAbove);
   }
+
+  const kpiGrid = document.getElementById('stock-2027-kpi-grid');
+  const paidCardEl = document.getElementById('stock-2027-kpi-paid-card');
+  const remCardEl = document.getElementById('stock-2027-kpi-remaining-card');
+  if (kpiGrid) {
+    kpiGrid.className = isMgrOrAbove ? 'grid grid-cols-2 sm:grid-cols-4 gap-2.5' : 'grid grid-cols-2 gap-2.5';
+  }
+  if (paidCardEl) paidCardEl.classList.toggle('hidden', !isMgrOrAbove);
+  if (remCardEl) remCardEl.classList.toggle('hidden', !isMgrOrAbove);
 
   if (scopeToggle) {
     const bLead = document.getElementById('stock-2027-scope-leader');
     const bMgr = document.getElementById('stock-2027-scope-manager');
-    const isMgrOrAbove = isMasterAdminUser() || role.role === 'director' || role.role === 'manager';
-    scopeToggle.classList.remove('hidden');
-    if (ownCtx.isMemberOnly) {
-      if (stock2027State.scope !== 'self' && stock2027State.scope !== 'leader') stock2027State.scope = 'self';
-      if (forceDefaultOwnLeader) stock2027State.scope = 'self';
-      if (bLead) { bLead.textContent = 'ផ្ទាល់ខ្លួន'; bLead.setAttribute('onclick', "setStock2027Scope('self')"); bLead.classList.remove('hidden'); }
-      if (bMgr) { bMgr.textContent = 'សមាជិកក្រុម'; bMgr.setAttribute('onclick', "setStock2027Scope('leader')"); bMgr.classList.remove('hidden'); }
-    } else if (isMgrOrAbove) {
+    if (isMgrOrAbove) {
+      scopeToggle.classList.remove('hidden');
       if (stock2027State.scope === 'self') stock2027State.scope = 'leader';
       if (bLead) { bLead.textContent = 'Leader'; bLead.setAttribute('onclick', "setStock2027Scope('leader')"); bLead.classList.remove('hidden'); }
       if (bMgr) { bMgr.textContent = 'Manager'; bMgr.setAttribute('onclick', "setStock2027Scope('manager')"); bMgr.classList.remove('hidden'); }
     } else {
-      stock2027State.scope = 'leader';
+      stock2027State.scope = 'self';
       scopeToggle.classList.add('hidden');
     }
     if (typeof syncStock2027ScopeButtons === 'function') syncStock2027ScopeButtons();
@@ -41109,13 +41137,15 @@ function renderStock2027Dashboard() {
     const seller = String(order.seller || '').trim();
     if (!seller) return;
     const sellerClean = cleanKhmerTitlePrefix(seller);
-    const inScope = scopedMembers.size === 0 || scopedMembers.has(seller) || scopedMembers.has(sellerClean);
-    if (!inScope) return;
-    // If logged-in user is a regular Member viewing 'self', show only their own row; when toggling 'សមាជិកក្រុម' ('leader'), show their team
-    if (ownCtx.isMemberOnly && stock2027State.scope === 'self' && ownCtx.myName) {
+    const isMgrOrAboveRender = (typeof isManagerOrAboveUser === 'function') ? isManagerOrAboveUser() : false;
+    if (!isMgrOrAboveRender) {
+      // Member & Leader: strictly personal orders only (identical view)
       const myClean = cleanKhmerTitlePrefix(ownCtx.myName).toLowerCase();
       const sLower = sellerClean.toLowerCase();
-      if (sLower !== myClean && !sLower.includes(myClean) && !myClean.includes(sLower)) return;
+      if (!myClean || (sLower !== myClean && !sLower.includes(myClean) && !myClean.includes(sLower))) return;
+    } else {
+      const inScope = scopedMembers.size === 0 || scopedMembers.has(seller) || scopedMembers.has(sellerClean);
+      if (!inScope) return;
     }
 
     const qty = (Number(order.qtyYL) || 0) + (Number(order.qtyYLP) || 0) +
@@ -41262,6 +41292,31 @@ function renderStock2027Dashboard() {
     return tags.join(' ');
   };
 
+  const isMgrOrAboveView = (typeof isManagerOrAboveUser === 'function') ? isManagerOrAboveUser() : false;
+  if (!isMgrOrAboveView) {
+    const myRow = rows[0];
+    const dailyList = myRow ? [...myRow.dailyList].sort((a, b) => b.iso.localeCompare(a.iso)) : [];
+    setText('stock-2027-list-title', `សង្ខេបតាមថ្ងៃ (${dailyList.length} ថ្ងៃ) · ${periodLabel.split(' ')[0]}`);
+    listEl.innerHTML = dailyList.map(d => `
+      <div class="stock-2027-card ios-glass-card rounded-2xl p-3.5 border border-white/10 flex items-start justify-between gap-3">
+        <div class="min-w-0 flex-1 space-y-1.5">
+          <div class="flex items-center flex-wrap gap-1.5">
+            <span class="font-mono font-bold text-xs text-white">${d.label}</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/25 text-sky-300 text-[10px] font-semibold">${d.orders} ដង</span>
+            <span class="px-1.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/25 text-amber-300 text-[10px] font-semibold">${d.qty} ប្រអប់</span>
+          </div>
+          <div class="flex flex-wrap gap-1">${buildShortTags(d)}</div>
+        </div>
+        <div class="text-right shrink-0">
+          <div class="font-mono font-bold text-sm text-amber-400">$${d.cost.toFixed(2)}</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">ថ្លៃដើម</div>
+        </div>
+      </div>
+    `).join('');
+    if (window.lucide) window.lucide.createIcons();
+    return;
+  }
+
   listEl.innerHTML = rows.map((r, idx) => {
     const statusBadge = r.paid >= r.cost
       ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">បង់រួច</span>'
@@ -41396,7 +41451,9 @@ async function refreshStock2027Data(forceRefresh = false) {
     if (window.DataService && typeof window.DataService.getMasterDataSales === 'function') {
       await window.DataService.getMasterDataSales(forceRefresh);
     }
-    await fetchTeam27PaymentsFromSheet();
+    if (typeof isManagerOrAboveUser !== 'function' || isManagerOrAboveUser()) {
+      await fetchTeam27PaymentsFromSheet();
+    }
     populateStock2027Controls(false);
     renderStock2027Dashboard();
   } finally {

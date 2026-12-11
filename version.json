@@ -1,5 +1,5 @@
 {
-  "version": "68.44",
-  "buildTime": "2026-12-11T12:42:00+07:00",
-  "notes": "v68.44 (SD Nova 4.1): Restored ឧបករណ៍ AI & បកប្រែ with Gemini for all roles, renamed Dashboard payables box to ថ្លៃដើមត្រូវទូទាត់ routing Leaders/Managers to គ្រប់គ្រងស្តុក & ទូទាត់ (ថ្លៃដើមស្តុកតាមវគ្គ · BostarApps) and Members to personal 4-day payables modal."
+  "version": "68.45",
+  "buildTime": "2026-12-11T14:55:00+07:00",
+  "notes": "v68.45 (SD Nova 4.1 & Desktop): Unified Box 4 (ថ្លៃដើមត្រូវទូទាត់) to open the new Stock & Payables modal for all roles (Manager/Director/Admin -> Full 4-KPI Team View with Manager Card 4 & PDF Invoice; Member & Leader -> identical clean 2-KPI Personal Daily View), and restricted Apps Assistant strictly to Manager/Director/Admin."
 }
