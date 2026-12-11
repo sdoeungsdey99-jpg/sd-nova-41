@@ -14977,31 +14977,15 @@ window.setPayablesCycle = setPayablesCycle;
 window.togglePayablesStockBreakdown = togglePayablesStockBreakdown;
 
 function openPayablesModal() {
-  // Unified new Stock & Payables system for ALL roles (display adapts: Manager+ full view, Member & Leader personal view)
   if (typeof openStock2027Modal === 'function') {
     openStock2027Modal();
-    return;
   }
-
-  const d = DataService.data;
-  if (!d) return;
-
-  const modal = document.getElementById('payables-modal');
-  if (!modal) return;
-
-  renderPayablesList();
-
-  modal.classList.remove('hidden');
-  setDockVisible(true);
-  const listEl = document.getElementById('payables-modal-list');
-  if (listEl && typeof hookScrollableForDock === 'function') hookScrollableForDock(listEl, false);
-  if (window.lucide) window.lucide.createIcons();
 }
 
 function closePayablesModal() {
-  const modal = document.getElementById('payables-modal');
-  if (modal) modal.classList.add('hidden');
-  setDockVisible(true);
+  if (typeof closeStock2027Modal === 'function') {
+    closeStock2027Modal();
+  }
 }
 
 // ==========================================
@@ -21805,7 +21789,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.55';
+const CURRENT_APP_VERSION = '68.56';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -41442,7 +41426,7 @@ function copyStock2027InvoiceCaption(stage) {
   const { periodLabel } = stock2027State.currentSummary || {};
   const periodText = formatStock2027CaptionPeriod(periodLabel);
   const text = (stage === 'remind')
-    ? `🔔 សូមរំលឹកបង/ប្អូនដែលនៅខ្វះថ្លៃដើមស្តុក ${periodText} សូមមេត្តារៀបចំទូទាត់តាមវិក្កយបត្រផងណា។ សូមអរគុណដល់សមាជិកដែលបានទូទាត់រួចរាល់ — BOSTAR GROUP 🙏`
+    ? `🔔 សូមរំលឹកបង/ប្អូនដែលនៅខ្វះថ្លៃដើម ${periodText} សូមមេត្តារៀបចំទូទាត់តាមវិក្កយបត្រផងណា។ សូមអរគុណដល់សមាជិកដែលបានទូទាត់រួចរាល់ — BOSTAR GROUP 🙏`
     : `📋 សូមបង/ប្អូនជួយពិនិត្យផ្ទៀងផ្ទាត់ចំនួនប្រអប់ និងទឹកប្រាក់ក្នុងវិក្កយបត្រ ${periodText} ប្រសិនបើមានចំណុចណាខុសឆ្គងសូមជូនដំណឹងមកវិញផងណា។ សូមអរគុណ 🙏`;
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(() => {

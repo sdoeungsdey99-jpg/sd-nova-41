@@ -393,7 +393,7 @@
       </div>
 
       <div class="erp-card" style="padding:1rem; margin-bottom:1rem; display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center; justify-content:space-between;">
-        ${isPersonalOnly ? '<div></div>' : `<div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
+        ${isPersonalOnly ? '' : `<div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
           <select class="erp-input" ${lockLeaderSelect ? 'disabled style="opacity:0.75; cursor:not-allowed;"' : ''} onchange="Stock2027Desktop.setLeader(this.value)">
             ${leaders.map(l => `<option value="${l}" ${l === s27.selectedLeader ? 'selected' : ''}>${l}</option>`).join('')}
           </select>
@@ -431,31 +431,31 @@
               <thead>
                 <tr style="border-bottom:1px solid var(--border-strong); background:var(--bg-table-head); text-align:left; color:var(--text-secondary);">
                   <th style="padding:10px 8px;">NO</th>
-                  <th style="padding:10px 8px;">សមាជិក (ប៉ះមើលតាមថ្ងៃ)</th>
+                  <th style="padding:10px 8px;">${isPersonalOnly ? 'ឈ្មោះ' : 'សមាជិក (ប៉ះមើលតាមថ្ងៃ)'}</th>
                   <th style="padding:10px 8px; text-align:center;">កុម្ម៉ង់</th>
                   <th style="padding:10px 8px; text-align:center;">ប្រអប់</th>
                   <th style="padding:10px 8px; text-align:right;">ត្រូវបង់ ($)</th>
-                  <th style="padding:10px 8px; text-align:right;">បានទូទាត់ ($)</th>
+                  ${isPersonalOnly ? '' : `<th style="padding:10px 8px; text-align:right;">បានទូទាត់ ($)</th>
                   <th style="padding:10px 8px; text-align:right;">នៅសល់ ($)</th>
-                  ${own.isMemberOnly ? '' : '<th style="padding:10px 8px; text-align:center;">វិក្កយបត្រ</th>'}
+                  <th style="padding:10px 8px; text-align:center;">វិក្កយបត្រ</th>`}
                 </tr>
               </thead>
               <tbody>
                 ${rows.map((r, i) => {
-                  const exp = s27.expandedMembers.has(r.member);
+                  const exp = isPersonalOnly || s27.expandedMembers.has(r.member);
                   const safe = r.member.replace(/'/g, "\\'");
                   return `
                     <tr style="border-bottom:1px solid var(--border-subtle); cursor:pointer; color:var(--text-primary);" onclick="Stock2027Desktop.toggleMember('${safe}')">
                       <td style="padding:9px 8px; color:var(--text-muted);">${i + 1}</td>
-                      <td style="padding:9px 8px; font-weight:700;">${r.member} ${r.isSelf ? '<span style="color:#0284c7; font-size:0.75rem;">(ខ្ញុំ)</span>' : ''} ${r.emmi > 0 ? `<span style="color:#db2777; font-size:0.75rem;">Emmi:${r.emmi}</span>` : ''}</td>
+                      <td style="padding:9px 8px; font-weight:700;">${r.member} ${r.isSelf ? '<span style="color:#0284c7; font-size:0.75rem;">(ខ្ញុំ)</span>' : ''} ${(!isPersonalOnly && r.emmi > 0) ? `<span style="color:#db2777; font-size:0.75rem;">Emmi:${r.emmi}</span>` : ''}</td>
                       <td style="padding:9px 8px; text-align:center;">${r.orders}</td>
                       <td style="padding:9px 8px; text-align:center; font-weight:700;">${r.qty}</td>
-                      <td style="padding:9px 8px; text-align:right; color:#d97706; font-weight:700;">${(own.isMemberOnly && !r.isSelf) ? '•••' : `$${r.cost.toFixed(2)}`}</td>
-                      <td style="padding:9px 8px; text-align:right; color:#059669; font-weight:700;">${(own.isMemberOnly && !r.isSelf) ? '•••' : `$${r.paid.toFixed(2)}`}</td>
-                      <td style="padding:9px 8px; text-align:right; color:${(own.isMemberOnly && !r.isSelf) ? 'var(--text-muted)' : (r.remaining > 0 ? '#e11d48' : 'var(--text-muted)')}; font-weight:700;">${(own.isMemberOnly && !r.isSelf) ? '•••' : `$${r.remaining.toFixed(2)}`}</td>
-                      ${own.isMemberOnly ? '' : `<td style="padding:9px 8px; text-align:center;" onclick="event.stopPropagation();"><button class="erp-btn" onclick="Stock2027Desktop.openInvoice('${safe}')"><i data-lucide="file-text"></i></button></td>`}
+                      <td style="padding:9px 8px; text-align:right; color:#d97706; font-weight:700;">$${r.cost.toFixed(2)}</td>
+                      ${isPersonalOnly ? '' : `<td style="padding:9px 8px; text-align:right; color:#059669; font-weight:700;">$${r.paid.toFixed(2)}</td>
+                      <td style="padding:9px 8px; text-align:right; color:${r.remaining > 0 ? '#e11d48' : 'var(--text-muted)'}; font-weight:700;">$${r.remaining.toFixed(2)}</td>
+                      <td style="padding:9px 8px; text-align:center;" onclick="event.stopPropagation();"><button class="erp-btn" onclick="Stock2027Desktop.openInvoice('${safe}')"><i data-lucide="file-text"></i></button></td>`}
                     </tr>
-                    ${exp ? `<tr data-no-sort="1"><td colspan="${own.isMemberOnly ? 7 : 8}" style="padding:8px 14px; background:var(--bg-surface-2); border-bottom:1px solid var(--border-subtle); color:var(--text-secondary);">
+                    ${exp ? `<tr data-no-sort="1"><td colspan="${isPersonalOnly ? 5 : 8}" style="padding:8px 14px; background:var(--bg-surface-2); border-bottom:1px solid var(--border-subtle); color:var(--text-secondary);">
                       ${r.dailyList.map(d => `<div style="display:flex; justify-content:space-between; padding:4px 0; font-size:0.8rem; border-bottom:1px dashed var(--border-subtle);"><span><b style="color:var(--text-primary);">${d.label}</b> · ${d.orders} ដង · <b style="color:var(--text-primary);">${d.qty}</b> ប្រអប់</span><span>${[d.kn?`KN:${d.kn}`:'', d.pdo?`PDO:${d.pdo}`:'', d.yl?`YL:${d.yl}`:'', d.ylp?`YL+:${d.ylp}`:'', d.emmi?`Emmi:${d.emmi}`:'', d.sg?`SG:${d.sg}`:'', d.free?`Free:${d.free}`:''].filter(Boolean).join(' · ')}</span></div>`).join('')}
                     </td></tr>` : ''}
                   `;
@@ -523,7 +523,7 @@
       const m = raw.match(/^(.+?)\s*\((វគ្គ\s*\d+)\)$/);
       const periodText = m ? `${m[2]} (${m[1].trim()})` : raw;
       const text = (stage === 'remind')
-        ? `🔔 សូមរំលឹកបង/ប្អូនដែលនៅខ្វះថ្លៃដើមស្តុក ${periodText} សូមមេត្តារៀបចំទូទាត់តាមវិក្កយបត្រផងណា។ សូមអរគុណដល់សមាជិកដែលបានទូទាត់រួចរាល់ — BOSTAR GROUP 🙏`
+        ? `🔔 សូមរំលឹកបង/ប្អូនដែលនៅខ្វះថ្លៃដើម ${periodText} សូមមេត្តារៀបចំទូទាត់តាមវិក្កយបត្រផងណា។ សូមអរគុណដល់សមាជិកដែលបានទូទាត់រួចរាល់ — BOSTAR GROUP 🙏`
         : `📋 សូមបង/ប្អូនជួយពិនិត្យផ្ទៀងផ្ទាត់ចំនួនប្រអប់ និងទឹកប្រាក់ក្នុងវិក្កយបត្រ ${periodText} ប្រសិនបើមានចំណុចណាខុសឆ្គងសូមជូនដំណឹងមកវិញផងណា។ សូមអរគុណ 🙏`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => {

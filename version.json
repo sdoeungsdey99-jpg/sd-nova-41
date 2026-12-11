@@ -1,5 +1,5 @@
 {
-  "version": "68.55",
-  "buildTime": "2026-12-11T22:52:00+07:00",
-  "notes": "v68.55 (SD Nova 4.1 Mobile Light Mode Polish): Fixed solid white backdrop occlusion on ••• menus, Thai COD popup, and Profile Drawer; added crisp Light Mode contrast for pastel badges/buttons (Demo banner, Personal Sales, Thai COD, Expenses CTA, Attendance Sick Leave & Late, Honors Founder); covered #111C2E/#050B14/#0D1829/#080E1C; and hid #bottom-dock when Profile Drawer or Attendance Modal is open."
+  "version": "68.56",
+  "buildTime": "2026-12-11T23:15:00+07:00",
+  "notes": "v68.56 (SD Nova 4.1 UX/UI Polish & Cleanup): Aligned Desktop Stock Member/Leader table with Mobile (removed Paid/Remaining columns, auto-expanded daily rows, left-aligned filter bar); added iOS 16px input auto-zoom prevention; standardized modal back buttons to w-9 h-9; removed legacy #payables-modal dead HTML/CSS; and removed redundant 'ស្តុក' from Stock reminder caption."
 }
