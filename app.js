@@ -63,7 +63,7 @@ const translations = {
     actualCash: 'សរុបសាច់ប្រាក់ជាក់ស្តែង',
     pendingCod: 'លុយ COD រង់ចាំទូទាត់',
     liquidAssets: 'សរុបទ្រព្យសកម្មរាវ',
-    payablesTotal: 'សរុបបំណុលត្រូវទូទាត់',
+    payablesTotal: 'ថ្លៃដើមត្រូវទូទាត់',
     finalNetCash: '(=) ទឹកប្រាក់សុទ្ធពិតប្រាកដ:',
     bankAccountsTitle: 'ឈ្មោះគណនី / ធនាគារ និងសមតុល្យនីមួយៗ',
     payablesTitle: 'បំណុលត្រូវទូទាត់',
@@ -8264,9 +8264,9 @@ function getDashboardViewHTML() {
           </div>
           <div>
             <h3 class="font-bold text-xs uppercase text-white leading-tight">
-              ឧបករណ៍ជំនួយ
+              ឧបករណ៍ AI & បកប្រែ
             </h3>
-            <p class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5 card-subtitle">Bostar Quick Tools</p>
+            <p class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5 card-subtitle">AI & Translation Tools</p>
           </div>
         </div>
         <span class="px-2.5 py-1 rounded-full bg-purple-500/15 border border-purple-500/30 text-[10px] text-purple-400 font-mono font-bold shadow-sm shrink-0">
@@ -8307,16 +8307,7 @@ function getDashboardViewHTML() {
           <span class="text-xs font-semibold text-slate-200 tracking-tight mt-0.5 quick-tool-label">ចរិយា</span>
         </button>
 
-        <!-- 3. Stock (Leader / Manager / Director / Admin) OR Gemini (Member) -->
-        ${(typeof isScopedLeaderAssistantUser === 'function' && isScopedLeaderAssistantUser()) ? `
-        <button onclick="openStock2027Modal()" 
-                class="flex flex-col items-center gap-1.5 active:scale-95 transition group text-center cursor-pointer relative"
-                title="គ្រប់គ្រងស្តុក ២០២៧">
-          <img src="stock-ios.png" alt="Stock" 
-               class="w-16 h-16 rounded-[16px] object-cover shadow-xl shadow-black/50 group-hover:scale-105 transition border border-white/10 quick-tool-icon">
-          <span class="text-xs font-semibold text-slate-200 tracking-tight mt-0.5 quick-tool-label">Stock</span>
-        </button>
-        ` : `
+        <!-- 3. Gemini (Unified for all roles) -->
         <button onclick="launchNativeOrWeb('gemini://', 'https://gemini.google.com')" 
                 class="flex flex-col items-center gap-1.5 active:scale-95 transition group text-center cursor-pointer"
                 title="Google Gemini">
@@ -8324,7 +8315,6 @@ function getDashboardViewHTML() {
                class="w-16 h-16 rounded-[16px] object-cover shadow-xl shadow-black/50 group-hover:scale-105 transition border border-white/10 quick-tool-icon">
           <span class="text-xs font-semibold text-slate-200 tracking-tight mt-0.5 quick-tool-label">Gemini</span>
         </button>
-        `}
 
         <!-- 4. Google Translate -->
         <button onclick="launchNativeOrWeb('googletranslate://', 'https://translate.google.com/?sl=en&tl=km')" 
@@ -14747,7 +14737,7 @@ function renderPayablesList() {
   const activeCount = nonStockItems.length + 1;
 
   if (subtitle) {
-    subtitle.textContent = `ទិន្នន័យជាក់ស្តែងពី Bank & Cash Balance`;
+    subtitle.textContent = `ទិន្នន័យផ្ទាល់ខ្លួនតាមវគ្គ ៤ ថ្ងៃ`;
   }
 
   const kmMonths = ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
@@ -14987,6 +14977,12 @@ window.setPayablesCycle = setPayablesCycle;
 window.togglePayablesStockBreakdown = togglePayablesStockBreakdown;
 
 function openPayablesModal() {
+  // Leader / Manager / Director / Admin -> open full គ្រប់គ្រងស្តុក & ទូទាត់ directly
+  if (typeof isScopedLeaderAssistantUser === 'function' && isScopedLeaderAssistantUser() && typeof openStock2027Modal === 'function') {
+    openStock2027Modal();
+    return;
+  }
+
   const d = DataService.data;
   if (!d) return;
 
@@ -21809,7 +21805,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.43';
+const CURRENT_APP_VERSION = '68.44';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {

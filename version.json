@@ -1,5 +1,5 @@
 {
-  "version": "68.43",
-  "buildTime": "2026-12-10T23:24:30+07:00",
-  "notes": "v68.43 (SD Nova 4.1 & Desktop): Removed tap-to-filter/expand from Stock KPI cards and updated the 2 distinct Invoice companion copy captions (Check Accuracy vs Payment Reminder)."
+  "version": "68.44",
+  "buildTime": "2026-12-11T12:42:00+07:00",
+  "notes": "v68.44 (SD Nova 4.1): Restored ឧបករណ៍ AI & បកប្រែ with Gemini for all roles, renamed Dashboard payables box to ថ្លៃដើមត្រូវទូទាត់ routing Leaders/Managers to គ្រប់គ្រងស្តុក & ទូទាត់ (ថ្លៃដើមស្តុកតាមវគ្គ · BostarApps) and Members to personal 4-day payables modal."
 }
