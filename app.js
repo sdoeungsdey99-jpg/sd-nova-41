@@ -21805,7 +21805,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.53';
+const CURRENT_APP_VERSION = '68.54';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -41496,21 +41496,20 @@ async function refreshStock2027Data(forceRefresh = false, showSuccessToast = fal
 function closeStock2027MoreMenu() {
   const menu = document.getElementById('stock-2027-more-menu');
   if (menu) menu.classList.add('hidden');
+  const backdrop = document.getElementById('stock-2027-menu-backdrop');
+  if (backdrop) backdrop.classList.add('hidden');
 }
 
 function toggleStock2027MoreMenu(ev) {
   if (ev) ev.stopPropagation();
   if (typeof closeAllStock2027Dropdowns === 'function') closeAllStock2027Dropdowns();
   const menu = document.getElementById('stock-2027-more-menu');
+  const backdrop = document.getElementById('stock-2027-menu-backdrop');
   if (!menu) return;
   const isOpening = menu.classList.contains('hidden');
   menu.classList.toggle('hidden');
+  if (backdrop) backdrop.classList.toggle('hidden', !isOpening);
   if (isOpening) {
-    const isMgrOrAbove = (typeof isManagerOrAboveUser === 'function') ? isManagerOrAboveUser() : false;
-    const toggleDailyItem = document.getElementById('stock-2027-menu-toggle-daily');
-    if (toggleDailyItem) toggleDailyItem.classList.toggle('hidden', !isMgrOrAbove);
-    const label = document.getElementById('stock-2027-menu-toggle-daily-label');
-    if (label) label.textContent = stock2027State.showAllDaily ? 'បង្រួមតាមថ្ងៃទាំងអស់' : 'ពន្លាតាមថ្ងៃទាំងអស់';
     if (window.lucide) window.lucide.createIcons();
     if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) {}
   }
@@ -41577,9 +41576,7 @@ async function shareStock2027Summary() {
 
 function handleStock2027MenuAction(action) {
   closeStock2027MoreMenu();
-  if (action === 'toggle-daily') {
-    toggleAllStock2027Daily();
-  } else if (action === 'share') {
+  if (action === 'share') {
     shareStock2027Summary();
   } else if (action === 'refresh') {
     refreshStock2027Data(true, true);

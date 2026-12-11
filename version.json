@@ -1,5 +1,5 @@
 {
-  "version": "68.53",
-  "buildTime": "2026-12-11T18:10:00+07:00",
-  "notes": "v68.53 (SD Nova 4.1 Mobile Stock Modal): Replaced top-right Refresh button with modern frosted-glass ••• menu (Manager+: 3 actions [Expand/Collapse All Daily, Native Share, Refresh]; Member/Leader: 2 actions [Native Share, Refresh]) with full Dark & Light Mode support."
+  "version": "68.54",
+  "buildTime": "2026-12-11T18:18:00+07:00",
+  "notes": "v68.54 (SD Nova 4.1 Mobile Stock Modal): Streamlined ••• popover menu to compact w-44 with 2 universal actions (Share + Refresh) for all roles and added frosted backdrop-blur-sm overlay matching other modals."
 }
