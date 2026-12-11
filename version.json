@@ -1,5 +1,5 @@
 {
-  "version": "68.49",
-  "buildTime": "2026-12-11T16:28:00+07:00",
-  "notes": "v68.49 (SD Nova 4.1 Desktop ERP): Synced Dashboard Payables & Sidebar Stock labels with Mobile v68.48, added 1-row Smart Executive Pulse quick-jump bar on Dashboard, and upgraded ⌘K Spotlight Search to find views, team members, orders, and expenses with Enter-to-jump."
+  "version": "68.50",
+  "buildTime": "2026-12-11T17:35:00+07:00",
+  "notes": "v68.50 (SD Nova 4.1 Desktop ERP): Tightened Desktop role detection (isDesktopManagerOrAbove & getOwnLeaderDefault) to strictly require Master Admin / Coach Sheet / Director / Manager profile (matching Mobile v68.48), and scoped Desktop Dashboard currentCycleStockCost strictly by role (Manager team vs Member/Leader personal orders)."
 }

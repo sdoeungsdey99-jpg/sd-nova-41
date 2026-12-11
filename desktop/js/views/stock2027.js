@@ -127,15 +127,16 @@
       }
     } catch (_) {}
     const customSheet = (typeof localStorage !== 'undefined') ? (localStorage.getItem('sd_custom_sheet_id') || '') : '';
-    const isAdmin = !profName || customSheet === '1Qu70irzkvKyYN49eoquTModvm33WT5ZEyTTjUFoEbWU';
-    const myClean = cleanKhmer(profName || 'ស្ដី ស្ដើង').toLowerCase();
-    const isDir = (directors || []).some(d => cleanKhmer(d.km || d.name || '').toLowerCase() === myClean);
-    const isMgr = (managers || []).some(m => cleanKhmer(m.km || m.name || '').toLowerCase() === myClean);
+    const isAdmin = (typeof localStorage !== 'undefined' && localStorage.getItem('sd_master_admin_authenticated') === 'true')
+      || customSheet === '1Qu70irzkvKyYN49eoquTModvm33WT5ZEyTTjUFoEbWU';
+    const myClean = cleanKhmer(profName || (isAdmin ? 'ស្ដី ស្ដើង' : '')).toLowerCase();
+    const isDir = Boolean(myClean) && (directors || []).some(d => cleanKhmer(d.km || d.name || '').toLowerCase() === myClean);
+    const isMgr = Boolean(myClean) && (managers || []).some(m => cleanKhmer(m.km || m.name || '').toLowerCase() === myClean);
     const isDirectorOrAdmin = isAdmin || isDir;
     const isMgrOrAbove = isDirectorOrAdmin || isMgr;
-    const exactL = leaders.find(l => cleanKhmer(l.km).toLowerCase() === myClean || cleanKhmer(l.km).toLowerCase().includes(myClean));
-    if (exactL) return { leader: exactL.km.trim(), selfName: profName || exactL.km.trim(), isMemberOnly: false, isMgrOrAbove, isDirectorOrAdmin };
-    const mem = members.find(m => cleanKhmer(m.km).toLowerCase() === myClean || cleanKhmer(m.km).toLowerCase().includes(myClean));
+    const exactL = myClean ? leaders.find(l => cleanKhmer(l.km).toLowerCase() === myClean || cleanKhmer(l.km).toLowerCase().includes(myClean)) : null;
+    if (exactL) return { leader: exactL.km.trim(), selfName: profName || exactL.km.trim(), isMemberOnly: !isMgrOrAbove, isMgrOrAbove, isDirectorOrAdmin };
+    const mem = myClean ? members.find(m => cleanKhmer(m.km).toLowerCase() === myClean || cleanKhmer(m.km).toLowerCase().includes(myClean)) : null;
     if (mem && mem.leader) {
       const matchedL = leaders.find(l => cleanKhmer(l.km) === cleanKhmer(mem.leader));
       return {

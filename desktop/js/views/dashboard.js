@@ -33,7 +33,7 @@ window.Views.dashboard = function () {
     : { startDay: 1, endDay: 4, label: `វគ្គ ${cycleDef.cycle}` };
   const cycleShortLabel = `វគ្គ ${cycleDef.cycle} (${String(cycleBounds.startDay).padStart(2, '0')}-${String(cycleBounds.endDay).padStart(2, '0')}/${String(cycleDef.month).padStart(2, '0')})`;
 
-  const isMgrPlus = (typeof isDesktopManagerOrAbove === 'function') ? isDesktopManagerOrAbove() : true;
+  const isMgrPlus = (typeof isDesktopManagerOrAbove === 'function') ? isDesktopManagerOrAbove() : false;
   const masterSales = Array.isArray(DataService.masterDataSalesCache) && DataService.masterDataSalesCache.length > 0
     ? DataService.masterDataSalesCache
     : null;
@@ -44,6 +44,60 @@ window.Views.dashboard = function () {
       if (AppState.currentView === 'dashboard') ERP.renderCurrentView();
     }).catch(() => { window._desktopDashCycleFetching = false; });
   }
+
+  const cleanDashName = (s) => String(s || '')
+    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+    .replace(/្ត/g, '្ដ')
+    .replace(/^\d+\s*/g, '')
+    .replace(/^(លោកគ្រូ|អ្នកគ្រូ|លោក|កញ្ញា)\s+/g, '')
+    .trim()
+    .toLowerCase();
+
+  let dashProfName = '';
+  try {
+    const rawProf = localStorage.getItem('sd_profile_data');
+    if (rawProf) {
+      const parsedProf = JSON.parse(rawProf);
+      if (parsedProf && parsedProf.name && parsedProf.name !== 'សមាជិក Bostar') {
+        dashProfName = String(parsedProf.name).trim();
+      }
+    }
+  } catch (_) {}
+  const myCleanDash = cleanDashName(dashProfName);
+
+  let scopedTeamSet = null;
+  if (masterSales && isMgrPlus) {
+    const hier = data.teamHierarchy || {};
+    const hLeaders = Array.isArray(hier.leaders) ? hier.leaders : [];
+    const hMembers = Array.isArray(hier.members) ? hier.members : [];
+    const hManagers = Array.isArray(hier.managers) ? hier.managers : [];
+    const selectedMgrRaw = (window.Stock2027State && window.Stock2027State.selectedLeader)
+      || (() => {
+        if (myCleanDash) {
+          const matchedMgr = hManagers.find(m => {
+            const mc = cleanDashName(m.km || m.name);
+            return mc && (mc === myCleanDash || mc.includes(myCleanDash) || myCleanDash.includes(mc));
+          });
+          if (matchedMgr) return matchedMgr.km || matchedMgr.name;
+        }
+        return (hManagers[0] && (hManagers[0].km || hManagers[0].name)) || dashProfName || 'ស្ដី ស្ដើង';
+      })();
+    const targetMgrClean = cleanDashName(selectedMgrRaw);
+    if (targetMgrClean) {
+      scopedTeamSet = new Set([targetMgrClean]);
+      const myLeads = hLeaders.filter(l => cleanDashName(l.manager) === targetMgrClean || cleanDashName(l.km) === targetMgrClean);
+      const lCleans = myLeads.map(l => cleanDashName(l.km)).filter(Boolean);
+      lCleans.forEach(c => scopedTeamSet.add(c));
+      hMembers.forEach(m => {
+        const ml = cleanDashName(m.leader);
+        if (ml === targetMgrClean || lCleans.includes(ml)) {
+          const mc = cleanDashName(m.km);
+          if (mc) scopedTeamSet.add(mc);
+        }
+      });
+    }
+  }
+
   const cycleSource = masterSales || (data.personalSales || []);
   const currentCycleStockCost = cycleSource.reduce((sum, o) => {
     const iso = String(o.isoDate || '').trim();
@@ -52,6 +106,15 @@ window.Views.dashboard = function () {
     const od = Number(iso.slice(8, 10));
     if (od < cycleBounds.startDay || od > cycleBounds.endDay) return sum;
     if (o.isReward || o.isReturn) return sum;
+    if (masterSales) {
+      const sellerClean = cleanDashName(o.seller);
+      if (!sellerClean) return sum;
+      if (isMgrPlus) {
+        if (scopedTeamSet && scopedTeamSet.size > 0 && !scopedTeamSet.has(sellerClean)) return sum;
+      } else {
+        if (!myCleanDash || (sellerClean !== myCleanDash && !sellerClean.includes(myCleanDash) && !myCleanDash.includes(sellerClean))) return sum;
+      }
+    }
     const std = (Number(o.qtyYL) || 0) + (Number(o.qtyYLP) || 0) + (Number(o.qtyKN) || 0) + (Number(o.qtyPDO) || 0) + (Number(o.qtySG) || 0);
     const emmi = Number(o.qtyEmmi) || 0;
     return sum + (std * 24) + (emmi * 19);

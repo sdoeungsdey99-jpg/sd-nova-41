@@ -20,12 +20,20 @@ const VIEW_TITLES = {
 
 window.isDesktopManagerOrAbove = function () {
   try {
+    const customSheet = (typeof localStorage !== 'undefined') ? (localStorage.getItem('sd_custom_sheet_id') || '') : '';
+    const isMasterAdmin = (typeof localStorage !== 'undefined' && localStorage.getItem('sd_master_admin_authenticated') === 'true')
+      || customSheet === '1Qu70irzkvKyYN49eoquTModvm33WT5ZEyTTjUFoEbWU';
+    if (isMasterAdmin) return true;
+
     const raw = localStorage.getItem('sd_profile_data');
     const p = raw ? JSON.parse(raw) : {};
     const name = String((p && p.name) || '').trim();
     const clean = (s) => String(s || '').replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/្ត/g, '្ដ').replace(/^\d+\s*/g, '').replace(/^(លោកគ្រូ|អ្នកគ្រូ|លោក|កញ្ញា)\s+/g, '').trim().toLowerCase();
     const myClean = clean(name);
-    if (!myClean || myClean.includes('សមាជិក bost') || myClean.includes('ស្ដី') || myClean.includes('sdey') || myClean.includes('នោរ៉ា') || myClean.includes('nora')) {
+    if (!myClean || myClean.includes('សមាជិក bost')) {
+      return false;
+    }
+    if (myClean.includes('ស្ដី') || myClean.includes('sdey') || myClean.includes('នោរ៉ា') || myClean.includes('nora')) {
       return true;
     }
     const h = (DataService && DataService.data && DataService.data.teamHierarchy) ? DataService.data.teamHierarchy : {};
@@ -35,7 +43,7 @@ window.isDesktopManagerOrAbove = function () {
       return ec && (ec === myClean || ec.includes(myClean) || myClean.includes(ec));
     });
   } catch (_) {
-    return true;
+    return false;
   }
 };
 
