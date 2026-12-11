@@ -21805,7 +21805,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.51';
+const CURRENT_APP_VERSION = '68.52';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -41465,7 +41465,11 @@ function copyStock2027Member(memberName) {
 async function refreshStock2027Data(forceRefresh = false) {
   const btn = document.getElementById('stock-2027-refresh-btn');
   const iconWrap = document.getElementById('stock-2027-refresh-icon');
-  if (btn) btn.classList.remove('hidden');
+  if (btn) {
+    btn.classList.remove('hidden');
+    btn.disabled = true;
+    btn.classList.add('opacity-70');
+  }
   if (iconWrap) iconWrap.classList.add('animate-spin');
   try {
     if (window.DataService && typeof window.DataService.getMasterDataSales === 'function') {
@@ -41478,7 +41482,10 @@ async function refreshStock2027Data(forceRefresh = false) {
     renderStock2027Dashboard();
   } finally {
     if (iconWrap) iconWrap.classList.remove('animate-spin');
-    if (btn) btn.classList.add('hidden');
+    if (btn) {
+      btn.disabled = false;
+      btn.classList.remove('opacity-70');
+    }
   }
 }
 

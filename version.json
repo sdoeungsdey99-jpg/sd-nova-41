@@ -1,5 +1,5 @@
 {
-  "version": "68.51",
-  "buildTime": "2026-12-11T17:46:00+07:00",
-  "notes": "v68.51 (SD Nova 4.1 Mobile Stock Modal): Disabled .ios-glass-card :active spring bounce and heavy backdrop-filter blur on #stock-2027-modal cards for rock-solid 60fps iOS/Android scrolling, and removed PTR transition fighting during drag."
+  "version": "68.52",
+  "buildTime": "2026-12-11T18:02:00+07:00",
+  "notes": "v68.52 (SD Nova 4.1 Mobile Stock Modal): Kept top-right Refresh icon button permanently visible and steady (w-9 h-9 symmetrical with Back button) for all roles (Member, Leader, Manager, Director, Admin)."
 }
