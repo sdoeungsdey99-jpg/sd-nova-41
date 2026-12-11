@@ -16,6 +16,27 @@
   <script>
     (function() {
       try {
+        var params = new URLSearchParams(window.location.search || '');
+        if (params.get('view') === 'mobile') {
+          sessionStorage.setItem('sd_prefer_mobile', '1');
+          params.delete('view');
+          var cleanQ = params.toString();
+          var cleanUrl = window.location.pathname + (cleanQ ? '?' + cleanQ : '') + window.location.hash;
+          window.history.replaceState(null, '', cleanUrl);
+        } else if (sessionStorage.getItem('sd_prefer_mobile') !== '1') {
+          var ua = navigator.userAgent || '';
+          var isMobileUA = /Android|iPhone|iPad|iPod|Mobile|BlackBerry|IEMobile|Opera Mini/i.test(ua)
+            || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+          var isStandalone = (window.navigator && window.navigator.standalone) || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+          var isFinePointerDesktop = window.innerWidth >= 1024 && window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+          if (!isMobileUA && !isStandalone && isFinePointerDesktop) {
+            var base = window.location.pathname.replace(/\/index\.html$/i, '').replace(/\/+$/, '');
+            window.location.replace(base + '/desktop/' + window.location.search + window.location.hash);
+            return;
+          }
+        }
+      } catch (e) {}
+      try {
         var t = localStorage.getItem('sd_theme') || 'dark';
         var isLight = false;
         if (t === 'light') {
@@ -5528,6 +5549,13 @@
 
         <!-- Action Buttons -->
         <div class="flex items-center gap-1.5 shrink-0">
+          <!-- PC-only Switch back to Desktop ERP (0% visible on iPhone / Mobile < 1024px) -->
+          <button type="button" onclick="try{sessionStorage.removeItem('sd_prefer_mobile');}catch(_){} window.location.href='./desktop/';"
+                  class="hidden lg:inline-flex h-9 px-2.5 rounded-xl bg-[#0F1B2E] hover:bg-[#16253D] active:scale-95 border border-orange-500/35 text-xs font-bold text-orange-400 items-center gap-1.5 transition shadow-sm"
+                  title="ប្តូរទៅទម្រង់កុំព្យូទ័រ (Desktop ERP)">
+            <i data-lucide="monitor" class="w-4 h-4"></i>
+            <span>Desktop</span>
+          </button>
           
           <!-- Manual Reload with Time (Auto-Hides when up-to-date, Reveals on loading/error) -->
           <button id="btn-reload" onclick="manualReload(true)" 
@@ -5781,7 +5809,7 @@
 
       <div onclick="handleHeaderScrollToTop(event, 'sales-modal-list')" class="modal-header-safe relative z-50 p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 cursor-pointer shadow-md shadow-black/20">
         <div class="flex items-center gap-2.5 min-w-0">
-          <button onclick="closeSalesModal()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
+          <button onclick="closeSalesModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
             <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
           </button>
           <div class="w-8 h-8 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center border border-orange-500/30 shrink-0">
@@ -5793,7 +5821,7 @@
           </div>
         </div>
         <div class="relative shrink-0 z-50">
-          <button onclick="toggleModalContextMenu('sales', event)" class="p-1.5 rounded-lg text-slate-400 hover:text-white bg-white/5 active:scale-95 transition" title="ជម្រើស">
+          <button onclick="toggleModalContextMenu('sales', event)" class="w-8 h-8 rounded-xl text-slate-400 hover:text-white bg-white/5 border border-white/10 flex items-center justify-center active:scale-95 transition" title="ជម្រើស">
             <i data-lucide="more-horizontal" class="w-5 h-5"></i>
           </button>
           <div id="modal-menu-sales" class="hidden absolute right-0 top-full mt-1.5 w-48 bg-[#0A1222]/85 backdrop-blur-3xl border border-white/20 shadow-[0_12px_40px_rgba(0,0,0,0.85)] ring-1 ring-white/10 p-1.5 rounded-2xl z-50 divide-y divide-white/10 animate-fade-in font-sans">
@@ -5831,8 +5859,8 @@
       <!-- Header -->
       <div onclick="handleHeaderScrollToTop(event, 'boost-modal-list')" class="modal-header-safe relative z-50 p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 cursor-pointer">
         <div class="flex items-center gap-2.5 min-w-0">
-          <button onclick="closeBoostModal()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
-            <i data-lucide="chevron-left" class="w-4 h-4 text-rose-400"></i>
+          <button onclick="closeBoostModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
+            <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
           </button>
           <div class="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center border border-rose-500/30 shrink-0">
             <i data-lucide="flame" class="w-4 h-4"></i>
@@ -5926,7 +5954,7 @@
 
       <div onclick="handleHeaderScrollToTop(event, 'expenses-modal-list')" class="modal-header-safe relative z-50 p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528] shrink-0 cursor-pointer shadow-md shadow-black/20">
         <div class="flex items-center gap-2.5 min-w-0">
-          <button onclick="closeExpensesModal()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
+          <button onclick="closeExpensesModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
             <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
           </button>
           <div class="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center border border-rose-500/30 shrink-0">
@@ -5954,7 +5982,7 @@
 
           <!-- Context Menu Button -->
           <div class="relative shrink-0 z-50">
-            <button onclick="toggleModalContextMenu('expenses', event)" class="p-1.5 rounded-lg text-slate-400 hover:text-white bg-white/5 active:scale-95 transition" title="ជម្រើស">
+            <button onclick="toggleModalContextMenu('expenses', event)" class="w-8 h-8 rounded-xl text-slate-400 hover:text-white bg-white/5 border border-white/10 flex items-center justify-center active:scale-95 transition" title="ជម្រើស">
               <i data-lucide="more-horizontal" class="w-5 h-5"></i>
             </button>
             <div id="modal-menu-expenses" class="hidden absolute right-0 top-full mt-1.5 w-48 bg-[#0A1222]/85 backdrop-blur-3xl border border-white/20 shadow-[0_12px_40px_rgba(0,0,0,0.85)] ring-1 ring-white/10 p-1.5 rounded-2xl z-50 divide-y divide-white/10 animate-fade-in font-sans">
@@ -6118,7 +6146,7 @@
       <!-- Header matching iOS Standard -->
       <div onclick="handleHeaderScrollToTop(event)" class="modal-header-safe relative z-50 p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 cursor-pointer">
         <div class="flex items-center gap-2.5 min-w-0">
-          <button onclick="closeCodModal()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
+          <button onclick="closeCodModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
             <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
           </button>
           <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center border border-amber-500/30 shrink-0">
@@ -6281,7 +6309,7 @@
 
       <div onclick="handleHeaderScrollToTop(event, 'bank-modal-list')" class="modal-header-safe relative z-50 p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 cursor-pointer">
         <div class="flex items-center gap-2.5 min-w-0">
-          <button onclick="closeBankModal()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
+          <button onclick="closeBankModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
             <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
           </button>
           <div class="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center border border-blue-500/30 shrink-0">
@@ -6294,7 +6322,7 @@
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <div class="relative z-50">
-            <button onclick="toggleModalContextMenu('bank', event)" class="p-1.5 rounded-lg text-slate-400 hover:text-white bg-white/5 active:scale-95 transition" title="ជម្រើស">
+            <button onclick="toggleModalContextMenu('bank', event)" class="w-8 h-8 rounded-xl text-slate-400 hover:text-white bg-white/5 border border-white/10 flex items-center justify-center active:scale-95 transition" title="ជម្រើស">
               <i data-lucide="more-horizontal" class="w-5 h-5"></i>
             </button>
             <div id="modal-menu-bank" class="hidden absolute right-0 top-full mt-1.5 w-48 bg-[#0A1222]/85 backdrop-blur-3xl border border-white/20 shadow-[0_12px_40px_rgba(0,0,0,0.85)] ring-1 ring-white/10 p-1.5 rounded-2xl z-50 divide-y divide-white/10 animate-fade-in font-sans">
@@ -6414,7 +6442,7 @@
       <!-- Header matching iOS Standard -->
       <div onclick="handleHeaderScrollToTop(event, 'team-sets-modal-table-container')" class="modal-header-safe relative z-50 p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 cursor-pointer">
         <div class="flex items-center gap-2.5 min-w-0">
-          <button onclick="closeTeamSetsModal()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
+          <button onclick="closeTeamSetsModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
             <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
           </button>
           <div class="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center border border-blue-500/30 shrink-0">
@@ -8133,8 +8161,8 @@
       <!-- Top Modal Header -->
       <div onclick="handleHeaderScrollToTop(event, 'tutorial-modal-body')" class="p-3.5 sm:p-4 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 cursor-pointer select-none">
         <div class="flex items-center gap-2.5 min-w-0">
-          <button type="button" onclick="closeTutorialModal()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
-            <i data-lucide="chevron-left" class="w-4 h-4 text-indigo-400"></i>
+          <button type="button" onclick="closeTutorialModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
+            <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
           </button>
           <div class="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center border border-indigo-500/30 shrink-0 shadow-sm">
             <i data-lucide="play-circle" class="w-4 h-4"></i>
@@ -8173,8 +8201,8 @@
       <div onclick="handleHeaderScrollToTop(event, 'daily-report-body-content')" 
            class="p-3 sm:p-3.5 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 cursor-pointer select-none">
         <div class="flex items-center gap-2.5 min-w-0">
-          <button type="button" onclick="closeDailyReportModal()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
-            <i data-lucide="chevron-left" class="w-4 h-4 text-emerald-400"></i>
+          <button type="button" onclick="closeDailyReportModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
+            <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
           </button>
           <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30 shrink-0 shadow-sm">
             <i data-lucide="layout-grid" id="daily-report-header-icon" class="w-4 h-4"></i>
@@ -8221,7 +8249,7 @@
       <!-- Top Modal Header -->
       <div onclick="handleHeaderScrollToTop(event, 'new-order-modal-body')" class="p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 cursor-pointer select-none">
         <div class="flex items-center gap-2.5 min-w-0">
-          <button type="button" onclick="closeNewOrderModal()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
+          <button type="button" onclick="closeNewOrderModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
             <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
           </button>
           <div class="w-8 h-8 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center border border-orange-500/30 shrink-0 shadow-sm">
@@ -9078,8 +9106,8 @@
       <!-- Top Modal Header -->
       <div onclick="handleHeaderScrollToTop(event, 'new-expense-modal-body')" class="p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 cursor-pointer select-none">
         <div class="flex items-center gap-2.5 min-w-0">
-          <button type="button" onclick="closeNewExpenseModal()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
-            <i data-lucide="chevron-left" class="w-4 h-4 text-rose-400"></i>
+          <button type="button" onclick="closeNewExpenseModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
+            <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
           </button>
           <div class="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center border border-rose-500/30 shrink-0 shadow-sm">
             <i data-lucide="receipt" class="w-4 h-4"></i>
@@ -9335,8 +9363,8 @@
       <!-- Top Modal Header -->
       <div onclick="handleHeaderScrollToTop(event, 'seller-reward-modal-body')" class="p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 cursor-pointer select-none shadow-md shadow-black/20" style="padding-top: max(env(safe-area-inset-top, 0px), 12px);">
         <div class="flex items-center gap-2.5 min-w-0">
-          <button type="button" onclick="event.stopPropagation(); closeSellerRewardModal()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
-            <i data-lucide="chevron-left" class="w-4 h-4 text-amber-400"></i>
+          <button type="button" onclick="event.stopPropagation(); closeSellerRewardModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
+            <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
           </button>
           <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500/20 to-orange-500/20 text-amber-400 flex items-center justify-center border border-amber-500/30 shrink-0 shadow-sm">
             <i data-lucide="gift" class="w-4 h-4"></i>
@@ -9529,7 +9557,7 @@
       <!-- Top Modal Header (Standard Bostar Navigation Bar) -->
       <div onclick="handleHeaderScrollToTop(event, 'bostargift-modal-body')" class="p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 cursor-pointer select-none">
         <div class="flex items-center gap-2.5 min-w-0">
-          <button type="button" onclick="closeBostarGiftModal()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
+          <button type="button" onclick="closeBostarGiftModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
             <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
           </button>
           <img src="bostargift-ios.png" alt="BostarGift" class="w-8 h-8 rounded-xl object-cover border border-amber-400/30 shadow-md shrink-0">
@@ -9814,7 +9842,7 @@
     <div onclick="handleHeaderScrollToTop(event, 'bostargift-leaderboard-list')" class="pt-[env(safe-area-inset-top,0px)] bg-[#0B1528] shrink-0 border-b border-white/10 lb-header cursor-pointer select-none">
       <div class="p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 select-none">
         <div class="flex items-center gap-2.5 min-w-0">
-          <button type="button" onclick="closeBostarGiftLeaderboardModal()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
+          <button type="button" onclick="closeBostarGiftLeaderboardModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
             <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
           </button>
           <div class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-300 shrink-0 shadow-md">
@@ -9869,11 +9897,11 @@
     <div onclick="scrollStock2027ToTop(event)" class="stock-2027-header relative z-50 shrink-0 bg-[#0B1528]/95 backdrop-blur-xl border-b border-white/10 px-3.5 py-2.5 pt-[calc(env(safe-area-inset-top,0px)+10px)] cursor-pointer">
       <div class="flex items-center justify-between gap-2 max-w-2xl mx-auto">
         <div class="flex items-center gap-2.5 min-w-0">
-          <button type="button" onclick="event.stopPropagation(); closeStock2027Modal();" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
-            <i data-lucide="chevron-left" class="w-5 h-5 text-emerald-400"></i>
+          <button type="button" onclick="event.stopPropagation(); closeStock2027Modal();" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
+            <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
           </button>
-          <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-300 shrink-0 shadow-md">
-            <i data-lucide="layers" class="w-4.5 h-4.5 text-amber-400"></i>
+          <div class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-300 shrink-0 shadow-md">
+            <i data-lucide="layers" class="w-4 h-4 text-amber-400"></i>
           </div>
           <div class="min-w-0">
             <h3 id="stock-2027-modal-title" class="font-bold text-sm text-white leading-tight truncate">គ្រប់គ្រងស្តុក & ទូទាត់</h3>
@@ -9881,7 +9909,7 @@
           </div>
         </div>
         <div class="relative shrink-0 z-50" onclick="event.stopPropagation();">
-          <button type="button" id="stock-2027-menu-btn" onclick="toggleStock2027MoreMenu(event)" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-300 hover:text-white flex items-center justify-center shrink-0 transition" title="ជម្រើសបន្ថែម">
+          <button type="button" id="stock-2027-menu-btn" onclick="toggleStock2027MoreMenu(event)" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-300 hover:text-white flex items-center justify-center shrink-0 transition" title="ជម្រើសបន្ថែម">
             <i data-lucide="more-horizontal" class="w-5 h-5"></i>
           </button>
           <div id="stock-2027-more-menu" class="hidden absolute right-0 top-full mt-1.5 w-44 bg-[#0A1222]/90 backdrop-blur-3xl border border-white/20 shadow-[0_12px_40px_rgba(0,0,0,0.85)] ring-1 ring-white/10 p-1.5 rounded-2xl z-50 divide-y divide-white/10 animate-fade-in">
@@ -10031,8 +10059,8 @@
     <div class="stock-2027-header shrink-0 bg-[#0B1528] border-b border-white/10 px-3.5 py-2.5 pt-[calc(env(safe-area-inset-top,0px)+10px)]">
       <div class="flex items-center justify-between gap-2 max-w-2xl mx-auto">
         <div class="flex items-center gap-2 min-w-0">
-          <button type="button" onclick="closeStock2027InvoiceModal()" class="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0">
-            <i data-lucide="chevron-left" class="w-4 h-4 text-amber-400"></i>
+          <button type="button" onclick="closeStock2027InvoiceModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0">
+            <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
           </button>
           <div class="min-w-0">
             <h3 class="font-bold text-xs sm:text-sm text-white truncate">BOSTAR INVOICE (សង្ខេប)</h3>
@@ -10074,6 +10102,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="shared/bostarCore.js?v=68.39"></script>
   <script src="dataService.js?v=68.04"></script>
-  <script src="app.js?v=68.56"></script>
+  <script src="app.js?v=68.57"></script>
 </body>
 </html>

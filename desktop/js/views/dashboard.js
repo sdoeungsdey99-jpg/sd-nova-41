@@ -150,7 +150,7 @@ window.Views.dashboard = function () {
   return `
     <div class="view-wrap">
       <!-- Smart Executive Pulse Bar (1-Row Live Status & Quick Jump) -->
-      <div class="erp-card" style="padding:10px 14px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; background:var(--bg-surface);">
+      <div class="erp-card" style="padding:10px 14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; background:var(--bg-surface);">
         <div style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:700; color:var(--text-primary);">
           <span style="width:8px; height:8px; border-radius:999px; background:#10b981; box-shadow:0 0 8px rgba(16,185,129,0.65); display:inline-block;"></span>
           <span>សង្ខេបរហ័ស</span>
@@ -256,7 +256,7 @@ window.Views.dashboard = function () {
               <div class="card-title"><i data-lucide="shield-check" style="color:var(--gold);"></i> សង្ខេបស្ថាពរហិរញ្ញវត្ថុ</div>
               <div class="card-subtitle">Net Cash Position &amp; Liquidity</div>
             </div>
-            <span class="badge gold">${ERP.escapeHtml(net.healthStatus || '✅ សុវត្ថិភាពខ្ពស់')}</span>
+            <span class="badge gold" style="display:inline-flex;align-items:center;gap:4px;"><i data-lucide="shield-check" style="width:13px;height:13px;"></i> ${ERP.escapeHtml(String(net.healthStatus || 'សុវត្ថិភាពខ្ពស់').replace(/^✅\s*/, ''))}</span>
           </div>
 
           <div style="display:flex;flex-direction:column;gap:10px;">

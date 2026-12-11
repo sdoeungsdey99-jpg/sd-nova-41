@@ -404,7 +404,7 @@ function renderExpenseDonutSection(expenses, scopeLabel) {
     ${activeObj ? `
       <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border-subtle);">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-          <strong style="font-size:13.5px;">📋 បញ្ជីចំណាយលម្អិត — ${ERP.escapeHtml(activeObj.name)} (${drillItems.length} ដង)</strong>
+          <strong style="font-size:13.5px;display:inline-flex;align-items:center;gap:6px;"><i data-lucide="list-checks" style="width:15px;height:15px;color:var(--rose-text);"></i> បញ្ជីចំណាយលម្អិត — ${ERP.escapeHtml(activeObj.name)} (${drillItems.length} ដង)</strong>
           <button type="button" class="badge neutral" onclick="selectAnalyticsExpenseCategory(null)">បិទបញ្ជី ✕</button>
         </div>
         <div class="erp-table-wrap" style="max-height:300px;">
@@ -474,8 +474,9 @@ function renderAnalyticsKpiBlock(tab, stats, scopeLabel, yearNum) {
       <div class="hero-banner ${trueNetPocket >= 0 ? 'emerald' : 'rose'}" style="padding:16px 22px;">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
           <div>
-            <div style="font-size:15px;font-weight:800;color:${trueNetPocket >= 0 ? 'var(--emerald-text)' : 'var(--rose-text)'};">
-              💵 លទ្ធផលសរុបសល់សុទ្ធពិត — ${ERP.escapeHtml(scopeLabel)}
+            <div style="font-size:15px;font-weight:800;color:${trueNetPocket >= 0 ? 'var(--emerald-text)' : 'var(--rose-text)'};display:flex;align-items:center;gap:6px;">
+              <i data-lucide="wallet" style="width:16px;height:16px;"></i>
+              <span>លទ្ធផលសរុបសល់សុទ្ធពិត — ${ERP.escapeHtml(scopeLabel)}</span>
             </div>
             <div class="mono" style="font-size:12px;color:var(--text-secondary);margin-top:3px;">
               (ចំណេញដុល ${ERP.fmtUSD(stats.profit)} − Boost ${ERP.fmtUSD(stats.boost)}) − ចំណាយ ${ERP.fmtUSD(stats.expense)}
@@ -521,7 +522,7 @@ function renderAnalyticsKpiBlock(tab, stats, scopeLabel, yearNum) {
       <div class="hero-banner indigo" style="padding:14px 20px;">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
           <div>
-            <strong style="font-size:14px;color:var(--indigo-text);">📦 ទិន្នផលលក់ — ${ERP.escapeHtml(scopeLabel)}</strong>
+            <strong style="font-size:14px;color:var(--indigo-text);display:inline-flex;align-items:center;gap:6px;"><i data-lucide="package" style="width:15px;height:15px;"></i> ទិន្នផលលក់ — ${ERP.escapeHtml(scopeLabel)}</strong>
             <div class="mono" style="font-size:12px;color:var(--text-secondary);margin-top:2px;">លក់បាន ${ERP.fmtInt(stats.boxes)} ប្រអប់ • ${ERP.fmtInt(stats.orders)} កុម្ម៉ង់</div>
           </div>
           <span class="badge indigo mono" style="font-size:13px;">មធ្យម ${avgBoxes} ប្រអប់ / កុម្ម៉ង់</span>

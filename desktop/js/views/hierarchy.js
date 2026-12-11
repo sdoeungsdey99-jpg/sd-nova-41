@@ -106,7 +106,8 @@
     }).sort((a, b) => b._boxes - a._boxes || b._orders - a._orders);
 
     return `
-      <div class="erp-section-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.75rem;">
+      <div class="view-wrap">
+      <div class="erp-section-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
         <div>
           <h2 style="font-size:1.25rem; font-weight:800; color:var(--text-primary);">រចនាសម្ព័ន្ធក្រុម BostarGroup</h2>
           <p style="font-size:0.82rem; color:var(--text-muted);">${ERP.getActivePeriodLabel()} · Director (${directors.length}) · Manager (${managers.length}) · Leader (${leaders.length}) · Member (${members.length})</p>
@@ -118,7 +119,7 @@
 
       <!-- Tier 1: Director -->
       ${directors.length > 0 ? `
-      <div class="erp-card" style="padding:1rem; margin-bottom:1rem; border-color:rgba(245,158,11,0.35);">
+      <div class="erp-card" style="padding:1rem; border-color:rgba(245,158,11,0.35);">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
           <div>
             <span style="font-size:0.72rem; font-weight:800; color:#f59e0b; text-transform:uppercase;">កម្រិតទី ១ · ${directors[0].role || 'Director'}</span>
@@ -132,7 +133,7 @@
       </div>` : ''}
 
       <!-- Tier 2: Managers (Clickable Filter) -->
-      <div style="margin-bottom:1rem;">
+      <div>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
           <span style="font-size:0.8rem; font-weight:700; color:var(--text-secondary);">កម្រិតទី ២ · Managers (${managers.length})</span>
           ${selectedManager !== 'ALL' ? `<button class="erp-btn" style="height:28px; font-size:0.75rem;" onclick="HierarchyDesktop.selectManager('ALL')">បង្ហាញទាំងអស់</button>` : ''}
@@ -154,7 +155,7 @@
       </div>
 
       <!-- Tier 3: Leaders Pills -->
-      <div class="erp-card" style="padding:0.85rem; margin-bottom:1rem;">
+      <div class="erp-card" style="padding:0.85rem;">
         <div style="font-size:0.8rem; font-weight:700; color:var(--text-secondary); margin-bottom:0.5rem;">កម្រិតទី ៣ · Leaders (${filteredLeaders.length})</div>
         <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
           <button class="erp-btn ${selectedLeader === 'ALL' ? 'erp-btn-primary' : ''}" style="height:30px; font-size:0.78rem;" onclick="HierarchyDesktop.selectLeader('ALL')">ទាំងអស់</button>
@@ -193,6 +194,7 @@
             `).join('')}
           </tbody>
         </table>
+      </div>
       </div>
     `;
   };

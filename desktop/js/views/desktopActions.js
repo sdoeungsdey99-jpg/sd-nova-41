@@ -191,7 +191,7 @@
     const team = isPureEmmi(d) ? 'Bech_Nora_Emmi' : d.team;
     const sale = d.yl + d.ylp + d.kn + d.pdo + d.emmi + d.sgp;
     const lines = [
-      'មានការកុម្មង់ទំនិញថ្មីចូល', '',
+      'មានការកុម្ម៉ង់ទំនិញថ្មីចូល', '',
       `Order Row: ${d.orderId.startsWith('#') ? d.orderId : '#' + d.orderId}`,
       `ចំនួនទិញ (Sale): ${sale} ប្រអប់`,
       `ប្រអប់ថែម (Bonus): ${d.free} ប្រអប់${d.free > 0 ? ` [${d.freeProduct}]` : ''}`,

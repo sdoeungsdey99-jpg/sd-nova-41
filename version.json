@@ -1,5 +1,5 @@
 {
-  "version": "68.56",
-  "buildTime": "2026-12-11T23:15:00+07:00",
-  "notes": "v68.56 (SD Nova 4.1 UX/UI Polish & Cleanup): Aligned Desktop Stock Member/Leader table with Mobile (removed Paid/Remaining columns, auto-expanded daily rows, left-aligned filter bar); added iOS 16px input auto-zoom prevention; standardized modal back buttons to w-9 h-9; removed legacy #payables-modal dead HTML/CSS; and removed redundant 'ស្តុក' from Stock reminder caption."
+  "version": "68.57",
+  "buildTime": "2026-12-12T00:10:00+07:00",
+  "notes": "v68.57 (SD Nova 4.1 iPhone 17 Pro & Desktop ERP Standard): Standardized all Mobile modal header controls to symmetrical w-8 h-8 rounded-xl (32x32 iPhone 17 Pro standard), added automatic PC/Mac redirect to /desktop/ with 1-click Mobile<->Desktop switcher & Vercel /desktop trailing-slash rule, and unified Desktop ERP 16px view-wrap grid rhythm & Lucide SVG icons."
 }

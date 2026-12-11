@@ -256,10 +256,11 @@ function renderDayCalendarPopover(el) {
     </div>
     <div class="cal-grid">${daysHtml}</div>
     <div class="cal-quick-row">
-      <button type="button" class="cal-quick-btn" onclick="selectQuickDay(0)">☀️ ថ្ងៃនេះ</button>
-      <button type="button" class="cal-quick-btn" onclick="selectQuickDay(-1)">🌙 ម្សិលមិញ</button>
+      <button type="button" class="cal-quick-btn" onclick="selectQuickDay(0)"><i data-lucide="sun" style="width:13px;height:13px;vertical-align:-2px;margin-right:4px;"></i>ថ្ងៃនេះ</button>
+      <button type="button" class="cal-quick-btn" onclick="selectQuickDay(-1)"><i data-lucide="moon" style="width:13px;height:13px;vertical-align:-2px;margin-right:4px;"></i>ម្សិលមិញ</button>
     </div>
   `;
+  initLucide();
 }
 
 window.shiftCalendarMonth = function (delta, event) {

@@ -79,7 +79,7 @@ window.Views.honors = function () {
           <!-- 1. CEO Vann Sitha -->
           <div class="card card-lift" style="background:var(--banner-gold-bg);border-color:var(--gold-border);">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-              <span class="badge gold">🎓 អ្នកបណ្តុះបណ្តាល</span>
+              <span class="badge gold" style="display:inline-flex;align-items:center;gap:5px;"><i data-lucide="graduation-cap" style="width:13px;height:13px;"></i> អ្នកបណ្តុះបណ្តាល</span>
               <span class="badge gold mono">CEO</span>
             </div>
             <div style="display:flex;align-items:center;gap:18px;">
@@ -98,7 +98,7 @@ window.Views.honors = function () {
           <!-- 2. Founder Bech Nora -->
           <div class="card card-lift" style="background:var(--banner-orange-bg);border-color:var(--orange-border);">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-              <span class="badge orange">💡 អ្នកផ្តើមគំនិតបង្កើត App</span>
+              <span class="badge orange" style="display:inline-flex;align-items:center;gap:5px;"><i data-lucide="lightbulb" style="width:13px;height:13px;"></i> អ្នកផ្តើមគំនិតបង្កើត App</span>
               <span class="badge orange mono">FOUNDER</span>
             </div>
             <div style="display:flex;align-items:center;gap:18px;">
@@ -121,7 +121,7 @@ window.Views.honors = function () {
         <!-- 5 Supporting Managers -->
         <div class="card">
           <div class="card-header">
-            <div class="card-title">🤝 ថ្នាក់ដឹកនាំគ្រប់គ្រងទូទៅ (Supporting Managers)</div>
+            <div class="card-title"><i data-lucide="users" style="width:16px;height:16px;color:var(--gold-text);"></i> ថ្នាក់ដឹកនាំគ្រប់គ្រងទូទៅ (Supporting Managers)</div>
             <span class="badge gold mono">5 រូប</span>
           </div>
           <div class="grid-5">

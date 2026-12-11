@@ -5,9 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bostar ERP — ប្រព័ន្ធគ្រប់គ្រងអាជីវកម្មលើកុំព្យូទ័រ (Desktop Suite)</title>
 
+  <script>
+    if (/\/desktop$/.test(window.location.pathname)) {
+      window.location.replace(window.location.pathname + '/' + window.location.search + window.location.hash);
+    }
+  </script>
   <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
   <link rel="stylesheet" href="css/fonts.css">
-  <link rel="stylesheet" href="css/main.css?v=68.27">
+  <link rel="stylesheet" href="css/main.css?v=68.57">
 
   <!-- Early Theme Initialization (Zero Flash, Shared with SD Dashboard sd_theme: dark | light | auto) -->
   <script>
@@ -104,7 +109,7 @@
     </nav>
 
     <div class="sidebar-footer" style="display:flex; flex-direction:column; gap:0.5rem;">
-      <button class="erp-btn" onclick="window.location.href='../'" style="width:100%; justify-content:center; font-size:0.78rem;" title="ប្តូរទៅទម្រង់ទូរស័ព្ទ (Mobile)">
+      <button class="erp-btn" onclick="try{sessionStorage.setItem('sd_prefer_mobile','1');}catch(_){} window.location.href='../?view=mobile';" style="width:100%; justify-content:center; font-size:0.78rem;" title="ប្តូរទៅទម្រង់ទូរស័ព្ទ (Mobile)">
         <i data-lucide="smartphone"></i>
         <span id="sidebar-mobile-label">ទម្រង់ទូរស័ព្ទ (Mobile)</span>
       </button>
@@ -254,22 +259,22 @@
 <script src="js/charts.js?v=68.26"></script>
 <script src="js/dataService.js?v=68.01"></script>
 <script src="js/state.js?v=2.2.0"></script>
-<script src="js/views/dashboard.js?v=68.50"></script>
-<script src="js/views/analytics.js?v=68.27"></script>
+<script src="js/views/dashboard.js?v=68.57"></script>
+<script src="js/views/analytics.js?v=68.57"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="../shared/bostarCore.js?v=68.39"></script>
 <script src="js/views/customers.js?v=68.38"></script>
-<script src="js/views/stock2027.js?v=68.56"></script>
-<script src="js/views/hierarchy.js?v=68.26"></script>
-<script src="js/views/desktopActions.js?v=68.28"></script>
+<script src="js/views/stock2027.js?v=68.57"></script>
+<script src="js/views/hierarchy.js?v=68.57"></script>
+<script src="js/views/desktopActions.js?v=68.57"></script>
 <script src="js/views/expenses.js?v=68.38"></script>
 <script src="js/views/dailyReport.js?v=2.0.0"></script>
 <script src="js/views/attendance.js?v=68.38"></script>
 <script src="js/views/learning.js?v=2.0.0"></script>
-<script src="js/views/honors.js?v=2.0.0"></script>
+<script src="js/views/honors.js?v=68.57"></script>
 <script src="js/views/settings.js?v=68.28"></script>
-<script src="js/app.js?v=68.50"></script>
+<script src="js/app.js?v=68.57"></script>
 
 </body>
 </html>

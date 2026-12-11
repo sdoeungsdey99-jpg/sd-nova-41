@@ -382,7 +382,8 @@
     s27.summary = { rows, periodLabel, leaderLabel: s27.selectedLeader || 'ទាំងអស់', companyPaid: totCompanyPaid };
 
     return `
-      <div class="erp-section-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.75rem;">
+      <div class="view-wrap">
+      <div class="erp-section-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
         <div>
           <h2 style="font-size:1.25rem; font-weight:800;">${isPersonalOnly ? 'ថ្លៃដើមត្រូវទូទាត់' : 'គ្រប់គ្រងស្តុក & ទូទាត់'}</h2>
           <p style="font-size:0.8rem; opacity:0.75;">ថ្លៃដើមតាមវគ្គ · BostarApps</p>
@@ -392,7 +393,7 @@
         </div>
       </div>
 
-      <div class="erp-card" style="padding:1rem; margin-bottom:1rem; display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center; justify-content:space-between;">
+      <div class="erp-card" style="padding:1rem; display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center; justify-content:space-between;">
         ${isPersonalOnly ? '' : `<div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
           <select class="erp-input" ${lockLeaderSelect ? 'disabled style="opacity:0.75; cursor:not-allowed;"' : ''} onchange="Stock2027Desktop.setLeader(this.value)">
             ${leaders.map(l => `<option value="${l}" ${l === s27.selectedLeader ? 'selected' : ''}>${l}</option>`).join('')}
@@ -412,7 +413,7 @@
         </div>
       </div>
 
-      <div style="display:grid; grid-template-columns:repeat(${isPersonalOnly ? 2 : 4}, minmax(0,1fr)); gap:0.75rem; margin-bottom:1rem;">
+      <div style="display:grid; grid-template-columns:repeat(${isPersonalOnly ? 2 : 4}, minmax(0,1fr)); gap:16px;">
         <div class="erp-card" style="padding:1rem;"><div style="font-size:0.82rem; color:var(--text-muted); font-weight:600;">ចេញពីស្តុក</div><div class="kpi-value" style="font-size:1.75rem; font-weight:800; color:var(--text-primary); margin:4px 0;">${totBoxes} <span style="font-size:0.82rem; font-weight:600; color:var(--text-muted);">ប្រអប់</span></div><div style="font-size:0.8rem; color:var(--text-secondary);">${totOrders} កុម្ម៉ង់</div></div>
         <div class="erp-card" style="padding:1rem;"><div style="font-size:0.82rem; color:#d97706; font-weight:600;">ថ្លៃដើមត្រូវបង់</div><div class="kpi-value" style="font-size:1.75rem; font-weight:800; color:#d97706; margin:4px 0;">$${totCost.toFixed(2)}</div><div style="font-size:0.8rem; color:var(--text-muted);">BostarApps</div></div>
         ${isPersonalOnly ? '' : `
@@ -463,6 +464,7 @@
               </tbody>
             </table>`
         }
+      </div>
       </div>
     `;
   };
