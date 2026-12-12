@@ -1,5 +1,5 @@
 {
-  "version": "68.67",
-  "buildTime": "2026-12-12T16:40:00+07:00",
-  "notes": "v68.67: Fixed infinite reload spinner on Verify modal (wrapped icon so lucide.createIcons cannot detach spin), added product name/code search (KN, PDO, YL, YL+, Emmi, SG, Free) on Mobile & Desktop, populated sheetRow/orderId/phone/location in Desktop dataService.js, and refined Mobile Verify table compact spacing & rem font scale."
+  "version": "68.68",
+  "buildTime": "2026-12-12T16:47:00+07:00",
+  "notes": "v68.68: Aligned BostarApps Order Verification table typography to the unified app Dynamic Type standard (0.75rem primary / 0.6875rem headers & numbers / 0.625rem secondary) with compact py-2 spacing."
 }
