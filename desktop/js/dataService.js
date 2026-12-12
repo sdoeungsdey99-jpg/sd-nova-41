@@ -801,9 +801,13 @@ window.DataService = {
 
         sales.push({
           rowIndex: i,
+          sheetRow: i + 1,
+          orderId: String(r[1] || '').trim(),
           date: ddmmyyyy,
           isoDate,
           seller: String(r[3] || '').trim(),
+          location: String(r[5] || '').trim(),
+          phone: String(r[6] || '').trim(),
           qtyYL,
           qtyYLP,
           qtyKN,

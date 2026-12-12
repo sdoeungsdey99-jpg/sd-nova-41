@@ -757,6 +757,16 @@
         if (rowStr.toLowerCase().includes(qLower) || String(o.sheetRow || '').includes(qLower)) return true;
         if (String(o.orderId || '').toLowerCase().includes(qLower)) return true;
         if (String(o.date || '').toLowerCase().includes(qLower) || String(o.isoDate || '').toLowerCase().includes(qLower)) return true;
+        // Match product names / codes (KN, PDO, YL, YL+, Emmi, SG, Free)
+        const prodTokens = [];
+        if (Number(o.qtyKN) > 0) prodTokens.push('kn');
+        if (Number(o.qtyPDO) > 0) prodTokens.push('pdo');
+        if (Number(o.qtyYL) > 0) prodTokens.push('yl');
+        if (Number(o.qtyYLP) > 0) prodTokens.push('yl+', 'ylplus');
+        if (Number(o.qtyEmmi) > 0) prodTokens.push('emmi', 'អេមមី');
+        if (Number(o.qtySG) > 0) prodTokens.push('sg', 's.g');
+        if (Number(o.freeQty) > 0) prodTokens.push('free', 'ថែម');
+        if (prodTokens.some(t => t === qLower || (qLower.length >= 2 && t.includes(qLower)))) return true;
         return false;
       }).sort((a, b) => {
         const da = String(a.isoDate || ''), db = String(b.isoDate || '');

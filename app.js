@@ -21928,7 +21928,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.66';
+const CURRENT_APP_VERSION = '68.67';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -41763,8 +41763,8 @@ function onStock2027VerifyPeriodChange() {
 }
 
 async function refreshStock2027VerifyData() {
-  const icon = document.getElementById('stock-2027-verify-refresh-icon');
-  if (icon) icon.classList.add('animate-spin');
+  const startIcon = document.getElementById('stock-2027-verify-refresh-icon');
+  if (startIcon) startIcon.classList.add('animate-spin');
   try {
     if (typeof refreshStock2027Data === 'function') {
       await refreshStock2027Data(true, false);
@@ -41772,7 +41772,11 @@ async function refreshStock2027VerifyData() {
     renderStock2027VerifyList();
     if (typeof showToast === 'function') showToast('បានផ្ទៀងផ្ទាត់ទិន្នន័យ BostarApps រួចរាល់!');
   } finally {
-    if (icon) icon.classList.remove('animate-spin');
+    const endIcon = document.getElementById('stock-2027-verify-refresh-icon');
+    if (endIcon) {
+      endIcon.classList.remove('animate-spin');
+      endIcon.querySelectorAll('.animate-spin').forEach(el => el.classList.remove('animate-spin'));
+    }
   }
 }
 
@@ -41918,7 +41922,16 @@ function renderStock2027VerifyList() {
       const matchRowOrId = (`#${rowStr}`).includes(qLower) || rowStr === qLower || oid.includes(qLower);
       const matchDate = dateStr.includes(qLower);
       const matchLoc = locStr.includes(qLower);
-      if (!matchPhone && !matchSeller && !matchRowOrId && !matchDate && !matchLoc) return false;
+      const prodTokens = [];
+      if (Number(o.qtyKN) > 0) prodTokens.push('kn');
+      if (Number(o.qtyPDO) > 0) prodTokens.push('pdo');
+      if (Number(o.qtyYL) > 0) prodTokens.push('yl');
+      if (Number(o.qtyYLP) > 0) prodTokens.push('yl+', 'ylplus');
+      if (Number(o.qtyEmmi) > 0) prodTokens.push('emmi', 'អេមមី');
+      if (Number(o.qtySG) > 0) prodTokens.push('sg', 's.g');
+      if (Number(o.freeQty) > 0) prodTokens.push('free', 'ថែម');
+      const matchProd = prodTokens.some(t => t === qLower || (qLower.length >= 2 && t.includes(qLower)));
+      if (!matchPhone && !matchSeller && !matchRowOrId && !matchDate && !matchLoc && !matchProd) return false;
     }
     return true;
   });
@@ -41973,42 +41986,42 @@ function renderStock2027VerifyList() {
     const sellerDisplay = escapeHtml(cleanKhmerTitlePrefix(o.seller || '') || o.seller || '—');
     const totalBoxCount = getVerifyOrderTotalBoxes(o);
     const boxSubHtml = totalBoxCount > 0
-      ? `<div class="text-[0.625rem] font-bold text-amber-400 whitespace-nowrap mt-0.5 leading-tight"><span class="font-mono">${totalBoxCount}</span> ប្រអប់</div>`
+      ? `<div class="text-[0.58rem] font-bold text-amber-400 whitespace-nowrap mt-0.5 leading-tight"><span class="font-mono">${totalBoxCount}</span> ប្រអប់</div>`
       : '';
     const productTagsHtml = buildVerifyOrderProductTagsHtml(o);
     const digits = String(o.phone || '').replace(/\D/g, '');
     const sameDayHits = digits.length >= 7 ? (dayPhoneCounts.get(`${iso}|${digits}`) || 1) : 1;
     const dupPill = sameDayHits > 1
-      ? `<span class="px-1 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[0.5625rem] font-bold shrink-0 leading-none" title="លេខទូរស័ព្ទនេះដាក់ ${sameDayHits} ដងក្នុងថ្ងៃតែមួយ">ស្ទួន ${sameDayHits}x</span>`
+      ? `<span class="px-1 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[0.54rem] font-bold shrink-0 leading-none" title="លេខទូរស័ព្ទនេះដាក់ ${sameDayHits} ដងក្នុងថ្ងៃតែមួយ">ស្ទួន ${sameDayHits}x</span>`
       : '';
     const phoneHtml = highlightMatchedPhoneHtml(o.phone || '—', qDigits);
     const locRaw = String(o.location || '').trim();
-    const locHtml = locRaw ? `<div class="text-[0.625rem] text-sky-300/90 truncate mt-0.5 text-right leading-tight" title="${escapeHtml(locRaw)}">📍 ${escapeHtml(locRaw)}</div>` : '';
+    const locHtml = locRaw ? `<div class="text-[0.58rem] text-sky-300/90 truncate mt-0.5 text-right leading-tight" title="${escapeHtml(locRaw)}">📍 ${escapeHtml(locRaw)}</div>` : '';
 
     return `
-      <div class="grid grid-cols-[44px_50px_1fr_100px] gap-1.5 px-3 py-2.5 items-start hover:bg-white/[0.03] transition">
+      <div class="grid grid-cols-[44px_48px_1fr_102px] gap-1 px-3 py-2 items-start hover:bg-white/[0.03] transition">
         <div class="min-w-0">
-          <div class="font-mono font-bold text-[0.6875rem] text-amber-400 truncate leading-tight">${escapeHtml(rowLabel)}</div>
-          ${showOid ? `<div class="font-mono text-[0.5625rem] text-slate-400 truncate mt-0.5 leading-tight">${escapeHtml(rawOid)}</div>` : ''}
+          <div class="font-mono font-bold text-[0.65rem] text-amber-400 truncate leading-tight">${escapeHtml(rowLabel)}</div>
+          ${showOid ? `<div class="font-mono text-[0.54rem] text-slate-400 truncate mt-0.5 leading-tight">${escapeHtml(rawOid)}</div>` : ''}
         </div>
         <div class="min-w-0">
-          <div class="font-mono text-[0.6875rem] text-slate-300 font-semibold truncate leading-tight">${escapeHtml(ddmm)}</div>
+          <div class="font-mono text-[0.65rem] text-slate-300 font-semibold truncate leading-tight">${escapeHtml(ddmm)}</div>
           ${boxSubHtml}
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1 min-w-0">
-            <span class="text-xs font-bold text-white truncate leading-tight">${sellerDisplay}</span>
+            <span class="text-[0.6875rem] font-bold text-white truncate leading-tight">${sellerDisplay}</span>
             ${dupPill}
           </div>
-          ${productTagsHtml ? `<div class="font-mono text-[0.625rem] font-semibold leading-snug mt-0.5 break-words">${productTagsHtml}</div>` : ''}
+          ${productTagsHtml ? `<div class="font-mono text-[0.58rem] font-semibold leading-tight mt-0.5 break-words">${productTagsHtml}</div>` : ''}
         </div>
         <div class="min-w-0 text-right">
-          <div class="font-mono text-[0.6875rem] truncate text-slate-200 font-semibold leading-tight">${phoneHtml}</div>
+          <div class="font-mono text-[0.65rem] truncate text-slate-200 font-semibold leading-tight">${phoneHtml}</div>
           ${locHtml}
         </div>
       </div>
     `;
-  }).join('') + (filtered.length > 250 ? `<div class="text-center py-2 text-[0.625rem] text-slate-400">បង្ហាញ 250 ជួរចុងក្រោយ — វាយកន្ទុយលេខទូរស័ព្ទដើម្បីស្វែងរកជាក់លាក់</div>` : '');
+  }).join('') + (filtered.length > 250 ? `<div class="text-center py-2 text-[0.58rem] text-slate-400">បង្ហាញ 250 ជួរចុងក្រោយ — វាយកន្ទុយលេខទូរស័ព្ទដើម្បីស្វែងរកជាក់លាក់</div>` : '');
 }
 
 window.openStock2027VerifyModal = openStock2027VerifyModal;
@@ -42056,7 +42069,11 @@ async function refreshStock2027Data(forceRefresh = false, showSuccessToast = fal
       showToast('បានផ្ទៀងផ្ទាត់ទិន្នន័យរួចរាល់!');
     }
   } finally {
-    if (iconWrap) iconWrap.classList.remove('animate-spin');
+    const endWrap = document.getElementById('stock-2027-refresh-icon');
+    if (endWrap) {
+      endWrap.classList.remove('animate-spin');
+      endWrap.querySelectorAll('.animate-spin').forEach(el => el.classList.remove('animate-spin'));
+    }
   }
 }
 
