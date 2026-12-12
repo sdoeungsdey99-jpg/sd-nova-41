@@ -887,40 +887,48 @@
       color: #2563EB !important;
       stroke: #2563EB !important;
     }
-    #sticky-filter-bar > div {
+    #sticky-filter-bar #filter-pills-bar {
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
       border-radius: 14px;
     }
-    html.light-theme #sticky-filter-bar > div,
-    body.light-theme #sticky-filter-bar > div {
+    html.light-theme #sticky-filter-bar #filter-pills-bar,
+    body.light-theme #sticky-filter-bar #filter-pills-bar {
       background-color: #F1F5F9 !important;
       border-color: #E2E8F0 !important;
       box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04) !important;
     }
-    html.light-theme #sticky-filter-bar #filter-pills-bar button:not(.accent-solid-btn),
-    body.light-theme #sticky-filter-bar #filter-pills-bar button:not(.accent-solid-btn) {
+    html.light-theme #sticky-filter-bar #filter-pills-bar > button:not(.accent-solid-btn),
+    body.light-theme #sticky-filter-bar #filter-pills-bar > button:not(.accent-solid-btn),
+    html.light-theme #sticky-filter-bar #filter-pills-bar > div > button:not(.accent-solid-btn),
+    body.light-theme #sticky-filter-bar #filter-pills-bar > div > button:not(.accent-solid-btn) {
       color: #64748B !important;
     }
-    html.light-theme #sticky-filter-bar #filter-pills-bar button:not(.accent-solid-btn):hover,
-    body.light-theme #sticky-filter-bar #filter-pills-bar button:not(.accent-solid-btn):hover {
+    html.light-theme #sticky-filter-bar #filter-pills-bar > button:not(.accent-solid-btn):hover,
+    body.light-theme #sticky-filter-bar #filter-pills-bar > button:not(.accent-solid-btn):hover,
+    html.light-theme #sticky-filter-bar #filter-pills-bar > div > button:not(.accent-solid-btn):hover,
+    body.light-theme #sticky-filter-bar #filter-pills-bar > div > button:not(.accent-solid-btn):hover {
       background-color: #E2E8F0 !important;
       color: #0F172A !important;
     }
-    html.light-theme #custom-date-container input,
-    body.light-theme #custom-date-container input {
+    html.light-theme #custom-dropdown-menu input,
+    body.light-theme #custom-dropdown-menu input {
       background-color: #FFFFFF !important;
       color: #0F172A !important;
       border: 1px solid #CBD5E1 !important;
     }
+    html.light-theme #custom-dropdown-menu label,
+    body.light-theme #custom-dropdown-menu label {
+      color: #475569 !important;
+    }
     html.light-theme #custom-date-cancel-btn,
     body.light-theme #custom-date-cancel-btn {
-      background-color: #E2E8F0 !important;
+      background-color: #F1F5F9 !important;
       color: #475569 !important;
-      border: 1px solid #CBD5E1 !important;
+      border: 1px solid #E2E8F0 !important;
     }
     html.light-theme #custom-date-cancel-btn:hover,
     body.light-theme #custom-date-cancel-btn:hover {
-      background-color: #CBD5E1 !important;
+      background-color: #E2E8F0 !important;
       color: #0F172A !important;
     }
     #main-content.settings-view-active {
@@ -2886,6 +2894,7 @@
     .light-theme #day-dropdown-menu,
     .light-theme #month-dropdown-menu,
     .light-theme #year-dropdown-menu,
+    .light-theme #custom-dropdown-menu,
     .light-theme #expenses-day-dropdown-menu,
     .light-theme #expenses-month-dropdown-menu,
     .light-theme #expenses-year-dropdown-menu,
@@ -2907,13 +2916,34 @@
       color: #0F172A !important;
       z-index: 70 !important;
     }
+    /* Unified iOS Soft Scrim for all Date/Filter Backdrops in Light Mode */
+    .light-theme #filter-dropdown-backdrop,
+    .light-theme #expenses-dropdown-backdrop,
+    .light-theme #team-dropdown-backdrop,
+    .light-theme #exec-dropdown-backdrop {
+      background-color: rgba(15, 23, 42, 0.16) !important;
+      backdrop-filter: blur(3px) !important;
+      -webkit-backdrop-filter: blur(3px) !important;
+    }
     .light-theme #stock-2027-floating-menu {
       z-index: 99999 !important;
     }
-    .light-theme #stock-2027-floating-menu button[class*="bg-orange"] {
-      background: #FFF7ED !important;
+    .light-theme #stock-2027-floating-menu button[class*="bg-orange"],
+    .light-theme #month-dropdown-menu button[class*="bg-orange"],
+    .light-theme #year-dropdown-menu button[class*="bg-orange"],
+    .light-theme #expenses-month-dropdown-menu button[class*="bg-orange"],
+    .light-theme #expenses-year-dropdown-menu button[class*="bg-orange"],
+    .light-theme #team-month-dropdown-menu button[class*="bg-orange"],
+    .light-theme #team-year-dropdown-menu button[class*="bg-orange"] {
+      background-color: #FFF7ED !important;
       border-color: #FDBA74 !important;
       color: #C2410C !important;
+    }
+    .light-theme #exec-month-dropdown-menu button[class*="bg-amber"],
+    .light-theme #exec-year-dropdown-menu button[class*="bg-amber"] {
+      background-color: #FFFBEB !important;
+      border-color: #FCD34D !important;
+      color: #B45309 !important;
     }
     .light-theme #day-dropdown-menu span,
     .light-theme #day-dropdown-menu button:not([class*="bg-orange"]),
@@ -2941,51 +2971,69 @@
     .light-theme #stock-2027-floating-menu button:not([class*="bg-orange"]):hover {
       background: #F1F5F9 !important;
     }
-    .light-theme #day-dropdown-menu button:hover,
-    .light-theme #month-dropdown-menu button:hover,
-    .light-theme #year-dropdown-menu button:hover,
-    .light-theme #team-day-dropdown-menu button:hover,
-    .light-theme #team-month-dropdown-menu button:hover,
-    .light-theme #team-year-dropdown-menu button:hover,
-    .light-theme #expenses-day-dropdown-menu button:hover,
-    .light-theme #expenses-month-dropdown-menu button:hover,
-    .light-theme #expenses-year-dropdown-menu button:hover,
-    .light-theme #exec-day-dropdown-menu button:hover,
-    .light-theme #exec-month-dropdown-menu button:hover,
-    .light-theme #exec-year-dropdown-menu button:hover,
+    .light-theme #day-dropdown-menu button:not([class*="bg-orange"]):hover,
+    .light-theme #month-dropdown-menu button:not([class*="bg-orange"]):hover,
+    .light-theme #year-dropdown-menu button:not([class*="bg-orange"]):hover,
+    .light-theme #team-day-dropdown-menu button:not([class*="bg-orange"]):hover,
+    .light-theme #team-month-dropdown-menu button:not([class*="bg-orange"]):hover,
+    .light-theme #team-year-dropdown-menu button:not([class*="bg-orange"]):hover,
+    .light-theme #expenses-day-dropdown-menu button:not([class*="bg-orange"]):hover,
+    .light-theme #expenses-month-dropdown-menu button:not([class*="bg-orange"]):hover,
+    .light-theme #expenses-year-dropdown-menu button:not([class*="bg-orange"]):hover,
+    .light-theme #exec-day-dropdown-menu button:not([class*="bg-amber"]):hover,
+    .light-theme #exec-month-dropdown-menu button:not([class*="bg-amber"]):hover,
+    .light-theme #exec-year-dropdown-menu button:not([class*="bg-amber"]):hover,
     .light-theme #order-mini-calendar-popup button:not([class*="bg-orange"]):hover,
     .light-theme #expense-mini-calendar-popup button:not([class*="bg-rose"]):hover {
       background-color: #F1F5F9 !important;
     }
 
-    /* Datepicker Month Title & Header Nav */
+    /* Datepicker Month Title & Header Nav (Day + Month + Custom Popovers) */
     .light-theme #day-dropdown-menu .border-b,
+    .light-theme #month-dropdown-menu .border-b,
+    .light-theme #custom-dropdown-menu .border-b,
     .light-theme #expenses-day-dropdown-menu .border-b,
+    .light-theme #expenses-month-dropdown-menu .border-b,
     .light-theme #team-day-dropdown-menu .border-b,
+    .light-theme #team-month-dropdown-menu .border-b,
     .light-theme #exec-day-dropdown-menu .border-b,
+    .light-theme #exec-month-dropdown-menu .border-b,
     .light-theme #order-mini-calendar-popup .border-b,
     .light-theme #expense-mini-calendar-popup .border-b {
       border-color: #E2E8F0 !important;
     }
     .light-theme #day-dropdown-menu .border-b span,
+    .light-theme #month-dropdown-menu .border-b span,
+    .light-theme #custom-dropdown-menu .border-b span,
     .light-theme #expenses-day-dropdown-menu .border-b span,
+    .light-theme #expenses-month-dropdown-menu .border-b span,
     .light-theme #team-day-dropdown-menu .border-b span,
-    .light-theme #exec-day-dropdown-menu .border-b span {
+    .light-theme #team-month-dropdown-menu .border-b span,
+    .light-theme #exec-day-dropdown-menu .border-b span,
+    .light-theme #exec-month-dropdown-menu .border-b span {
       color: #0F172A !important;
       font-weight: 700 !important;
     }
     .light-theme #day-dropdown-menu .border-b button,
+    .light-theme #month-dropdown-menu .border-b button,
     .light-theme #expenses-day-dropdown-menu .border-b button,
+    .light-theme #expenses-month-dropdown-menu .border-b button,
     .light-theme #team-day-dropdown-menu .border-b button,
-    .light-theme #exec-day-dropdown-menu .border-b button {
+    .light-theme #team-month-dropdown-menu .border-b button,
+    .light-theme #exec-day-dropdown-menu .border-b button,
+    .light-theme #exec-month-dropdown-menu .border-b button {
       background-color: #F1F5F9 !important;
       border: 1px solid #E2E8F0 !important;
       color: #475569 !important;
     }
     .light-theme #day-dropdown-menu .border-b button:hover,
+    .light-theme #month-dropdown-menu .border-b button:hover,
     .light-theme #expenses-day-dropdown-menu .border-b button:hover,
+    .light-theme #expenses-month-dropdown-menu .border-b button:hover,
     .light-theme #team-day-dropdown-menu .border-b button:hover,
-    .light-theme #exec-day-dropdown-menu .border-b button:hover {
+    .light-theme #team-month-dropdown-menu .border-b button:hover,
+    .light-theme #exec-day-dropdown-menu .border-b button:hover,
+    .light-theme #exec-month-dropdown-menu .border-b button:hover {
       background-color: #E2E8F0 !important;
       color: #0F172A !important;
     }
@@ -6323,7 +6371,7 @@
       </div>
 
       <!-- Backdrop Blur Overlay for Expenses Filter Dropdowns -->
-      <div id="expenses-dropdown-backdrop" onclick="closeAllExpensesDropdowns()" class="hidden absolute inset-0 z-30 bg-black/60 backdrop-blur-sm transition-opacity duration-200"></div>
+      <div id="expenses-dropdown-backdrop" onclick="closeAllExpensesDropdowns()" class="hidden absolute inset-0 z-30 bg-black/30 backdrop-blur-[3px] transition-opacity duration-200"></div>
 
       <!-- Date Filter Bar (Pills matching Image 3 with relative z-40) -->
       <div id="expenses-modal-date-filter-bar" class="relative z-40 px-3 py-2 border-b border-white/10 bg-[#050B14] shrink-0">
@@ -6332,9 +6380,9 @@
           <!-- 1. Day Popover Pill (ថ្ងៃ ⌄) -> Opens Mini Calendar -->
           <div class="relative flex-1">
             <button onclick="toggleExpensesDayDropdown(event)" id="expenses-filter-btn-day" 
-                    class="w-full py-1.5 px-2 rounded-xl text-xs font-semibold text-center transition dock-btn accent-solid-btn shadow-md flex items-center justify-center gap-1">
-              <span id="expenses-day-pill-label">ថ្ងៃទី</span>
-              <i data-lucide="chevron-down" class="w-3 h-3 opacity-80"></i>
+                    class="w-full py-1.5 px-1.5 rounded-xl text-xs font-semibold text-center transition dock-btn accent-solid-btn shadow-md flex items-center justify-center gap-1 whitespace-nowrap">
+              <span id="expenses-day-pill-label" class="truncate">ថ្ងៃទី</span>
+              <i data-lucide="chevron-down" class="w-3 h-3 opacity-80 shrink-0"></i>
             </button>
 
             <!-- Mini Calendar Dropdown Popover -->
@@ -6346,23 +6394,23 @@
           <!-- 2. Month Popover Pill (ខែ ⌄) -->
           <div class="relative flex-1">
             <button onclick="toggleExpensesMonthDropdown(event)" id="expenses-filter-btn-month" 
-                    class="w-full py-1.5 px-2 rounded-xl text-xs font-semibold text-center transition dock-btn text-slate-400 hover:text-white flex items-center justify-center gap-1">
-              <span id="expenses-month-pill-label">ខែ</span>
-              <i data-lucide="chevron-down" class="w-3 h-3 opacity-80"></i>
+                    class="w-full py-1.5 px-1.5 rounded-xl text-xs font-semibold text-center transition dock-btn text-slate-400 hover:text-white flex items-center justify-center gap-1 whitespace-nowrap">
+              <span id="expenses-month-pill-label" class="truncate">ខែ</span>
+              <i data-lucide="chevron-down" class="w-3 h-3 opacity-80 shrink-0"></i>
             </button>
 
             <!-- Month Dropdown Menu -->
             <div id="expenses-month-dropdown-menu" 
-                 class="hidden absolute top-full left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0 mt-2 w-48 bg-[#0C1425]/98 backdrop-blur-3xl border border-white/20 rounded-2xl shadow-2xl p-1.5 z-50 flex flex-col gap-0.5 font-sans ring-1 ring-white/10 animate-fade-in">
+                 class="hidden absolute top-full left-1/2 -translate-x-1/2 mt-2 w-64 max-w-[calc(100vw-1.5rem)] bg-[#0C1425]/98 backdrop-blur-2xl border border-white/20 rounded-3xl shadow-2xl p-3 z-50 font-sans ring-1 ring-white/10 animate-fade-in">
             </div>
           </div>
 
           <!-- 3. Year Popover Pill (ឆ្នាំ ⌄) -->
           <div class="relative flex-1">
             <button onclick="toggleExpensesYearDropdown(event)" id="expenses-filter-btn-year" 
-                    class="w-full py-1.5 px-2 rounded-xl text-xs font-semibold text-center transition dock-btn text-slate-400 hover:text-white flex items-center justify-center gap-1">
-              <span id="expenses-year-pill-label">ឆ្នាំ</span>
-              <i data-lucide="chevron-down" class="w-3 h-3 opacity-80"></i>
+                    class="w-full py-1.5 px-1.5 rounded-xl text-xs font-semibold text-center transition dock-btn text-slate-400 hover:text-white flex items-center justify-center gap-1 whitespace-nowrap">
+              <span id="expenses-year-pill-label" class="truncate">ឆ្នាំ</span>
+              <i data-lucide="chevron-down" class="w-3 h-3 opacity-80 shrink-0"></i>
             </button>
 
             <!-- Year Dropdown Menu -->
@@ -6373,9 +6421,9 @@
 
           <!-- 4. All Expenses / Reset Button (ទាំងអស់) -->
           <button onclick="setExpensesPeriodFilter('all', null, event)" id="expenses-filter-btn-all" 
-                  class="flex-1 py-1.5 px-2 rounded-xl text-xs font-semibold text-center transition dock-btn text-slate-400 hover:text-white flex items-center justify-center gap-0.5">
-            <span>ទាំងអស់</span>
-            <i data-lucide="layers" class="w-3 h-3 opacity-80"></i>
+                  class="flex-1 py-1.5 px-1.5 rounded-xl text-xs font-semibold text-center transition dock-btn text-slate-400 hover:text-white flex items-center justify-center gap-1 whitespace-nowrap">
+            <span class="truncate">ទាំងអស់</span>
+            <i data-lucide="layers" class="w-3 h-3 opacity-80 shrink-0"></i>
           </button>
         </div>
       </div>
@@ -7395,7 +7443,7 @@
   <!-- ======================================================== -->
   <div id="executive-hierarchy-modal" class="fixed inset-0 z-[75] bg-[#070D18] hidden flex flex-col overflow-hidden font-kantumruy">
     <!-- Backdrop Blur Overlay for Exec Filter Dropdowns -->
-    <div id="exec-dropdown-backdrop" onclick="closeAllExecDropdowns()" class="hidden absolute inset-0 z-30 bg-black/60 backdrop-blur-sm transition-opacity duration-200"></div>
+    <div id="exec-dropdown-backdrop" onclick="closeAllExecDropdowns()" class="hidden absolute inset-0 z-30 bg-black/30 backdrop-blur-[3px] transition-opacity duration-200"></div>
 
     <div class="w-full max-w-lg mx-auto flex flex-col h-full overflow-hidden relative">
       <!-- Top Sticky Bar -->
@@ -7459,7 +7507,7 @@
   <!-- ======================================================== -->
   <div id="team-members-modal" class="fixed inset-0 z-[70] bg-[#070D18] hidden flex flex-col overflow-hidden font-kantumruy">
     <!-- Backdrop Blur Overlay for Team Filter Dropdowns -->
-    <div id="team-dropdown-backdrop" onclick="closeAllTeamDropdowns()" class="hidden absolute inset-0 z-30 bg-black/60 backdrop-blur-sm transition-opacity duration-200"></div>
+    <div id="team-dropdown-backdrop" onclick="closeAllTeamDropdowns()" class="hidden absolute inset-0 z-30 bg-black/30 backdrop-blur-[3px] transition-opacity duration-200"></div>
 
     <div class="w-full max-w-lg mx-auto flex flex-col h-full overflow-hidden relative">
       <!-- Top Bar -->
@@ -7534,9 +7582,9 @@
             <!-- 1. Day Popover Pill (ថ្ងៃ ⌄) -> Opens Mini Calendar -->
             <div class="relative flex-1">
               <button onclick="toggleTeamDayDropdown(event)" id="team-filter-btn-day" 
-                      class="w-full py-1.5 px-2 rounded-xl text-xs font-semibold text-center transition dock-btn accent-solid-btn shadow-md flex items-center justify-center gap-1">
-                <span id="team-day-pill-label">ថ្ងៃទី</span>
-                <i data-lucide="chevron-down" class="w-3 h-3 opacity-80"></i>
+                      class="w-full py-1.5 px-1.5 rounded-xl text-xs font-semibold text-center transition dock-btn accent-solid-btn shadow-md flex items-center justify-center gap-1 whitespace-nowrap">
+                <span id="team-day-pill-label" class="truncate">ថ្ងៃទី</span>
+                <i data-lucide="chevron-down" class="w-3 h-3 opacity-80 shrink-0"></i>
               </button>
 
               <!-- Mini Calendar Dropdown Popover -->
@@ -7548,23 +7596,23 @@
             <!-- 2. Month Popover Pill (ខែ ⌄) -->
             <div class="relative flex-1">
               <button onclick="toggleTeamMonthDropdown(event)" id="team-filter-btn-month" 
-                      class="w-full py-1.5 px-2 rounded-xl text-xs font-semibold text-center transition dock-btn text-slate-400 hover:text-white flex items-center justify-center gap-1">
-                <span id="team-month-pill-label">ខែ</span>
-                <i data-lucide="chevron-down" class="w-3 h-3 opacity-80"></i>
+                      class="w-full py-1.5 px-1.5 rounded-xl text-xs font-semibold text-center transition dock-btn text-slate-400 hover:text-white flex items-center justify-center gap-1 whitespace-nowrap">
+                <span id="team-month-pill-label" class="truncate">ខែ</span>
+                <i data-lucide="chevron-down" class="w-3 h-3 opacity-80 shrink-0"></i>
               </button>
 
               <!-- Month Dropdown Menu -->
               <div id="team-month-dropdown-menu" 
-                   class="hidden absolute top-full left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0 mt-2 w-48 bg-[#0C1425]/98 backdrop-blur-3xl border border-white/20 rounded-2xl shadow-2xl p-1.5 z-50 flex flex-col gap-0.5 font-sans ring-1 ring-white/10 animate-fade-in">
+                   class="hidden absolute top-full left-1/2 -translate-x-1/2 mt-2 w-64 max-w-[calc(100vw-1.5rem)] bg-[#0C1425]/98 backdrop-blur-2xl border border-white/20 rounded-3xl shadow-2xl p-3 z-50 font-sans ring-1 ring-white/10 animate-fade-in">
               </div>
             </div>
 
             <!-- 3. Year Popover Pill (ឆ្នាំ ⌄) -->
             <div class="relative flex-1">
               <button onclick="toggleTeamYearDropdown(event)" id="team-filter-btn-year" 
-                      class="w-full py-1.5 px-2 rounded-xl text-xs font-semibold text-center transition dock-btn text-slate-400 hover:text-white flex items-center justify-center gap-1">
-                <span id="team-year-pill-label">ឆ្នាំ</span>
-                <i data-lucide="chevron-down" class="w-3 h-3 opacity-80"></i>
+                      class="w-full py-1.5 px-1.5 rounded-xl text-xs font-semibold text-center transition dock-btn text-slate-400 hover:text-white flex items-center justify-center gap-1 whitespace-nowrap">
+                <span id="team-year-pill-label" class="truncate">ឆ្នាំ</span>
+                <i data-lucide="chevron-down" class="w-3 h-3 opacity-80 shrink-0"></i>
               </button>
 
               <!-- Year Dropdown Menu -->
@@ -7575,9 +7623,9 @@
 
             <!-- 4. All Period Button (ទាំងអស់) -->
             <button onclick="setTeamPeriodFilter('all', null, event)" id="team-filter-btn-all" 
-                    class="flex-1 py-1.5 px-2 rounded-xl text-xs font-semibold text-center transition dock-btn text-slate-400 hover:text-white flex items-center justify-center gap-0.5">
-              <span>ទាំងអស់</span>
-              <i data-lucide="layers" class="w-3 h-3 opacity-80"></i>
+                    class="flex-1 py-1.5 px-1.5 rounded-xl text-xs font-semibold text-center transition dock-btn text-slate-400 hover:text-white flex items-center justify-center gap-1 whitespace-nowrap">
+              <span class="truncate">ទាំងអស់</span>
+              <i data-lucide="layers" class="w-3 h-3 opacity-80 shrink-0"></i>
             </button>
           </div>
         </div>
@@ -10632,6 +10680,6 @@
   <script src="shared/bostarCore.js?v=68.39"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.js?v=68.82"></script>
+  <script src="app.js?v=68.83"></script>
 </body>
 </html>

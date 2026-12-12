@@ -293,18 +293,32 @@ window.selectPeriodDay = function (iso) {
 };
 
 function renderMonthPopover(el) {
-  const yr = AppState.selectedYear || String(new Date().getFullYear());
+  const yr = String(AppState.monthPopoverYear || AppState.selectedYear || new Date().getFullYear());
+  AppState.monthPopoverYear = parseInt(yr, 10);
   el.innerHTML = `
-    <div style="font-size:12.5px;font-weight:800;margin-bottom:10px;text-align:center;">ជ្រើសរើសខែ (${yr})</div>
+    <div class="cal-header">
+      <button type="button" class="icon-btn" style="width:28px;height:28px;" onclick="shiftMonthPopoverYear(-1, event)">‹</button>
+      <span>ឆ្នាំ ${yr}</span>
+      <button type="button" class="icon-btn" style="width:28px;height:28px;" onclick="shiftMonthPopoverYear(1, event)">›</button>
+    </div>
     <div class="month-grid">
       ${window.KH_MONTHS.map((name, i) => {
-        const key = `${yr}-${String(i + 1).padStart(2, '0')}`;
+        const num = String(i + 1).padStart(2, '0');
+        const key = `${yr}-${num}`;
         const active = AppState.periodFilter === 'month' && AppState.selectedMonthKey === key;
-        return `<button type="button" class="month-btn ${active ? 'active' : ''}" onclick="selectPeriodMonth('${key}')">${name}</button>`;
+        return `<button type="button" class="month-btn ${active ? 'active' : ''}" onclick="selectPeriodMonth('${key}')"><span class="mono" style="font-size:10px;opacity:0.7;display:block;">${num}</span>${name}</button>`;
       }).join('')}
     </div>
   `;
 }
+
+window.shiftMonthPopoverYear = function (delta, event) {
+  if (event) event.stopPropagation();
+  const base = parseInt(AppState.monthPopoverYear || AppState.selectedYear || new Date().getFullYear(), 10);
+  AppState.monthPopoverYear = base + delta;
+  const el = document.getElementById('popover-month');
+  if (el) renderMonthPopover(el);
+};
 
 window.selectPeriodMonth = function (monthKey) {
   AppState.periodFilter = 'month';

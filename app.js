@@ -3350,7 +3350,7 @@ let calendarViewMonth = (new Date()).getMonth() + 1; // 1-12
 function updateFilterBackdrop() {
   const backdrop = document.getElementById('filter-dropdown-backdrop');
   if (!backdrop) return;
-  const anyOpen = ['day-dropdown-menu', 'month-dropdown-menu', 'year-dropdown-menu'].some(id => {
+  const anyOpen = ['day-dropdown-menu', 'month-dropdown-menu', 'year-dropdown-menu', 'custom-dropdown-menu'].some(id => {
     const el = document.getElementById(id);
     return el && !el.classList.contains('hidden');
   });
@@ -3371,6 +3371,23 @@ function toggleDayDropdown(event) {
     menu.classList.toggle('hidden');
   }
   updateFilterBackdrop();
+}
+
+function buildCalendarQuickShortcutsHTML({ isTodayActive, isYesterdayActive, onTodayClick, onYesterdayClick, activeCls = 'bg-orange-500 text-white font-bold', inactiveCls = 'bg-white/5 text-slate-300 hover:bg-white/10', wrapCls = 'pb-2 border-b border-white/10' }) {
+  return `
+    <div class="grid grid-cols-2 gap-1.5 ${wrapCls}">
+      <button type="button" onclick="${onTodayClick}"
+              class="py-1.5 px-2 rounded-xl text-[11px] font-semibold transition active:scale-95 flex items-center justify-center gap-1.5 ${isTodayActive ? activeCls : inactiveCls}">
+        <i data-lucide="sun" class="w-3.5 h-3.5 shrink-0"></i>
+        <span>ថ្ងៃនេះ</span>
+      </button>
+      <button type="button" onclick="${onYesterdayClick}"
+              class="py-1.5 px-2 rounded-xl text-[11px] font-semibold transition active:scale-95 flex items-center justify-center gap-1.5 ${isYesterdayActive ? activeCls : inactiveCls}">
+        <i data-lucide="moon" class="w-3.5 h-3.5 shrink-0"></i>
+        <span>ម្សិលមិញ</span>
+      </button>
+    </div>
+  `;
 }
 
 function renderMiniCalendar() {
@@ -3450,18 +3467,12 @@ function renderMiniCalendar() {
     </div>
 
     <!-- Quick Pick Shortcuts (Today / Yesterday) -->
-    <div class="grid grid-cols-2 gap-1.5 pb-2 border-b border-white/10">
-      <button onclick="selectDayFilter('today', event)" 
-              class="py-1 px-2 rounded-xl text-center text-[11px] font-semibold transition active:scale-95 ${appState.daySubFilter !== 'yesterday' && appState.daySubFilter !== 'specific' ? 'bg-orange-500 text-white font-bold' : 'bg-white/5 text-slate-300 hover:bg-white/10'}"
-              ${appState.daySubFilter !== 'yesterday' && appState.daySubFilter !== 'specific' ? 'style="color: #FFFFFF !important;"' : ''}>
-        ☀️ ថ្ងៃនេះ
-      </button>
-      <button onclick="selectDayFilter('yesterday', event)" 
-              class="py-1 px-2 rounded-xl text-center text-[11px] font-semibold transition active:scale-95 ${appState.daySubFilter === 'yesterday' ? 'bg-orange-500 text-white font-bold' : 'bg-white/5 text-slate-300 hover:bg-white/10'}"
-              ${appState.daySubFilter === 'yesterday' ? 'style="color: #FFFFFF !important;"' : ''}>
-        🌙 ម្សិលមិញ
-      </button>
-    </div>
+    ${buildCalendarQuickShortcutsHTML({
+      isTodayActive: appState.daySubFilter !== 'yesterday' && appState.daySubFilter !== 'specific',
+      isYesterdayActive: appState.daySubFilter === 'yesterday',
+      onTodayClick: "selectDayFilter('today', event)",
+      onYesterdayClick: "selectDayFilter('yesterday', event)"
+    })}
 
     <!-- Weekday Headers (Su, Mo, Tu, We, Th, Fr, Sa) -->
     <div class="grid grid-cols-7 gap-1 text-center text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
@@ -3541,11 +3552,8 @@ function selectDayFilter(subMode, event) {
     if (yearLabelEl) yearLabelEl.textContent = 'ឆ្នាំ';
   } else {
     // Update Day Pill Label for yesterday
-    const now = new Date();
-    now.setDate(now.getDate() - 1);
-    const yDay = String(now.getDate()).padStart(2, '0');
     const labelEl = document.getElementById('day-pill-label');
-    if (labelEl) labelEl.textContent = `ថ្ងៃទី ${yDay}`;
+    if (labelEl) labelEl.textContent = appState.language === 'en' ? 'Yesterday' : 'ម្សិលមិញ';
   }
 
   setPeriodFilter('today');
@@ -3570,54 +3578,75 @@ function navigateMonthPickerYear(delta, event) {
   renderMonthDropdownMenu();
 }
 
-function renderMonthDropdownMenu() {
-  const menu = document.getElementById('month-dropdown-menu');
-  if (!menu) return;
-
-  const isKm = appState.language === 'km';
+function buildStandardMonthGridHTML({ calYear, onPrevYear, onNextYear, onSelectMonth, isMonthSelected, accent = 'orange' }) {
   const monthsList = [
-    { num: 1, name: 'មករា', en: 'Jan' },
-    { num: 2, name: 'កុម្ភៈ', en: 'Feb' },
-    { num: 3, name: 'មីនា', en: 'Mar' },
-    { num: 4, name: 'មេសា', en: 'Apr' },
-    { num: 5, name: 'ឧសភា', en: 'May' },
-    { num: 6, name: 'មិថុនា', en: 'Jun' },
-    { num: 7, name: 'កក្កដា', en: 'Jul' },
-    { num: 8, name: 'សីហា', en: 'Aug' },
-    { num: 9, name: 'កញ្ញា', en: 'Sep' },
-    { num: 10, name: 'តុលា', en: 'Oct' },
-    { num: 11, name: 'វិច្ឆិកា', en: 'Nov' },
-    { num: 12, name: 'ធ្នូ', en: 'Dec' }
+    { num: 1, name: 'មករា' },
+    { num: 2, name: 'កុម្ភៈ' },
+    { num: 3, name: 'មីនា' },
+    { num: 4, name: 'មេសា' },
+    { num: 5, name: 'ឧសភា' },
+    { num: 6, name: 'មិថុនា' },
+    { num: 7, name: 'កក្កដា' },
+    { num: 8, name: 'សីហា' },
+    { num: 9, name: 'កញ្ញា' },
+    { num: 10, name: 'តុលា' },
+    { num: 11, name: 'វិច្ឆិកា' },
+    { num: 12, name: 'ធ្នូ' }
   ];
-
-  const now = new Date();
-  const currentMonthNum = now.getMonth() + 1;
-  const activeMonthNum = appState.selectedMonthKey 
-    ? parseInt(appState.selectedMonthKey.split('-')[1], 10) 
-    : currentMonthNum;
+  const isAmber = accent === 'amber';
+  const activeCls = isAmber
+    ? 'text-white bg-amber-500/20 border border-amber-500/40 font-bold shadow-sm'
+    : 'text-white bg-orange-500/20 border border-orange-500/40 font-bold shadow-sm';
+  const inactiveCls = 'text-slate-300 border border-transparent hover:bg-white/10 font-semibold';
 
   const yearHeader = `
-    <div class="flex items-center justify-between pb-2 mb-1.5 border-b border-white/10 px-1">
-      <button type="button" onclick="navigateMonthPickerYear(-1, event)" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 active:scale-95 transition" title="ឆ្នាំមុន">
+    <div class="flex items-center justify-between pb-2 mb-2 border-b border-white/10 px-1">
+      <button type="button" onclick="${onPrevYear}"
+              class="w-7 h-7 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 hover:text-white active:scale-90 transition" title="ឆ្នាំមុន">
         <i data-lucide="chevron-left" class="w-4 h-4"></i>
       </button>
-      <span class="text-xs font-bold font-mono text-white">ឆ្នាំ ${monthPickerYear}</span>
-      <button type="button" onclick="navigateMonthPickerYear(1, event)" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 active:scale-95 transition" title="ឆ្នាំបន្ទាប់">
+      <span class="text-xs font-bold font-mono text-white tracking-wide">ឆ្នាំ ${calYear}</span>
+      <button type="button" onclick="${onNextYear}"
+              class="w-7 h-7 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 hover:text-white active:scale-90 transition" title="ឆ្នាំបន្ទាប់">
         <i data-lucide="chevron-right" class="w-4 h-4"></i>
       </button>
     </div>
   `;
 
-  menu.innerHTML = yearHeader + monthsList.map(m => {
-    const isSelected = m.num === activeMonthNum && String(monthPickerYear) === (appState.selectedMonthKey ? appState.selectedMonthKey.split('-')[0] : String(now.getFullYear()));
+  const gridHtml = monthsList.map(m => {
+    const selected = isMonthSelected(m.num);
+    const numStr = String(m.num).padStart(2, '0');
     return `
-      <button onclick="selectMonthFilter(${m.num}, '${m.name}', event)" 
-              class="w-full px-2.5 py-1.5 rounded-xl text-left text-xs font-semibold flex items-center justify-between transition ${isSelected ? 'text-white bg-orange-500/20 border border-orange-500/30' : 'text-slate-300 hover:bg-white/10'}">
-        <span>${String(m.num).padStart(2, '0')} ${m.name} (${m.en})</span>
-        ${isSelected ? '<i data-lucide="check" class="w-3.5 h-3.5 text-orange-400"></i>' : ''}
+      <button type="button" onclick="${onSelectMonth(m.num, m.name)}"
+              class="py-2 px-1 rounded-xl text-center text-[11px] leading-tight transition active:scale-95 flex flex-col items-center justify-center gap-0.5 ${selected ? activeCls : inactiveCls}">
+        <span class="font-mono text-[10px] opacity-75">${numStr}</span>
+        <span class="truncate max-w-full">${m.name}</span>
       </button>
     `;
   }).join('');
+
+  return `${yearHeader}<div class="grid grid-cols-3 gap-1">${gridHtml}</div>`;
+}
+
+function renderMonthDropdownMenu() {
+  const menu = document.getElementById('month-dropdown-menu');
+  if (!menu) return;
+
+  const now = new Date();
+  const currentMonthNum = now.getMonth() + 1;
+  const activeMonthNum = appState.selectedMonthKey
+    ? parseInt(appState.selectedMonthKey.split('-')[1], 10)
+    : currentMonthNum;
+  const activeYearStr = appState.selectedMonthKey ? appState.selectedMonthKey.split('-')[0] : String(now.getFullYear());
+
+  menu.innerHTML = buildStandardMonthGridHTML({
+    calYear: monthPickerYear,
+    onPrevYear: 'navigateMonthPickerYear(-1, event)',
+    onNextYear: 'navigateMonthPickerYear(1, event)',
+    onSelectMonth: (num, name) => `selectMonthFilter(${num}, '${name}', event)`,
+    isMonthSelected: (num) => appState.periodFilter === 'month' && num === activeMonthNum && String(monthPickerYear) === activeYearStr,
+    accent: 'orange'
+  });
 
   if (window.lucide) window.lucide.createIcons();
 }
@@ -3633,7 +3662,7 @@ function selectMonthFilter(mNum, mKhmer, event) {
   
   const labelEl = document.getElementById('month-pill-label');
   if (labelEl) {
-    labelEl.textContent = `(${paddedMonth}/${yr})`;
+    labelEl.textContent = `ខែ ${paddedMonth}`;
   }
 
   setPeriodFilter('month');
@@ -3681,11 +3710,33 @@ function selectYearFilter(y, event) {
   
   const labelEl = document.getElementById('year-pill-label');
   if (labelEl) {
-    labelEl.textContent = `${y}`;
+    labelEl.textContent = `ឆ្នាំ ${y}`;
   }
 
   setPeriodFilter('year');
 }
+
+function toggleCustomDateDropdown(event) {
+  if (event) event.stopPropagation();
+  const menu = document.getElementById('custom-dropdown-menu');
+  if (!menu) return;
+  const wasHidden = menu.classList.contains('hidden');
+  closeAllFilterDropdowns('custom');
+  if (wasHidden) {
+    const nowIso = getLocalIsoDate(new Date());
+    const startEl = document.getElementById('custom-start-date');
+    const endEl = document.getElementById('custom-end-date');
+    if (startEl && !startEl.value) startEl.value = appState.customStartDate || nowIso;
+    if (endEl && !endEl.value) endEl.value = appState.customEndDate || nowIso;
+    menu.classList.remove('hidden');
+    handleCustomDateInputChange();
+    if (window.lucide) window.lucide.createIcons();
+  } else {
+    menu.classList.add('hidden');
+  }
+  updateFilterBackdrop();
+}
+window.toggleCustomDateDropdown = toggleCustomDateDropdown;
 
 function closeAllFilterDropdowns(except = '') {
   if (except !== 'day') {
@@ -3700,6 +3751,10 @@ function closeAllFilterDropdowns(except = '') {
     const yearMenu = document.getElementById('year-dropdown-menu');
     if (yearMenu) yearMenu.classList.add('hidden');
   }
+  if (except !== 'custom') {
+    const customMenu = document.getElementById('custom-dropdown-menu');
+    if (customMenu) customMenu.classList.add('hidden');
+  }
   updateFilterBackdrop();
 }
 
@@ -3711,13 +3766,17 @@ document.addEventListener('click', (e) => {
   const monthBtn = document.getElementById('filter-btn-month');
   const yearMenu = document.getElementById('year-dropdown-menu');
   const yearBtn = document.getElementById('filter-btn-year');
+  const customMenu = document.getElementById('custom-dropdown-menu');
+  const customBtn = document.getElementById('filter-btn-custom');
 
   const clickedInside = (dayMenu && dayMenu.contains(e.target)) ||
                         (dayBtn && dayBtn.contains(e.target)) ||
                         (monthMenu && monthMenu.contains(e.target)) ||
                         (monthBtn && monthBtn.contains(e.target)) ||
                         (yearMenu && yearMenu.contains(e.target)) ||
-                        (yearBtn && yearBtn.contains(e.target));
+                        (yearBtn && yearBtn.contains(e.target)) ||
+                        (customMenu && customMenu.contains(e.target)) ||
+                        (customBtn && customBtn.contains(e.target));
 
   if (!clickedInside) {
     closeAllFilterDropdowns();
@@ -3758,29 +3817,9 @@ function setPeriodFilter(mode) {
   const customBtn = document.getElementById('filter-btn-custom');
   if (customBtn) {
     if (mode === 'custom') {
-      customBtn.className = 'flex-1 py-1.5 px-2 rounded-xl text-xs font-semibold text-center transition dock-btn accent-solid-btn shadow-md';
+      customBtn.className = 'w-full py-1.5 px-2 rounded-xl text-xs font-semibold text-center transition dock-btn accent-solid-btn shadow-md flex items-center justify-center gap-1';
     } else {
-      customBtn.className = 'flex-1 py-1.5 px-2 rounded-xl text-xs font-semibold text-center transition dock-btn text-slate-400 hover:text-white';
-    }
-  }
-
-  const pillsBar = document.getElementById('filter-pills-bar');
-  const customContainer = document.getElementById('custom-date-container');
-  if (pillsBar && customContainer) {
-    if (mode === 'custom') {
-      pillsBar.classList.add('hidden');
-      customContainer.classList.remove('hidden');
-      handleCustomDateInputChange();
-    } else {
-      pillsBar.classList.remove('hidden');
-      customContainer.classList.add('hidden');
-    }
-  } else if (customContainer) {
-    if (mode === 'custom') {
-      customContainer.classList.remove('hidden');
-      handleCustomDateInputChange();
-    } else {
-      customContainer.classList.add('hidden');
+      customBtn.className = 'w-full py-1.5 px-2 rounded-xl text-xs font-semibold text-center transition dock-btn text-slate-400 hover:text-white flex items-center justify-center gap-1';
     }
   }
 
@@ -3806,6 +3845,8 @@ window.handleCustomDateInputChange = handleCustomDateInputChange;
 
 function cancelCustomDateFilter(event) {
   if (event) event.stopPropagation();
+  closeAllFilterDropdowns();
+  if (appState.periodFilter !== 'custom') return;
   const startEl = document.getElementById('custom-start-date');
   const endEl = document.getElementById('custom-end-date');
   if (startEl) startEl.value = '';
@@ -3829,9 +3870,10 @@ function applyCustomRangeFilter(event) {
     handleCustomDateInputChange();
     return;
   }
-  appState.customStartDate = start;
-  appState.customEndDate = end;
-  renderCurrentView();
+  appState.customStartDate = start <= end ? start : end;
+  appState.customEndDate = start <= end ? end : start;
+  closeAllFilterDropdowns();
+  setPeriodFilter('custom');
 }
 
 function renderCurrentView() {
@@ -5049,16 +5091,13 @@ function renderExecMiniCalendar() {
     </div>
 
     <!-- Quick Pick Shortcuts (Today / Yesterday) -->
-    <div class="grid grid-cols-2 gap-1.5 pb-2 border-b border-white/10">
-      <button onclick="selectExecQuickDay('today', event)" 
-              class="py-1 px-2 rounded-xl text-center text-[11px] font-semibold transition active:scale-95 ${execHierarchyFilterState.mode === 'day' && execHierarchyFilterState.selectedDate === realTodayIso ? 'bg-amber-500 text-black font-bold' : 'bg-white/5 text-slate-300 hover:bg-white/10'}">
-        ☀️ ថ្ងៃនេះ
-      </button>
-      <button onclick="selectExecQuickDay('yesterday', event)" 
-              class="py-1 px-2 rounded-xl text-center text-[11px] font-semibold transition active:scale-95 ${execHierarchyFilterState.mode === 'day' && execHierarchyFilterState.selectedDate === getYesterdayIso() ? 'bg-amber-500 text-black font-bold' : 'bg-white/5 text-slate-300 hover:bg-white/10'}">
-        🌙 ម្សិលមិញ
-      </button>
-    </div>
+    ${buildCalendarQuickShortcutsHTML({
+      isTodayActive: execHierarchyFilterState.mode === 'day' && execHierarchyFilterState.selectedDate === realTodayIso,
+      isYesterdayActive: execHierarchyFilterState.mode === 'day' && execHierarchyFilterState.selectedDate === getYesterdayIso(),
+      onTodayClick: "selectExecQuickDay('today', event)",
+      onYesterdayClick: "selectExecQuickDay('yesterday', event)",
+      activeCls: 'bg-amber-500 text-black font-bold'
+    })}
 
     <!-- Weekday Headers -->
     <div class="grid grid-cols-7 gap-1 text-center text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
@@ -5140,49 +5179,20 @@ function renderExecMonthDropdown() {
   const menu = document.getElementById('exec-month-dropdown-menu');
   if (!menu) return;
 
-  const monthsList = [
-    { num: 1, name: 'មករា', en: 'Jan' },
-    { num: 2, name: 'កុម្ភៈ', en: 'Feb' },
-    { num: 3, name: 'មីនា', en: 'Mar' },
-    { num: 4, name: 'មេសា', en: 'Apr' },
-    { num: 5, name: 'ឧសភា', en: 'May' },
-    { num: 6, name: 'មិថុនា', en: 'Jun' },
-    { num: 7, name: 'កក្កដា', en: 'Jul' },
-    { num: 8, name: 'សីហា', en: 'Aug' },
-    { num: 9, name: 'កញ្ញា', en: 'Sep' },
-    { num: 10, name: 'តុលា', en: 'Oct' },
-    { num: 11, name: 'វិច្ឆិកា', en: 'Nov' },
-    { num: 12, name: 'ធ្នូ', en: 'Dec' }
-  ];
-
   const now = new Date();
   const currentMonthNum = now.getMonth() + 1;
   const activeMonthKey = execHierarchyFilterState.selectedMonth || `${execHierarchyFilterState.calYear}-${String(currentMonthNum).padStart(2, '0')}`;
   const activeYearStr = activeMonthKey.split('-')[0];
   const activeMonthNum = parseInt(activeMonthKey.split('-')[1], 10);
 
-  const yearHeader = `
-    <div class="flex items-center justify-between pb-2 mb-1.5 border-b border-white/10 px-1">
-      <button type="button" onclick="navigateExecMonthYear(-1, event)" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 active:scale-95 transition" title="ឆ្នាំមុន">
-        <i data-lucide="chevron-left" class="w-4 h-4"></i>
-      </button>
-      <span class="text-xs font-bold font-mono text-white">ឆ្នាំ ${execHierarchyFilterState.calYear}</span>
-      <button type="button" onclick="navigateExecMonthYear(1, event)" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 active:scale-95 transition" title="ឆ្នាំបន្ទាប់">
-        <i data-lucide="chevron-right" class="w-4 h-4"></i>
-      </button>
-    </div>
-  `;
-
-  menu.innerHTML = yearHeader + monthsList.map(m => {
-    const isSelected = execHierarchyFilterState.mode === 'month' && m.num === activeMonthNum && String(execHierarchyFilterState.calYear) === activeYearStr;
-    return `
-      <button onclick="selectExecMonth(${m.num}, event)" 
-              class="w-full px-2.5 py-1.5 rounded-xl text-left text-xs font-semibold flex items-center justify-between transition ${isSelected ? 'text-white bg-amber-500/20 border border-amber-500/30' : 'text-slate-300 hover:bg-white/10'}">
-        <span>${String(m.num).padStart(2, '0')} ${m.name}</span>
-        ${isSelected ? '<i data-lucide="check" class="w-3.5 h-3.5 text-amber-400"></i>' : ''}
-      </button>
-    `;
-  }).join('');
+  menu.innerHTML = buildStandardMonthGridHTML({
+    calYear: execHierarchyFilterState.calYear,
+    onPrevYear: 'navigateExecMonthYear(-1, event)',
+    onNextYear: 'navigateExecMonthYear(1, event)',
+    onSelectMonth: (num) => `selectExecMonth(${num}, event)`,
+    isMonthSelected: (num) => execHierarchyFilterState.mode === 'month' && num === activeMonthNum && String(execHierarchyFilterState.calYear) === activeYearStr,
+    accent: 'amber'
+  });
 
   if (window.lucide) window.lucide.createIcons();
 }
@@ -5621,9 +5631,7 @@ function renderExecutiveHierarchyDateFilterBar() {
   let dayLabel = 'ថ្ងៃទី';
   if (mode === 'day') {
     const selectedDay = execHierarchyFilterState.selectedDate || currentIsoDay;
-    if (selectedDay === currentIsoDay) {
-      dayLabel = 'ថ្ងៃនេះ';
-    } else if (selectedDay === getYesterdayIso()) {
+    if (selectedDay === getYesterdayIso()) {
       dayLabel = 'ម្សិលមិញ';
     } else {
       const parts = selectedDay.split('-');
@@ -5631,13 +5639,11 @@ function renderExecutiveHierarchyDateFilterBar() {
     }
   }
 
-  const khmerMonths = ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
   let monthLabel = 'ខែ';
   if (mode === 'month') {
     const mKey = execHierarchyFilterState.selectedMonth || currentIsoMonth;
     const parts = mKey.split('-');
-    const mIndex = parseInt(parts[1], 10) - 1;
-    monthLabel = `ខែ ${khmerMonths[mIndex] || parts[1]}`;
+    monthLabel = `ខែ ${parts[1]}`;
   }
 
   let yearLabel = 'ឆ្នាំ';
@@ -5654,9 +5660,9 @@ function renderExecutiveHierarchyDateFilterBar() {
       <!-- 1. Day Pill -->
       <div class="relative flex-1">
         <button onclick="toggleExecDayDropdown(event)" id="exec-filter-btn-day" 
-                class="w-full py-1.5 px-2 rounded-xl text-xs font-semibold text-center transition dock-btn flex items-center justify-center gap-1 ${mode === 'day' ? activeBtnClasses : inactiveBtnClasses}">
-          <span id="exec-day-pill-label">${dayLabel}</span>
-          <i data-lucide="chevron-down" class="w-3 h-3 opacity-80"></i>
+                class="w-full py-1.5 px-1.5 rounded-xl text-xs font-semibold text-center transition dock-btn flex items-center justify-center gap-1 whitespace-nowrap ${mode === 'day' ? activeBtnClasses : inactiveBtnClasses}">
+          <span id="exec-day-pill-label" class="truncate">${dayLabel}</span>
+          <i data-lucide="chevron-down" class="w-3 h-3 opacity-80 shrink-0"></i>
         </button>
 
         <div id="exec-day-dropdown-menu" 
@@ -5667,22 +5673,22 @@ function renderExecutiveHierarchyDateFilterBar() {
       <!-- 2. Month Pill -->
       <div class="relative flex-1">
         <button onclick="toggleExecMonthDropdown(event)" id="exec-filter-btn-month" 
-                class="w-full py-1.5 px-2 rounded-xl text-xs font-semibold text-center transition dock-btn flex items-center justify-center gap-1 ${mode === 'month' ? activeBtnClasses : inactiveBtnClasses}">
-          <span id="exec-month-pill-label">${monthLabel}</span>
-          <i data-lucide="chevron-down" class="w-3 h-3 opacity-80"></i>
+                class="w-full py-1.5 px-1.5 rounded-xl text-xs font-semibold text-center transition dock-btn flex items-center justify-center gap-1 whitespace-nowrap ${mode === 'month' ? activeBtnClasses : inactiveBtnClasses}">
+          <span id="exec-month-pill-label" class="truncate">${monthLabel}</span>
+          <i data-lucide="chevron-down" class="w-3 h-3 opacity-80 shrink-0"></i>
         </button>
 
         <div id="exec-month-dropdown-menu" 
-             class="hidden absolute top-full left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0 mt-2 w-48 bg-[#0C1425]/98 backdrop-blur-3xl border border-white/20 rounded-2xl shadow-2xl p-1.5 z-50 flex flex-col gap-0.5 font-sans ring-1 ring-white/10 animate-fade-in">
+             class="hidden absolute top-full left-1/2 -translate-x-1/2 mt-2 w-64 max-w-[calc(100vw-1.5rem)] bg-[#0C1425]/98 backdrop-blur-2xl border border-white/20 rounded-3xl shadow-2xl p-3 z-50 font-sans ring-1 ring-white/10 animate-fade-in">
         </div>
       </div>
 
       <!-- 3. Year Pill -->
       <div class="relative flex-1">
         <button onclick="toggleExecYearDropdown(event)" id="exec-filter-btn-year" 
-                class="w-full py-1.5 px-2 rounded-xl text-xs font-semibold text-center transition dock-btn flex items-center justify-center gap-1 ${mode === 'year' ? activeBtnClasses : inactiveBtnClasses}">
-          <span id="exec-year-pill-label">${yearLabel}</span>
-          <i data-lucide="chevron-down" class="w-3 h-3 opacity-80"></i>
+                class="w-full py-1.5 px-1.5 rounded-xl text-xs font-semibold text-center transition dock-btn flex items-center justify-center gap-1 whitespace-nowrap ${mode === 'year' ? activeBtnClasses : inactiveBtnClasses}">
+          <span id="exec-year-pill-label" class="truncate">${yearLabel}</span>
+          <i data-lucide="chevron-down" class="w-3 h-3 opacity-80 shrink-0"></i>
         </button>
 
         <div id="exec-year-dropdown-menu" 
@@ -5692,9 +5698,9 @@ function renderExecutiveHierarchyDateFilterBar() {
 
       <!-- 4. All Period Pill -->
       <button onclick="setExecPeriodFilter('all', null, event)" id="exec-filter-btn-all" 
-              class="flex-1 py-1.5 px-2 rounded-xl text-xs font-semibold text-center transition dock-btn flex items-center justify-center gap-0.5 ${mode === 'all' ? activeBtnClasses : inactiveBtnClasses}">
-        <span>ទាំងអស់</span>
-        <i data-lucide="layers" class="w-3 h-3 opacity-80"></i>
+              class="flex-1 py-1.5 px-1.5 rounded-xl text-xs font-semibold text-center transition dock-btn flex items-center justify-center gap-1 whitespace-nowrap ${mode === 'all' ? activeBtnClasses : inactiveBtnClasses}">
+        <span class="truncate">ទាំងអស់</span>
+        <i data-lucide="layers" class="w-3 h-3 opacity-80 shrink-0"></i>
       </button>
     </div>
   `;
@@ -7457,112 +7463,126 @@ function getStickyFilterBarHTML() {
   const isEn = appState.language === 'en';
   const period = appState.periodFilter || 'today';
 
-  // Calculate current label values
-  const now = new Date();
-  const curDay = String(now.getDate()).padStart(2, '0');
-  let dayLabel = appState.daySubFilter === 'yesterday'
-    ? (isEn ? 'Yesterday' : 'ម្សិលមិញ')
-    : (appState.specificDate
-        ? `ថ្ងៃទី ${appState.specificDate.split('-')[2]}`
-        : `ថ្ងៃទី ${curDay}`);
-
-  let monthLabel = appState.selectedMonthKey
-    ? `ខែ ${appState.selectedMonthKey.split('-')[1]}`
-    : (isEn ? 'Month' : 'ខែ');
-
-  let yearLabel = appState.selectedYear
-    ? String(appState.selectedYear)
-    : (isEn ? 'Year' : 'ឆ្នាំ');
-
   const isTodayActive = period === 'today';
   const isMonthActive = period === 'month';
   const isYearActive = period === 'year';
   const isCustomActive = period === 'custom';
 
+  // Calculate unified pill labels (active shows selected value; inactive shows category label)
+  const now = new Date();
+  const curDay = String(now.getDate()).padStart(2, '0');
+  const curMonth = String(now.getMonth() + 1).padStart(2, '0');
+  const curYear = String(now.getFullYear());
+
+  let dayLabel = isEn ? 'Day' : 'ថ្ងៃទី';
+  if (isTodayActive) {
+    dayLabel = appState.daySubFilter === 'yesterday'
+      ? (isEn ? 'Yesterday' : 'ម្សិលមិញ')
+      : (appState.specificDate
+          ? `ថ្ងៃទី ${appState.specificDate.split('-')[2]}`
+          : `ថ្ងៃទី ${curDay}`);
+  }
+
+  let monthLabel = isEn ? 'Month' : 'ខែ';
+  if (isMonthActive) {
+    const mm = appState.selectedMonthKey ? appState.selectedMonthKey.split('-')[1] : curMonth;
+    monthLabel = isEn ? `M${mm}` : `ខែ ${mm}`;
+  }
+
+  let yearLabel = isEn ? 'Year' : 'ឆ្នាំ';
+  if (isYearActive) {
+    const yr = appState.selectedYear ? String(appState.selectedYear) : curYear;
+    yearLabel = isEn ? yr : `ឆ្នាំ ${yr}`;
+  }
+
   return `
     <div id="sticky-filter-bar" class="w-full relative z-20 flex flex-col gap-1.5 select-none pt-0">
       <!-- iOS Subtle Backdrop Blur for Filter Popovers -->
-      <div id="filter-dropdown-backdrop" onclick="closeAllFilterDropdowns()" class="hidden fixed inset-0 z-30 bg-black/25 backdrop-blur-sm transition-opacity duration-200"></div>
+      <div id="filter-dropdown-backdrop" onclick="closeAllFilterDropdowns()" class="hidden fixed inset-0 z-30 bg-black/30 backdrop-blur-[3px] transition-opacity duration-200"></div>
 
-      <!-- 1. Normal Filter Pills Bar -->
-      <div id="filter-pills-bar" class="${isCustomActive ? 'hidden' : 'flex'} items-center gap-1 bg-[#050B14] p-1 rounded-2xl border border-white/5 w-full relative z-40">
+      <!-- 1. Normal Filter Pills Bar (Always visible; Custom opens roomy popover matching Desktop) -->
+      <div id="filter-pills-bar" class="flex items-center gap-1 bg-[#050B14] p-1 rounded-2xl border border-white/5 w-full relative z-40">
         
-        <!-- 1. Day Popover Pill (ថ្ងៃ ⌄) -> iPhone UI Mini Calendar Popover -->
+        <!-- 1. Day Popover Pill (ថ្ងៃទី ⌄) -> iPhone UI Mini Calendar Popover -->
         <div class="relative flex-1">
           <button onclick="toggleDayDropdown(event)" id="filter-btn-today" 
-                  class="w-full py-1.5 px-2 rounded-xl text-xs font-semibold text-center transition dock-btn ${isTodayActive ? 'accent-solid-btn shadow-md' : 'text-slate-400 hover:text-white'} flex items-center justify-center gap-1">
-            <span id="day-pill-label">${dayLabel}</span>
-            <i data-lucide="chevron-down" class="w-3 h-3 opacity-80"></i>
+                  class="w-full py-1.5 px-1.5 rounded-xl text-xs font-semibold text-center transition dock-btn ${isTodayActive ? 'accent-solid-btn shadow-md' : 'text-slate-400 hover:text-white'} flex items-center justify-center gap-1 whitespace-nowrap">
+            <span id="day-pill-label" class="truncate">${dayLabel}</span>
+            <i data-lucide="chevron-down" class="w-3 h-3 opacity-80 shrink-0"></i>
           </button>
 
           <!-- iPhone UI Mini Calendar Popover Container -->
           <div id="day-dropdown-menu" 
-               class="hidden absolute top-full left-0 mt-2 w-72 max-w-[calc(100vw-2rem)] bg-[#0C1425]/95 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-2xl p-3.5 z-50 flex flex-col gap-2.5">
+               class="hidden absolute top-full left-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-2xl p-3.5 z-50 flex flex-col gap-2.5">
             <!-- Rendered dynamically by renderMiniCalendar() in app.js -->
           </div>
         </div>
 
-        <!-- 2. Month Popover Pill (ខែ ⌄) with Ticks -->
+        <!-- 2. Month Popover Pill (ខែ ⌄) -> 3x4 Grid Popover -->
         <div class="relative flex-1">
           <button onclick="toggleMonthDropdown(event)" id="filter-btn-month" 
-                  class="w-full py-1.5 px-2 rounded-xl text-xs font-semibold text-center transition dock-btn ${isMonthActive ? 'accent-solid-btn shadow-md' : 'text-slate-400 hover:text-white'} flex items-center justify-center gap-1">
-            <span id="month-pill-label">${monthLabel}</span>
-            <i data-lucide="chevron-down" class="w-3 h-3 opacity-80"></i>
+                  class="w-full py-1.5 px-1.5 rounded-xl text-xs font-semibold text-center transition dock-btn ${isMonthActive ? 'accent-solid-btn shadow-md' : 'text-slate-400 hover:text-white'} flex items-center justify-center gap-1 whitespace-nowrap">
+            <span id="month-pill-label" class="truncate">${monthLabel}</span>
+            <i data-lucide="chevron-down" class="w-3 h-3 opacity-80 shrink-0"></i>
           </button>
 
-          <!-- Month Selector Submenu (iOS List Style showing all 12 months without scroll) -->
+          <!-- Month Selector Submenu (3x4 Grid Popover) -->
           <div id="month-dropdown-menu" 
-               class="hidden absolute top-full left-0 mt-1.5 w-40 bg-[#0B1528]/95 backdrop-blur-xl border border-white/15 rounded-2xl shadow-2xl p-1 z-50 flex flex-col gap-0.5">
+               class="hidden absolute top-full left-1/2 -translate-x-1/2 mt-2 w-64 max-w-[calc(100vw-1.5rem)] bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-2xl p-3 z-50">
             <!-- Rendered dynamically by renderMonthDropdownMenu() -->
           </div>
         </div>
 
-        <!-- 3. Year Popover Pill (ឆ្នាំ ⌄) with Ticks -->
+        <!-- 3. Year Popover Pill (ឆ្នាំ ⌄) -->
         <div class="relative flex-1">
           <button onclick="toggleYearDropdown(event)" id="filter-btn-year" 
-                  class="w-full py-1.5 px-2 rounded-xl text-xs font-semibold text-center transition dock-btn ${isYearActive ? 'accent-solid-btn shadow-md' : 'text-slate-400 hover:text-white'} flex items-center justify-center gap-1">
-            <span id="year-pill-label">${yearLabel}</span>
-            <i data-lucide="chevron-down" class="w-3 h-3 opacity-80"></i>
+                  class="w-full py-1.5 px-1.5 rounded-xl text-xs font-semibold text-center transition dock-btn ${isYearActive ? 'accent-solid-btn shadow-md' : 'text-slate-400 hover:text-white'} flex items-center justify-center gap-1 whitespace-nowrap">
+            <span id="year-pill-label" class="truncate">${yearLabel}</span>
+            <i data-lucide="chevron-down" class="w-3 h-3 opacity-80 shrink-0"></i>
           </button>
 
-          <!-- Year Selector Submenu with Ticks -->
+          <!-- Year Selector Submenu -->
           <div id="year-dropdown-menu" 
-               class="hidden absolute top-full left-0 mt-1.5 w-32 bg-[#0B1528]/95 backdrop-blur-xl border border-white/15 rounded-2xl shadow-2xl p-1 z-50 flex flex-col gap-0.5">
+               class="hidden absolute top-full left-1/2 -translate-x-1/2 mt-2 w-36 bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-2xl p-1.5 z-50 flex flex-col gap-0.5">
             <!-- Rendered dynamically by renderYearDropdownMenu() -->
           </div>
         </div>
 
-        <!-- 4. Custom Filter Button (ជ្រើសរើស) -->
-        <button onclick="setPeriodFilter('custom')" id="filter-btn-custom" 
-                class="flex-1 py-1.5 px-2 rounded-xl text-xs font-semibold text-center transition dock-btn ${isCustomActive ? 'accent-solid-btn shadow-md' : 'text-slate-400 hover:text-white'} flex items-center justify-center gap-0.5">
-          <span>${isEn ? 'Custom' : 'ជ្រើសរើស'}</span>
-          <i data-lucide="calendar" class="w-3 h-3 opacity-80"></i>
-        </button>
-      </div>
+        <!-- 4. Custom Range Popover Pill (ជ្រើសរើស ⌄) -->
+        <div class="relative flex-1">
+          <button onclick="toggleCustomDateDropdown(event)" id="filter-btn-custom" 
+                  class="w-full py-1.5 px-1.5 rounded-xl text-xs font-semibold text-center transition dock-btn ${isCustomActive ? 'accent-solid-btn shadow-md' : 'text-slate-400 hover:text-white'} flex items-center justify-center gap-1 whitespace-nowrap">
+            <span class="truncate">${isEn ? 'Custom' : 'ជ្រើសរើស'}</span>
+            <i data-lucide="chevron-down" class="w-3 h-3 opacity-80 shrink-0"></i>
+          </button>
 
-      <!-- 2. Custom Date Picker In-Place Bar (Replaces filter pills in-place when active) -->
-      <div id="custom-date-container" class="${isCustomActive ? 'flex' : 'hidden'} items-center justify-between gap-1.5 bg-[#050B14] p-1 rounded-2xl border border-white/5 w-full relative z-40 text-xs">
-        <div class="flex items-center gap-1 flex-1 pl-1.5 min-w-0">
-          <span class="text-slate-400 text-[11px] font-medium shrink-0">ពី:</span>
-          <input type="date" id="custom-start-date" value="${appState.customStartDate || ''}" onchange="handleCustomDateInputChange()" 
-                 class="bg-white/10 rounded-xl px-2 py-1 text-white text-[11px] w-full focus:outline-none focus:ring-1 focus:ring-orange-500/50">
-        </div>
-        <div class="flex items-center gap-1 flex-1 min-w-0">
-          <span class="text-slate-400 text-[11px] font-medium shrink-0">ដល់:</span>
-          <input type="date" id="custom-end-date" value="${appState.customEndDate || ''}" onchange="handleCustomDateInputChange()" 
-                 class="bg-white/10 rounded-xl px-2 py-1 text-white text-[11px] w-full focus:outline-none focus:ring-1 focus:ring-orange-500/50">
-        </div>
-        <!-- Action Buttons: [✕ Cancel] + [យល់ព្រម Apply] -->
-        <div class="flex items-center gap-1 shrink-0">
-          <button id="custom-date-cancel-btn" type="button" onclick="cancelCustomDateFilter(event)" 
-                  class="w-7 h-7 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 text-slate-300 hover:text-white flex items-center justify-center text-xs font-bold transition shadow-sm"
-                  title="បោះបង់">
-            ✕
-          </button>
-          <button id="custom-date-submit-btn" type="button" onclick="applyCustomRangeFilter(event)" 
-                  class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-[11px] shrink-0 transition-all duration-150 active:scale-95 shadow-md shadow-orange-500/30">
-            យល់ព្រម
-          </button>
+          <!-- Roomy Custom Range Popover (Matching Desktop Standard) -->
+          <div id="custom-dropdown-menu" 
+               class="hidden absolute top-full right-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-2xl p-3.5 z-50 flex flex-col gap-2.5">
+            <div class="pb-2 border-b border-white/10 text-center">
+              <span class="text-xs font-bold text-white">${isEn ? 'Select Date Range' : 'ជ្រើសរើសចន្លោះកាលបរិច្ឆេទ'}</span>
+            </div>
+            <div class="space-y-1">
+              <label class="block text-[11px] font-semibold text-slate-400">${isEn ? 'From Date' : 'ចាប់ពីថ្ងៃទី'}</label>
+              <input type="date" id="custom-start-date" value="${appState.customStartDate || ''}" onchange="handleCustomDateInputChange()" 
+                     class="w-full h-9 px-3 rounded-xl bg-white/10 border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-orange-500">
+            </div>
+            <div class="space-y-1">
+              <label class="block text-[11px] font-semibold text-slate-400">${isEn ? 'To Date' : 'ដល់ថ្ងៃទី'}</label>
+              <input type="date" id="custom-end-date" value="${appState.customEndDate || ''}" onchange="handleCustomDateInputChange()" 
+                     class="w-full h-9 px-3 rounded-xl bg-white/10 border border-white/10 text-white font-mono text-xs focus:outline-none focus:border-orange-500">
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button id="custom-date-cancel-btn" type="button" onclick="cancelCustomDateFilter(event)" 
+                      class="h-9 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 text-slate-300 hover:text-white text-xs font-bold transition">
+                ${isCustomActive ? (isEn ? 'Reset' : 'កំណត់ដើម') : (isEn ? 'Cancel' : 'បោះបង់')}
+              </button>
+              <button id="custom-date-submit-btn" type="button" onclick="applyCustomRangeFilter(event)" 
+                      class="h-9 rounded-xl accent-solid-btn text-white font-bold text-xs transition active:scale-95 shadow-md">
+                ${isEn ? 'Apply' : 'យល់ព្រម'}
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -17800,16 +17820,12 @@ function renderExpensesMiniCalendar() {
     </div>
 
     <!-- Quick Pick Shortcuts (Today / Yesterday) -->
-    <div class="grid grid-cols-2 gap-1.5 pb-2 border-b border-white/10">
-      <button onclick="selectExpensesQuickDay('today', event)" 
-              class="py-1 px-2 rounded-xl text-center text-[11px] font-semibold transition active:scale-95 ${expensesFilterState.mode === 'day' && expensesFilterState.selectedDate === realTodayIso ? 'bg-orange-500 text-white' : 'bg-white/5 text-slate-300 hover:bg-white/10'}">
-        ☀️ ថ្ងៃនេះ
-      </button>
-      <button onclick="selectExpensesQuickDay('yesterday', event)" 
-              class="py-1 px-2 rounded-xl text-center text-[11px] font-semibold transition active:scale-95 ${expensesFilterState.mode === 'day' && expensesFilterState.selectedDate === getYesterdayIso() ? 'bg-orange-500 text-white' : 'bg-white/5 text-slate-300 hover:bg-white/10'}">
-        🌙 ម្សិលមិញ
-      </button>
-    </div>
+    ${buildCalendarQuickShortcutsHTML({
+      isTodayActive: expensesFilterState.mode === 'day' && expensesFilterState.selectedDate === realTodayIso,
+      isYesterdayActive: expensesFilterState.mode === 'day' && expensesFilterState.selectedDate === getYesterdayIso(),
+      onTodayClick: "selectExpensesQuickDay('today', event)",
+      onYesterdayClick: "selectExpensesQuickDay('yesterday', event)"
+    })}
 
     <!-- Weekday Headers -->
     <div class="grid grid-cols-7 gap-1 text-center text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
@@ -17882,49 +17898,20 @@ function renderExpensesMonthDropdown() {
   const menu = document.getElementById('expenses-month-dropdown-menu');
   if (!menu) return;
 
-  const monthsList = [
-    { num: 1, name: 'មករា', en: 'Jan' },
-    { num: 2, name: 'កុម្ភៈ', en: 'Feb' },
-    { num: 3, name: 'មីនា', en: 'Mar' },
-    { num: 4, name: 'មេសា', en: 'Apr' },
-    { num: 5, name: 'ឧសភា', en: 'May' },
-    { num: 6, name: 'មិថុនា', en: 'Jun' },
-    { num: 7, name: 'កក្កដា', en: 'Jul' },
-    { num: 8, name: 'សីហា', en: 'Aug' },
-    { num: 9, name: 'កញ្ញា', en: 'Sep' },
-    { num: 10, name: 'តុលា', en: 'Oct' },
-    { num: 11, name: 'វិច្ឆិកា', en: 'Nov' },
-    { num: 12, name: 'ធ្នូ', en: 'Dec' }
-  ];
-
   const now = new Date();
   const currentMonthNum = now.getMonth() + 1;
   const activeMonthKey = expensesFilterState.selectedMonth || `${expensesFilterState.calYear}-${String(currentMonthNum).padStart(2, '0')}`;
   const activeYearStr = activeMonthKey.split('-')[0];
   const activeMonthNum = parseInt(activeMonthKey.split('-')[1], 10);
 
-  const yearHeader = `
-    <div class="flex items-center justify-between pb-2 mb-1.5 border-b border-white/10 px-1">
-      <button type="button" onclick="navigateExpensesMonthYear(-1, event)" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 active:scale-95 transition" title="ឆ្នាំមុន">
-        <i data-lucide="chevron-left" class="w-4 h-4"></i>
-      </button>
-      <span class="text-xs font-bold font-mono text-white">ឆ្នាំ ${expensesFilterState.calYear}</span>
-      <button type="button" onclick="navigateExpensesMonthYear(1, event)" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 active:scale-95 transition" title="ឆ្នាំបន្ទាប់">
-        <i data-lucide="chevron-right" class="w-4 h-4"></i>
-      </button>
-    </div>
-  `;
-
-  menu.innerHTML = yearHeader + monthsList.map(m => {
-    const isSelected = expensesFilterState.mode === 'month' && m.num === activeMonthNum && String(expensesFilterState.calYear) === activeYearStr;
-    return `
-      <button onclick="selectExpensesMonth(${m.num}, event)" 
-              class="w-full px-2.5 py-1.5 rounded-xl text-left text-xs font-semibold flex items-center justify-between transition ${isSelected ? 'text-white bg-orange-500/20 border border-orange-500/30' : 'text-slate-300 hover:bg-white/10'}">
-        <span>${String(m.num).padStart(2, '0')} ${m.name}</span>
-        ${isSelected ? '<i data-lucide="check" class="w-3.5 h-3.5 text-orange-400"></i>' : ''}
-      </button>
-    `;
-  }).join('');
+  menu.innerHTML = buildStandardMonthGridHTML({
+    calYear: expensesFilterState.calYear,
+    onPrevYear: 'navigateExpensesMonthYear(-1, event)',
+    onNextYear: 'navigateExpensesMonthYear(1, event)',
+    onSelectMonth: (num) => `selectExpensesMonth(${num}, event)`,
+    isMonthSelected: (num) => expensesFilterState.mode === 'month' && num === activeMonthNum && String(expensesFilterState.calYear) === activeYearStr,
+    accent: 'orange'
+  });
 
   if (window.lucide) window.lucide.createIcons();
 }
@@ -18043,19 +18030,25 @@ function applyExpensesFilterAndRender() {
     const targetDay = expensesFilterState.selectedDate || currentIsoDay;
     filtered = (d.expenses || []).filter(e => e.isoDate === targetDay);
     const dayNum = targetDay.slice(8, 10);
-    if (lblDay) lblDay.textContent = `ថ្ងៃទី ${parseInt(dayNum, 10)}`;
+    if (lblDay) lblDay.textContent = targetDay === getYesterdayIso() ? 'ម្សិលមិញ' : `ថ្ងៃទី ${dayNum}`;
+    if (lblMonth) lblMonth.textContent = 'ខែ';
+    if (lblYear) lblYear.textContent = 'ឆ្នាំ';
     periodLabel = `ថ្ងៃ ${displayDDMMYYYY(targetDay)}`;
   } else if (expensesFilterState.mode === 'month') {
     setPillActive(btnMonth);
     const targetMonth = expensesFilterState.selectedMonth || currentIsoMonth;
     filtered = (d.expenses || []).filter(e => e.isoDate && e.isoDate.startsWith(targetMonth));
     const parts = targetMonth.split('-');
-    if (lblMonth) lblMonth.textContent = `ខែ ${parseInt(parts[1], 10)}`;
+    if (lblDay) lblDay.textContent = 'ថ្ងៃទី';
+    if (lblMonth) lblMonth.textContent = `ខែ ${parts[1]}`;
+    if (lblYear) lblYear.textContent = 'ឆ្នាំ';
     periodLabel = `ខែ ${parts[1]}/${parts[0]}`;
   } else if (expensesFilterState.mode === 'year') {
     setPillActive(btnYear);
     const targetYear = expensesFilterState.selectedYear || currentIsoYear;
     filtered = (d.expenses || []).filter(e => e.isoDate && e.isoDate.startsWith(targetYear));
+    if (lblDay) lblDay.textContent = 'ថ្ងៃទី';
+    if (lblMonth) lblMonth.textContent = 'ខែ';
     if (lblYear) lblYear.textContent = `ឆ្នាំ ${targetYear}`;
     periodLabel = `ឆ្នាំ ${targetYear}`;
   } else {
@@ -22033,7 +22026,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.82';
+const CURRENT_APP_VERSION = '68.83';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -29569,16 +29562,12 @@ function renderTeamMiniCalendar() {
     </div>
 
     <!-- Quick Pick Shortcuts (Today / Yesterday) -->
-    <div class="grid grid-cols-2 gap-1.5 pb-2 border-b border-white/10">
-      <button onclick="selectTeamQuickDay('today', event)" 
-              class="py-1 px-2 rounded-xl text-center text-[11px] font-semibold transition active:scale-95 ${teamMembersFilterState.mode === 'day' && teamMembersFilterState.selectedDate === realTodayIso ? 'bg-orange-500 text-white' : 'bg-white/5 text-slate-300 hover:bg-white/10'}">
-        ☀️ ថ្ងៃនេះ
-      </button>
-      <button onclick="selectTeamQuickDay('yesterday', event)" 
-              class="py-1 px-2 rounded-xl text-center text-[11px] font-semibold transition active:scale-95 ${teamMembersFilterState.mode === 'day' && teamMembersFilterState.selectedDate === getYesterdayIso() ? 'bg-orange-500 text-white' : 'bg-white/5 text-slate-300 hover:bg-white/10'}">
-        🌙 ម្សិលមិញ
-      </button>
-    </div>
+    ${buildCalendarQuickShortcutsHTML({
+      isTodayActive: teamMembersFilterState.mode === 'day' && teamMembersFilterState.selectedDate === realTodayIso,
+      isYesterdayActive: teamMembersFilterState.mode === 'day' && teamMembersFilterState.selectedDate === getYesterdayIso(),
+      onTodayClick: "selectTeamQuickDay('today', event)",
+      onYesterdayClick: "selectTeamQuickDay('yesterday', event)"
+    })}
 
     <!-- Weekday Headers -->
     <div class="grid grid-cols-7 gap-1 text-center text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
@@ -29654,49 +29643,20 @@ function renderTeamMonthDropdown() {
   const menu = document.getElementById('team-month-dropdown-menu');
   if (!menu) return;
 
-  const monthsList = [
-    { num: 1, name: 'មករា', en: 'Jan' },
-    { num: 2, name: 'កុម្ភៈ', en: 'Feb' },
-    { num: 3, name: 'មីនា', en: 'Mar' },
-    { num: 4, name: 'មេសា', en: 'Apr' },
-    { num: 5, name: 'ឧសភា', en: 'May' },
-    { num: 6, name: 'មិថុនា', en: 'Jun' },
-    { num: 7, name: 'កក្កដា', en: 'Jul' },
-    { num: 8, name: 'សីហា', en: 'Aug' },
-    { num: 9, name: 'កញ្ញា', en: 'Sep' },
-    { num: 10, name: 'តុលា', en: 'Oct' },
-    { num: 11, name: 'វិច្ឆិកា', en: 'Nov' },
-    { num: 12, name: 'ធ្នូ', en: 'Dec' }
-  ];
-
   const now = new Date();
   const currentMonthNum = now.getMonth() + 1;
   const activeMonthKey = teamMembersFilterState.selectedMonth || `${teamMembersFilterState.calYear}-${String(currentMonthNum).padStart(2, '0')}`;
   const activeYearStr = activeMonthKey.split('-')[0];
   const activeMonthNum = parseInt(activeMonthKey.split('-')[1], 10);
 
-  const yearHeader = `
-    <div class="flex items-center justify-between pb-2 mb-1.5 border-b border-white/10 px-1">
-      <button type="button" onclick="navigateTeamMonthYear(-1, event)" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 active:scale-95 transition" title="ឆ្នាំមុន">
-        <i data-lucide="chevron-left" class="w-4 h-4"></i>
-      </button>
-      <span class="text-xs font-bold font-mono text-white">ឆ្នាំ ${teamMembersFilterState.calYear}</span>
-      <button type="button" onclick="navigateTeamMonthYear(1, event)" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 active:scale-95 transition" title="ឆ្នាំបន្ទាប់">
-        <i data-lucide="chevron-right" class="w-4 h-4"></i>
-      </button>
-    </div>
-  `;
-
-  menu.innerHTML = yearHeader + monthsList.map(m => {
-    const isSelected = teamMembersFilterState.mode === 'month' && m.num === activeMonthNum && String(teamMembersFilterState.calYear) === activeYearStr;
-    return `
-      <button onclick="selectTeamMonth(${m.num}, event)" 
-              class="w-full px-2.5 py-1.5 rounded-xl text-left text-xs font-semibold flex items-center justify-between transition ${isSelected ? 'text-white bg-orange-500/20 border border-orange-500/30' : 'text-slate-300 hover:bg-white/10'}">
-        <span>${String(m.num).padStart(2, '0')} ${m.name}</span>
-        ${isSelected ? '<i data-lucide="check" class="w-3.5 h-3.5 text-orange-400"></i>' : ''}
-      </button>
-    `;
-  }).join('');
+  menu.innerHTML = buildStandardMonthGridHTML({
+    calYear: teamMembersFilterState.calYear,
+    onPrevYear: 'navigateTeamMonthYear(-1, event)',
+    onNextYear: 'navigateTeamMonthYear(1, event)',
+    onSelectMonth: (num) => `selectTeamMonth(${num}, event)`,
+    isMonthSelected: (num) => teamMembersFilterState.mode === 'month' && num === activeMonthNum && String(teamMembersFilterState.calYear) === activeYearStr,
+    accent: 'orange'
+  });
 
   if (window.lucide) window.lucide.createIcons();
 }
@@ -30030,26 +29990,32 @@ function renderTeamMembersList() {
   if (teamMembersFilterState.mode === 'day') {
     setPillActive(btnDay);
     const selectedDay = teamMembersFilterState.selectedDate || currentIsoDay;
-    if (selectedDay === currentIsoDay) {
-      if (lblDay) lblDay.textContent = 'ថ្ងៃនេះ';
-    } else if (selectedDay === getYesterdayIso()) {
+    if (selectedDay === getYesterdayIso()) {
       if (lblDay) lblDay.textContent = 'ម្សិលមិញ';
     } else {
       const parts = selectedDay.split('-');
       if (lblDay) lblDay.textContent = `ថ្ងៃទី ${parts[2]}`;
     }
+    if (lblMonth) lblMonth.textContent = 'ខែ';
+    if (lblYear) lblYear.textContent = 'ឆ្នាំ';
   } else if (teamMembersFilterState.mode === 'month') {
     setPillActive(btnMonth);
     const mKey = teamMembersFilterState.selectedMonth || currentIsoMonth;
     const parts = mKey.split('-');
-    const mIndex = parseInt(parts[1], 10) - 1;
-    if (lblMonth) lblMonth.textContent = `ខែ ${khmerMonths[mIndex] || parts[1]}`;
+    if (lblDay) lblDay.textContent = 'ថ្ងៃទី';
+    if (lblMonth) lblMonth.textContent = `ខែ ${parts[1]}`;
+    if (lblYear) lblYear.textContent = 'ឆ្នាំ';
   } else if (teamMembersFilterState.mode === 'year') {
     setPillActive(btnYear);
     const yStr = teamMembersFilterState.selectedYear || currentIsoYear;
+    if (lblDay) lblDay.textContent = 'ថ្ងៃទី';
+    if (lblMonth) lblMonth.textContent = 'ខែ';
     if (lblYear) lblYear.textContent = `ឆ្នាំ ${yStr}`;
   } else {
     setPillActive(btnAll);
+    if (lblDay) lblDay.textContent = 'ថ្ងៃទី';
+    if (lblMonth) lblMonth.textContent = 'ខែ';
+    if (lblYear) lblYear.textContent = 'ឆ្នាំ';
   }
 
   // Group sales by seller name for this filtered period
@@ -31700,16 +31666,13 @@ function renderReportMiniCalendar() {
     </div>
 
     <!-- Quick Pick Shortcuts (Today / Yesterday) -->
-    <div class="grid grid-cols-2 gap-1.5 pb-2 border-b border-white/10">
-      <button type="button" onclick="selectReportQuickDay('today', event)" 
-              class="py-1 px-2 rounded-xl text-center text-[11px] font-semibold transition active:scale-95 ${isTodayActive ? 'bg-emerald-500 text-white font-bold shadow-sm shadow-emerald-500/30' : 'bg-white/5 text-slate-300 hover:bg-white/10'}">
-        ☀️ ថ្ងៃនេះ
-      </button>
-      <button type="button" onclick="selectReportQuickDay('yesterday', event)" 
-              class="py-1 px-2 rounded-xl text-center text-[11px] font-semibold transition active:scale-95 ${isYesterdayActive ? 'bg-emerald-500 text-white font-bold shadow-sm shadow-emerald-500/30' : 'bg-white/5 text-slate-300 hover:bg-white/10'}">
-        🌙 ម្សិលមិញ
-      </button>
-    </div>
+    ${buildCalendarQuickShortcutsHTML({
+      isTodayActive: isTodayActive,
+      isYesterdayActive: isYesterdayActive,
+      onTodayClick: "selectReportQuickDay('today', event)",
+      onYesterdayClick: "selectReportQuickDay('yesterday', event)",
+      activeCls: 'bg-emerald-500 text-white font-bold shadow-sm shadow-emerald-500/30'
+    })}
 
     <!-- Weekday Headers (Su, Mo, Tu, We, Th, Fr, Sa) -->
     <div class="grid grid-cols-7 gap-1 text-center text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
@@ -33718,16 +33681,15 @@ function renderOrderMiniCalendar() {
     </div>
 
     <!-- Quick Shortcuts (Today / Yesterday) -->
-    <div class="grid grid-cols-2 gap-1.5 mb-2.5 pb-2 border-b border-white/10">
-      <button type="button" onclick="selectMiniCalToday(event)" 
-              class="py-1 px-2 rounded-xl text-center text-[11px] font-semibold font-kantumruy transition active:scale-95 ${isTodaySelected ? 'bg-orange-500 text-white font-bold shadow-sm' : 'bg-white/5 border border-white/10 text-slate-300 hover:bg-white/10'}">
-        ☀️ ថ្ងៃនេះ
-      </button>
-      <button type="button" onclick="selectMiniCalYesterday(event)" 
-              class="py-1 px-2 rounded-xl text-center text-[11px] font-semibold font-kantumruy transition active:scale-95 ${isYesterdaySelected ? 'bg-orange-500 text-white font-bold shadow-sm' : 'bg-white/5 border border-white/10 text-slate-300 hover:bg-white/10'}">
-        ⏮️ ម្សិលមិញ
-      </button>
-    </div>
+    ${buildCalendarQuickShortcutsHTML({
+      isTodayActive: isTodaySelected,
+      isYesterdayActive: isYesterdaySelected,
+      onTodayClick: 'selectMiniCalToday(event)',
+      onYesterdayClick: 'selectMiniCalYesterday(event)',
+      activeCls: 'bg-orange-500 text-white font-bold shadow-sm',
+      inactiveCls: 'bg-white/5 border border-white/10 text-slate-300 hover:bg-white/10',
+      wrapCls: 'mb-2.5 pb-2 border-b border-white/10'
+    })}
 
     <!-- Day Headers: អា ច អ ពុ ព្រ សុ ស -->
     <div class="grid grid-cols-7 text-center mb-1 text-[11px] font-bold text-slate-400 font-kantumruy">
@@ -33769,6 +33731,7 @@ function renderOrderMiniCalendar() {
 
   html += `</div>`;
   popup.innerHTML = html;
+  if (window.lucide) window.lucide.createIcons();
 }
 
 function openOrderDatePicker() {

@@ -1,5 +1,5 @@
 {
-  "version": "68.82",
+  "version": "68.83",
   "released": "2026-12-12",
-  "notes": "v68.82: Fixed Profile Drawer right-edge backdrop in Light Mode (removed opaque #F8FAFC blocker so dashboard shows cleanly behind with light 16% scrim + 3px blur; softened Dark Mode blur to 4px)."
+  "notes": "v68.83: Unified Date/Month/Year Picker standard (3x4 Month Grid on Mobile + Year stepper on Desktop, roomy Home Custom Range Popover, Lucide icons in Calendar shortcuts, Light Mode fixes & soft 16%/3px scrim, consistent ថ្ងៃទី 12 / ខែ 12 / ឆ្នាំ 2026 pill labels)."
 }
