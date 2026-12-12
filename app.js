@@ -1546,7 +1546,8 @@ const UNIVERSAL_PULL_REFRESH_TARGETS = [
   'attendance-top10-body',
   'daily-report-body-content',
   'profile-drawer-content',
-  'notif-feed-list'
+  'notif-feed-list',
+  'stock-2027-verify-body'
 ];
 
 async function manualReload(force = false) {
@@ -1679,7 +1680,11 @@ function attachUniversalPullToRefresh(target) {
     if (!indicator) return;
     if (isPulling && parseInt(indicator.style.height || '0', 10) >= 30) {
       indicator.style.height = '36px';
-      manualReload(true);
+      if (el.id === 'stock-2027-verify-body' && typeof refreshStock2027VerifyData === 'function') {
+        refreshStock2027VerifyData();
+      } else {
+        manualReload(true);
+      }
       setTimeout(() => {
         if (indicator) indicator.style.height = '0px';
       }, 1000);
@@ -1729,6 +1734,23 @@ function handleBackNavigation() {
       if (navigator.vibrate) navigator.vibrate(12);
       return true;
     }
+  }
+
+  // 1b-1. Stock 2027 Modals (Verify -> Invoice -> Main Stock Modal)
+  if (!document.getElementById('stock-2027-verify-modal')?.classList?.contains('hidden')) {
+    if (typeof closeStock2027VerifyModal === 'function') closeStock2027VerifyModal();
+    if (navigator.vibrate) navigator.vibrate(15);
+    return true;
+  }
+  if (!document.getElementById('stock-2027-invoice-modal')?.classList?.contains('hidden')) {
+    if (typeof closeStock2027InvoiceModal === 'function') closeStock2027InvoiceModal();
+    if (navigator.vibrate) navigator.vibrate(15);
+    return true;
+  }
+  if (!document.getElementById('stock-2027-modal')?.classList?.contains('hidden')) {
+    if (typeof closeStock2027Modal === 'function') closeStock2027Modal();
+    if (navigator.vibrate) navigator.vibrate(15);
+    return true;
   }
 
   // 1b-2. If inside Team Members Modal -> return to List first, or to Profile Drawer!
@@ -21550,6 +21572,8 @@ function handleHeaderScrollToTop(e, targetId = null) {
 
     if (!target) {
       const modals = [
+        { modalId: 'stock-2027-verify-modal', listId: 'stock-2027-verify-body' },
+        { modalId: 'stock-2027-modal', listId: 'stock-2027-body' },
         { modalId: 'bostargift-leaderboard-modal', listId: 'bostargift-leaderboard-list' },
         { modalId: 'bostargift-modal', listId: 'bostargift-modal-body' },
         { modalId: 'edit-order-modal', listId: 'edit-order-modal-body' },
@@ -21904,7 +21928,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.65';
+const CURRENT_APP_VERSION = '68.66';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -41791,6 +41815,8 @@ function highlightMatchedPhoneHtml(rawPhone, qDigits) {
 
 function renderStock2027VerifyList() {
   const listEl = document.getElementById('stock-2027-verify-list');
+  const bodyEl = document.getElementById('stock-2027-verify-body');
+  if (bodyEl) bodyEl.scrollTop = 0;
   const statusEl = document.getElementById('stock-2027-verify-status');
   const subEl = document.getElementById('stock-2027-verify-subtitle');
   const searchInp = document.getElementById('stock-2027-verify-search');

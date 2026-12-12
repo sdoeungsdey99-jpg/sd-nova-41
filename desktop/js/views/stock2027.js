@@ -44,7 +44,16 @@
     invoiceConfig: null,
     paymentsLoaded: false,
     loading: false,
-    summary: { rows: [], periodLabel: '', leaderLabel: '' }
+    summary: { rows: [], periodLabel: '', leaderLabel: '' },
+    verify: {
+      mode: 'cycle',
+      year: def.year,
+      month: def.month,
+      cycle: def.cycle,
+      dateIso: def.dateIso,
+      member: '',
+      query: ''
+    }
   };
 
   function cleanKhmer(name) {
@@ -398,6 +407,7 @@
           <select class="erp-input" ${lockLeaderSelect ? 'disabled style="opacity:0.75; cursor:not-allowed;"' : ''} onchange="Stock2027Desktop.setLeader(this.value)">
             ${leaders.map(l => `<option value="${l}" ${l === s27.selectedLeader ? 'selected' : ''}>${l}</option>`).join('')}
           </select>
+          <button class="erp-btn" style="color:#059669; border-color:rgba(16,185,129,0.4); background:rgba(16,185,129,0.1); font-weight:700;" onclick="Stock2027Desktop.openVerifyModal()" title="ពិនិត្យកុម្ម៉ង់ក្នុង BostarApps"><i data-lucide="search-check"></i> ពិនិត្យ</button>
           <button class="erp-btn erp-btn-primary" onclick="Stock2027Desktop.openInvoice(null)"><i data-lucide="file-text"></i> វិក្កយបត្រ PDF</button>
         </div>`}
         <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
@@ -555,6 +565,292 @@
         return;
       }
       window.print();
+    },
+
+    // =========================================================
+    // 🔍 ពិនិត្យកុម្ម៉ង់ BostarApps (Manager+ Verification Modal)
+    // =========================================================
+    openVerifyModal: async () => {
+      const modal = document.getElementById('erp-modal');
+      const titleEl = document.getElementById('erp-modal-title');
+      const bodyEl = document.getElementById('erp-modal-body');
+      const dialog = document.getElementById('erp-modal-dialog');
+      if (!modal || !bodyEl) return;
+
+      // Sync initial period from main Stock 2027 view
+      s27.verify.mode = s27.mode || 'cycle';
+      s27.verify.year = s27.year;
+      s27.verify.month = s27.month;
+      s27.verify.cycle = s27.cycle;
+      s27.verify.dateIso = s27.dateIso;
+      s27.verify.member = '';
+      s27.verify.query = '';
+
+      if (dialog) dialog.style.maxWidth = '920px';
+      if (titleEl) {
+        titleEl.textContent = 'ពិនិត្យកុម្ម៉ង់ BostarApps';
+        titleEl.style.cursor = 'pointer';
+        titleEl.title = 'ចុចដើម្បីអូសទៅកំពូលវិញ';
+        titleEl.onclick = () => {
+          const b = document.getElementById('erp-modal-body');
+          if (b) b.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+      }
+
+      if (!DataService.masterDataSalesCache || DataService.masterDataSalesCache.length === 0) {
+        await ensureDataLoaded(false);
+      }
+
+      modal.classList.remove('hidden');
+      Stock2027Desktop.renderVerifyModal();
+    },
+
+    setVerifyMode: (mode) => {
+      s27.verify.mode = (mode === 'daily' || mode === 'monthly') ? mode : 'cycle';
+      Stock2027Desktop.renderVerifyModal();
+    },
+    setVerifyDate: (val) => { s27.verify.dateIso = val || s27.verify.dateIso; Stock2027Desktop.renderVerifyModal(); },
+    setVerifyYear: (val) => { s27.verify.year = Number(val) || s27.verify.year; Stock2027Desktop.renderVerifyModal(); },
+    setVerifyMonth: (val) => { s27.verify.month = Number(val) || s27.verify.month; Stock2027Desktop.renderVerifyModal(); },
+    setVerifyCycle: (val) => { s27.verify.cycle = Number(val) || 1; Stock2027Desktop.renderVerifyModal(); },
+    setVerifyMember: (val) => { s27.verify.member = val || ''; Stock2027Desktop.renderVerifyRowsOnly(); },
+    setVerifyQuery: (val) => { s27.verify.query = String(val || ''); Stock2027Desktop.renderVerifyRowsOnly(); },
+    refreshVerifyData: async () => {
+      await ensureDataLoaded(true);
+      Stock2027Desktop.renderVerifyModal();
+      if (window.ERP && typeof ERP.showToast === 'function') {
+        ERP.showToast('បានផ្ទៀងផ្ទាត់ទិន្នន័យ BostarApps រួចរាល់!', 'success');
+      }
+    },
+
+    renderVerifyModal: () => {
+      const bodyEl = document.getElementById('erp-modal-body');
+      if (!bodyEl) return;
+      const hierarchy = (DataService.data && DataService.data.teamHierarchy) ? DataService.data.teamHierarchy : { leaders: [], members: [] };
+      const scopedSet = getScopedMembers(s27.selectedLeader, 'manager', hierarchy);
+      const scopedMembers = Array.from(scopedSet).sort((a, b) => a.localeCompare(b, 'km'));
+
+      const v = s27.verify;
+      const cycleOptions = [1, 2, 3, 4, 5, 6, 7, 8].map(c => {
+        const b = getCycleBounds(v.year, v.month, c);
+        const rng = ` (${String(b.startDay).padStart(2, '0')}-${String(b.endDay).padStart(2, '0')})`;
+        return `<option value="${c}" ${v.cycle === c ? 'selected' : ''}>វគ្គ ${c}${rng}</option>`;
+      }).join('');
+
+      bodyEl.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; padding:10px 12px; border-radius:12px; border:1px solid var(--border-subtle); background:var(--bg-subtle, rgba(148,163,184,0.08));">
+            <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+              <button class="erp-btn ${v.mode === 'daily' ? 'erp-btn-primary' : ''}" onclick="Stock2027Desktop.setVerifyMode('daily')">ប្រចាំថ្ងៃ</button>
+              <button class="erp-btn ${v.mode === 'cycle' ? 'erp-btn-primary' : ''}" onclick="Stock2027Desktop.setVerifyMode('cycle')">វគ្គ ៤ ថ្ងៃ</button>
+              <button class="erp-btn ${v.mode === 'monthly' ? 'erp-btn-primary' : ''}" onclick="Stock2027Desktop.setVerifyMode('monthly')">ប្រចាំខែ</button>
+              ${v.mode === 'daily'
+                ? `<input type="date" class="erp-input" style="width:142px;" value="${v.dateIso}" onchange="Stock2027Desktop.setVerifyDate(this.value)">`
+                : `<select class="erp-input" style="width:82px;" onchange="Stock2027Desktop.setVerifyYear(this.value)"><option value="2026" ${v.year === 2026 ? 'selected' : ''}>2026</option><option value="2027" ${v.year === 2027 ? 'selected' : ''}>2027</option></select>
+                   <select class="erp-input" style="width:90px;" onchange="Stock2027Desktop.setVerifyMonth(this.value)">${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}" ${v.month === i + 1 ? 'selected' : ''}>ខែ ${String(i + 1).padStart(2, '0')}</option>`).join('')}</select>
+                   ${v.mode === 'cycle' ? `<select class="erp-input" style="width:130px;" onchange="Stock2027Desktop.setVerifyCycle(this.value)">${cycleOptions}</select>` : ''}`
+              }
+            </div>
+            <button class="erp-btn" onclick="Stock2027Desktop.refreshVerifyData()" title="ផ្ទៀងផ្ទាត់ទិន្នន័យ"><i data-lucide="refresh-cw"></i> ផ្ទៀងផ្ទាត់</button>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <select id="desktop-verify-member" class="erp-input" style="min-width:170px;" onchange="Stock2027Desktop.setVerifyMember(this.value)">
+              <option value="">សមាជិកទាំងអស់</option>
+              ${scopedMembers.map(m => `<option value="${m.replace(/"/g, '&quot;')}" ${v.member === m ? 'selected' : ''}>${m}</option>`).join('')}
+            </select>
+            <input type="search" id="desktop-verify-search" class="erp-input" style="flex:1; min-width:220px;"
+                   placeholder="លេខ, ទីតាំង, Row ID, ..."
+                   value="${String(v.query || '').replace(/"/g, '&quot;')}"
+                   oninput="Stock2027Desktop.setVerifyQuery(this.value)"
+                   autocomplete="off" spellcheck="false">
+          </div>
+
+          <div id="desktop-verify-status" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:0.82rem; font-weight:600; padding:0 2px;"></div>
+
+          <div style="border:1px solid var(--border-subtle); border-radius:12px; overflow:hidden;">
+            <table class="erp-table" style="width:100%; border-collapse:collapse; font-size:0.84rem;">
+              <thead>
+                <tr style="border-bottom:1px solid var(--border-strong); background:var(--bg-table-head); color:var(--text-secondary); text-align:left;">
+                  <th style="padding:9px 10px; width:74px;">Row</th>
+                  <th style="padding:9px 10px; width:96px;">ថ្ងៃទី</th>
+                  <th style="padding:9px 10px;">អ្នកលក់</th>
+                  <th style="padding:9px 10px; width:175px; text-align:right;">លេខទូរស័ព្ទ</th>
+                </tr>
+              </thead>
+              <tbody id="desktop-verify-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      Stock2027Desktop.renderVerifyRowsOnly();
+      initLucide();
+    },
+
+    renderVerifyRowsOnly: () => {
+      const tbody = document.getElementById('desktop-verify-tbody');
+      const statusEl = document.getElementById('desktop-verify-status');
+      const bodyEl = document.getElementById('erp-modal-body');
+      if (!tbody) return;
+      if (bodyEl) bodyEl.scrollTop = 0;
+
+      const v = s27.verify;
+      const esc = (str) => String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const hierarchy = (DataService.data && DataService.data.teamHierarchy) ? DataService.data.teamHierarchy : { leaders: [], members: [] };
+      const scopedSet = getScopedMembers(s27.selectedLeader, 'manager', hierarchy);
+      const scopedLower = new Set(Array.from(scopedSet).map(x => cleanKhmer(x).toLowerCase()));
+
+      let startIso = '', endIso = '', periodDesc = '';
+      if (v.mode === 'daily') {
+        startIso = v.dateIso; endIso = v.dateIso;
+        const p = String(v.dateIso || '').split('-');
+        periodDesc = p.length === 3 ? `ថ្ងៃ ${p[2]}/${p[1]}/${p[0]}` : v.dateIso;
+      } else if (v.mode === 'monthly') {
+        const lastD = new Date(v.year, v.month, 0).getDate();
+        startIso = `${v.year}-${String(v.month).padStart(2, '0')}-01`;
+        endIso = `${v.year}-${String(v.month).padStart(2, '0')}-${String(lastD).padStart(2, '0')}`;
+        periodDesc = `ខែ ${String(v.month).padStart(2, '0')}/${v.year}`;
+      } else {
+        const b = getCycleBounds(v.year, v.month, v.cycle);
+        startIso = `${v.year}-${String(v.month).padStart(2, '0')}-${String(b.startDay).padStart(2, '0')}`;
+        endIso = `${v.year}-${String(v.month).padStart(2, '0')}-${String(b.endDay).padStart(2, '0')}`;
+        periodDesc = b.label;
+      }
+
+      const allSales = Array.isArray(DataService.masterDataSalesCache) ? DataService.masterDataSalesCache : [];
+      const groupOrders = allSales.filter(o => {
+        if (!o) return false;
+        const iso = String(o.isoDate || '').slice(0, 10);
+        if (!iso || iso < startIso || iso > endIso) return false;
+        const sc = cleanKhmer(o.seller || '').toLowerCase();
+        if (!sc) return false;
+        if (scopedLower.size > 0 && !scopedLower.has(sc)) return false;
+        return true;
+      });
+
+      const dayPhoneCounts = new Map();
+      groupOrders.forEach(o => {
+        const d = String(o.phone || '').replace(/\D/g, '');
+        const iso = String(o.isoDate || '').slice(0, 10);
+        if (d.length >= 7) {
+          const k = `${iso}|${d}`;
+          dayPhoneCounts.set(k, (dayPhoneCounts.get(k) || 0) + 1);
+        }
+      });
+
+      const qRaw = String(v.query || '').trim();
+      const qLower = qRaw.toLowerCase();
+      const qCleanSeller = cleanKhmer(qRaw).toLowerCase();
+      const qDigits = qRaw.replace(/\D/g, '');
+      const selMemberLower = cleanKhmer(v.member || '').toLowerCase();
+
+      const filtered = groupOrders.filter(o => {
+        const sc = cleanKhmer(o.seller || '').toLowerCase();
+        if (selMemberLower && sc !== selMemberLower) return false;
+        if (!qRaw) return true;
+        const phoneDigits = String(o.phone || '').replace(/\D/g, '');
+        if (qDigits && qDigits.length >= 2 && phoneDigits.includes(qDigits)) return true;
+        if (qCleanSeller && sc.includes(qCleanSeller)) return true;
+        if (String(o.seller || '').toLowerCase().includes(qLower)) return true;
+        if (String(o.location || '').toLowerCase().includes(qLower)) return true;
+        const rowStr = `#${o.sheetRow || o.no || ''}`;
+        if (rowStr.toLowerCase().includes(qLower) || String(o.sheetRow || '').includes(qLower)) return true;
+        if (String(o.orderId || '').toLowerCase().includes(qLower)) return true;
+        if (String(o.date || '').toLowerCase().includes(qLower) || String(o.isoDate || '').toLowerCase().includes(qLower)) return true;
+        return false;
+      }).sort((a, b) => {
+        const da = String(a.isoDate || ''), db = String(b.isoDate || '');
+        if (db !== da) return db.localeCompare(da);
+        return (Number(b.sheetRow) || 0) - (Number(a.sheetRow) || 0);
+      });
+
+      let totalBoxes = 0;
+      let dupCount = 0;
+      filtered.forEach(o => {
+        totalBoxes += (Number(o.qtyYL) || 0) + (Number(o.qtyYLP) || 0) + (Number(o.qtyKN) || 0) +
+                      (Number(o.qtyPDO) || 0) + (Number(o.qtyEmmi) || 0) + (Number(o.qtySG) || 0);
+        const d = String(o.phone || '').replace(/\D/g, '');
+        const iso = String(o.isoDate || '').slice(0, 10);
+        if (d.length >= 7 && (dayPhoneCounts.get(`${iso}|${d}`) || 0) > 1) dupCount += 1;
+      });
+
+      if (statusEl) {
+        const dupHtml = dupCount > 0 ? `<span style="color:#d97706;">⚠️ ស្ទួន ${dupCount} ជួរ</span>` : `<span style="color:var(--text-muted);">${esc(periodDesc)}</span>`;
+        if (qRaw) {
+          statusEl.innerHTML = filtered.length > 0
+            ? `<span style="color:#059669;">✓ រកឃើញ ${filtered.length} កុម្ម៉ង់ (${totalBoxes} ប្រអប់) ក្នុង BostarApps</span>${dupHtml}`
+            : `<span style="color:#e11d48;">✕ មិនទាន់ឃើញ «${esc(qRaw)}» ក្នុង ${esc(periodDesc)} ទេ</span>${dupHtml}`;
+        } else {
+          statusEl.innerHTML = `<span>សរុប <strong style="font-variant-numeric:tabular-nums;">${filtered.length}</strong> កុម្ម៉ង់ · <strong style="color:#d97706; font-variant-numeric:tabular-nums;">${totalBoxes}</strong> ប្រអប់</span>${dupHtml}`;
+        }
+      }
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:2rem; color:var(--text-muted);">មិនទាន់មានកុម្ម៉ង់ក្នុង ${esc(periodDesc)} សម្រាប់ក្រុមនេះទេ</td></tr>`;
+        return;
+      }
+
+      const highlightPhone = (rawPhone) => {
+        const safe = esc(rawPhone || '—');
+        if (!qDigits || qDigits.length < 3 || !rawPhone) return safe;
+        try {
+          const pat = qDigits.split('').map(c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s\\-\\.]*');
+          const m = String(rawPhone).match(new RegExp(`(${pat})`));
+          if (!m) return safe;
+          return `${esc(String(rawPhone).slice(0, m.index))}<span style="color:#059669; font-weight:800; text-decoration:underline;">${esc(m[1])}</span>${esc(String(rawPhone).slice(m.index + m[1].length))}`;
+        } catch (_) { return safe; }
+      };
+
+      const buildInlineProducts = (o) => {
+        const p = [];
+        if (Number(o.qtyKN) > 0) p.push(`<span style="color:#0284c7;">KN:${Number(o.qtyKN)}</span>`);
+        if (Number(o.qtyPDO) > 0) p.push(`<span style="color:#4f46e5;">PDO:${Number(o.qtyPDO)}</span>`);
+        if (Number(o.qtyYL) > 0) p.push(`<span style="color:#d97706;">YL:${Number(o.qtyYL)}</span>`);
+        if (Number(o.qtyYLP) > 0) p.push(`<span style="color:#ea580c;">YL+:${Number(o.qtyYLP)}</span>`);
+        if (Number(o.qtyEmmi) > 0) p.push(`<span style="color:#db2777;">Emmi:${Number(o.qtyEmmi)}</span>`);
+        if (Number(o.qtySG) > 0) p.push(`<span style="color:#0d9488;">SG:${Number(o.qtySG)}</span>`);
+        if (Number(o.freeQty) > 0) p.push(`<span style="color:#059669;">Free:${Number(o.freeQty)}</span>`);
+        return p.join('<span style="color:var(--text-muted);">, </span>');
+      };
+
+      tbody.innerHTML = filtered.slice(0, 300).map(o => {
+        const rowNum = o.sheetRow || o.no || '';
+        const rowLabel = rowNum ? `#${rowNum}` : '—';
+        const rawOid = String(o.orderId || '').trim();
+        const showOid = rawOid && rawOid !== `#${rowNum}` && rawOid !== String(rowNum) && !/^#\d+$/.test(rawOid);
+        const iso = String(o.isoDate || '').slice(0, 10);
+        const ddmm = iso.length === 10 ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : String(o.date || '—').slice(0, 5);
+        const boxes = (Number(o.qtyYL) || 0) + (Number(o.qtyYLP) || 0) + (Number(o.qtyKN) || 0) +
+                      (Number(o.qtyPDO) || 0) + (Number(o.qtyEmmi) || 0) + (Number(o.qtySG) || 0);
+        const digits = String(o.phone || '').replace(/\D/g, '');
+        const hits = digits.length >= 7 ? (dayPhoneCounts.get(`${iso}|${digits}`) || 1) : 1;
+        const dupBadge = hits > 1
+          ? `<span style="margin-left:6px; padding:1px 6px; border-radius:6px; background:rgba(245,158,11,0.18); border:1px solid rgba(245,158,11,0.4); color:#d97706; font-size:0.72rem; font-weight:700;">ស្ទួន ${hits}x</span>`
+          : '';
+        const prodsHtml = buildInlineProducts(o);
+        const locRaw = String(o.location || '').trim();
+
+        return `
+          <tr style="border-bottom:1px solid var(--border-subtle); vertical-align:top;">
+            <td style="padding:9px 10px; font-family:ui-monospace,monospace; font-weight:700; color:#d97706;">
+              <div>${esc(rowLabel)}</div>
+              ${showOid ? `<div style="font-size:0.72rem; color:var(--text-muted); font-weight:500;">${esc(rawOid)}</div>` : ''}
+            </td>
+            <td style="padding:9px 10px;">
+              <div style="font-family:ui-monospace,monospace; font-weight:600;">${esc(ddmm)}</div>
+              ${boxes > 0 ? `<div style="font-size:0.75rem; font-weight:700; color:#d97706; margin-top:2px;"><span style="font-family:ui-monospace,monospace;">${boxes}</span> ប្រអប់</div>` : ''}
+            </td>
+            <td style="padding:9px 10px;">
+              <div style="font-weight:700; color:var(--text-primary);">${esc(cleanKhmer(o.seller || '') || o.seller || '—')}${dupBadge}</div>
+              ${prodsHtml ? `<div style="font-family:ui-monospace,monospace; font-size:0.76rem; font-weight:600; margin-top:2px;">${prodsHtml}</div>` : ''}
+            </td>
+            <td style="padding:9px 10px; text-align:right;">
+              <div style="font-family:ui-monospace,monospace; font-weight:600;">${highlightPhone(o.phone || '—')}</div>
+              ${locRaw ? `<div style="font-size:0.75rem; color:#0284c7; margin-top:2px;">📍 ${esc(locRaw)}</div>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
   };
 })();

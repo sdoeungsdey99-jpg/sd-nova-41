@@ -1,5 +1,5 @@
 {
-  "version": "68.65",
-  "buildTime": "2026-12-12T15:40:00+07:00",
-  "notes": "v68.65: Compact inline product text without background pills in BostarApps Verify modal, shortened search placeholder to 'លេខ, ទីតាំង, ...', and synced CURRENT_APP_VERSION to fix repeated update banner."
+  "version": "68.66",
+  "buildTime": "2026-12-12T16:15:00+07:00",
+  "notes": "v68.66: Full app-identity parity for BostarApps Order Verification modal on Mobile (tap header/top bar to scroll to top, pull-to-refresh, system back nav, auto scroll-to-top on filter change, placeholder 'លេខ, ទីតាំង, Row ID, ...') + added matching BostarApps Order Verification modal to SD Nova 4.1 Desktop."
 }

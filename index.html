@@ -10188,8 +10188,8 @@
   <!-- MODAL: 🔍 ពិនិត្យកុម្ម៉ង់ BostarApps (Manager Verification)  -->
   <!-- ========================================================= -->
   <div id="stock-2027-verify-modal" class="fixed inset-0 z-[97] bg-[#070D18] hidden flex flex-col overflow-hidden select-none transition-all duration-300">
-    <!-- Sticky Header -->
-    <div class="stock-2027-header shrink-0 bg-[#0B1528]/95 backdrop-blur-xl border-b border-white/10 px-3.5 py-2.5 pt-[calc(env(safe-area-inset-top,0px)+10px)]">
+    <!-- Sticky Header (Tap to Scroll Top) -->
+    <div onclick="handleHeaderScrollToTop(event, 'stock-2027-verify-body')" class="stock-2027-header shrink-0 bg-[#0B1528]/95 backdrop-blur-xl border-b border-white/10 px-3.5 py-2.5 pt-[calc(env(safe-area-inset-top,0px)+10px)] cursor-pointer">
       <div class="flex items-center justify-between gap-2 max-w-2xl mx-auto">
         <div class="flex items-center gap-2.5 min-w-0">
           <button type="button" onclick="closeStock2027VerifyModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
@@ -10209,8 +10209,8 @@
       </div>
     </div>
 
-    <!-- Period Controls + Member Dropdown + Search Bar -->
-    <div class="shrink-0 bg-[#0B1528]/80 border-b border-white/10 px-3.5 py-2.5">
+    <!-- Period Controls + Member Dropdown + Search Bar (Tap empty static area to Scroll Top) -->
+    <div onclick="handleHeaderScrollToTop(event, 'stock-2027-verify-body')" class="shrink-0 bg-[#0B1528]/80 border-b border-white/10 px-3.5 py-2.5 cursor-pointer">
       <div class="max-w-2xl mx-auto space-y-2">
         <!-- 3 Period Tabs matching Stock Modal: ប្រចាំថ្ងៃ | វគ្គ ៤ ថ្ងៃ | ប្រចាំខែ -->
         <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-black/25 border border-white/10">
@@ -10284,7 +10284,7 @@
             <input type="search" id="stock-2027-verify-search" oninput="renderStock2027VerifyList()"
                    onkeydown="if(event.key==='Enter'){this.blur();}"
                    enterkeyhint="search"
-                   placeholder="លេខ, ទីតាំង, ..."
+                   placeholder="លេខ, ទីតាំង, Row ID, ..."
                    autocomplete="off" autocorrect="off" spellcheck="false"
                    class="w-full bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none min-w-0 font-medium [&::-webkit-search-cancel-button]:hidden">
             <button type="button" id="stock-2027-verify-clear" onclick="clearStock2027VerifySearch()" class="hidden w-5 h-5 rounded-full bg-white/20 text-slate-200 hover:text-white flex items-center justify-center text-[0.625rem] shrink-0 active:scale-95 transition">✕</button>
@@ -10297,7 +10297,7 @@
     </div>
 
     <!-- Table Header + Scrollable Order List -->
-    <div class="flex-1 overflow-y-auto no-scrollbar px-3.5 py-3 pb-24 max-w-2xl w-full mx-auto" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain;">
+    <div id="stock-2027-verify-body" class="flex-1 overflow-y-auto no-scrollbar px-3.5 py-3 pb-24 max-w-2xl w-full mx-auto" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain;">
       <div class="stock-2027-card ios-glass-card rounded-2xl border border-white/10 overflow-hidden">
         <div class="grid grid-cols-[44px_50px_1fr_100px] gap-1.5 px-3 py-2 bg-white/5 border-b border-white/10 text-[0.625rem] font-bold text-slate-400">
           <div>Row</div>
@@ -10316,6 +10316,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="shared/bostarCore.js?v=68.39"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.js?v=68.65"></script>
+  <script src="app.js?v=68.66"></script>
 </body>
 </html>
