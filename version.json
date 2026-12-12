@@ -1,5 +1,5 @@
 {
-  "version": "68.62",
-  "buildTime": "2026-12-12T14:35:00+07:00",
-  "notes": "v68.62 (SD Nova 4.1 Only): Added Order Location (📍 ទីតាំង) sub-row under Phone and Location search support in BostarApps Order Verification modal."
+  "version": "68.63",
+  "buildTime": "2026-12-12T15:02:00+07:00",
+  "notes": "v68.63: Keep member's Manager name on Telegram Copy for pure Emmi orders (while Company Google Form retains Bech_Nora_Emmi) and tightened Row/Date column spacing in BostarApps Order Verification modal."
 }

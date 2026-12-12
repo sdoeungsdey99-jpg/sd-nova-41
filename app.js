@@ -21904,7 +21904,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.62';
+const CURRENT_APP_VERSION = '68.63';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -33884,11 +33884,8 @@ function generateBilingualTelegramOrderText(recordOrForm = null, leaderOverride 
   const bSGP = (recordOrForm && recordOrForm.bonusSGP !== undefined) ? recordOrForm.bonusSGP : (currentOrderBonusProducts?.sgp || 0);
 
   const formattedDate = formatTelegramDate(dateRaw);
-  const isPureEmmi = isPureEmmiOrder({
-    qtyEmmi: emmi, qtyYL: yl, qtyYLP: ylp, qtyKN: kn, qtyPDO: pdo, qtySGP: sgp,
-    bonusKN: bKN, bonusPDO: bPDO, bonusYL: bYL, bonusYLP: bYLP, bonusSGP: bSGP
-  });
-  const managerCode = isPureEmmi ? 'Bech_Nora_Emmi' : (leaderOverride || getManagerLatinCode(seller, team));
+  // Keep member's Manager name on Telegram Copy for easy settlement (Company Google Form still sends Bech_Nora_Emmi for pure Emmi)
+  const managerCode = leaderOverride || getManagerLatinCode(seller, team);
   const sellerLatin = (typeof getSellerLatinName === 'function' ? getSellerLatinName(seller) : seller) || seller;
 
   let orderRowText = '';
@@ -41957,7 +41954,7 @@ function renderStock2027VerifyList() {
     const locHtml = locRaw ? `<div class="text-[9.5px] text-sky-300/90 truncate mt-0.5 text-right" title="${escapeHtml(locRaw)}">📍 ${escapeHtml(locRaw)}</div>` : '';
 
     return `
-      <div class="grid grid-cols-[56px_46px_1fr_98px] gap-1.5 px-3 py-2 items-center text-[11px] hover:bg-white/[0.03] transition">
+      <div class="grid grid-cols-[44px_42px_1fr_102px] gap-1 px-3 py-2 items-center text-[11px] hover:bg-white/[0.03] transition">
         <div class="min-w-0">
           <div class="font-mono font-bold text-amber-400 truncate leading-tight">${escapeHtml(rowLabel)}</div>
           ${showOid ? `<div class="font-mono text-[9px] text-slate-400 truncate mt-0.5">${escapeHtml(rawOid)}</div>` : ''}
