@@ -1,5 +1,5 @@
 {
-  "version": "68.72",
-  "buildTime": "2026-12-12T19:26:00+07:00",
-  "notes": "v68.72: Disabled right-edge swipe inside Learning view (both left & right edge swipes off for smooth trainer carousel), matched Learning top header 100% to standard sub-modal headers (#0B1528/95 + matching w-8 h-8 Search button), and balanced Slide 1 & Slide 8 quote heights with 2nd sub-quote line."
+  "version": "68.73",
+  "released": "2026-12-12",
+  "notes": "v68.73: Added Apple iOS pagination dots (— • • • • • • •) centered beneath the trainer carousel card in Learning view (Dark & Light Mode)."
 }

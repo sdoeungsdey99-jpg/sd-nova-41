@@ -11506,7 +11506,21 @@ function renderTrainerSelectorBarHTML(activeTrainer) {
   ];
 
   return `
-    <div class="select-none pt-0.5">
+    <div class="select-none pt-0.5 space-y-2">
+      <!-- Apple iOS Pagination Dots (— • • • • • • •) -->
+      <div id="trainer-dots-row" class="flex items-center justify-center gap-1.5" role="tablist" aria-label="អ្នកចែករំលែក">
+        ${trainers.map((t) => {
+          const isActive = t.id === activeTrainer;
+          return `
+            <button type="button"
+                    onclick="switchTrainer('${t.id}')"
+                    aria-label="${t.title}"
+                    title="${t.title}"
+                    class="trainer-dot-btn transition-all duration-300 rounded-full ${isActive ? 'w-5 h-1.5 bg-gradient-to-r from-orange-500 to-amber-500 shadow-sm shadow-orange-500/40' : 'w-1.5 h-1.5 bg-white/20 hover:bg-white/40'}"></button>
+          `;
+        }).join('')}
+      </div>
+
       <!-- Horizontal Trainer Capsule Selector Bar (Quick 1-Tap Jump) -->
       <div id="trainer-pills-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 scrollbar-none" style="-webkit-overflow-scrolling: touch; scroll-behavior: smooth;">
         ${trainers.map((t) => {
@@ -22001,7 +22015,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.72';
+const CURRENT_APP_VERSION = '68.73';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
