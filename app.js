@@ -2377,9 +2377,15 @@ function setupSwipeToBack() {
 }
 
 function isDialogModalOpen() {
+  if (typeof appState !== 'undefined' && appState.currentView === 'learning') {
+    return true;
+  }
   const ids = [
     'bostargift-modal',
     'daily-report-modal',
+    'attendance-modal',
+    'all-customers-modal',
+    'expenses-modal',
     'honors-modal',
     'executive-hierarchy-modal',
     'team-members-modal',
@@ -2527,22 +2533,6 @@ function hookScrollableForDock(el, isMain = false) {
       } else {
         if (document.body.classList.contains('is-scrolled')) {
           document.body.classList.remove('is-scrolled');
-        }
-      }
-    }
-
-    // Customer View Header: Reduce opacity to 0 when scrolling down (reading deeper), restore when scrolling up
-    if (isMain && appState.currentView === 'customer') {
-      const custHeader = document.getElementById('customer-view-header');
-      if (custHeader) {
-        if (diff > 8 && currentScrollTop > 25) {
-          if (!custHeader.classList.contains('customer-header-scrolled')) {
-            custHeader.classList.add('customer-header-scrolled');
-          }
-        } else if (diff < -6 || currentScrollTop <= 10) {
-          if (custHeader.classList.contains('customer-header-scrolled')) {
-            custHeader.classList.remove('customer-header-scrolled');
-          }
         }
       }
     }
@@ -10595,20 +10585,18 @@ function getCustomerViewHTML() {
         <!-- Header Bar: Title & Controls -->
         <div id="customer-view-header-bar" class="w-full flex items-center justify-between gap-2">
           
-          <!-- Normal Header Content (Profile Avatar + Title + Scope + Count + Action Buttons) -->
+          <!-- Normal Header Content (44px Framed Icon + Title + Scope + Count + Action Buttons — 100% aligned with Home #header-profile-block) -->
           <div id="customer-view-normal-nav" class="flex items-center justify-between gap-2 flex-1 min-w-0 transition-all duration-200">
-            <!-- Customer Directory Representation Icon & Title Block (Stationary, Frameless full icon, does not open drawer) -->
-            <div id="customer-header-title-block" class="flex items-center gap-2 min-w-0 select-none">
-              <!-- Full Frameless Customer Icon (No border box/frame, fills space cleanly) -->
-              <div class="shrink-0 w-8 h-8 flex items-center justify-start text-blue-400">
-                <i data-lucide="users" class="w-7 h-7 text-blue-400"></i>
+            <div id="customer-header-title-block" class="flex items-center gap-2.5 min-w-0 select-none">
+              <div class="customer-header-icon-box shrink-0 w-11 h-11 rounded-2xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 shadow-sm">
+                <i data-lucide="users" class="w-5 h-5 text-blue-400"></i>
               </div>
               <div id="customer-view-title-heading" class="min-w-0 flex-1 truncate">
                 <div class="flex items-center gap-1.5">
                   <h1 class="font-bold text-[15.5px] text-white leading-tight brand-title truncate">បញ្ជីអតិថិជន</h1>
                   <span id="customer-view-scope-badge" class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-blue-500/20 text-blue-300 text-[10px] font-medium leading-none border border-blue-500/30">Sheet ផ្ទាល់ខ្លួន</span>
                 </div>
-                <p class="text-[11.5px] text-amber-400 font-semibold leading-tight truncate mt-0.5">
+                <p class="text-[11.5px] text-amber-400 font-semibold leading-tight truncate">
                   ចំនួនសរុប: <span id="customer-view-count-text" class="font-mono text-blue-300">0 នាក់</span>
                 </p>
               </div>
@@ -11138,7 +11126,7 @@ function renderCustomerViewList(preserveCount = false) {
           <h1 class="font-bold text-[15.5px] text-white leading-tight brand-title truncate">តាមដានសុខភាព</h1>
           <span class="followup-days-pill inline-flex items-center px-1.5 py-0.5 rounded-md bg-rose-500/20 text-rose-300 text-[10px] font-medium leading-none border border-rose-500/30">៣-៧-១៥ ថ្ងៃ</span>
         </div>
-        <p class="followup-subtitle text-[11.5px] text-sky-300 font-semibold leading-tight truncate mt-0.5">
+        <p class="followup-subtitle text-[11.5px] text-sky-300 font-semibold leading-tight truncate">
           អតិថិជនត្រូវតាមដាន និង សួរសុខទុក្ខ: <span class="font-mono text-white font-bold">${customers.length} នាក់</span>
         </p>
       `;
@@ -11148,7 +11136,7 @@ function renderCustomerViewList(preserveCount = false) {
           <h1 class="font-bold text-[15.5px] text-white leading-tight brand-title truncate">${isEn ? 'All Customers' : 'អតិថិជនទាំងអស់'}</h1>
           <span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[10px] font-medium leading-none border border-amber-500/30">Master</span>
         </div>
-        <p class="text-[11.5px] text-amber-400 font-semibold leading-tight truncate mt-0.5">
+        <p class="text-[11.5px] text-amber-400 font-semibold leading-tight truncate">
           ${isEn ? 'Total:' : 'ចំនួនសរុប:'} <span id="customer-view-count-text" class="font-mono text-amber-300">${countDisplay}</span>
         </p>
       `;
@@ -11158,7 +11146,7 @@ function renderCustomerViewList(preserveCount = false) {
           <h1 class="font-bold text-[15.5px] text-white leading-tight brand-title truncate">${isEn ? 'Customer List' : 'បញ្ជីអតិថិជន'}</h1>
           <span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-blue-500/20 text-blue-300 text-[10px] font-medium leading-none border border-blue-500/30">Sheet ផ្ទាល់ខ្លួន</span>
         </div>
-        <p class="text-[11.5px] text-amber-400 font-semibold leading-tight truncate mt-0.5">
+        <p class="text-[11.5px] text-amber-400 font-semibold leading-tight truncate">
           ${isEn ? 'Total:' : 'ចំនួនសរុប:'} <span id="customer-view-count-text" class="font-mono text-blue-300">${countDisplay}</span>
         </p>
       `;
@@ -11181,10 +11169,10 @@ function getLearningViewHTML() {
   const currentTab = appState.studyTab || 'sales_reset';
 
   return `
-    <div class="w-full pb-28 sm:pb-32" id="study-container">
-      <!-- Top Sticky Segmented Tab Bar (Auto-hide on scroll like front filter bar, locks against Profile Bar) -->
+    <div class="w-full pb-8" id="study-container">
+      <!-- Top Sticky Segmented Tab Bar (Solid crisp surface, zero blur bleed) -->
       <div id="study-sticky-header" class="sticky top-0 z-30 w-full px-3 py-1.5 transition-colors">
-        <div class="flex items-center p-1 rounded-2xl bg-[#091122]/90 border border-white/10 shadow-lg shadow-black/40 select-none">
+        <div class="flex items-center p-1 rounded-2xl bg-[#091122] border border-white/10 shadow-lg shadow-black/40 select-none">
           <button onclick="setStudyTab('sales_reset')" 
                   class="flex-1 py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${currentTab === 'sales_reset' ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/30' : 'text-slate-400 hover:text-white'}">
             <i data-lucide="book-open" class="w-3.5 h-3.5 ${currentTab === 'sales_reset' ? 'text-white' : 'text-amber-400'}"></i>
@@ -11222,7 +11210,7 @@ function setStudyTab(tab) {
   if (container) {
     container.innerHTML = `
       <div id="study-sticky-header" class="sticky top-0 z-30 w-full px-3 py-1.5 transition-colors">
-        <div class="flex items-center p-1 rounded-2xl bg-[#091122]/90 border border-white/10 shadow-lg shadow-black/40 select-none">
+        <div class="flex items-center p-1 rounded-2xl bg-[#091122] border border-white/10 shadow-lg shadow-black/40 select-none">
           <button onclick="setStudyTab('sales_reset')" 
                   class="flex-1 py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${tab === 'sales_reset' ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/30' : 'text-slate-400 hover:text-white'}">
             <i data-lucide="book-open" class="w-3.5 h-3.5 ${tab === 'sales_reset' ? 'text-white' : 'text-amber-400'}"></i>
@@ -22015,7 +22003,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.74';
+const CURRENT_APP_VERSION = '68.75';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {

@@ -1,5 +1,5 @@
 {
-  "version": "68.74",
+  "version": "68.75",
   "released": "2026-12-12",
-  "notes": "v68.74: Unified Top Header Bar standard across all 6 Profile Drawer shortcuts (Customer Directory, Attendance, Learning Library, Daily Report, Team Members, All Expenses) — identical modal-header-safe p-3 height, w-8 h-8 buttons & feature icons, w-4 h-4 icons, text-sm title + text-[11px] subtitle, keeping Bottom Dock in Learning."
+  "notes": "v68.75: Suppressed Bottom Dock & frosted blur backdrop across all 6 Profile Drawer screens (including Learning Library) + removed header blur on Learning, and aligned Customer Dock header 100% with Home header (44px framed icon box, exact baseline alignment, stationary solid bar without scroll fade)."
 }

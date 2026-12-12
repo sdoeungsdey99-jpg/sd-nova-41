@@ -641,12 +641,7 @@
       box-sizing: border-box !important;
     }
     #customer-view-header {
-      transition: opacity 0.28s cubic-bezier(0.4, 0, 0.2, 1), transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.28s ease;
-    }
-    #customer-view-header.customer-header-scrolled {
-      opacity: 0 !important;
-      pointer-events: none !important;
-      transform: translateY(-8px) !important;
+      transition: background-color 0.28s ease;
     }
     #sticky-filter-bar {
       width: 100%;
@@ -707,9 +702,9 @@
       box-sizing: content-box !important;
     }
     #top-header.learning-header-standard {
-      background-color: rgba(11, 21, 40, 0.95) !important;
-      backdrop-filter: blur(20px) !important;
-      -webkit-backdrop-filter: blur(20px) !important;
+      background-color: #0B1528 !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
       border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
       padding-top: max(env(safe-area-inset-top, 0px), 12px) !important;
       padding-bottom: 0.75rem !important;
@@ -718,6 +713,9 @@
       height: auto !important;
       min-height: 0 !important;
       max-height: none !important;
+    }
+    #main-content.learning-view-active {
+      padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 12px)) !important;
     }
     #top-header.learning-header-standard button {
       background-color: rgba(255, 255, 255, 0.05) !important;
@@ -846,6 +844,11 @@
     html.light-theme #customer-view-title-heading .followup-subtitle,
     body.light-theme #customer-view-title-heading .followup-subtitle {
       color: #0369A1 !important;
+    }
+    html.light-theme #customer-header-title-block .customer-header-icon-box,
+    body.light-theme #customer-header-title-block .customer-header-icon-box {
+      background-color: #EFF6FF !important;
+      border-color: #BFDBFE !important;
     }
     html.light-theme #customer-header-title-block [data-lucide="users"],
     body.light-theme #customer-header-title-block [data-lucide="users"] {
@@ -5055,7 +5058,7 @@
     body:not(.light-theme) #expenses-modal-list .ios-glass-card {
       background: linear-gradient(135deg, rgba(20, 36, 61, 0.96) 0%, rgba(10, 20, 36, 0.98) 100%);
     }
-    /* Complete Dock & Blur Backdrop Suppression when Daily Report, Profile Drawer, or Attendance Modal is open */
+    /* Complete Dock & Blur Backdrop Suppression across all 6 Profile Drawer screens & Profile Drawer */
     body.report-modal-open #bottom-dock,
     body.report-modal-open #dock-blur-backdrop,
     body:has(#daily-report-modal:not(.hidden)) #bottom-dock,
@@ -5063,7 +5066,15 @@
     body:has(#profile-drawer-modal:not(.hidden)) #bottom-dock,
     body:has(#profile-drawer-modal:not(.hidden)) #dock-blur-backdrop,
     body:has(#attendance-modal:not(.hidden)) #bottom-dock,
-    body:has(#attendance-modal:not(.hidden)) #dock-blur-backdrop {
+    body:has(#attendance-modal:not(.hidden)) #dock-blur-backdrop,
+    body:has(#all-customers-modal:not(.hidden)) #bottom-dock,
+    body:has(#all-customers-modal:not(.hidden)) #dock-blur-backdrop,
+    body:has(#team-members-modal:not(.hidden)) #bottom-dock,
+    body:has(#team-members-modal:not(.hidden)) #dock-blur-backdrop,
+    body:has(#expenses-modal:not(.hidden)) #bottom-dock,
+    body:has(#expenses-modal:not(.hidden)) #dock-blur-backdrop,
+    body:has(#main-content.learning-view-active) #bottom-dock,
+    body:has(#main-content.learning-view-active) #dock-blur-backdrop {
       display: none !important;
       opacity: 0 !important;
       visibility: hidden !important;
@@ -10424,6 +10435,6 @@
   <script src="shared/bostarCore.js?v=68.39"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.js?v=68.74"></script>
+  <script src="app.js?v=68.75"></script>
 </body>
 </html>
