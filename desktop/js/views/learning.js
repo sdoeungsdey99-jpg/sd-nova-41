@@ -149,12 +149,7 @@ const ACADEMY_LEADERS = [
     { num: 2, title: 'ការកសាងសាមគ្គីភាព និងការលើកទឹកចិត្តក្រុម', tag: 'សាមគ្គីភាព', summary: 'វិធីបង្កើតបរិយាកាសស្និទ្ធស្នាល ជួយគ្នាទៅវិញទៅមក និងរក្សាថាមពលលក់។', motto: '«សាមគ្គីភាពជាកម្លាំង ភាពជាក្រុមជាជោគជ័យ!»' },
     { num: 3, title: 'ការកសាងទំនាក់ទំនងល្អជាមួយអតិថិជន (Referral System)', tag: 'សេវាកម្មល្អ', summary: 'របៀបថែទាំអតិថិជនចាស់ៗឱ្យក្លាយជាអ្នកណែនាំភ្ញៀវថ្មីៗបន្តទៀត។', motto: '«អតិថិជនសប្បាយចិត្ត គឺជាអ្នកលក់ដ៏ពូកែបំផុតរបស់យើង!»' }
   ]},
-  { id: 'masya', km: 'អ្នកគ្រូ សូត្រ ម៉ាស់យ៉ា', en: 'SOT MASYA', role: 'Health', title: 'អ្នកចែករំលែកចំណេះដឹងសុខភាព', photo: 'assets/coach-sot-masya.jpg', countLabel: '4 មេរៀន', quote: '«សុខភាពល្អ គឺជាទ្រព្យសម្បត្តិទី១ និងជាគ្រឹះនៃថាមពលលក់»', topics: [
-    { num: 1, title: 'របបអាហារូបត្ថម្ភបង្កើនថាមពល និងការផ្តោតអារម្មណ៍របស់អ្នកលក់', tag: 'អាហារូបត្ថម្ភ', summary: 'គន្លឹះជ្រើសរើសអាហារពេលព្រឹក និងភេសជ្ជៈដែលផ្តល់ថាមពលពេញមួយថ្ងៃ។', motto: '«ថាមពលរាងកាយ គឺជាកម្លាំងជំរុញការបិទការលក់!»' },
-    { num: 2, title: 'តិចនិកគ្រប់គ្រងសម្ពាធ (Stress) និងរក្សាអារម្មណ៍វិជ្ជមាន', tag: 'ស្មារតី', summary: 'វិធីដកដង្ហើម និងលុបបំបាត់អារម្មណ៍តានតឹងបន្ទាប់ពីជួបការបដិសេធពីភ្ញៀវ។', motto: '«ចិត្តស្ងប់ គំនិតភ្លឺថ្លា ការលក់រលូន!»' },
-    { num: 3, title: 'សារៈសំខាន់នៃការគេងលក់ស្កប់ស្កល់ និងការញ៉ាំទឹកឱ្យបានគ្រប់គ្រាន់', tag: 'ទម្លាប់ល្អ', summary: 'រូបមន្តផឹកទឹកតាមទម្ងន់ខ្លួន និងទម្លាប់គេង ៧-៨ ម៉ោង ដើម្បីស្តារថាមពល ១០០%។', motto: '«សុខភាពរឹងមាំ ចាប់ផ្តើមពីការសម្រាកត្រឹមត្រូវ!»' },
-    { num: 4, title: 'វិធីសាស្ត្រថែទាំសម្រស់ និងស្បែកឱ្យស្រស់ថ្លា បង្កើនទំនុកចិត្ត', tag: 'សម្រស់', summary: 'ការថែទាំស្បែកមុខ និងរូបរាងឱ្យមានភាពទាក់ទាញ និងទំនុកចិត្តខ្ពស់។', motto: '«ភាពស្រស់ថ្លាពីខាងក្នុង បង្កើតទំនុកចិត្តនៅខាងក្រៅ!»' }
-  ]},
+  { id: 'masya', km: 'អ្នកគ្រូ សូត្រ ម៉ាស់យ៉ា', en: 'SOT MASYA', role: 'Health', title: 'សៀវភៅ រោគស្ត្រី · សុខភាពស្ត្រី', photo: 'assets/coach-sot-masya.jpg', countLabel: '១៧ មេរៀន', quote: '«សុខភាពល្អ គឺជាទ្រព្យសម្បត្តិទី១ និងជាគ្រឹះនៃថាមពលលក់»', topics: [] },
   { id: 'sdoeung', km: 'លោក ស្ដី ស្ដើង', en: 'SDEY SDOEUNG', role: 'Manager', title: 'Manager បច្ចេកទេស និង អភិវឌ្ឍន៍កម្មវិធី', photo: 'assets/leader-sdey-sdoeung.jpg', countLabel: '4 មេរៀន', quote: '«AI និងបច្ចេកវិទ្យាមិនជំនួសយើងទេ តែអ្នកចេះប្រើ AI នឹងជំនួសអ្នកមិនចេះប្រើ!»', topics: [
     { num: 1, title: 'ការប្រើប្រាស់ប្រព័ន្ធ SD Dashboard & ជំនួយការ AI (Gemini, ChatGPT)', tag: 'AI & System', summary: 'របៀបទាញយកផលប្រយោជន៍អតិបរមាពី Dashboard និង AI ដើម្បីពន្លឿនការងារលក់។', motto: '«ប្រើប្រាស់ AI ឱ្យដូចជាជំនួយការផ្ទាល់ខ្លួន!»' },
     { num: 2, title: 'យុទ្ធសាស្ត្រគ្រប់គ្រង Facebook Page & ការកសាងទំនុកចិត្ត', tag: 'FB Page', summary: 'គន្លឹះរៀបចំ Facebook Page ឱ្យមានស្តង់ដាវិជ្ជាជីវៈ និងឆ្លើយតប Inbox រហ័ស។', motto: '«Facebook Page មានស្តង់ដា ទាក់ទាញភ្ញៀវឥតឈប់ឈរ!»' },
@@ -178,6 +173,131 @@ window.toggleCeoLesson = function (num) {
   AppState.expandedLessons[num] = (cur === false) ? true : false;
   renderCurrentView();
 };
+
+window.setMasyaCategory = function (cat) {
+  AppState.masyaCategory = cat || 'all';
+  renderCurrentView();
+};
+
+window.setMasyaSearch = function (q) {
+  AppState.masyaSearch = String(q || '');
+  renderCurrentView();
+};
+
+window.toggleMasyaLesson = function (num) {
+  if (!AppState.expandedMasyaLessons) AppState.expandedMasyaLessons = {};
+  AppState.expandedMasyaLessons[num] = !AppState.expandedMasyaLessons[num];
+  renderCurrentView();
+};
+
+window.toggleAllMasyaLessons = function () {
+  if (!AppState.expandedMasyaLessons) AppState.expandedMasyaLessons = {};
+  const list = Array.isArray(window.GYNECOLOGY_LESSONS) ? window.GYNECOLOGY_LESSONS : [];
+  const anyCollapsed = list.some(l => !AppState.expandedMasyaLessons[l.num]);
+  list.forEach(l => { AppState.expandedMasyaLessons[l.num] = anyCollapsed; });
+  renderCurrentView();
+};
+
+function renderMasyaDesktopSectionHTML() {
+  const meta = window.GYNECOLOGY_BOOK_META || {
+    title: 'សៀវភៅ រោគស្ត្រី',
+    subtitle: 'អ្នកលក់ឆ្នើម គឺជាអ្នកលក់ដែលមានជំនាញក្នុងវិស័យដែលខ្លួនលក់',
+    author: 'រៀបរៀងដោយ៖ អគ្គនាយក វណ្ណ ស៊ីថា',
+    copyright: 'រក្សាសិទ្ធិដោយ វណ្ណ ស៊ីថា ត្រេឌីង ឯ.ក · ២០.០២.២០២៦'
+  };
+  const lessons = Array.isArray(window.GYNECOLOGY_LESSONS) ? window.GYNECOLOGY_LESSONS : [];
+  const cat = AppState.masyaCategory || 'all';
+  const q = String(AppState.masyaSearch || '').trim().toLowerCase();
+  const expandedMap = AppState.expandedMasyaLessons || {};
+  const anyCollapsed = lessons.some(l => !expandedMap[l.num]);
+
+  const filtered = lessons.filter(l => {
+    if (cat !== 'all' && l.category !== cat) return false;
+    if (!q) return true;
+    const hay = [l.title, l.tag, l.summary, l.copyText || '', ...(l.sections || []).flatMap(s => [s.heading, ...(s.items || [])])].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+
+  const toneStyles = {
+    sky:     { bg: 'rgba(14,165,233,0.09)',  bd: 'rgba(14,165,233,0.28)',  tx: '#0284c7' },
+    amber:   { bg: 'rgba(245,158,11,0.09)',  bd: 'rgba(245,158,11,0.28)',  tx: '#d97706' },
+    rose:    { bg: 'rgba(244,63,94,0.09)',   bd: 'rgba(244,63,94,0.28)',   tx: '#e11d48' },
+    emerald: { bg: 'rgba(16,185,129,0.09)',  bd: 'rgba(16,185,129,0.28)',  tx: '#059669' },
+    pink:    { bg: 'rgba(236,72,153,0.09)',  bd: 'rgba(236,72,153,0.28)',  tx: '#db2777' }
+  };
+
+  return `
+    <div style="padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,rgba(236,72,153,0.12),rgba(244,63,94,0.08));border:1px solid rgba(236,72,153,0.28);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h4 style="font-size:15px;font-weight:800;color:var(--text-primary);">${ERP.escapeHtml(meta.title)}</h4>
+          <span class="badge" style="background:rgba(236,72,153,0.16);color:#db2777;border:1px solid rgba(236,72,153,0.32);">១៧ មេរៀនផ្លូវការ</span>
+        </div>
+        <div style="font-size:12.5px;font-weight:600;color:#db2777;margin-top:3px;">${ERP.escapeHtml(meta.subtitle)}</div>
+        <div style="font-size:11.5px;color:var(--text-muted);margin-top:3px;">${ERP.escapeHtml(meta.author)} · ${ERP.escapeHtml(meta.copyright)}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <input type="search" class="erp-input" style="width:240px;" placeholder="ស្វែងរកអាការៈ (ធ្លាក់ស, គីស, តម...)"
+               value="${ERP.escapeHtml(AppState.masyaSearch || '')}" oninput="setMasyaSearch(this.value)">
+        <button type="button" class="header-btn" onclick="toggleAllMasyaLessons()">
+          <i data-lucide="chevrons-up-down"></i>
+          <span>${anyCollapsed ? 'ពន្លាទាំងអស់' : 'បង្រួមទាំងអស់'}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="tab-bar" style="flex-wrap:wrap;">
+      <button type="button" class="tab-btn ${cat === 'all' ? 'active' : ''}" onclick="setMasyaCategory('all')">✨ ទាំងអស់ (${lessons.length})</button>
+      <button type="button" class="tab-btn ${cat === 'general' ? 'active' : ''}" onclick="setMasyaCategory('general')">🩺 បញ្ហាទូទៅ</button>
+      <button type="button" class="tab-btn ${cat === 'conditions' ? 'active' : ''}" onclick="setMasyaCategory('conditions')">🔬 ជំងឺឯកទេស</button>
+      <button type="button" class="tab-btn ${cat === 'beauty' ? 'active' : ''}" onclick="setMasyaCategory('beauty')">✨ សម្រស់ &amp; អ័រម៉ូន</button>
+      <button type="button" class="tab-btn ${cat === 'diet' ? 'active' : ''}" onclick="setMasyaCategory('diet')">🥗 របបអាហារ</button>
+    </div>
+
+    <div class="grid-2" style="align-items:start;">
+      ${filtered.map(l => {
+        const isExp = Boolean(expandedMap[l.num] || q);
+        return `
+          <div class="card card-lift" style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+            <div onclick="toggleMasyaLesson(${l.num})" style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;cursor:pointer;">
+              <div style="display:flex;align-items:flex-start;gap:10px;min-width:0;flex:1;">
+                <span style="width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,#ec4899,#f43f5e);color:#FFFFFF;font-weight:800;font-size:12px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${l.num}</span>
+                <div style="min-width:0;flex:1;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px;">
+                    <span class="badge" style="background:rgba(236,72,153,0.14);color:#db2777;border:1px solid rgba(236,72,153,0.3);font-size:10.5px;">${ERP.escapeHtml(l.tag)}</span>
+                  </div>
+                  <h4 style="font-size:13.5px;font-weight:800;line-height:1.35;">${ERP.escapeHtml(l.title)}</h4>
+                  <p style="font-size:12px;color:var(--text-secondary);margin-top:3px;">${ERP.escapeHtml(l.summary)}</p>
+                </div>
+              </div>
+              <i data-lucide="${isExp ? 'chevron-up' : 'chevron-down'}" style="width:18px;height:18px;color:var(--text-muted);flex-shrink:0;"></i>
+            </div>
+            ${isExp ? `
+              <div style="display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--border-subtle);">
+                ${(l.sections || []).map(sec => {
+                  const ts = toneStyles[sec.tone] || toneStyles.pink;
+                  return `
+                    <div style="padding:10px 12px;border-radius:10px;background:${ts.bg};border:1px solid ${ts.bd};font-size:12px;">
+                      <div style="font-weight:800;color:${ts.tx};margin-bottom:4px;">${ERP.escapeHtml(sec.heading)}</div>
+                      <ul style="margin:0;padding-left:16px;display:flex;flex-direction:column;gap:3px;color:var(--text-primary);line-height:1.5;">
+                        ${(sec.items || []).map(it => `<li>${ERP.escapeHtml(it)}</li>`).join('')}
+                      </ul>
+                    </div>
+                  `;
+                }).join('')}
+                ${l.copyText ? `
+                  <div style="display:flex;justify-content:flex-end;">
+                    <button type="button" class="badge" style="background:rgba(236,72,153,0.15);color:#db2777;border:1px solid rgba(236,72,153,0.3);cursor:pointer;" onclick="ERP.copyText('${ERP.escapeHtml(l.copyText)}', 'បានចម្លងឃ្លាប្រឹក្សាអតិថិជន ✓')">ចម្លងឃ្លាប្រឹក្សា</button>
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
 
 window.toggleAllCeoLessons = function () {
   const anyCollapsed = CEO_SALES_RESET_LESSONS.some(l => AppState.expandedLessons[l.num] === false);
@@ -542,6 +662,7 @@ window.Views.learning = function () {
             </div>
           </div>
 
+          ${curLeader.id === 'masya' ? renderMasyaDesktopSectionHTML() : `
           <div class="grid-2">
             ${(curLeader.topics || []).map(t => `
               <div style="padding:16px;border-radius:14px;background:var(--bg-surface-2);border:1px solid var(--border-subtle);display:flex;flex-direction:column;gap:8px;">
@@ -557,6 +678,7 @@ window.Views.learning = function () {
               </div>
             `).join('')}
           </div>
+          `}
         </div>
       `}
     </div>
