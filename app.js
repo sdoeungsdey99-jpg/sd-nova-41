@@ -3373,6 +3373,178 @@ function toggleDayDropdown(event) {
   updateFilterBackdrop();
 }
 
+// ==========================================================
+// v68.86 UNIFIED PICKER STANDARD: Select-style popover + Khmer date popover
+// (replaces native <select> and <input type="date"> on iPhone forms)
+// ==========================================================
+const UNIFIED_SELECT_IDS = ['edit-order-delivery', 'edit-order-cod-status', 'att-leave-leader-select', 'seller-reward-member-select', 'pages-report-member-select'];
+const UNIFIED_DATE_IDS = ['att-leave-start-date', 'att-leave-end-date', 'stock-2027-date-input', 'stock-2027-vdate-input'];
+let _unifiedOpenKey = null;
+
+function closeUnifiedPickerMenu() {
+  _unifiedOpenKey = null;
+  const m = document.getElementById('sd-unified-floating-menu');
+  if (m) m.remove();
+  document.querySelectorAll('.sd-unified-trigger svg, .sd-unified-trigger i[data-lucide="chevron-down"]').forEach(el => { el.style.transform = ''; });
+}
+window.closeUnifiedPickerMenu = closeUnifiedPickerMenu;
+
+function syncUnifiedSelectLabel(selectId) {
+  const sel = document.getElementById(selectId);
+  const lbl = document.getElementById(selectId + '-label');
+  if (!sel || !lbl) return;
+  const opt = sel.options[sel.selectedIndex];
+  if (opt) lbl.textContent = opt.textContent.trim();
+  const btn = document.getElementById(selectId.replace(/-select$/, '') + '-btn') || document.getElementById(selectId + '-btn');
+  if (selectId === 'seller-reward-member-select') {
+    const b = document.getElementById('seller-reward-member-btn');
+    if (b) {
+      const hidden = sel.classList.contains('hidden') && sel.options.length === 0;
+      b.classList.toggle('hidden', sel.options.length === 0);
+      b.style.display = sel.options.length === 0 ? 'none' : 'flex';
+    }
+  }
+}
+window.syncUnifiedSelectLabel = syncUnifiedSelectLabel;
+
+function syncUnifiedDateLabel(inputId) {
+  const inp = document.getElementById(inputId);
+  const lbl = document.getElementById(inputId + '-label');
+  if (!inp || !lbl) return;
+  lbl.textContent = inp.value ? formatShortDDMMYYYY(inp.value) : '—';
+}
+window.syncUnifiedDateLabel = syncUnifiedDateLabel;
+
+function _positionUnifiedMenu(menu, btn, preferWidth) {
+  const rect = btn.getBoundingClientRect();
+  const vw = window.innerWidth;
+  const w = Math.min(preferWidth || Math.max(rect.width, 180), vw - 16);
+  let left = rect.left;
+  if (left + w > vw - 8) left = vw - 8 - w;
+  if (left < 8) left = 8;
+  menu.style.width = w + 'px';
+  menu.style.left = left + 'px';
+  let top = rect.bottom + 6;
+  document.body.appendChild(menu);
+  const h = menu.offsetHeight;
+  if (top + h > window.innerHeight - 8) top = Math.max(8, rect.top - 6 - h);
+  menu.style.top = top + 'px';
+  const chev = btn.querySelector('svg, i[data-lucide="chevron-down"]');
+  if (chev) chev.style.transform = 'rotate(180deg)';
+}
+
+function toggleUnifiedSelectDropdown(selectId, btnId, ev) {
+  if (ev) ev.stopPropagation();
+  const sel = document.getElementById(selectId);
+  const btn = document.getElementById(btnId);
+  if (!sel || !btn) return;
+  const key = 'sel:' + selectId;
+  if (_unifiedOpenKey === key) { closeUnifiedPickerMenu(); return; }
+  closeUnifiedPickerMenu();
+  _unifiedOpenKey = key;
+  const menu = document.createElement('div');
+  menu.id = 'sd-unified-floating-menu';
+  menu.className = 'sd-unified-menu bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-2xl p-1.5 flex flex-col gap-0.5 font-sans animate-fade-in';
+  menu.style.cssText = 'position:fixed;z-index:99999;max-height:260px;overflow-y:auto;-webkit-overflow-scrolling:touch;';
+  menu.addEventListener('click', e => e.stopPropagation());
+  menu.innerHTML = Array.from(sel.options).map((o, i) => {
+    const isSel = i === sel.selectedIndex;
+    const cls = isSel
+      ? 'text-white bg-orange-500/20 border border-orange-500/45 font-bold'
+      : 'text-slate-300 border border-transparent hover:bg-white/10 font-semibold';
+    return `<button type="button" data-idx="${i}" class="w-full px-2.5 py-2 rounded-xl text-left text-xs flex items-center justify-between gap-2 transition active:scale-[0.98] ${cls}"><span class="truncate">${o.textContent.trim()}</span>${isSel ? '<i data-lucide="check" class="w-3.5 h-3.5 text-orange-400 shrink-0"></i>' : ''}</button>`;
+  }).join('');
+  menu.querySelectorAll('button[data-idx]').forEach(b => {
+    b.addEventListener('click', e => {
+      e.stopPropagation();
+      sel.selectedIndex = parseInt(b.getAttribute('data-idx'), 10);
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+      syncUnifiedSelectLabel(selectId);
+      closeUnifiedPickerMenu();
+    });
+  });
+  _positionUnifiedMenu(menu, btn, Math.max(btn.getBoundingClientRect().width, 190));
+  if (window.lucide) window.lucide.createIcons();
+}
+window.toggleUnifiedSelectDropdown = toggleUnifiedSelectDropdown;
+
+let _unifiedDateState = { inputId: null, btnId: null, y: 2026, m: 12 };
+
+function renderUnifiedDateMenu() {
+  const menu = document.getElementById('sd-unified-floating-menu');
+  const inp = document.getElementById(_unifiedDateState.inputId);
+  if (!menu || !inp) return;
+  const khmerMonths = ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
+  const y = _unifiedDateState.y, m = _unifiedDateState.m;
+  const todayIso = getLocalIsoDate(new Date());
+  const selIso = inp.value || '';
+  const first = new Date(y, m - 1, 1).getDay();
+  const dim = new Date(y, m, 0).getDate();
+  let days = '';
+  for (let i = 0; i < first; i++) days += '<div class="h-8"></div>';
+  for (let d = 1; d <= dim; d++) {
+    const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    let cls = 'h-8 rounded-full flex items-center justify-center text-xs font-semibold cursor-pointer active:scale-95 transition ';
+    if (iso === selIso) cls += 'bg-orange-500 text-white font-bold shadow-md shadow-orange-500/30';
+    else if (iso === todayIso) cls += 'border border-orange-500/60 text-orange-400 hover:bg-orange-500/20';
+    else cls += 'text-slate-200 hover:bg-white/10';
+    days += `<button type="button" data-iso="${iso}" class="${cls}" ${iso === selIso ? 'style="color:#FFFFFF !important;"' : ''}>${d}</button>`;
+  }
+  menu.innerHTML = `
+    <div class="flex items-center justify-between pb-2 border-b border-white/10">
+      <button type="button" data-nav="-1" class="w-7 h-7 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 hover:text-white transition active:scale-90"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+      <span class="text-xs font-bold text-white tracking-wide font-sans">${khmerMonths[m - 1]} ${y}</span>
+      <button type="button" data-nav="1" class="w-7 h-7 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 hover:text-white transition active:scale-90"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+    </div>
+    <div class="grid grid-cols-7 gap-1 text-center text-[10px] text-slate-400 font-semibold pt-2"><span>អា</span><span>ច</span><span>អ</span><span>ព</span><span>ព្រ</span><span>សុ</span><span>ស</span></div>
+    <div class="grid grid-cols-7 gap-1 text-center pt-1">${days}</div>`;
+  menu.querySelectorAll('button[data-nav]').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    _unifiedDateState.m += parseInt(b.getAttribute('data-nav'), 10);
+    if (_unifiedDateState.m < 1) { _unifiedDateState.m = 12; _unifiedDateState.y--; }
+    if (_unifiedDateState.m > 12) { _unifiedDateState.m = 1; _unifiedDateState.y++; }
+    renderUnifiedDateMenu();
+  }));
+  menu.querySelectorAll('button[data-iso]').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    inp.value = b.getAttribute('data-iso');
+    inp.dispatchEvent(new Event('change', { bubbles: true }));
+    syncUnifiedDateLabel(_unifiedDateState.inputId);
+    closeUnifiedPickerMenu();
+  }));
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function toggleUnifiedDateDropdown(inputId, btnId, ev) {
+  if (ev) ev.stopPropagation();
+  const inp = document.getElementById(inputId);
+  const btn = document.getElementById(btnId);
+  if (!inp || !btn) return;
+  const key = 'date:' + inputId;
+  if (_unifiedOpenKey === key) { closeUnifiedPickerMenu(); return; }
+  closeUnifiedPickerMenu();
+  _unifiedOpenKey = key;
+  const base = (inp.value && inp.value.includes('-')) ? inp.value : getLocalIsoDate(new Date());
+  const p = base.split('-');
+  _unifiedDateState = { inputId, btnId, y: parseInt(p[0], 10), m: parseInt(p[1], 10) };
+  const menu = document.createElement('div');
+  menu.id = 'sd-unified-floating-menu';
+  menu.className = 'sd-unified-menu bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-2xl p-3.5 flex flex-col gap-1 font-sans animate-fade-in';
+  menu.style.cssText = 'position:fixed;z-index:99999;';
+  menu.addEventListener('click', e => e.stopPropagation());
+  document.body.appendChild(menu);
+  renderUnifiedDateMenu();
+  _positionUnifiedMenu(menu, btn, 288);
+}
+window.toggleUnifiedDateDropdown = toggleUnifiedDateDropdown;
+
+document.addEventListener('click', () => closeUnifiedPickerMenu());
+
+setInterval(() => {
+  UNIFIED_SELECT_IDS.forEach(syncUnifiedSelectLabel);
+  UNIFIED_DATE_IDS.forEach(syncUnifiedDateLabel);
+}, 400);
+
 function buildCalendarQuickShortcutsHTML({ isTodayActive, isYesterdayActive, onTodayClick, onYesterdayClick, activeCls = 'bg-orange-500 text-white font-bold', inactiveCls = 'bg-white/5 text-slate-300 hover:bg-white/10', wrapCls = 'pb-2 border-b border-white/10' }) {
   return `
     <div class="grid grid-cols-2 gap-1.5 ${wrapCls}">
@@ -10832,9 +11004,9 @@ function getCustomerViewHTML() {
                 <i data-lucide="users" class="w-5 h-5 text-blue-400"></i>
               </div>
               <div id="customer-view-title-heading" class="min-w-0 flex-1 truncate">
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1.5 min-w-0">
                   <h1 class="font-bold text-[15.5px] text-white leading-tight brand-title truncate">បញ្ជីអតិថិជន</h1>
-                  <span id="customer-view-scope-badge" class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-blue-500/20 text-blue-300 text-[10px] font-medium leading-none border border-blue-500/30">Sheet ផ្ទាល់ខ្លួន</span>
+                  <span id="customer-view-scope-badge" class="cust-plain-scope text-[11.5px] font-semibold text-blue-400 leading-tight shrink-0">(Sheet ផ្ទាល់ខ្លួន)</span>
                 </div>
                 <p class="text-[11.5px] text-amber-400 font-semibold leading-tight truncate">
                   ចំនួនសរុប: <span id="customer-view-count-text" class="font-mono text-blue-300">0 នាក់</span>
@@ -10869,7 +11041,7 @@ function getCustomerViewHTML() {
                 
                 <!-- Dropdown Menu (Newest -> Oldest [Default], Top Buyer, Name + Scope Master Data) -->
                 <div id="customer-view-sort-dropdown" 
-                     class="hidden absolute right-0 top-full mt-1.5 w-52 bg-[#0D1829] backdrop-blur-2xl border border-white/20 rounded-2xl shadow-2xl p-1.5 z-[100] divide-y divide-white/10 animate-fade-in select-none">
+                     class="hidden absolute right-0 top-full mt-1.5 w-52 bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-2xl p-1.5 z-[100] divide-y divide-white/10 animate-fade-in select-none">
                   <div class="space-y-0.5 pb-1">
                     <button onclick="setCustomerViewSort('latest'); toggleCustomerViewSortMenu();" 
                             class="w-full text-left px-3 py-2 text-xs text-white hover:bg-white/10 rounded-xl flex items-center justify-between transition">
@@ -10877,7 +11049,7 @@ function getCustomerViewHTML() {
                         <i data-lucide="clock" class="w-3.5 h-3.5 text-orange-400"></i>
                         <span>ថ្មីបំផុត (31 ➔ 01)</span>
                       </span>
-                      <span id="cust-view-check-latest" class="text-orange-400 text-xs font-bold">✓</span>
+                      <span id="cust-view-check-latest" class="text-orange-400 shrink-0"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
                     </button>
                     <button onclick="setCustomerViewSort('top'); toggleCustomerViewSortMenu();" 
                             class="w-full text-left px-3 py-2 text-xs text-white hover:bg-white/10 rounded-xl flex items-center justify-between transition">
@@ -10885,7 +11057,7 @@ function getCustomerViewHTML() {
                         <i data-lucide="trending-up" class="w-3.5 h-3.5 text-emerald-400"></i>
                         <span>ទិញច្រើនបំផុត</span>
                       </span>
-                      <span id="cust-view-check-top" class="text-emerald-400 text-xs font-bold hidden">✓</span>
+                      <span id="cust-view-check-top" class="text-orange-400 shrink-0 hidden"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
                     </button>
                     <button onclick="setCustomerViewSort('name'); toggleCustomerViewSortMenu();" 
                             class="w-full text-left px-3 py-2 text-xs text-white hover:bg-white/10 rounded-xl flex items-center justify-between transition">
@@ -10893,7 +11065,7 @@ function getCustomerViewHTML() {
                         <i data-lucide="arrow-down-a-z" class="w-3.5 h-3.5 text-sky-400"></i>
                         <span>ឈ្មោះ (ក ➔ អ)</span>
                       </span>
-                      <span id="cust-view-check-name" class="text-sky-400 text-xs font-bold hidden">✓</span>
+                      <span id="cust-view-check-name" class="text-orange-400 shrink-0 hidden"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
                     </button>
                   </div>
 
@@ -10911,7 +11083,7 @@ function getCustomerViewHTML() {
                         <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-blue-400 group-hover:scale-110 transition"></i>
                         <span class="font-medium text-slate-200">Sheet ផ្ទាល់ខ្លួន</span>
                       </span>
-                      <span id="cust-view-check-scope-personal" class="text-blue-400 text-xs font-bold">✓</span>
+                      <span id="cust-view-check-scope-personal" class="text-orange-400 shrink-0"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
                     </button>
 
                     <!-- Master Data Option (Auto-verified without code prompt) -->
@@ -10921,7 +11093,7 @@ function getCustomerViewHTML() {
                         <i data-lucide="database" class="w-3.5 h-3.5 text-amber-400 group-hover:scale-110 transition"></i>
                         <span class="font-bold text-amber-300">អតិថិជនទាំងអស់</span>
                       </span>
-                      <span id="cust-view-check-scope-all" class="text-amber-400 text-xs font-bold hidden">✓</span>
+                      <span id="cust-view-check-scope-all" class="text-orange-400 shrink-0 hidden"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
                     </button>
                   </div>
                 </div>
@@ -11060,7 +11232,7 @@ function updateCustomerViewScopeUI() {
   const isAll = (customerViewScopeMode === 'all');
   if (checkPersonal) checkPersonal.classList.toggle('hidden', isAll);
   if (checkAll) checkAll.classList.toggle('hidden', !isAll);
-  if (scopeBadge) scopeBadge.textContent = isAll ? 'ទិន្នន័យរួម' : 'Sheet ផ្ទាល់ខ្លួន';
+  if (scopeBadge) scopeBadge.textContent = isAll ? '(ទិន្នន័យរួម)' : '(Sheet ផ្ទាល់ខ្លួន)';
 }
 
 async function setCustomerViewScope(mode) {
@@ -11364,9 +11536,9 @@ function renderCustomerViewList(preserveCount = false) {
   if (heading) {
     if (customerViewHeartbeatFilterActive) {
       heading.innerHTML = `
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 min-w-0">
           <h1 class="font-bold text-[15.5px] text-white leading-tight brand-title truncate">តាមដានសុខភាព</h1>
-          <span class="followup-days-pill inline-flex items-center px-1.5 py-0.5 rounded-md bg-rose-500/20 text-rose-300 text-[10px] font-medium leading-none border border-rose-500/30">៣-៧-១៥ ថ្ងៃ</span>
+          <span class="followup-days-pill text-[11.5px] font-semibold text-rose-400 leading-tight shrink-0">(៣-៧-១៥ ថ្ងៃ)</span>
         </div>
         <p class="followup-subtitle text-[11.5px] text-sky-300 font-semibold leading-tight truncate">
           អតិថិជនត្រូវតាមដាន និង សួរសុខទុក្ខ: <span class="font-mono text-white font-bold">${customers.length} នាក់</span>
@@ -11374,9 +11546,9 @@ function renderCustomerViewList(preserveCount = false) {
       `;
     } else if (customerViewScopeMode === 'all') {
       heading.innerHTML = `
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 min-w-0">
           <h1 class="font-bold text-[15.5px] text-white leading-tight brand-title truncate">${isEn ? 'All Customers' : 'អតិថិជនទាំងអស់'}</h1>
-          <span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[10px] font-medium leading-none border border-amber-500/30">Master</span>
+          <span class="cust-plain-scope-master text-[11.5px] font-semibold text-amber-400 leading-tight shrink-0">(Master)</span>
         </div>
         <p class="text-[11.5px] text-amber-400 font-semibold leading-tight truncate">
           ${isEn ? 'Total:' : 'ចំនួនសរុប:'} <span id="customer-view-count-text" class="font-mono text-amber-300">${countDisplay}</span>
@@ -11384,9 +11556,9 @@ function renderCustomerViewList(preserveCount = false) {
       `;
     } else {
       heading.innerHTML = `
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 min-w-0">
           <h1 class="font-bold text-[15.5px] text-white leading-tight brand-title truncate">${isEn ? 'Customer List' : 'បញ្ជីអតិថិជន'}</h1>
-          <span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-blue-500/20 text-blue-300 text-[10px] font-medium leading-none border border-blue-500/30">Sheet ផ្ទាល់ខ្លួន</span>
+          <span class="cust-plain-scope text-[11.5px] font-semibold text-blue-400 leading-tight shrink-0">(Sheet ផ្ទាល់ខ្លួន)</span>
         </div>
         <p class="text-[11.5px] text-amber-400 font-semibold leading-tight truncate">
           ${isEn ? 'Total:' : 'ចំនួនសរុប:'} <span id="customer-view-count-text" class="font-mono text-blue-300">${countDisplay}</span>
@@ -15112,38 +15284,29 @@ function renderPayablesList() {
               <span>${currentMonthLabel}</span>
               <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400"></i>
             </button>
-            <div id="payables-month-popover" class="payables-popover hidden absolute right-0 top-full mt-1.5 w-60 p-2 rounded-2xl bg-[#0A1222]/95 backdrop-blur-2xl border border-white/15 shadow-[0_14px_40px_rgba(0,0,0,0.85)] z-[70] animate-fade-in">
-              <div class="grid grid-cols-3 gap-1">
-                ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(m => {
-                  const isSel = m === activePayablesMonthNum;
-                  return `
-                    <button type="button" onclick="selectPayablesMonth(${m}, event)"
-                            class="px-2 py-1.5 rounded-xl text-[11px] font-semibold transition active:scale-95 ${isSel ? 'bg-orange-500 text-white font-bold shadow-md shadow-orange-500/30' : 'text-slate-300 hover:bg-white/10 hover:text-white'}">
-                      ${kmMonths[m - 1]}
-                    </button>
-                  `;
-                }).join('')}
-              </div>
+            <div id="payables-month-popover" class="payables-popover hidden absolute right-0 top-full mt-1.5 w-64 max-w-[calc(100vw-1.5rem)] p-3 rounded-3xl bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 shadow-2xl z-[70] animate-fade-in">
+              ${buildStandardMonthGridHTML({
+                calYear: activePayablesYear,
+                onPrevYear: 'changePayablesYear(' + (activePayablesYear - 1) + ')',
+                onNextYear: 'changePayablesYear(' + (activePayablesYear + 1) + ')',
+                onSelectMonth: (num) => `selectPayablesMonth(${num}, event)`,
+                isMonthSelected: (num) => num === activePayablesMonthNum
+              })}
             </div>
           </div>
 
           <!-- Custom Year Dropdown -->
           <div class="relative">
             <button type="button" onclick="togglePayablesDropdown('year', event)"
-                    class="payables-filter-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 text-white text-[11px] font-semibold font-mono transition cursor-pointer">
-              <span>${activePayablesYear}</span>
+                    class="payables-filter-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 text-white text-[11px] font-semibold transition cursor-pointer">
+              <span>ឆ្នាំ ${activePayablesYear}</span>
               <i data-lucide="chevron-down" class="w-3 h-3 text-slate-400"></i>
             </button>
-            <div id="payables-year-popover" class="payables-popover hidden absolute right-0 top-full mt-1.5 w-28 p-1.5 rounded-2xl bg-[#0A1222]/95 backdrop-blur-2xl border border-white/15 shadow-[0_14px_40px_rgba(0,0,0,0.85)] z-[70] space-y-1 animate-fade-in">
-              ${[2027, 2026, 2025].map(y => {
-                const isSel = y === activePayablesYear;
-                return `
-                  <button type="button" onclick="selectPayablesYear(${y}, event)"
-                          class="w-full px-3 py-1.5 rounded-xl text-xs font-mono font-semibold text-center transition active:scale-95 ${isSel ? 'bg-orange-500 text-white font-bold shadow-md shadow-orange-500/30' : 'text-slate-300 hover:bg-white/10 hover:text-white'}">
-                    ${y}
-                  </button>
-                `;
-              }).join('')}
+            <div id="payables-year-popover" class="payables-popover hidden absolute right-0 top-full mt-1.5 w-36 p-1.5 rounded-2xl bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 shadow-2xl z-[70] flex flex-col gap-0.5 animate-fade-in">
+              ${buildStandardYearListHTML({
+                isYearSelected: (y) => y === activePayablesYear,
+                onSelectYear: (y) => `selectPayablesYear(${y}, event)`
+              })}
             </div>
           </div>
         </div>
@@ -16122,15 +16285,15 @@ function setThaiCodPhaseFilter(phase) {
   
   const phaseMeta = {
     '1st': {
-      label: '🟡 ជើងទី ១ (1st)',
+      label: 'ជើងទី ១ (1st)',
       btnClass: 'bg-amber-500/20 text-amber-300 border-amber-500/40'
     },
     '2nd': {
-      label: '🟠 ជើងទី ២ (2nd)',
+      label: 'ជើងទី ២ (2nd)',
       btnClass: 'bg-orange-500/20 text-orange-400 border-orange-500/40'
     },
     '3rd': {
-      label: '🔵 ជើងទី ៣ (3rd)',
+      label: 'ជើងទី ៣ (3rd)',
       btnClass: 'bg-blue-500/20 text-blue-300 border-blue-500/40'
     }
   };
@@ -16170,11 +16333,11 @@ function setThaiCodPhaseFilter(phase) {
     }
     if (itemBtn) {
       if (isSelected) {
-        itemBtn.classList.add('bg-white/10', 'text-white', 'font-bold');
-        itemBtn.classList.remove('text-slate-200');
+        itemBtn.classList.add('bg-orange-500/20', 'border-orange-500/45', 'text-white', 'font-bold');
+        itemBtn.classList.remove('text-slate-200', 'border-transparent');
       } else {
-        itemBtn.classList.remove('bg-white/10', 'text-white', 'font-bold');
-        itemBtn.classList.add('text-slate-200');
+        itemBtn.classList.remove('bg-orange-500/20', 'border-orange-500/45', 'text-white', 'font-bold');
+        itemBtn.classList.add('text-slate-200', 'border-transparent');
       }
     }
   });
@@ -17045,31 +17208,24 @@ function toggleBoostYearDropdown(event) {
   const menu = document.getElementById('boost-year-dropdown-menu');
   if (!menu) return;
   const isHidden = menu.classList.contains('hidden');
+  const boostChev = document.querySelector('#boost-year-btn i, #boost-year-btn svg');
   if (isHidden) {
     renderBoostYearDropdown();
     menu.classList.remove('hidden');
+    if (boostChev) boostChev.style.transform = 'rotate(180deg)';
   } else {
     menu.classList.add('hidden');
+    if (boostChev) boostChev.style.transform = '';
   }
 }
 
 function renderBoostYearDropdown() {
   const menu = document.getElementById('boost-year-dropdown-menu');
   if (!menu) return;
-
-  const years = [2027, 2026, 2025];
-
-  menu.innerHTML = years.map(y => {
-    const isSelected = (y === activeBoostYear);
-    return `
-      <button onclick="selectBoostYear(${y}, event)" 
-              class="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold flex items-center justify-between transition ${isSelected ? 'text-rose-400 bg-rose-500/15 font-bold' : 'text-slate-200 hover:bg-white/10 active:scale-95'}">
-        <span class="font-mono">ឆ្នាំ ${y}</span>
-        ${isSelected ? '<i data-lucide="check" class="w-3.5 h-3.5 text-rose-400"></i>' : ''}
-      </button>
-    `;
-  }).join('');
-
+  menu.innerHTML = buildStandardYearListHTML({
+    isYearSelected: (y) => y === activeBoostYear,
+    onSelectYear: (y) => `selectBoostYear(${y}, event)`
+  });
   if (window.lucide) window.lucide.createIcons();
 }
 
@@ -17099,7 +17255,7 @@ function renderBoostModal() {
 
   // 1. Year Display
   const yearDisplay = document.getElementById('boost-modal-year-display');
-  if (yearDisplay) yearDisplay.textContent = activeBoostYear;
+  if (yearDisplay) yearDisplay.textContent = `ឆ្នាំ ${activeBoostYear}`;
 
   // 2. Compute Summary
   let actualSpent = 0;
@@ -22178,7 +22334,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.85';
+const CURRENT_APP_VERSION = '68.86';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -27926,14 +28082,17 @@ function renderAllCustomersList(preserveCount = false) {
   const countText = document.getElementById('all-customers-count-text');
   const countDisplay = isEn ? `(${customers.length} Cust)` : `(${customers.length} នាក់)`;
   
+  const countDisplayPlain = isEn ? `${customers.length} Cust` : `${customers.length} នាក់`;
   if (heading) {
     if (allCustomersScopeMode === 'all') {
-      heading.innerHTML = `<span>អតិថិជនទាំងអស់</span> <span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[10px] font-medium leading-none border border-amber-500/30">Master</span> <span id="all-customers-count-text" class="text-amber-400 font-mono text-[11px] font-semibold">${countDisplay}</span>`;
+      heading.innerHTML = `<span class="truncate">អតិថិជនទាំងអស់</span> <span class="cust-plain-scope-master text-xs font-semibold text-amber-400 shrink-0">(Master)</span>`;
     } else {
-      heading.innerHTML = `<span>បញ្ជីអតិថិជន</span> <span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-blue-500/20 text-blue-300 text-[10px] font-medium leading-none border border-blue-500/30">Sheet ផ្ទាល់ខ្លួន</span> <span id="all-customers-count-text" class="text-blue-400 font-mono text-[11px] font-semibold">${countDisplay}</span>`;
+      heading.innerHTML = `<span class="truncate">បញ្ជីអតិថិជន</span> <span class="cust-plain-scope text-xs font-semibold text-blue-400 shrink-0">(Sheet ផ្ទាល់ខ្លួន)</span>`;
     }
+    const subCountEl = document.getElementById('all-customers-count-text');
+    if (subCountEl) subCountEl.textContent = countDisplayPlain;
   } else if (countText) {
-    countText.textContent = countDisplay;
+    countText.textContent = countDisplayPlain;
   }
   if (countBadge) countBadge.textContent = `${customers.length} នាក់`;
 
@@ -32426,8 +32585,12 @@ function renderPagesReportViewContent() {
           ${userRole.isExecutive && managedMembers.length > 1 ? `
           <div class="flex items-center gap-1.5">
             <label class="text-xs text-slate-400 font-medium theme-light-text-sub">${isEn ? 'Filter:' : 'សមាជិក៖'}</label>
-            <select onchange="setPagesReportMember(this.value)" 
-                    class="bg-black/60 border border-white/15 rounded-xl px-2.5 py-1 text-white font-semibold text-xs focus:outline-none focus:border-emerald-500 theme-light-input">
+            <button type="button" id="pages-report-member-btn" onclick="toggleUnifiedSelectDropdown('pages-report-member-select', 'pages-report-member-btn', event)"
+                    class="sd-unified-trigger h-8 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white flex items-center gap-1.5 transition max-w-[170px]">
+              <span id="pages-report-member-select-label" class="truncate">…</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-orange-400 shrink-0 transition-transform duration-200"></i>
+            </button>
+            <select id="pages-report-member-select" onchange="setPagesReportMember(this.value)" class="hidden">
               <option value="all" ${pagesReportState.selectedMember === 'all' ? 'selected' : ''}>${allTeamLabel}</option>
               <option value="self" ${pagesReportState.selectedMember === 'self' ? 'selected' : ''}>👤 ${escapeHtml(userRole.name || 'ខ្លួនឯង')} (ផ្ទាល់ខ្លួន)</option>
               ${managedMembers.filter(m => normalizeSellerName(m) !== normalizeSellerName(userRole.name)).map(m => `<option value="${escapeHtml(m)}" ${pagesReportState.selectedMember === m ? 'selected' : ''}>👤 ${escapeHtml(m)}</option>`).join('')}
@@ -41404,27 +41567,44 @@ function toggleStock2027Dropdown(key, ev) {
   const rect = btn.getBoundingClientRect();
   const menu = document.createElement('div');
   menu.id = 'stock-2027-floating-menu';
-  menu.className = 'bg-[#0B1528]/95 backdrop-blur-xl border border-white/15 rounded-2xl shadow-2xl p-1.5 flex flex-col gap-0.5';
+  const isMonthGrid = (key === 'month' || key === 'vmonth');
+  menu.className = isMonthGrid
+    ? 'bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-2xl p-3 font-sans animate-fade-in'
+    : 'bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-2xl p-1.5 flex flex-col gap-0.5 font-sans animate-fade-in';
+  const menuW = isMonthGrid ? 256 : Math.max(rect.width, 150);
+  let leftPx = (key === 'cycle' || key === 'vcycle') ? (rect.right - menuW) : (rect.left + rect.width / 2 - menuW / 2);
+  leftPx = Math.max(8, Math.min(leftPx, window.innerWidth - 8 - menuW));
   menu.style.cssText = [
     'position:fixed',
-    `top:${Math.min(rect.bottom + 6, window.innerHeight - 240)}px`,
-    (key === 'cycle' || key === 'vcycle') ? `right:${Math.max(8, window.innerWidth - rect.right)}px` : `left:${Math.max(8, rect.left)}px`,
-    `min-width:${Math.max(rect.width, 108)}px`,
-    'max-width:240px',
-    'max-height:240px',
+    `top:${Math.min(rect.bottom + 6, window.innerHeight - (isMonthGrid ? 260 : 240))}px`,
+    `left:${leftPx}px`,
+    `width:${menuW}px`,
+    'max-height:300px',
     'overflow-y:auto',
     'z-index:99999'
   ].join(';');
 
   const opts = Array.from(sel.options).filter(o => !o.classList.contains('hidden'));
-  menu.innerHTML = opts.map(o => {
-    const isSel = o.value === sel.value;
-    const safeVal = String(o.value).replace(/'/g, "\\'");
-    const cls = isSel
-      ? 'w-full px-2.5 py-1.5 rounded-xl text-left text-xs font-semibold flex items-center justify-between gap-2 transition text-white bg-orange-500/20 border border-orange-500/30 whitespace-nowrap'
-      : 'w-full px-2.5 py-1.5 rounded-xl text-left text-xs font-semibold flex items-center justify-between gap-2 transition text-slate-300 hover:bg-white/10 whitespace-nowrap';
-    return `<button type="button" onclick="selectStock2027DropdownOption('${key}', '${safeVal}', event)" class="${cls}"><span>${o.textContent}</span>${isSel ? '<i data-lucide="check" class="w-3.5 h-3.5 text-orange-400 shrink-0"></i>' : ''}</button>`;
-  }).join('');
+  const kmMonthNames = ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
+  if (isMonthGrid) {
+    menu.innerHTML = '<div class="grid grid-cols-3 gap-1">' + opts.map(o => {
+      const isSel = o.value === sel.value;
+      const n = parseInt(o.value, 10);
+      const cls = isSel
+        ? 'text-white bg-orange-500/20 border border-orange-500/45 font-bold shadow-sm'
+        : 'text-slate-300 border border-transparent hover:bg-white/10 font-semibold';
+      return `<button type="button" onclick="selectStock2027DropdownOption('${key}', '${o.value}', event)" class="py-2 px-1 rounded-xl text-center text-[11.5px] leading-tight transition active:scale-95 flex flex-col items-center justify-center gap-0.5 ${cls}"><span class="font-mono text-[10.5px] leading-tight opacity-75">${String(n).padStart(2, '0')}</span><span class="truncate max-w-full leading-tight">${kmMonthNames[n - 1] || ''}</span></button>`;
+    }).join('') + '</div>';
+  } else {
+    menu.innerHTML = opts.map(o => {
+      const isSel = o.value === sel.value;
+      const safeVal = String(o.value).replace(/'/g, "\\'");
+      const cls = isSel
+        ? 'text-white bg-orange-500/20 border border-orange-500/45 font-bold'
+        : 'text-slate-300 border border-transparent hover:bg-white/10 font-semibold';
+      return `<button type="button" onclick="selectStock2027DropdownOption('${key}', '${safeVal}', event)" class="w-full px-2.5 py-1.5 rounded-xl text-left text-xs flex items-center justify-between gap-2 transition whitespace-nowrap ${cls}"><span>${o.textContent}</span>${isSel ? '<i data-lucide="check" class="w-3.5 h-3.5 text-orange-400 shrink-0"></i>' : ''}</button>`;
+    }).join('');
+  }
 
   document.body.appendChild(menu);
   if (window.lucide) window.lucide.createIcons();

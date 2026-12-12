@@ -1,5 +1,5 @@
 {
-  "version": "68.85",
+  "version": "68.86",
   "released": "2026-12-12",
-  "notes": "v68.85: Interactive Khmer Range Calendar Popover for Custom filter (Mobile & Desktop) + subpixel-identical 3x4 Month Grid height across Home and all Modals, centered Year dropdowns, unified Orange highlights, and clean Light Mode surfaces."
+  "notes": "v68.86: Unified Dropdown/Date picker standard (Stock, Verify, Payables, Boost, Thai COD, forms, Desktop auto-upgrade) + Customer header scope shown as plain (Sheet ផ្ទាល់ខ្លួន) text."
 }

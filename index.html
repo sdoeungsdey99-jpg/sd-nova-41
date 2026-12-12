@@ -868,10 +868,16 @@
     }
     html.light-theme #customer-view-title-heading .followup-days-pill,
     body.light-theme #customer-view-title-heading .followup-days-pill {
-      background-color: #FFE4E6 !important;
-      color: #BE123C !important;
-      border-color: #FDA4AF !important;
+      background-color: transparent !important;
+      color: #E11D48 !important;
+      border: none !important;
       font-weight: 700 !important;
+    }
+    .light-theme .cust-plain-scope {
+      color: #2563EB !important;
+    }
+    .light-theme .cust-plain-scope-master {
+      color: #D97706 !important;
     }
     html.light-theme #customer-view-title-heading .followup-subtitle,
     body.light-theme #customer-view-title-heading .followup-subtitle {
@@ -1614,6 +1620,62 @@
     .light-theme .ios-textsize-box span.text-slate-100 {
       color: #0F172A !important;
     }
+    /* v68.86 Unified Picker Standard (select-style + date popovers) */
+    .sd-unified-trigger { -webkit-tap-highlight-color: transparent; }
+    .light-theme .sd-unified-trigger {
+      background-color: #FFFFFF !important;
+      border-color: #CBD5E1 !important;
+      color: #0F172A !important;
+    }
+    .light-theme .sd-unified-trigger span { color: #0F172A !important; }
+    .light-theme #sd-unified-floating-menu,
+    .light-theme #stock-2027-floating-menu {
+      background-color: #FFFFFF !important;
+      background: #FFFFFF !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: 1px solid #E2E8F0 !important;
+      box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.18) !important;
+      color: #0F172A !important;
+    }
+    .light-theme #sd-unified-floating-menu button:not([class*="bg-orange-500"]):not([class*="border-orange-500"]) { color: #1E293B !important; }
+    .light-theme #sd-unified-floating-menu button:not([class*="bg-orange-500"]):hover { background-color: #F1F5F9 !important; }
+    .light-theme #sd-unified-floating-menu button[class*="bg-orange-500/20"] { background-color: #FFF7ED !important; border-color: #FB923C !important; color: #C2410C !important; }
+    .light-theme #sd-unified-floating-menu button.bg-orange-500 { background-color: #EA580C !important; color: #FFFFFF !important; }
+    .light-theme #sd-unified-floating-menu button[class*="border-orange-500/60"] { color: #EA580C !important; border: 1.5px solid #EA580C !important; }
+    .light-theme #sd-unified-floating-menu span { color: inherit; }
+    .light-theme #sd-unified-floating-menu .border-b { border-color: #E2E8F0 !important; }
+    .light-theme #sd-unified-floating-menu .text-white { color: #0F172A !important; }
+    .light-theme #sd-unified-floating-menu .text-slate-400 { color: #64748B !important; }
+    .light-theme #stock-2027-floating-menu button[class*="bg-orange-500/20"] { background-color: #FFF7ED !important; border-color: #FB923C !important; color: #C2410C !important; }
+    .light-theme #boost-year-dropdown-menu button[class*="bg-orange-500/20"],
+    .light-theme #menu-thai-cod-phase button.bg-orange-500\/20 { background-color: #FFF7ED !important; border-color: #FB923C !important; color: #C2410C !important; }
+    .light-theme #boost-year-dropdown-menu,
+    .light-theme #cust-sort-dropdown-menu,
+    .light-theme #customer-view-sort-dropdown,
+    .light-theme #menu-thai-cod-phase,
+    .light-theme #payables-month-popover,
+    .light-theme #payables-year-popover {
+      background-color: #FFFFFF !important;
+      background: #FFFFFF !important;
+      border: 1px solid #E2E8F0 !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.18) !important;
+    }
+    .light-theme #customer-view-sort-dropdown button,
+    .light-theme #cust-sort-dropdown-menu button,
+    .light-theme #menu-thai-cod-phase button:not([class*="bg-orange-500"]) { color: #0F172A !important; }
+    .light-theme #payables-month-popover button:not([class*="border-orange-500"]):not([class*="bg-orange-500"]),
+    .light-theme #payables-year-popover button:not([class*="border-orange-500"]):not([class*="bg-orange-500"]) { color: #1E293B !important; }
+    .light-theme #payables-month-popover .border-b span { color: #0F172A !important; }
+    .light-theme #team-sets-date-dropdown-menu {
+      background-color: #FFFFFF !important;
+      border: 1px solid #E2E8F0 !important;
+      color: #0F172A !important;
+    }
+    .light-theme #team-sets-date-dropdown-menu button:not([class*="bg-orange"]) { color: #1E293B !important; }
+    .light-theme #team-sets-date-dropdown-menu .text-white { color: #0F172A !important; }
     /* Context Dropdown Menus (Save to PDF, Share, Copy) */
     .light-theme #modal-menu-cod,
     .light-theme [id^="modal-menu-"] {
@@ -6247,18 +6309,18 @@
           </div>
         </div>
 
-        <!-- Year Dropdown Selector in Header (Clean & Spacious) -->
+        <!-- Year Dropdown Selector in Header (Unified Standard) -->
         <div class="relative shrink-0" onclick="event.stopPropagation();">
-          <button onclick="toggleBoostYearDropdown(event)" 
-                  class="px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-white font-mono font-bold text-xs flex items-center gap-1.5 transition shadow-sm" 
+          <button id="boost-year-btn" onclick="toggleBoostYearDropdown(event)" 
+                  class="h-8 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-white font-bold text-xs flex items-center gap-1.5 transition shadow-sm" 
                   title="ជ្រើសរើសឆ្នាំ">
-            <span id="boost-modal-year-display">2027</span>
-            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-rose-400"></i>
+            <span id="boost-modal-year-display">ឆ្នាំ 2027</span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-orange-400 transition-transform duration-200"></i>
           </button>
           
           <!-- Dropdown Menu -->
           <div id="boost-year-dropdown-menu" 
-               class="hidden absolute right-0 top-full mt-1.5 w-32 bg-[#0B1528]/95 backdrop-blur-2xl border border-white/15 shadow-2xl rounded-2xl p-1.5 z-50 divide-y divide-white/5 animate-fade-in font-sans">
+               class="hidden absolute right-0 top-full mt-1.5 w-36 bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 shadow-2xl rounded-2xl p-1.5 z-50 flex flex-col gap-0.5 animate-fade-in font-sans">
             <!-- Rendered dynamically -->
           </div>
         </div>
@@ -6598,37 +6660,37 @@
 
               <button type="button" id="btn-thai-cod-dropdown" onclick="toggleThaiCodPhaseDropdown(event)" 
                       class="w-full h-9 px-3 rounded-xl text-xs font-bold transition active:scale-95 bg-white/5 text-slate-200 hover:text-white border border-white/10 flex items-center justify-center gap-1.5 shadow-sm relative z-50">
-                <span id="label-thai-cod-active-phase" class="truncate">🟡 ជើងទី ១ (1st)</span>
+                <span id="label-thai-cod-active-phase" class="truncate">ជើងទី ១ (1st)</span>
                 <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform duration-200" id="icon-thai-cod-dropdown-arrow"></i>
               </button>
 
-              <!-- Dropdown Menu (Strictly bounded to button width with left-0 right-0) -->
+              <!-- Dropdown Menu (Unified Surface & Checkmark Standard) -->
               <div id="menu-thai-cod-phase" 
-                   class="hidden dropdown-popover absolute left-0 right-0 top-full mt-1.5 w-full bg-[#0B1528]/98 backdrop-blur-2xl border border-white/15 shadow-2xl rounded-2xl p-1 z-50 font-sans animate-fade-in select-none">
+                   class="hidden dropdown-popover absolute left-0 right-0 top-full mt-1.5 w-full bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 shadow-2xl rounded-2xl p-1.5 z-50 font-sans animate-fade-in select-none">
                 <div class="space-y-0.5">
                   <button type="button" id="btn-thai-cod-item-1st" onclick="selectThaiCodPhase('1st')" 
-                          class="w-full px-2.5 py-2 text-left text-xs font-semibold rounded-xl flex items-center justify-between transition active:scale-[0.98] text-slate-200 hover:bg-white/10 hover:text-white whitespace-nowrap">
-                    <span class="flex items-center gap-1.5 min-w-0">
-                      <span>🟡</span>
+                          class="w-full px-2.5 py-2 text-left text-xs font-semibold rounded-xl flex items-center justify-between transition active:scale-[0.98] text-slate-200 border border-transparent hover:bg-white/10 hover:text-white whitespace-nowrap">
+                    <span class="flex items-center gap-2 min-w-0">
+                      <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
                       <span class="truncate">ជើងទី ១ (1st)</span>
                     </span>
-                    <span id="check-thai-cod-1st" class="text-amber-400 font-bold ml-1 shrink-0 hidden">✓</span>
+                    <span id="check-thai-cod-1st" class="text-orange-400 ml-1 shrink-0 hidden"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
                   </button>
                   <button type="button" id="btn-thai-cod-item-2nd" onclick="selectThaiCodPhase('2nd')" 
-                          class="w-full px-2.5 py-2 text-left text-xs font-semibold rounded-xl flex items-center justify-between transition active:scale-[0.98] text-slate-200 hover:bg-white/10 hover:text-white whitespace-nowrap">
-                    <span class="flex items-center gap-1.5 min-w-0">
-                      <span>🟠</span>
+                          class="w-full px-2.5 py-2 text-left text-xs font-semibold rounded-xl flex items-center justify-between transition active:scale-[0.98] text-slate-200 border border-transparent hover:bg-white/10 hover:text-white whitespace-nowrap">
+                    <span class="flex items-center gap-2 min-w-0">
+                      <span class="w-2 h-2 rounded-full bg-orange-400 shrink-0"></span>
                       <span class="truncate">ជើងទី ២ (2nd)</span>
                     </span>
-                    <span id="check-thai-cod-2nd" class="text-orange-400 font-bold ml-1 shrink-0 hidden">✓</span>
+                    <span id="check-thai-cod-2nd" class="text-orange-400 ml-1 shrink-0 hidden"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
                   </button>
                   <button type="button" id="btn-thai-cod-item-3rd" onclick="selectThaiCodPhase('3rd')" 
-                          class="w-full px-2.5 py-2 text-left text-xs font-semibold rounded-xl flex items-center justify-between transition active:scale-[0.98] text-slate-200 hover:bg-white/10 hover:text-white whitespace-nowrap">
-                    <span class="flex items-center gap-1.5 min-w-0">
-                      <span>🔵</span>
+                          class="w-full px-2.5 py-2 text-left text-xs font-semibold rounded-xl flex items-center justify-between transition active:scale-[0.98] text-slate-200 border border-transparent hover:bg-white/10 hover:text-white whitespace-nowrap">
+                    <span class="flex items-center gap-2 min-w-0">
+                      <span class="w-2 h-2 rounded-full bg-blue-400 shrink-0"></span>
                       <span class="truncate">ជើងទី ៣ (3rd)</span>
                     </span>
-                    <span id="check-thai-cod-3rd" class="text-blue-400 font-bold ml-1 shrink-0 hidden">✓</span>
+                    <span id="check-thai-cod-3rd" class="text-orange-400 ml-1 shrink-0 hidden"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
                   </button>
                 </div>
               </div>
@@ -7122,11 +7184,10 @@
               </div>
               <div class="min-w-0 flex-1 truncate">
                 <h3 id="all-customers-title-heading" class="font-bold text-sm text-white truncate flex items-center gap-1.5 leading-tight">
-                  <span>បញ្ជីអតិថិជន</span>
-                  <span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-blue-500/20 text-blue-300 text-[10px] font-medium leading-none border border-blue-500/30">Sheet ផ្ទាល់ខ្លួន</span>
-                  <span id="all-customers-count-text" class="text-blue-400 font-mono text-[11px] font-semibold">(0 នាក់)</span>
+                  <span class="truncate">បញ្ជីអតិថិជន</span>
+                  <span class="cust-plain-scope text-xs font-semibold text-blue-400 shrink-0">(Sheet ផ្ទាល់ខ្លួន)</span>
                 </h3>
-                <p class="text-[11px] text-slate-400 leading-tight truncate mt-0.5">ឈ្មោះ លេខទូរស័ព្ទ & ប្រវត្តិទិញ</p>
+                <p class="text-[11px] text-slate-400 leading-tight truncate mt-0.5">ឈ្មោះ លេខទូរស័ព្ទ & ប្រវត្តិទិញ • <span id="all-customers-count-text" class="font-mono text-blue-400 font-semibold">0 នាក់</span></p>
               </div>
             </div>
 
@@ -7147,9 +7208,9 @@
                   <i data-lucide="menu" class="w-4 h-4 text-orange-400"></i>
                 </button>
                 
-                <!-- Dropdown Menu (Newest -> Oldest [Default], Top Buyer, Name + Scope Master Data) -->
+                <!-- Dropdown Menu (Unified Surface & Checkmark Standard) -->
                 <div id="cust-sort-dropdown-menu" 
-                     class="hidden absolute right-0 top-full mt-1.5 w-52 bg-[#0D1829] backdrop-blur-2xl border border-white/20 rounded-2xl shadow-2xl p-1.5 z-[100] divide-y divide-white/10 animate-fade-in select-none">
+                     class="hidden absolute right-0 top-full mt-1.5 w-52 bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-2xl p-1.5 z-[100] divide-y divide-white/10 animate-fade-in select-none">
                   <div class="space-y-0.5 pb-1">
                     <button onclick="setAllCustomersSort('latest'); toggleCustomersSortMenu();" 
                             class="w-full text-left px-3 py-2 text-xs text-white hover:bg-white/10 rounded-xl flex items-center justify-between transition">
@@ -7157,7 +7218,7 @@
                         <i data-lucide="clock" class="w-3.5 h-3.5 text-orange-400"></i>
                         <span>ថ្មីបំផុត (31 ➔ 01)</span>
                       </span>
-                      <span id="cust-check-latest" class="text-orange-400 text-xs font-bold">✓</span>
+                      <span id="cust-check-latest" class="text-orange-400 shrink-0"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
                     </button>
                     <button onclick="setAllCustomersSort('top'); toggleCustomersSortMenu();" 
                             class="w-full text-left px-3 py-2 text-xs text-white hover:bg-white/10 rounded-xl flex items-center justify-between transition">
@@ -7165,7 +7226,7 @@
                         <i data-lucide="trending-up" class="w-3.5 h-3.5 text-emerald-400"></i>
                         <span>ទិញច្រើនបំផុត</span>
                       </span>
-                      <span id="cust-check-top" class="text-emerald-400 text-xs font-bold hidden">✓</span>
+                      <span id="cust-check-top" class="text-orange-400 shrink-0 hidden"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
                     </button>
                     <button onclick="setAllCustomersSort('name'); toggleCustomersSortMenu();" 
                             class="w-full text-left px-3 py-2 text-xs text-white hover:bg-white/10 rounded-xl flex items-center justify-between transition">
@@ -7173,7 +7234,7 @@
                         <i data-lucide="arrow-down-a-z" class="w-3.5 h-3.5 text-sky-400"></i>
                         <span>ឈ្មោះ (ក ➔ អ)</span>
                       </span>
-                      <span id="cust-check-name" class="text-sky-400 text-xs font-bold hidden">✓</span>
+                      <span id="cust-check-name" class="text-orange-400 shrink-0 hidden"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
                     </button>
                   </div>
 
@@ -7191,7 +7252,7 @@
                         <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-blue-400 group-hover:scale-110 transition"></i>
                         <span class="font-medium text-slate-200">Sheet ផ្ទាល់ខ្លួន</span>
                       </span>
-                      <span id="cust-check-scope-personal" class="text-blue-400 text-xs font-bold">✓</span>
+                      <span id="cust-check-scope-personal" class="text-orange-400 shrink-0"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
                     </button>
 
                     <!-- Master Data Option (Auto-verified without code prompt) -->
@@ -7201,7 +7262,7 @@
                         <i data-lucide="database" class="w-3.5 h-3.5 text-amber-400 group-hover:scale-110 transition"></i>
                         <span class="font-bold text-amber-300">អតិថិជនទាំងអស់</span>
                       </span>
-                      <span id="cust-check-scope-all" class="text-amber-400 text-xs font-bold hidden">✓</span>
+                      <span id="cust-check-scope-all" class="text-orange-400 shrink-0 hidden"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
                     </button>
                   </div>
                 </div>
@@ -7429,7 +7490,12 @@
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="text-[10px] text-slate-400 block mb-1">🚚 សេវាដឹក (Delivery)</label>
-              <select id="edit-order-delivery" class="w-full bg-[#0D1829] border border-white/10 rounded-xl px-2 py-1.5 text-xs text-white focus:outline-none focus:border-orange-500">
+              <button type="button" id="edit-order-delivery-btn" onclick="toggleUnifiedSelectDropdown('edit-order-delivery', 'edit-order-delivery-btn', event)"
+                      class="sd-unified-trigger w-full h-9 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white flex items-center justify-between gap-1.5 text-left transition">
+                <span id="edit-order-delivery-label" class="truncate">VET (COD)</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform duration-200"></i>
+              </button>
+              <select id="edit-order-delivery" class="hidden">
                 <option value="VET Express">VET Express</option>
                 <option value="VET (COD)">VET (COD)</option>
                 <option value="J&T Cambodia">J&T Cambodia</option>
@@ -7442,7 +7508,12 @@
             </div>
             <div>
               <label class="text-[10px] text-slate-400 block mb-1">🟡 ស្ថានភាព COD Status</label>
-              <select id="edit-order-cod-status" class="w-full bg-[#0D1829] border border-white/10 rounded-xl px-2 py-1.5 text-xs text-white focus:outline-none focus:border-orange-500">
+              <button type="button" id="edit-order-cod-status-btn" onclick="toggleUnifiedSelectDropdown('edit-order-cod-status', 'edit-order-cod-status-btn', event)"
+                      class="sd-unified-trigger w-full h-9 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white flex items-center justify-between gap-1.5 text-left transition">
+                <span id="edit-order-cod-status-label" class="truncate">បានដាក់ការកុម្ម៉ង់</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform duration-200"></i>
+              </button>
+              <select id="edit-order-cod-status" class="hidden">
                 <option value="បានដាក់ការកុម្ម៉ង់">បានដាក់ការកុម្ម៉ង់</option>
                 <option value="បានរៀបចំ">បានរៀបចំ</option>
                 <option value="ដល់អតិថិជន 1st">ដល់អតិថិជន 1st</option>
@@ -8041,31 +8112,46 @@
           <input type="hidden" id="att-leave-duration-type" value="full_day">
         </div>
 
-        <!-- Date Range Pickers -->
+        <!-- Date Range Pickers (Unified Khmer Calendar Standard) -->
         <div class="grid grid-cols-2 gap-2.5">
           <div class="space-y-1">
             <label class="block text-[11px] font-bold text-slate-300">ចាប់ពីថ្ងៃ (Start Date) ៖</label>
-            <input type="date" id="att-leave-start-date" 
-                   class="w-full text-xs font-mono bg-black/40 border border-white/10 rounded-xl p-2.5 text-white focus:outline-none focus:border-blue-500">
+            <button type="button" id="att-leave-start-date-btn" onclick="toggleUnifiedDateDropdown('att-leave-start-date', 'att-leave-start-date-btn', event)"
+                    class="sd-unified-trigger w-full h-10 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold font-mono text-white flex items-center justify-between gap-1.5 transition">
+              <span class="flex items-center gap-1.5 min-w-0">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 text-orange-400 shrink-0"></i>
+                <span id="att-leave-start-date-label" class="truncate">—</span>
+              </span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform duration-200"></i>
+            </button>
+            <input type="hidden" id="att-leave-start-date" onchange="if(document.getElementById('att-leave-duration-type')?.value!=='multi_days'){const e=document.getElementById('att-leave-end-date');if(e){e.value=this.value;syncUnifiedDateLabel('att-leave-end-date');}}">
           </div>
           <div class="space-y-1" id="att-leave-end-date-wrapper">
             <label class="block text-[11px] font-bold text-slate-300">រហូតដល់ថ្ងៃ (End Date) ៖</label>
-            <input type="date" id="att-leave-end-date" 
-                   class="w-full text-xs font-mono bg-black/40 border border-white/10 rounded-xl p-2.5 text-white focus:outline-none focus:border-blue-500">
+            <button type="button" id="att-leave-end-date-btn" onclick="toggleUnifiedDateDropdown('att-leave-end-date', 'att-leave-end-date-btn', event)"
+                    class="sd-unified-trigger w-full h-10 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold font-mono text-white flex items-center justify-between gap-1.5 transition">
+              <span class="flex items-center gap-1.5 min-w-0">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 text-orange-400 shrink-0"></i>
+                <span id="att-leave-end-date-label" class="truncate">—</span>
+              </span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform duration-200"></i>
+            </button>
+            <input type="hidden" id="att-leave-end-date">
           </div>
         </div>
 
-        <!-- Respective Manager/Leader Dropdown (Pure Khmer Only) -->
+        <!-- Respective Manager/Leader Dropdown (Unified Custom Popover Standard) -->
         <div class="space-y-1.5">
           <label class="block text-xs font-bold text-slate-300">ជ្រើសរើស Manager / Leader ទទួលបន្ទុកអនុម័ត (ក្រុម Bostar) ៖</label>
           <div class="relative">
-            <select id="att-leave-leader-select" 
-                    class="w-full text-xs bg-black/40 border border-blue-500/40 rounded-xl p-3 pr-8 text-white focus:outline-none focus:border-blue-400 appearance-none font-kantumruy">
+            <button type="button" id="att-leave-leader-select-btn" onclick="toggleUnifiedSelectDropdown('att-leave-leader-select', 'att-leave-leader-select-btn', event)"
+                    class="sd-unified-trigger w-full h-10 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-white flex items-center justify-between gap-2 text-left transition font-kantumruy">
+              <span id="att-leave-leader-select-label" class="truncate">ជ្រើសរើសថ្នាក់ដឹកនាំ</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-orange-400 shrink-0 transition-transform duration-200"></i>
+            </button>
+            <select id="att-leave-leader-select" class="hidden">
               <!-- Populated dynamically with 6 Bostar leaders in pure Khmer -->
             </select>
-            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-blue-400">
-              <i data-lucide="chevron-down" class="w-4 h-4"></i>
-            </div>
           </div>
           <p class="text-[10px] text-slate-400 italic">Leader របស់អ្នកនឹងទទួលបានការជូនដំណឹងតាម Telegram ភ្លាមៗដើម្បីពិនិត្យ និងអនុម័ត។</p>
         </div>
@@ -9870,7 +9956,12 @@
             </span>
             <div class="flex items-center gap-1.5">
               <span id="seller-reward-name-disp" class="text-white font-bold text-xs truncate max-w-[180px]">ឆេង រ៉ាស៊ុង</span>
-              <select id="seller-reward-member-select" onchange="onSellerRewardMemberChange(this.value)" class="hidden text-xs bg-slate-800 text-white rounded-lg px-2 py-1 border border-white/10 focus:outline-none focus:border-amber-500/50">
+              <button type="button" id="seller-reward-member-btn" onclick="toggleUnifiedSelectDropdown('seller-reward-member-select', 'seller-reward-member-btn', event)"
+                      class="sd-unified-trigger hidden h-8 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-white items-center justify-between gap-1.5 transition">
+                <span id="seller-reward-member-select-label" class="truncate max-w-[140px]">ជ្រើសរើស</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-orange-400 shrink-0 transition-transform duration-200"></i>
+              </button>
+              <select id="seller-reward-member-select" onchange="onSellerRewardMemberChange(this.value)" class="hidden">
               </select>
             </div>
           </div>
@@ -10448,24 +10539,33 @@
         <!-- Period Inputs -->
         <div id="stock-2027-filter-daily" class="hidden flex items-center gap-2">
           <label class="text-[11px] font-bold text-slate-400 shrink-0">រើសថ្ងៃ:</label>
-          <input type="date" id="stock-2027-date-input" onchange="renderStock2027Dashboard()" class="flex-1 h-9 px-3 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-white outline-none">
+          <button type="button" id="stock-2027-date-btn" onclick="toggleUnifiedDateDropdown('stock-2027-date-input', 'stock-2027-date-btn', event)"
+                  class="sd-unified-trigger flex-1 h-9 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold font-mono text-white flex items-center justify-between gap-2 transition">
+            <span class="flex items-center gap-1.5 min-w-0">
+              <i data-lucide="calendar" class="w-3.5 h-3.5 text-orange-400 shrink-0"></i>
+              <span id="stock-2027-date-input-label" class="truncate">—</span>
+            </span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform duration-200"></i>
+          </button>
+          <input type="hidden" id="stock-2027-date-input" onchange="renderStock2027Dashboard()">
         </div>
 
-        <div id="stock-2027-filter-cycle" class="grid gap-1.5" style="grid-template-columns: 0.78fr 0.92fr 1.3fr;">
+        <div id="stock-2027-filter-cycle" class="grid gap-1.5" style="grid-template-columns: 0.85fr 0.9fr 1.25fr;">
           <div class="relative min-w-0" data-stock27-dropdown="year">
-            <button type="button" id="stock-2027-year-btn" onclick="toggleStock2027Dropdown('year', event)" class="w-full h-9 px-2 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-white flex items-center justify-center gap-1 whitespace-nowrap">
-              <span id="stock-2027-year-label">2026</span>
-              <svg class="w-3 h-3 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+            <button type="button" id="stock-2027-year-btn" onclick="toggleStock2027Dropdown('year', event)" class="sd-unified-trigger w-full h-9 px-2 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-white flex items-center justify-center gap-1 whitespace-nowrap">
+              <span id="stock-2027-year-label">ឆ្នាំ 2026</span>
+              <svg class="w-3 h-3 text-slate-400 shrink-0 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
             </button>
             <select id="stock-2027-year-select" onchange="renderStock2027Dashboard()" class="hidden">
-              <option value="2026">2026</option>
-              <option value="2027">2027</option>
+              <option value="2027">ឆ្នាំ 2027</option>
+              <option value="2026" selected>ឆ្នាំ 2026</option>
+              <option value="2025">ឆ្នាំ 2025</option>
             </select>
           </div>
           <div class="relative min-w-0" data-stock27-dropdown="month">
-            <button type="button" id="stock-2027-month-btn" onclick="toggleStock2027Dropdown('month', event)" class="w-full h-9 px-2 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-white flex items-center justify-center gap-1 whitespace-nowrap">
+            <button type="button" id="stock-2027-month-btn" onclick="toggleStock2027Dropdown('month', event)" class="sd-unified-trigger w-full h-9 px-2 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-white flex items-center justify-center gap-1 whitespace-nowrap">
               <span id="stock-2027-month-label">ខែ 12</span>
-              <svg class="w-3 h-3 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+              <svg class="w-3 h-3 text-slate-400 shrink-0 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
             </button>
             <select id="stock-2027-month-select" onchange="onStock2027MonthChange()" class="hidden">
               <option value="1">ខែ 01</option><option value="2">ខែ 02</option><option value="3">ខែ 03</option>
@@ -10622,25 +10722,34 @@
         <!-- Daily Date Input -->
         <div id="stock-2027-vfilter-daily" class="hidden flex items-center gap-2">
           <label class="text-[11px] font-bold text-slate-400 shrink-0">រើសថ្ងៃ:</label>
-          <input type="date" id="stock-2027-vdate-input" onchange="onStock2027VerifyPeriodChange()" class="flex-1 h-9 px-3 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-white outline-none">
+          <button type="button" id="stock-2027-vdate-btn" onclick="toggleUnifiedDateDropdown('stock-2027-vdate-input', 'stock-2027-vdate-btn', event)"
+                  class="sd-unified-trigger flex-1 h-9 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold font-mono text-white flex items-center justify-between gap-2 transition">
+            <span class="flex items-center gap-1.5 min-w-0">
+              <i data-lucide="calendar" class="w-3.5 h-3.5 text-orange-400 shrink-0"></i>
+              <span id="stock-2027-vdate-input-label" class="truncate">—</span>
+            </span>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform duration-200"></i>
+          </button>
+          <input type="hidden" id="stock-2027-vdate-input" onchange="onStock2027VerifyPeriodChange()">
         </div>
 
         <!-- Year · Month · Cycle Custom Glass Dropdowns -->
-        <div id="stock-2027-vfilter-cycle" class="grid gap-1.5" style="grid-template-columns: 0.78fr 0.92fr 1.3fr;">
+        <div id="stock-2027-vfilter-cycle" class="grid gap-1.5" style="grid-template-columns: 0.85fr 0.9fr 1.25fr;">
           <div class="relative min-w-0" data-stock27-dropdown="vyear">
-            <button type="button" id="stock-2027-vyear-btn" onclick="toggleStock2027Dropdown('vyear', event)" class="w-full h-9 px-2 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-white flex items-center justify-center gap-1 whitespace-nowrap">
-              <span id="stock-2027-vyear-label">2026</span>
-              <svg class="w-3 h-3 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+            <button type="button" id="stock-2027-vyear-btn" onclick="toggleStock2027Dropdown('vyear', event)" class="sd-unified-trigger w-full h-9 px-2 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-white flex items-center justify-center gap-1 whitespace-nowrap">
+              <span id="stock-2027-vyear-label">ឆ្នាំ 2026</span>
+              <svg class="w-3 h-3 text-slate-400 shrink-0 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
             </button>
             <select id="stock-2027-vyear-select" onchange="onStock2027VerifyPeriodChange()" class="hidden">
-              <option value="2026">2026</option>
-              <option value="2027">2027</option>
+              <option value="2027">ឆ្នាំ 2027</option>
+              <option value="2026" selected>ឆ្នាំ 2026</option>
+              <option value="2025">ឆ្នាំ 2025</option>
             </select>
           </div>
           <div class="relative min-w-0" data-stock27-dropdown="vmonth">
-            <button type="button" id="stock-2027-vmonth-btn" onclick="toggleStock2027Dropdown('vmonth', event)" class="w-full h-9 px-2 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-white flex items-center justify-center gap-1 whitespace-nowrap">
+            <button type="button" id="stock-2027-vmonth-btn" onclick="toggleStock2027Dropdown('vmonth', event)" class="sd-unified-trigger w-full h-9 px-2 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-white flex items-center justify-center gap-1 whitespace-nowrap">
               <span id="stock-2027-vmonth-label">ខែ 12</span>
-              <svg class="w-3 h-3 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+              <svg class="w-3 h-3 text-slate-400 shrink-0 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
             </button>
             <select id="stock-2027-vmonth-select" onchange="onStock2027VerifyMonthChange()" class="hidden">
               <option value="1">ខែ 01</option><option value="2">ខែ 02</option><option value="3">ខែ 03</option>
@@ -10670,9 +10779,9 @@
         <!-- Member Custom Glass Dropdown + Capsule Search Input -->
         <div class="grid grid-cols-[132px_1fr] gap-2 items-center">
           <div class="relative min-w-0" data-stock27-dropdown="vmember">
-            <button type="button" id="stock-2027-vmember-btn" onclick="toggleStock2027Dropdown('vmember', event)" class="w-full h-9 px-2.5 rounded-full bg-white/5 border border-white/10 text-xs font-bold text-white flex items-center justify-between gap-1 text-left">
+            <button type="button" id="stock-2027-vmember-btn" onclick="toggleStock2027Dropdown('vmember', event)" class="sd-unified-trigger w-full h-9 px-2.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-white flex items-center justify-between gap-1 text-left">
               <span id="stock-2027-vmember-label" class="truncate">សមាជិកទាំងអស់</span>
-              <svg class="w-3 h-3 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+              <svg class="w-3 h-3 text-slate-400 shrink-0 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
             </button>
             <select id="stock-2027-vmember-select" onchange="renderStock2027VerifyList()" class="hidden">
               <option value="">សមាជិកទាំងអស់</option>
@@ -10717,6 +10826,6 @@
   <script src="shared/bostarCore.js?v=68.39"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.js?v=68.85"></script>
+  <script src="app.js?v=68.86"></script>
 </body>
 </html>

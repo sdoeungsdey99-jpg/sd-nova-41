@@ -1549,3 +1549,30 @@ select.erp-input {
 .erp-table thead th.sort-desc::after { content: ' ▼'; font-size: 10px; opacity: 0.85; }
 .erp-table tbody td { font-size: 13.5px; }
 
+
+/* ==================== v68.86 UNIFIED PICKER STANDARD (select + date popovers) ==================== */
+.sd-pk-trigger {
+  display: inline-flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 36px; padding: 0 12px; border-radius: 12px; cursor: pointer;
+  background: var(--bg-input); border: 1px solid var(--border-strong); color: var(--text-primary);
+  font: inherit; font-size: 13px; font-weight: 600; text-align: left; max-width: 100%;
+  transition: border-color .15s, background .15s;
+}
+.sd-pk-trigger:hover { border-color: var(--orange-border); }
+.sd-pk-trigger.open { border-color: var(--orange); }
+.sd-pk-trigger .sd-pk-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sd-pk-trigger .sd-pk-chev { width: 14px; height: 14px; color: var(--text-muted); transition: transform .2s; flex-shrink: 0; }
+.sd-pk-trigger.open .sd-pk-chev { transform: rotate(180deg); }
+.sd-pk-trigger .sd-pk-cal { width: 14px; height: 14px; color: var(--orange); flex-shrink: 0; }
+.sd-pk-menu {
+  background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: 16px;
+  box-shadow: var(--shadow-lg); padding: 6px; color: var(--text-primary);
+}
+.sd-pk-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+  padding: 8px 10px; border-radius: 10px; border: 1px solid transparent; background: transparent;
+  color: var(--text-secondary); font: inherit; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer;
+}
+.sd-pk-item:hover { background: var(--bg-surface-hover); color: var(--text-primary); }
+.sd-pk-item.selected { background: var(--orange-soft); border-color: var(--orange-border); color: var(--orange-text); font-weight: 800; }
+.sd-pk-item.selected svg { color: var(--orange); }
