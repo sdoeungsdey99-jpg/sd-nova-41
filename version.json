@@ -1,5 +1,5 @@
 {
-  "version": "68.59",
-  "buildTime": "2026-12-12T02:02:00+07:00",
-  "notes": "v68.59: Fixed Thai COD Ticked badge counting so it strictly counts active pending Thai COD orders (auto-pruning settled/canceled stale ticks and excluding Cambodia COD orders from Thai COD Ticked)."
+  "version": "68.60",
+  "buildTime": "2026-12-12T11:45:00+07:00",
+  "notes": "v68.60 (SD Nova 4.1 Only): Added Manager BostarApps Order Verification modal (Order Row, Date, Name, Phone + instant phone/name lookup) inside Stock modal, upgraded Telegram invoice captions with title, line breaks & Manager verifier signature, removed redundant Executive Hierarchy bar from Profile Drawer, upgraded Attendance to 2027 work standard (removed Oct 2026 sample rows, Manager-only time edit, live BostarTrack Check-in Sheet sync), and polished Dashboard & Drawer Khmer card titles."
 }

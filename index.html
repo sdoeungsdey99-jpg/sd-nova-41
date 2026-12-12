@@ -2972,7 +2972,8 @@
     .light-theme #all-customers-search-input,
     .light-theme #team-members-search-input,
     .light-theme #global-search-input,
-    .light-theme #profile-settings-search-input {
+    .light-theme #profile-settings-search-input,
+    .light-theme #stock-2027-verify-search {
       background-color: transparent !important;
       border-color: transparent !important;
       box-shadow: none !important;
@@ -2981,7 +2982,8 @@
     .light-theme #all-customers-search-bar > div.rounded-full,
     .light-theme #team-members-search-bar > div.rounded-full,
     .light-theme #global-search-modal .rounded-full.bg-white\/10,
-    .light-theme #profile-settings-search-modal .rounded-full.bg-white\/10 {
+    .light-theme #profile-settings-search-modal .rounded-full.bg-white\/10,
+    .light-theme #stock-2027-verify-modal .rounded-full.bg-white\/10 {
       background-color: #FFFFFF !important;
       border-color: #CBD5E1 !important;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06) !important;
@@ -9980,7 +9982,11 @@
               <select id="stock-2027-leader-select" onchange="onStock2027FilterChange()" class="hidden"></select>
             </div>
           </div>
-          <button type="button" id="stock-2027-invoice-btn" onclick="openStock2027InvoiceModal(null)" class="h-9 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-orange-500/25 transition shrink-0">
+          <button type="button" id="stock-2027-verify-btn" onclick="openStock2027VerifyModal()" class="h-9 px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 border border-emerald-500/35 text-emerald-300 text-xs font-bold flex items-center gap-1 transition shrink-0" title="ពិនិត្យកុម្ម៉ង់ក្នុង BostarApps">
+            <i data-lucide="search-check" class="w-3.5 h-3.5"></i>
+            <span>ពិនិត្យ</span>
+          </button>
+          <button type="button" id="stock-2027-invoice-btn" onclick="openStock2027InvoiceModal(null)" class="h-9 px-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 active:scale-95 text-white text-xs font-bold flex items-center gap-1 shadow-lg shadow-orange-500/25 transition shrink-0">
             <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
             <span>វិក្កយបត្រ</span>
           </button>
@@ -10096,7 +10102,7 @@
           </button>
           <div class="min-w-0">
             <h3 class="font-bold text-xs sm:text-sm text-white truncate">BOSTAR INVOICE (សង្ខេប)</h3>
-            <p class="text-[10px] text-amber-400 truncate" id="stock-2027-invoice-subtitle">ទម្រង់សង្ខេប ២០២៧</p>
+            <p class="text-[10px] text-amber-400 truncate" id="stock-2027-invoice-subtitle">ទម្រង់ផ្លូវការ · BostarGroup</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
@@ -10130,10 +10136,78 @@
     </div>
   </div>
 
+  <!-- ========================================================= -->
+  <!-- MODAL: 🔍 ពិនិត្យកុម្ម៉ង់ BostarApps (Manager Verification)  -->
+  <!-- ========================================================= -->
+  <div id="stock-2027-verify-modal" class="fixed inset-0 z-[97] bg-[#070D18] hidden flex flex-col overflow-hidden font-kantumruy select-none transition-all duration-300">
+    <!-- Sticky Header -->
+    <div class="stock-2027-header shrink-0 bg-[#0B1528]/95 backdrop-blur-xl border-b border-white/10 px-3.5 py-2.5 pt-[calc(env(safe-area-inset-top,0px)+10px)]">
+      <div class="flex items-center justify-between gap-2 max-w-2xl mx-auto">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" onclick="closeStock2027VerifyModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
+            <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
+          </button>
+          <div class="w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-300 shrink-0 shadow-md">
+            <i data-lucide="search-check" class="w-4 h-4 text-emerald-400"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="font-bold text-sm text-white leading-tight truncate">ពិនិត្យកុម្ម៉ង់ BostarApps</h3>
+            <p id="stock-2027-verify-subtitle" class="text-[10.5px] text-emerald-400 font-semibold truncate mt-0.5">ផ្ទៀងផ្ទាត់ Order Row · Date · Name · Phone</p>
+          </div>
+        </div>
+        <button type="button" onclick="refreshStock2027VerifyData()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-emerald-400 flex items-center justify-center shrink-0 transition" title="ផ្ទៀងផ្ទាត់ទិន្នន័យ">
+          <i id="stock-2027-verify-refresh-icon" data-lucide="refresh-cw" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Search + Scope + Member Filter -->
+    <div class="shrink-0 bg-[#0B1528]/80 border-b border-white/10 px-3.5 py-2.5">
+      <div class="max-w-2xl mx-auto space-y-2">
+        <!-- Capsule Search Input -->
+        <div class="flex items-center gap-2 px-3.5 h-10 rounded-full bg-white/10 border border-white/15 focus-within:border-emerald-500/60 transition">
+          <i data-lucide="search" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+          <input type="text" id="stock-2027-verify-search" oninput="renderStock2027VerifyList()"
+                 placeholder="វាយលេខទូរស័ព្ទ, ឈ្មោះភ្ញៀវ ឬឈ្មោះសមាជិក..."
+                 autocomplete="off" autocorrect="off" spellcheck="false"
+                 class="w-full bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none min-w-0 font-medium">
+          <button type="button" id="stock-2027-verify-clear" onclick="clearStock2027VerifySearch()" class="hidden w-5 h-5 rounded-full bg-white/20 text-slate-200 hover:text-white flex items-center justify-center text-[10px] shrink-0 active:scale-95 transition">✕</button>
+        </div>
+        <!-- Scope Toggle + Member Filter -->
+        <div class="flex items-center gap-2">
+          <div class="inline-flex p-0.5 rounded-xl bg-black/30 border border-white/10 shrink-0">
+            <button type="button" id="stock-2027-verify-scope-period" onclick="setStock2027VerifyScope('period')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500 text-slate-950 transition">វគ្គនេះ</button>
+            <button type="button" id="stock-2027-verify-scope-all" onclick="setStock2027VerifyScope('all')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 transition">ទាំងអស់</button>
+          </div>
+          <select id="stock-2027-verify-member" onchange="renderStock2027VerifyList()" class="flex-1 min-w-0 h-8 px-2.5 rounded-xl bg-white/5 border border-white/10 text-[11px] font-bold text-white focus:outline-none">
+            <option value="">សមាជិកទាំងអស់ក្នុងក្រុម</option>
+          </select>
+        </div>
+        <!-- Live Match Status Banner -->
+        <div id="stock-2027-verify-status" class="text-[11px] font-semibold flex items-center justify-between gap-2 px-1"></div>
+      </div>
+    </div>
+
+    <!-- Table Header + Scrollable Order List -->
+    <div class="flex-1 overflow-y-auto no-scrollbar px-3.5 py-3 pb-24 max-w-2xl w-full mx-auto" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain;">
+      <div class="rounded-2xl border border-white/10 bg-[#0B1528]/60 overflow-hidden">
+        <div class="grid grid-cols-[54px_72px_1fr_98px] gap-1.5 px-3 py-2 bg-white/5 border-b border-white/10 text-[10px] font-bold text-slate-400 uppercase tracking-wide">
+          <div>Row</div>
+          <div>Date</div>
+          <div>Name</div>
+          <div class="text-right">Phone</div>
+        </div>
+        <div id="stock-2027-verify-list" class="divide-y divide-white/5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="shared/bostarCore.js?v=68.39"></script>
-  <script src="dataService.js?v=68.04"></script>
-  <script src="app.js?v=68.59"></script>
+  <script src="dataService.js?v=68.60"></script>
+  <script src="app.js?v=68.60"></script>
 </body>
 </html>

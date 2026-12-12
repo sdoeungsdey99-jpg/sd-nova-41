@@ -2268,6 +2268,7 @@ window.DataService = {
         const product = prodParts.join(', ') || 'ទំនិញ';
 
         sales.push({
+          sheetRow: i + 1,
           date: ddmmyyyy,
           isoDate,
           no: String(r[1] || i),

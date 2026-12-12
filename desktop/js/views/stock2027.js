@@ -524,9 +524,12 @@
       const raw = String((s27.summary && s27.summary.periodLabel) || '').trim();
       const m = raw.match(/^(.+?)\s*\((វគ្គ\s*\d+)\)$/);
       const periodText = m ? `${m[2]} (${m[1].trim()})` : raw;
+      const leaderLabel = (s27.summary && s27.summary.leaderLabel) ? String(s27.summary.leaderLabel).replace(/^ក្រុម\s*/, '').trim() : '';
+      const profName = (typeof window.getDesktopProfile === 'function' && window.getDesktopProfile()?.name) || '';
+      const verifierName = (leaderLabel && !leaderLabel.includes('ទាំងអស់')) ? leaderLabel : (profName || 'Manager');
       const text = (stage === 'remind')
-        ? `🔔 សូមរំលឹកបង/ប្អូនដែលនៅខ្វះថ្លៃដើម ${periodText} សូមមេត្តារៀបចំទូទាត់តាមវិក្កយបត្រផងណា។ សូមអរគុណដល់សមាជិកដែលបានទូទាត់រួចរាល់ — BOSTAR GROUP 🙏`
-        : `📋 សូមបង/ប្អូនជួយពិនិត្យផ្ទៀងផ្ទាត់ចំនួនប្រអប់ និងទឹកប្រាក់ក្នុងវិក្កយបត្រ ${periodText} ប្រសិនបើមានចំណុចណាខុសឆ្គងសូមជូនដំណឹងមកវិញផងណា។ សូមអរគុណ 🙏`;
+        ? `🔔 រំលឹកទូទាត់ថ្លៃដើម · ${periodText}\nសូមរំលឹកបង/ប្អូនដែលនៅខ្វះថ្លៃដើម សូមមេត្តារៀបចំទូទាត់តាមវិក្កយបត្រផងណា។ សូមអរគុណដល់សមាជិកដែលបានទូទាត់រួចរាល់ 🙏\nផ្ទៀងផ្ទាត់ដោយ៖ ${verifierName}`
+        : `📄 វិក្កយបត្រថ្លៃដើម · ${periodText}\nសូមបង/ប្អូនជួយពិនិត្យផ្ទៀងផ្ទាត់ចំនួនប្រអប់ និងទឹកប្រាក់ក្នុងវិក្កយបត្រ ប្រសិនបើមានចំណុចណាខុសឆ្គងសូមជូនដំណឹងមកវិញផងណា។ សូមអរគុណ 🙏\nផ្ទៀងផ្ទាត់ដោយ៖ ${verifierName}`;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(() => {
           if (typeof ERP !== 'undefined' && typeof ERP.showToast === 'function') {
