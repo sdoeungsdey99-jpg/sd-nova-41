@@ -1,5 +1,5 @@
 {
-  "version": "68.81",
+  "version": "68.82",
   "released": "2026-12-12",
-  "notes": "v68.81: Learning sub-tab bar moved outside scroll area (truly fused to title bar, no gap while scrolling); Text Size panel redesigned to iOS standard (A —|—|— A slider + Small/Default/Large labels), removed redundant Live Preview & px buttons."
+  "notes": "v68.82: Fixed Profile Drawer right-edge backdrop in Light Mode (removed opaque #F8FAFC blocker so dashboard shows cleanly behind with light 16% scrim + 3px blur; softened Dark Mode blur to 4px)."
 }

@@ -3089,7 +3089,6 @@
     .light-theme #new-expense-modal,
     .light-theme #edit-order-modal,
     .light-theme #edit-profile-modal,
-    .light-theme #profile-drawer-modal,
     .light-theme #profile-drawer-panel,
     .light-theme #notif-modal,
     .light-theme #honors-modal,
@@ -3138,10 +3137,21 @@
     .light-theme .modal-context-backdrop,
     .light-theme #stock-2027-menu-backdrop,
     .light-theme #thai-cod-schedule-modal,
-    .light-theme #profile-drawer-modal > div:first-child,
     .light-theme .fixed.inset-0[class*="bg-black/"],
     .light-theme .absolute.inset-0[class*="bg-black/"] {
       background-color: rgba(15, 23, 42, 0.38) !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+    }
+    /* Profile Drawer Right-Edge Backdrop: Soft 4px blur (Dark) & crisp transparent 16% scrim + 3px blur (Light) */
+    #profile-drawer-modal > div:first-child {
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    .light-theme #profile-drawer-modal > div:first-child {
+      background-color: rgba(15, 23, 42, 0.16) !important;
+      backdrop-filter: blur(3px) !important;
+      -webkit-backdrop-filter: blur(3px) !important;
       border-color: transparent !important;
       box-shadow: none !important;
     }
@@ -6931,9 +6941,9 @@
   <!-- PROFILE DASHBOARD DRAWER (82% Width - Facebook Style)   -->
   <!-- ======================================================== -->
   <div id="profile-drawer-modal" class="fixed inset-0 z-50 hidden overflow-hidden">
-    <!-- Blurred Backdrop on the Right (Leaves 18% Right Area Blurred) -->
+    <!-- Blurred Backdrop on the Right (Leaves 16% Right Area Softly Blurred) -->
     <div onclick="closeProfileDrawer()" 
-         class="absolute inset-0 bg-black/40 backdrop-blur-md transition-opacity duration-300"></div>
+         class="absolute inset-0 bg-black/40 transition-opacity duration-300"></div>
 
     <!-- Drawer Panel (Covers ~82% of screen width from left, full height) -->
     <div id="profile-drawer-panel" 
@@ -10622,6 +10632,6 @@
   <script src="shared/bostarCore.js?v=68.39"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.js?v=68.81"></script>
+  <script src="app.js?v=68.82"></script>
 </body>
 </html>
