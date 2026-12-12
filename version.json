@@ -1,5 +1,5 @@
 {
-  "version": "68.60",
-  "buildTime": "2026-12-12T11:45:00+07:00",
-  "notes": "v68.60 (SD Nova 4.1 Only): Added Manager BostarApps Order Verification modal (Order Row, Date, Name, Phone + instant phone/name lookup) inside Stock modal, upgraded Telegram invoice captions with title, line breaks & Manager verifier signature, removed redundant Executive Hierarchy bar from Profile Drawer, upgraded Attendance to 2027 work standard (removed Oct 2026 sample rows, Manager-only time edit, live BostarTrack Check-in Sheet sync), and polished Dashboard & Drawer Khmer card titles."
+  "version": "68.61",
+  "buildTime": "2026-12-12T12:15:00+07:00",
+  "notes": "v68.61 (SD Nova 4.1 Only): Refined BostarApps Order Verification modal (Row/#ID, Date, Seller Name + box breakdown, Customer Phone with trailing-digit highlight & duplicate-phone alert, Daily/Cycle/Monthly period pickers, and Manager-scoped clean Glass member dropdown without count) and unified Personal Profile into Row #1 of the Profile Drawer menu card."
 }
