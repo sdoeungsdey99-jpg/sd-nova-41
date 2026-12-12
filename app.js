@@ -11299,6 +11299,7 @@ function setStudyTab(tab) {
         ${tab === 'english' ? renderEnglishWordsContent() : ''}
       </div>
     `;
+    mountLearningTabsBar();
     if (window.lucide) window.lucide.createIcons();
   } else {
     renderCurrentView();
@@ -14133,9 +14134,9 @@ function getSettingsViewHTML() {
 
   // 3-Tier Font Size Metadata (15.5px - 17px - 18.5px)
   const textSizeTiers = [
-    { key: 'sm', px: '15.5px', label: '15.5px', tier: 'SM', val: 1 },
-    { key: 'md', px: '17px', label: '17px', tier: 'MD', val: 2, isDefault: true },
-    { key: 'lg', px: '18.5px', label: '18.5px', tier: 'LG', val: 3 }
+    { key: 'sm', px: '15.5px', label: '15.5px', tier: 'SM', val: 1, name: isKm ? 'តូច' : 'Small' },
+    { key: 'md', px: '17px', label: '17px', tier: 'MD', val: 2, isDefault: true, name: isKm ? 'ស្តង់ដា' : 'Default' },
+    { key: 'lg', px: '18.5px', label: '18.5px', tier: 'LG', val: 3, name: isKm ? 'ធំ' : 'Large' }
   ];
   const curTextSizeTier = textSizeTiers.find(t => t.key === appState.textSize) || textSizeTiers[1];
 
@@ -14542,8 +14543,8 @@ function getSettingsViewHTML() {
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/25 font-mono">
-                ${curTextSizeTier.tier} (${curTextSizeTier.px})
+              <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/25">
+                ${curTextSizeTier.name}
               </span>
               <i data-lucide="${active === 'textSize' ? 'chevron-down' : 'chevron-right'}" class="w-4 h-4 text-slate-400"></i>
             </div>
@@ -14552,69 +14553,38 @@ function getSettingsViewHTML() {
           ${active === 'textSize' ? `
             <div class="p-3 bg-black/40 border-t border-white/5 space-y-2.5 animate-fade-in text-size-slider-box">
               
-              <!-- Title & Active Badge -->
-              <div class="flex items-center justify-between text-xs px-0.5">
-                <span class="font-bold text-white">${isKm ? 'រំកិលកំណត់ទំហំអក្សរ (៣ កម្រិត)' : 'Adjust Font Size (3 Levels)'}</span>
-                <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md accent-solid-btn shadow-sm">
-                  ${curTextSizeTier.tier} • ${curTextSizeTier.px}${curTextSizeTier.isDefault ? (isKm ? ' (ដើម)' : ' (Default)') : ''}
-                </span>
-              </div>
-
-              <!-- iOS Compact Slider Box (សម្រួលឱ្យតូចល្មមស្តង់ដា iOS) -->
-              <div class="bg-black/50 border border-white/10 rounded-2xl p-2.5 space-y-2.5 shadow-inner">
-                
-                <!-- Compact Slider Row: A [ Track + 3 Ticks + Thumb ] A -->
-                <div class="flex items-center gap-3 px-1">
-                  <span class="text-xs font-bold text-slate-400 select-none w-3 text-center">A</span>
-                  
-                  <div class="flex-1 relative flex items-center h-6">
-                    <!-- Background Track Line -->
-                    <div class="absolute left-2 right-2 h-1.5 bg-white/15 dark:bg-white/15 bg-slate-200 rounded-full pointer-events-none overflow-hidden">
-                      <!-- Active Track Fill -->
-                      <div class="h-full rounded-full transition-all duration-150" 
-                           style="width: ${((curTextSizeTier.val - 1) / 2) * 100}%; background-color: var(--accent-solid);"></div>
+              <!-- iOS Text Size Standard: caption + [ A ——|——|—— A ] + tier labels -->
+              <p class="text-[10.5px] text-slate-400 text-center leading-snug px-2">${isKm ? 'អូសរំកិលខាងក្រោម ដើម្បីពង្រីក ឬបង្រួមអក្សរទូទាំងកម្មវិធី' : 'Drag the slider below to make text larger or smaller across the app'}</p>
+              <div class="ios-textsize-box rounded-2xl border border-white/10 bg-white/5 px-3 pt-2.5 pb-2">
+                <div class="flex items-center gap-3">
+                  <span class="text-[12px] font-semibold text-slate-300 select-none w-4 text-center leading-none">A</span>
+                  <div class="flex-1 relative flex items-center h-8">
+                    <div class="ios-textsize-track absolute left-[11px] right-[11px] h-[3px] rounded-full bg-white/20 pointer-events-none"></div>
+                    <div class="absolute left-[11px] right-[11px] flex justify-between items-center pointer-events-none">
+                      ${textSizeTiers.map(() => `<span class="ios-textsize-tick block w-[2px] h-[11px] -mx-px rounded-full bg-white/35"></span>`).join('')}
                     </div>
-                    
-                    <!-- 3 Tick Mark Stops on the Track -->
-                    <div class="absolute left-2 right-2 flex justify-between items-center pointer-events-none">
-                      ${textSizeTiers.map(tier => {
-                        const isActive = tier.key === appState.textSize;
-                        const isPassed = tier.val <= curTextSizeTier.val;
-                        return `
-                          <div class="w-2.5 h-2.5 -ml-[5px] -mr-[5px] rounded-full flex items-center justify-center transition-all ${isActive ? 'bg-white shadow-sm scale-110' : (isPassed ? 'scale-90' : 'bg-white/40 scale-75')}"
-                               style="${isActive ? 'box-shadow: 0 0 0 2px var(--accent-solid);' : (isPassed ? 'background-color: var(--accent-solid);' : '')}">
-                            <span class="w-1 h-1 rounded-full ${isActive ? '' : 'bg-white'}"
-                                  style="${isActive ? 'background-color: var(--accent-solid);' : ''}"></span>
-                          </div>
-                        `;
-                      }).join('')}
-                    </div>
-
-                    <!-- Range Input -->
-                    <input type="range" min="1" max="3" step="1" 
-                           value="${curTextSizeTier.val}" 
+                    <input type="range" min="1" max="3" step="1"
+                           value="${curTextSizeTier.val}"
                            oninput="const val = this.value; const sz = val == '1' ? 'sm' : (val == '2' ? 'md' : 'lg'); setAppTextSize(sz);"
                            class="font-slider absolute inset-0 w-full h-full cursor-pointer z-10"
-                           aria-label="Font Size Slider">
+                           aria-label="${isKm ? 'ទំហំអក្សរ' : 'Text Size'}">
                   </div>
-                  
-                  <span class="text-base font-black text-slate-100 select-none w-3 text-center">A</span>
+                  <span class="text-[22px] font-semibold text-slate-100 select-none w-4 text-center leading-none">A</span>
                 </div>
-
-                <!-- 3 iOS Segmented Buttons (តូចល្មម ស្អាតបាត មិនធំស្អេកស្កះ) -->
-                <div class="grid grid-cols-3 gap-1 bg-black/40 p-1 rounded-xl border border-white/5 select-none">
-                  ${textSizeTiers.map(tier => {
-                    const isActive = tier.key === appState.textSize;
-                    return `
-                      <button type="button" onclick="setAppTextSize('${tier.key}')" 
-                              class="py-1 px-1 rounded-lg transition-all active:scale-95 flex items-center justify-center gap-1.5 ${isActive ? 'accent-solid-btn font-bold shadow-sm' : 'text-slate-400 hover:text-white hover:bg-white/5'}">
-                        <span class="text-[11px] font-mono font-bold ${isActive ? 'text-inherit' : 'text-slate-200'}">${tier.px}</span>
-                        <span class="text-[9px] font-medium opacity-80">${tier.tier}${tier.isDefault ? (isKm ? ' ដើម' : '') : ''}</span>
-                      </button>
-                    `;
-                  }).join('')}
+                <div class="flex items-center gap-3 select-none">
+                  <span class="w-4 shrink-0"></span>
+                  <div class="flex-1 relative h-6">
+                    <div class="absolute left-[11px] right-[11px] inset-y-0">
+                      ${textSizeTiers.map((tier, i) => {
+                        const isActive = tier.key === appState.textSize;
+                        return `<button type="button" onclick="setAppTextSize('${tier.key}')"
+                                  class="absolute top-0 -translate-x-1/2 px-1.5 py-0.5 whitespace-nowrap text-[10.5px] transition active:opacity-60 ${isActive ? 'ios-textsize-active font-bold' : 'font-medium text-slate-400'}"
+                                  style="left: ${i * 50}%; ${isActive ? 'color: var(--accent-solid);' : ''}">${tier.name}</button>`;
+                      }).join('')}
+                    </div>
+                  </div>
+                  <span class="w-4 shrink-0"></span>
                 </div>
-
               </div>
 
               <!-- Option: Hide Subtitles (លាក់ចំណងជើងរង មាន Button បិទ/បើក) -->
@@ -14646,18 +14616,6 @@ function getSettingsViewHTML() {
                 </button>
               </div>
 
-              <!-- Live Sample Preview (Compact) -->
-              <div class="p-2.5 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between">
-                <div class="min-w-0 pr-2">
-                  <p class="text-slate-400 text-[9px] uppercase tracking-wider font-bold">${isKm ? 'គំរូជាក់ស្តែង' : 'Live Preview'}:</p>
-                  <p class="font-bold text-white truncate text-xs mt-0.5" style="font-size: ${curTextSizeTier.px};">
-                    ${isKm ? 'សួស្តី! នេះជាទំហំអក្សរគំរូ' : 'Sample typography preview'}
-                  </p>
-                </div>
-                <span class="shrink-0 px-2 py-0.5 rounded-md bg-white/10 text-slate-200 font-mono text-[10px] font-bold border border-white/10">
-                  ${curTextSizeTier.px}
-                </span>
-              </div>
 
             </div>
           ` : ''}
@@ -22075,7 +22033,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.80';
+const CURRENT_APP_VERSION = '68.81';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -26195,6 +26153,17 @@ function getSellerAggregatedStats(seller, sellerStatsMap) {
   return { boxes, orders, totalAmount };
 }
 
+// v68.80: Move Learning sub-tab bar out of the scroll body into the fixed slot under the Title Bar
+function mountLearningTabsBar() {
+  const slot = document.getElementById('learning-modal-tabs-slot');
+  if (!slot) return;
+  const bar = document.querySelector('#learning-modal-body #study-sticky-header');
+  if (!bar) return;
+  slot.innerHTML = '';
+  slot.appendChild(bar);
+}
+window.mountLearningTabsBar = mountLearningTabsBar;
+
 function isLearningModalOpen() {
   const el = document.getElementById('learning-modal');
   return !!(el && !el.classList.contains('hidden'));
@@ -26207,6 +26176,7 @@ function openLearningModal(fromDrawer = false) {
   const body = document.getElementById('learning-modal-body');
   if (!modal || !body) return;
   body.innerHTML = getLearningViewHTML();
+  mountLearningTabsBar();
   modal.classList.remove('hidden');
   body.scrollTop = 0;
   if (!body._englishInfiniteHooked) {

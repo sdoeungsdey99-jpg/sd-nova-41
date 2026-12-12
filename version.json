@@ -1,5 +1,5 @@
 {
-  "version": "68.80",
+  "version": "68.81",
   "released": "2026-12-12",
-  "notes": "v68.80: Fused Learning title bar and Books sub-tab bar into one seamless surface (no gap, no hairline between) in Dark & Light Mode."
+  "notes": "v68.81: Learning sub-tab bar moved outside scroll area (truly fused to title bar, no gap while scrolling); Text Size panel redesigned to iOS standard (A —|—|— A slider + Small/Default/Large labels), removed redundant Live Preview & px buttons."
 }

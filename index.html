@@ -1587,6 +1587,27 @@
     .light-theme .text-size-slider-box button:not(.accent-solid-btn):hover {
       background-color: #F1F5F9 !important;
     }
+    /* v68.80: iOS Text Size Standard (A ——|——|—— A) */
+    .text-size-slider-box button.ios-textsize-active,
+    .light-theme .text-size-slider-box button.ios-textsize-active:not(.accent-solid-btn) {
+      color: var(--accent-solid) !important;
+    }
+    .light-theme .ios-textsize-box {
+      background-color: #FFFFFF !important;
+      border-color: #E2E8F0 !important;
+    }
+    .light-theme .ios-textsize-track {
+      background-color: #CBD5E1 !important;
+    }
+    .light-theme .ios-textsize-tick {
+      background-color: #94A3B8 !important;
+    }
+    .light-theme .ios-textsize-box span.text-slate-300 {
+      color: #475569 !important;
+    }
+    .light-theme .ios-textsize-box span.text-slate-100 {
+      color: #0F172A !important;
+    }
     /* Context Dropdown Menus (Save to PDF, Share, Copy) */
     .light-theme #modal-menu-cod,
     .light-theme [id^="modal-menu-"] {
@@ -2545,6 +2566,9 @@
     }
     /* v68.80: Title Bar + Sub-Tab Bar fused into one seamless surface (zero gap, zero hairline between) */
     #learning-modal #study-sticky-header {
+      position: relative !important;
+      top: auto !important;
+      box-shadow: 0 -1px 0 #0B1528 !important;
       background-color: #0B1528 !important;
       padding-top: 0 !important;
       padding-bottom: 8px !important;
@@ -2552,6 +2576,7 @@
     html.light-theme #learning-modal #study-sticky-header,
     body.light-theme #learning-modal #study-sticky-header {
       background-color: #FFFFFF !important;
+      box-shadow: 0 -1px 0 #FFFFFF !important;
     }
     .light-theme #learning-modal-header h3 {
       color: #0F172A !important;
@@ -7638,6 +7663,9 @@
         </button>
       </div>
 
+      <!-- v68.80: Fixed Sub-Tab Bar slot (outside scroll area → fused to Title Bar, zero gap while scrolling) -->
+      <div id="learning-modal-tabs-slot" class="shrink-0 relative z-20"></div>
+
       <!-- Scrollable Library Body -->
       <div id="learning-modal-body" class="flex-1 overflow-y-auto no-scrollbar p-0 pb-10" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;">
         <!-- Injected dynamically via getLearningViewHTML() -->
@@ -10594,6 +10622,6 @@
   <script src="shared/bostarCore.js?v=68.39"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.js?v=68.80"></script>
+  <script src="app.js?v=68.81"></script>
 </body>
 </html>
