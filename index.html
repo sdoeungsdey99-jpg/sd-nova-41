@@ -2505,6 +2505,31 @@
       background-color: #F8FAFC !important;
       color: #0F172A !important;
     }
+    .light-theme #learning-modal {
+      background-color: #F8FAFC !important;
+      color: #0F172A !important;
+    }
+    html.light-theme:has(#learning-modal:not(.hidden)),
+    html.light-theme body:has(#learning-modal:not(.hidden)),
+    body.light-theme:has(#learning-modal:not(.hidden)) {
+      background-color: #FFFFFF !important;
+    }
+    .light-theme #learning-modal-header {
+      background-color: #FFFFFF !important;
+      border-color: #E2E8F0 !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    .light-theme #learning-modal-header h3 {
+      color: #0F172A !important;
+    }
+    .light-theme #learning-modal-header p {
+      color: #64748B !important;
+    }
+    .light-theme #learning-modal-header button.bg-white\/5 {
+      background-color: #F1F5F9 !important;
+      border-color: #E2E8F0 !important;
+    }
     .light-theme #attendance-modal [class*="bg-[#0B1528]"] {
       background-color: #FFFFFF !important;
       border-color: #E2E8F0 !important;
@@ -2979,6 +3004,7 @@
     .light-theme #executive-hierarchy-modal,
     .light-theme #member-daily-breakdown-modal,
     .light-theme #attendance-modal,
+    .light-theme #learning-modal,
     .light-theme #attendance-late-modal,
     .light-theme #attendance-office-verify-modal,
     .light-theme #attendance-pin-modal,
@@ -5089,6 +5115,8 @@
     body:has(#team-members-modal:not(.hidden)) #dock-blur-backdrop,
     body:has(#expenses-modal:not(.hidden)) #bottom-dock,
     body:has(#expenses-modal:not(.hidden)) #dock-blur-backdrop,
+    body:has(#learning-modal:not(.hidden)) #bottom-dock,
+    body:has(#learning-modal:not(.hidden)) #dock-blur-backdrop,
     body:has(#main-content.learning-view-active) #bottom-dock,
     body:has(#main-content.learning-view-active) #dock-blur-backdrop {
       display: none !important;
@@ -5800,42 +5828,6 @@
       <button type="button" onclick="disconnectCustomSheet()" class="px-2.5 py-0.5 rounded-full bg-amber-500/25 hover:bg-amber-500/35 border border-amber-500/40 text-amber-200 font-bold text-[10px] active:scale-95 transition shrink-0 ml-2">
         ភ្ជាប់ Sheet ផ្ទាល់ខ្លួន ➔
       </button>
-    </div>
-
-    <!-- ======================================================== -->
-    <!-- iOS 17 Pro Fullscreen Heavy Blur Floating Search Modal    -->
-    <!-- Z-Index 70 Floating Overlay blurs everything behind it    -->
-    <!-- ======================================================== -->
-    <div id="global-search-modal" class="fixed inset-0 z-[70] bg-[#070D18]/90 backdrop-blur-3xl hidden flex flex-col p-4 pt-6 transition-all duration-300">
-      
-      <!-- Top iOS Capsule Search Bar & Independent Circular ✕ Button -->
-      <div onclick="handleHeaderScrollToTop(event, 'search-results-container')" class="w-full max-w-md mx-auto flex items-center gap-3 mb-4 shrink-0 cursor-pointer">
-        <!-- Elongated iOS Capsule Input (Pill style matching user reference photo) -->
-        <div class="flex-1 flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white/10 border border-white/15 text-white shadow-xl focus-within:border-orange-500/60 focus-within:bg-white/15 transition-all">
-          <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <path d="m21 21-4.3-4.3"></path>
-          </svg>
-          <input type="text" id="global-search-input" 
-                 oninput="handleGlobalSearch(this.value)"
-                 placeholder="ស្វែងរកអតិថិជន, Order, ចំណាយ..." 
-                 class="w-full bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none font-medium">
-        </div>
-        <!-- Independent Circular ✕ Button -->
-        <button onclick="closeSearchBar()" 
-                class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center shrink-0 border border-white/15 shadow-xl transition-all"
-                title="បិទ (Close)">
-          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 6 6 18"></path>
-            <path d="m6 6 12 12"></path>
-          </svg>
-        </button>
-      </div>
-
-      <!-- Live Search Results (Directly on blurred background) -->
-      <div id="search-results-container" class="w-full max-w-md mx-auto flex-1 overflow-y-auto no-scrollbar space-y-2 pb-16">
-        <!-- Search cards inserted here -->
-      </div>
     </div>
 
     <!-- ======================================================== -->
@@ -7532,6 +7524,70 @@
       <div id="attendance-modal-body" class="flex-1 overflow-y-auto no-scrollbar p-3 space-y-2.5 pb-28" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;">
         <!-- Injected dynamically by renderAttendanceContent() -->
       </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- DOCUMENTS & STUDY DIGITAL LIBRARY MODAL (FULL-SCREEN)    -->
+  <!-- ======================================================== -->
+  <div id="learning-modal" class="fixed inset-0 z-[70] bg-[#070D18] hidden flex flex-col overflow-hidden font-kantumruy transition-all duration-300 ease-out">
+    <div class="w-full max-w-lg lg:max-w-xl mx-auto flex flex-col h-full overflow-hidden">
+      <!-- Top Bar (100% Full-Screen Fixed Modal Standard — Zero iOS Safari Top Scroll-Pocket Blur) -->
+      <div id="learning-modal-header" onclick="handleHeaderScrollToTop(event, 'learning-modal-body')" 
+           class="modal-header-safe relative z-30 p-3 border-b border-white/10 bg-[#0B1528]/95 backdrop-blur-xl shrink-0 flex items-center justify-between gap-2 cursor-pointer select-none transition">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" onclick="event.stopPropagation(); closeLearningModal();" 
+                  class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition"
+                  title="ត្រឡប់">
+            <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
+          </button>
+          <div class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-300 shrink-0">
+            <i data-lucide="book-open" class="w-4 h-4 text-amber-400"></i>
+          </div>
+          <div class="min-w-0 truncate">
+            <h3 class="font-bold text-sm text-white leading-tight truncate">ឯកសារ និងមេរៀន</h3>
+            <p class="text-[11px] text-slate-400 leading-tight truncate mt-0.5">បណ្ណាល័យចំណេះដឹង & វគ្គបណ្តុះបណ្តាល</p>
+          </div>
+        </div>
+        <button type="button" onclick="event.stopPropagation(); openSearchBar();" 
+                class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-orange-400 flex items-center justify-center shrink-0 transition"
+                title="ស្វែងរកក្នុងបណ្ណាល័យ">
+          <i data-lucide="search" class="w-4 h-4 text-orange-400"></i>
+        </button>
+      </div>
+
+      <!-- Scrollable Library Body -->
+      <div id="learning-modal-body" class="flex-1 overflow-y-auto no-scrollbar p-0 pb-10" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;">
+        <!-- Injected dynamically via getLearningViewHTML() -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- iOS Fullscreen Heavy Blur Floating Search Modal (z-[95]) -->
+  <!-- ======================================================== -->
+  <div id="global-search-modal" class="fixed inset-0 z-[95] bg-[#070D18]/90 backdrop-blur-3xl hidden flex flex-col p-4 pt-6 transition-all duration-300">
+    <div onclick="handleHeaderScrollToTop(event, 'search-results-container')" class="w-full max-w-md mx-auto flex items-center gap-3 mb-4 shrink-0 cursor-pointer modal-header-safe">
+      <div class="flex-1 flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-white/10 border border-white/15 text-white shadow-xl focus-within:border-orange-500/60 focus-within:bg-white/15 transition-all">
+        <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input type="text" id="global-search-input" 
+               oninput="handleGlobalSearch(this.value)"
+               placeholder="ស្វែងរកអតិថិជន, Order, ចំណាយ..." 
+               class="w-full bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none font-medium">
+      </div>
+      <button onclick="closeSearchBar()" 
+              class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center shrink-0 border border-white/15 shadow-xl transition-all"
+              title="បិទ (Close)">
+        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18"></path>
+          <path d="m6 6 12 12"></path>
+        </svg>
+      </button>
+    </div>
+    <div id="search-results-container" class="w-full max-w-md mx-auto flex-1 overflow-y-auto no-scrollbar space-y-2 pb-16">
     </div>
   </div>
 
@@ -10451,6 +10507,6 @@
   <script src="shared/bostarCore.js?v=68.39"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.js?v=68.76"></script>
+  <script src="app.js?v=68.77"></script>
 </body>
 </html>

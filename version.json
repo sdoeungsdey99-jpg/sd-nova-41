@@ -1,5 +1,5 @@
 {
-  "version": "68.76",
+  "version": "68.77",
   "released": "2026-12-12",
-  "notes": "v68.76: Restored smooth scroll opacity fade on Customer Dock header for uncluttered list reading, matched Learning top header 100% to the other 5 Profile Drawer modals (bg-[#0B1528]/95 + text-slate-400 subtitle), and upgraded Learning sub-tab bar Light Mode track to #F1F5F9."
+  "notes": "v68.77: Migrated Documents & Study (ឯកសារ និងមេរៀន) into a true full-screen fixed modal (#learning-modal, fixed inset-0 z-[70]) identical to the other 5 Profile Drawer screens, completely eliminating iOS 26 Safari Top Scroll-Pocket Blur."
 }

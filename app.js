@@ -1812,8 +1812,18 @@ function handleBackNavigation() {
     if (navigator.vibrate) navigator.vibrate(15);
     return true;
   }
+  if (!document.getElementById('global-search-modal')?.classList?.contains('hidden')) {
+    closeSearchBar();
+    if (navigator.vibrate) navigator.vibrate(15);
+    return true;
+  }
   if (!document.getElementById('attendance-modal')?.classList?.contains('hidden')) {
     closeAttendanceModal();
+    if (navigator.vibrate) navigator.vibrate(15);
+    return true;
+  }
+  if (!document.getElementById('learning-modal')?.classList?.contains('hidden')) {
+    closeLearningModal();
     if (navigator.vibrate) navigator.vibrate(15);
     return true;
   }
@@ -1953,7 +1963,7 @@ function isAnyDrilldownModalOpen() {
   const modalIds = [
     'bostargift-modal', 'master-customer-auth-modal', 'edit-order-modal', 'team-members-modal', 'new-order-modal', 'new-expense-modal',
     'global-search-modal', 'sales-modal', 'payables-modal', 'expenses-modal', 'boost-modal', 'quick-boost-modal',
-    'cod-modal', 'thai-cod-schedule-modal', 'bank-modal', 'team-sets-modal', 'notif-modal', 'all-customers-modal', 'attendance-modal',
+    'cod-modal', 'thai-cod-schedule-modal', 'bank-modal', 'team-sets-modal', 'notif-modal', 'all-customers-modal', 'attendance-modal', 'learning-modal',
     'executive-hierarchy-modal', 'member-daily-breakdown-modal', 'daily-report-modal', 'honors-modal', 'tutorial-modal',
     'attendance-leave-modal', 'attendance-manager-modal', 'attendance-top10-modal', 'attendance-certificate-modal', 'attendance-documents-modal',
     'profile-sub-modal', 'edit-profile-modal',
@@ -2064,11 +2074,11 @@ function setupSwipeToBack() {
       // 1. Touching anywhere when a profile submodal is open (Books & Notes, Customers, Attendance, QR...)
       isPotentialSwipe = true;
       swipeOrigin = 'profile-submodal';
-    } else if (touchStartX <= 80 && appState.currentView !== 'learning') {
+    } else if (touchStartX <= 80 && appState.currentView !== 'learning' && !(typeof isLearningModalOpen === 'function' && isLearningModalOpen())) {
       // 2. Started from screen left edge (<= 80px) — disabled inside Learning view so trainer carousel swipes smoothly!
       isPotentialSwipe = true;
       swipeOrigin = 'edge-left';
-    } else if (touchStartX >= screenWidth - 60 && appState.currentView !== 'learning') {
+    } else if (touchStartX >= screenWidth - 60 && appState.currentView !== 'learning' && !(typeof isLearningModalOpen === 'function' && isLearningModalOpen())) {
       // 3. Started from screen right edge (within 60px from right) — disabled inside Learning view!
       isPotentialSwipe = true;
       swipeOrigin = 'edge-right';
@@ -2384,6 +2394,7 @@ function isDialogModalOpen() {
     'bostargift-modal',
     'daily-report-modal',
     'attendance-modal',
+    'learning-modal',
     'all-customers-modal',
     'expenses-modal',
     'honors-modal',
@@ -2727,7 +2738,7 @@ function openSearchBar() {
   if (modal) modal.classList.remove('hidden');
   setDockVisible(false);
   if (input) {
-    if (appState.currentView === 'learning') {
+    if (appState.currentView === 'learning' || (typeof isLearningModalOpen === 'function' && isLearningModalOpen())) {
       input.placeholder = 'ស្វែងរកមេរៀន, រោគស្ត្រី, CEO, ស្លោក, អង់គ្លេស...';
     } else {
       input.placeholder = 'ស្វែងរកអតិថិជន, Order, ចំណាយ...';
@@ -2761,7 +2772,7 @@ function handleGlobalSearch(query) {
   const container = document.getElementById('search-results-container');
   if (!container) return;
 
-  const isLearning = (appState.currentView === 'learning');
+  const isLearning = (appState.currentView === 'learning') || (typeof isLearningModalOpen === 'function' && isLearningModalOpen());
   const q = (query || '').trim().toLowerCase();
   if (!q) {
     if (isLearning) {
@@ -3084,6 +3095,7 @@ function closeAllModals() {
     'tutorial-modal',
     'birthday-celebration-modal',
     'attendance-modal',
+    'learning-modal',
     'attendance-leave-modal',
     'attendance-manager-modal',
     'attendance-top10-modal',
@@ -3122,6 +3134,12 @@ function closeAllModals() {
 }
 
 function switchView(viewName, shouldReload = false) {
+  if (viewName === 'learning') {
+    const fromDrawer = !!appState.learningFromDrawer;
+    closeAllModals();
+    openLearningModal(fromDrawer);
+    return;
+  }
   closeAllModals();
   if (viewName === 'profile') {
     openProfileDrawer();
@@ -11220,8 +11238,10 @@ function getLearningViewHTML() {
 function setStudyTab(tab) {
   appState.studyTab = tab;
   if (navigator.vibrate) try { navigator.vibrate(10); } catch (_) {}
+  const learnBody = document.getElementById('learning-modal-body');
+  if (learnBody) learnBody.scrollTo({ top: 0, behavior: 'instant' });
   const main = document.getElementById('main-content');
-  if (main) main.scrollTo({ top: 0, behavior: 'instant' });
+  if (main && appState.currentView === 'learning') main.scrollTo({ top: 0, behavior: 'instant' });
   const container = document.getElementById('study-container');
   if (container) {
     container.innerHTML = `
@@ -21674,6 +21694,7 @@ function handleHeaderScrollToTop(e, targetId = null) {
         { modalId: 'attendance-certificate-modal', listId: 'attendance-cert-body' },
         { modalId: 'attendance-documents-modal', listId: 'attendance-documents-body' },
         { modalId: 'attendance-modal', listId: 'attendance-modal-body' },
+        { modalId: 'learning-modal', listId: 'learning-modal-body' },
         { modalId: 'all-customers-modal', listId: 'all-customers-list' },
         { modalId: 'sales-modal', listId: 'sales-modal-list' },
         { modalId: 'expenses-modal', listId: 'expenses-modal-list' },
@@ -22019,7 +22040,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.76';
+const CURRENT_APP_VERSION = '68.77';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -26139,6 +26160,65 @@ function getSellerAggregatedStats(seller, sellerStatsMap) {
   return { boxes, orders, totalAmount };
 }
 
+function isLearningModalOpen() {
+  const el = document.getElementById('learning-modal');
+  return !!(el && !el.classList.contains('hidden'));
+}
+window.isLearningModalOpen = isLearningModalOpen;
+
+function openLearningModal(fromDrawer = false) {
+  appState.learningFromDrawer = !!fromDrawer;
+  const modal = document.getElementById('learning-modal');
+  const body = document.getElementById('learning-modal-body');
+  if (!modal || !body) return;
+  body.innerHTML = getLearningViewHTML();
+  modal.classList.remove('hidden');
+  body.scrollTop = 0;
+  if (!body._englishInfiniteHooked) {
+    body._englishInfiniteHooked = true;
+    body.addEventListener('scroll', () => {
+      if (isLearningModalOpen() && appState.studyTab === 'english') {
+        const scrollBottom = body.scrollHeight - body.scrollTop - body.clientHeight;
+        if (scrollBottom < 260) {
+          loadMoreStudyWords();
+        }
+      }
+    }, { passive: true });
+  }
+  setDockVisible(false);
+  if (window.lucide) window.lucide.createIcons();
+  if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) {}
+}
+window.openLearningModal = openLearningModal;
+
+function closeLearningModal(skipDrawer = false) {
+  const modal = document.getElementById('learning-modal');
+  if (modal) modal.classList.add('hidden');
+  const returnToDrawer = appState.learningFromDrawer && !skipDrawer;
+  appState.learningFromDrawer = false;
+  setDockVisible(true);
+  if (returnToDrawer && typeof openProfileDrawer === 'function') {
+    openProfileDrawer();
+  }
+}
+window.closeLearningModal = closeLearningModal;
+
+function handleLearningHeaderBack() {
+  closeLearningModal(false);
+}
+window.handleLearningHeaderBack = handleLearningHeaderBack;
+
+function openLearningFromProfileDrawer() {
+  closeProfileDrawer();
+  openLearningModal(true);
+}
+window.openLearningFromProfileDrawer = openLearningFromProfileDrawer;
+
+function returnFromLearningToProfileDrawer() {
+  closeLearningModal(false);
+}
+window.returnFromLearningToProfileDrawer = returnFromLearningToProfileDrawer;
+
 function renderProfileDrawerContent() {
   const p = getProfileData();
   const customers = getAllUniqueCustomers();
@@ -26207,31 +26287,6 @@ function renderProfileDrawerContent() {
 
   const container = document.getElementById('profile-drawer-content');
   if (!container) return;
-
-function handleLearningHeaderBack() {
-  if (appState.learningFromDrawer) {
-    returnFromLearningToProfileDrawer();
-  } else {
-    switchView('dashboard');
-  }
-}
-window.handleLearningHeaderBack = handleLearningHeaderBack;
-
-function openLearningFromProfileDrawer() {
-  closeProfileDrawer();
-  appState.learningFromDrawer = true;
-  switchView('learning');
-}
-window.openLearningFromProfileDrawer = openLearningFromProfileDrawer;
-
-function returnFromLearningToProfileDrawer() {
-  appState.learningFromDrawer = false;
-  switchView('dashboard');
-  if (typeof openProfileDrawer === 'function') {
-    setTimeout(() => openProfileDrawer(), 60);
-  }
-}
-window.returnFromLearningToProfileDrawer = returnFromLearningToProfileDrawer;
 
   const visibleShortcutCount = hasAuthenticatedAccount() ? 6 : 5;
   container.innerHTML = `
