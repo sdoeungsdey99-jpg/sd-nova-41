@@ -41752,19 +41752,21 @@ async function refreshStock2027VerifyData() {
   }
 }
 
-function formatVerifyOrderBoxSummary(o) {
-  const parts = [];
-  if (Number(o.qtyKN) > 0) parts.push(`KN:${o.qtyKN}`);
-  if (Number(o.qtyPDO) > 0) parts.push(`PDO:${o.qtyPDO}`);
-  if (Number(o.qtyYL) > 0) parts.push(`YL:${o.qtyYL}`);
-  if (Number(o.qtyYLP) > 0) parts.push(`YL+:${o.qtyYLP}`);
-  if (Number(o.qtyEmmi) > 0) parts.push(`Emmi:${o.qtyEmmi}`);
-  if (Number(o.qtySG) > 0) parts.push(`SG:${o.qtySG}`);
-  if (Number(o.freeQty) > 0) parts.push(`Free:${o.freeQty}`);
-  const boxes = (Number(o.qtyYL) || 0) + (Number(o.qtyYLP) || 0) + (Number(o.qtyKN) || 0) +
-                (Number(o.qtyPDO) || 0) + (Number(o.qtyEmmi) || 0) + (Number(o.qtySG) || 0);
-  const tagStr = parts.join(', ');
-  return boxes > 0 ? `${boxes} ប្រអប់${tagStr ? ` · ${tagStr}` : ''}` : (tagStr || '—');
+function buildVerifyOrderProductTagsHtml(o) {
+  const tags = [];
+  if (Number(o.qtyKN) > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 font-mono text-[0.625rem] font-bold leading-none">KN:${Number(o.qtyKN)}</span>`);
+  if (Number(o.qtyPDO) > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 font-mono text-[0.625rem] font-bold leading-none">PDO:${Number(o.qtyPDO)}</span>`);
+  if (Number(o.qtyYL) > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 font-mono text-[0.625rem] font-bold leading-none">YL:${Number(o.qtyYL)}</span>`);
+  if (Number(o.qtyYLP) > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-300 font-mono text-[0.625rem] font-bold leading-none">YL+:${Number(o.qtyYLP)}</span>`);
+  if (Number(o.qtyEmmi) > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-pink-500/15 text-pink-300 font-mono text-[0.625rem] font-bold leading-none">Emmi:${Number(o.qtyEmmi)}</span>`);
+  if (Number(o.qtySG) > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-teal-500/15 text-teal-300 font-mono text-[0.625rem] font-bold leading-none">SG:${Number(o.qtySG)}</span>`);
+  if (Number(o.freeQty) > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono text-[0.625rem] font-bold leading-none">Free:${Number(o.freeQty)}</span>`);
+  return tags.join('');
+}
+
+function getVerifyOrderTotalBoxes(o) {
+  return (Number(o.qtyYL) || 0) + (Number(o.qtyYLP) || 0) + (Number(o.qtyKN) || 0) +
+         (Number(o.qtyPDO) || 0) + (Number(o.qtyEmmi) || 0) + (Number(o.qtySG) || 0);
 }
 
 function highlightMatchedPhoneHtml(rawPhone, qDigits) {
@@ -41943,37 +41945,44 @@ function renderStock2027VerifyList() {
     const iso = String(o.isoDate || '').slice(0, 10);
     const ddmm = iso.length === 10 ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : (String(o.date || '—').slice(0, 5));
     const sellerDisplay = escapeHtml(cleanKhmerTitlePrefix(o.seller || '') || o.seller || '—');
-    const boxSummary = escapeHtml(formatVerifyOrderBoxSummary(o));
+    const totalBoxCount = getVerifyOrderTotalBoxes(o);
+    const boxSubHtml = totalBoxCount > 0
+      ? `<div class="text-[0.625rem] font-bold text-amber-400 whitespace-nowrap mt-0.5 leading-tight"><span class="font-mono">${totalBoxCount}</span> ប្រអប់</div>`
+      : '';
+    const productTagsHtml = buildVerifyOrderProductTagsHtml(o);
     const digits = String(o.phone || '').replace(/\D/g, '');
     const sameDayHits = digits.length >= 7 ? (dayPhoneCounts.get(`${iso}|${digits}`) || 1) : 1;
     const dupPill = sameDayHits > 1
-      ? `<span class="px-1 py-0.2 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[9px] font-bold shrink-0" title="លេខទូរស័ព្ទនេះដាក់ ${sameDayHits} ដងក្នុងថ្ងៃតែមួយ">ស្ទួន ${sameDayHits}x</span>`
+      ? `<span class="px-1 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[0.5625rem] font-bold shrink-0 leading-none" title="លេខទូរស័ព្ទនេះដាក់ ${sameDayHits} ដងក្នុងថ្ងៃតែមួយ">ស្ទួន ${sameDayHits}x</span>`
       : '';
     const phoneHtml = highlightMatchedPhoneHtml(o.phone || '—', qDigits);
     const locRaw = String(o.location || '').trim();
-    const locHtml = locRaw ? `<div class="text-[9.5px] text-sky-300/90 truncate mt-0.5 text-right" title="${escapeHtml(locRaw)}">📍 ${escapeHtml(locRaw)}</div>` : '';
+    const locHtml = locRaw ? `<div class="text-[0.625rem] text-sky-300/90 truncate mt-0.5 text-right leading-tight" title="${escapeHtml(locRaw)}">📍 ${escapeHtml(locRaw)}</div>` : '';
 
     return `
-      <div class="grid grid-cols-[44px_42px_1fr_102px] gap-1 px-3 py-2 items-center text-[11px] hover:bg-white/[0.03] transition">
+      <div class="grid grid-cols-[44px_50px_1fr_100px] gap-1.5 px-3 py-2.5 items-start hover:bg-white/[0.03] transition">
         <div class="min-w-0">
-          <div class="font-mono font-bold text-amber-400 truncate leading-tight">${escapeHtml(rowLabel)}</div>
-          ${showOid ? `<div class="font-mono text-[9px] text-slate-400 truncate mt-0.5">${escapeHtml(rawOid)}</div>` : ''}
+          <div class="font-mono font-bold text-[0.6875rem] text-amber-400 truncate leading-tight">${escapeHtml(rowLabel)}</div>
+          ${showOid ? `<div class="font-mono text-[0.5625rem] text-slate-400 truncate mt-0.5 leading-tight">${escapeHtml(rawOid)}</div>` : ''}
         </div>
-        <div class="font-mono text-[10.5px] text-slate-300 truncate">${escapeHtml(ddmm)}</div>
+        <div class="min-w-0">
+          <div class="font-mono text-[0.6875rem] text-slate-300 font-semibold truncate leading-tight">${escapeHtml(ddmm)}</div>
+          ${boxSubHtml}
+        </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1 min-w-0">
-            <span class="font-bold text-white truncate leading-tight">${sellerDisplay}</span>
+            <span class="text-xs font-bold text-white truncate leading-tight">${sellerDisplay}</span>
             ${dupPill}
           </div>
-          <div class="text-[9.5px] text-slate-400 truncate mt-0.5 font-mono">${boxSummary}</div>
+          ${productTagsHtml ? `<div class="flex flex-wrap gap-1 mt-1">${productTagsHtml}</div>` : ''}
         </div>
         <div class="min-w-0 text-right">
-          <div class="font-mono text-[10.5px] truncate text-slate-200 font-semibold leading-tight">${phoneHtml}</div>
+          <div class="font-mono text-[0.6875rem] truncate text-slate-200 font-semibold leading-tight">${phoneHtml}</div>
           ${locHtml}
         </div>
       </div>
     `;
-  }).join('') + (filtered.length > 250 ? `<div class="text-center py-2 text-[10px] text-slate-400">បង្ហាញ 250 ជួរចុងក្រោយ — វាយកន្ទុយលេខទូរស័ព្ទដើម្បីស្វែងរកជាក់លាក់</div>` : '');
+  }).join('') + (filtered.length > 250 ? `<div class="text-center py-2 text-[0.625rem] text-slate-400">បង្ហាញ 250 ជួរចុងក្រោយ — វាយកន្ទុយលេខទូរស័ព្ទដើម្បីស្វែងរកជាក់លាក់</div>` : '');
 }
 
 window.openStock2027VerifyModal = openStock2027VerifyModal;

@@ -1,5 +1,5 @@
 {
-  "version": "68.63",
-  "buildTime": "2026-12-12T15:02:00+07:00",
-  "notes": "v68.63: Keep member's Manager name on Telegram Copy for pure Emmi orders (while Company Google Form retains Bech_Nora_Emmi) and tightened Row/Date column spacing in BostarApps Order Verification modal."
+  "version": "68.64",
+  "buildTime": "2026-12-12T15:30:00+07:00",
+  "notes": "v68.64: Standardized BostarApps Order Verification modal typography (dynamic rem scale, inherited app font, ios-glass-card), moved box count under Date column, added non-truncating colored product badges under Seller, and upgraded search input to iOS type=search with enterkeyhint=search."
 }

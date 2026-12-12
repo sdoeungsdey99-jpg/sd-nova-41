@@ -2042,14 +2042,17 @@
 
     /* Stock 2027 Modal - Smooth Native Scroll & Zero Card Bounce (Dark & Light) */
     #stock-2027-modal .stock-2027-card,
-    #stock-2027-modal .stock-2027-card.ios-glass-card {
+    #stock-2027-modal .stock-2027-card.ios-glass-card,
+    #stock-2027-verify-modal .stock-2027-card.ios-glass-card {
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
       transition: none !important;
       transform: none !important;
     }
     #stock-2027-modal .stock-2027-card:active,
-    #stock-2027-modal .stock-2027-card.ios-glass-card:active {
+    #stock-2027-modal .stock-2027-card.ios-glass-card:active,
+    #stock-2027-verify-modal .stock-2027-card:active,
+    #stock-2027-verify-modal .stock-2027-card.ios-glass-card:active {
       transform: none !important;
     }
 
@@ -2093,12 +2096,14 @@
     .light-theme #stock-2027-verify-modal .text-sky-300\/90 {
       color: #0369A1 !important;
     }
-    .light-theme #stock-2027-modal .stock-2027-card {
+    .light-theme #stock-2027-modal .stock-2027-card,
+    .light-theme #stock-2027-verify-modal .stock-2027-card {
       background-color: #FFFFFF !important;
       border-color: #E2E8F0 !important;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
     }
     .light-theme #stock-2027-modal .text-white:not([class*="from-orange-"]),
+    .light-theme #stock-2027-verify-modal .text-white:not([class*="from-orange-"]),
     .light-theme #stock-2027-invoice-modal .stock-2027-header .text-white:not([class*="from-orange-"]) {
       color: #0F172A !important;
     }
@@ -2109,11 +2114,16 @@
     }
     .light-theme #stock-2027-modal .text-slate-200,
     .light-theme #stock-2027-modal .text-slate-300,
-    .light-theme #stock-2027-modal .text-slate-400 {
+    .light-theme #stock-2027-modal .text-slate-400,
+    .light-theme #stock-2027-verify-modal .text-slate-200,
+    .light-theme #stock-2027-verify-modal .text-slate-300,
+    .light-theme #stock-2027-verify-modal .text-slate-400 {
       color: #334155 !important;
     }
     .light-theme #stock-2027-modal .text-amber-300,
-    .light-theme #stock-2027-modal .text-amber-400 {
+    .light-theme #stock-2027-modal .text-amber-400,
+    .light-theme #stock-2027-verify-modal .text-amber-300,
+    .light-theme #stock-2027-verify-modal .text-amber-400 {
       color: #B45309 !important;
     }
     .light-theme #stock-2027-modal .text-emerald-300,
@@ -2125,20 +2135,33 @@
       color: #BE123C !important;
     }
     .light-theme #stock-2027-modal .text-sky-300,
-    .light-theme #stock-2027-modal .text-sky-400 {
+    .light-theme #stock-2027-modal .text-sky-400,
+    .light-theme #stock-2027-verify-modal .text-sky-300,
+    .light-theme #stock-2027-verify-modal .text-sky-400 {
       color: #0369A1 !important;
     }
-    .light-theme #stock-2027-modal .text-indigo-300 { color: #4338CA !important; }
-    .light-theme #stock-2027-modal .text-orange-300 { color: #C2410C !important; }
-    .light-theme #stock-2027-modal .text-pink-300 { color: #BE185D !important; }
-    .light-theme #stock-2027-modal .text-teal-300 { color: #0F766E !important; }
-    .light-theme #stock-2027-modal .bg-sky-500\/15 { background-color: #E0F2FE !important; }
-    .light-theme #stock-2027-modal .bg-indigo-500\/15 { background-color: #E0E7FF !important; }
-    .light-theme #stock-2027-modal .bg-amber-500\/15 { background-color: #FEF3C7 !important; }
-    .light-theme #stock-2027-modal .bg-orange-500\/15 { background-color: #FFEDD5 !important; }
-    .light-theme #stock-2027-modal .bg-pink-500\/15 { background-color: #FCE7F3 !important; }
-    .light-theme #stock-2027-modal .bg-teal-500\/15 { background-color: #CCFBF1 !important; }
-    .light-theme #stock-2027-modal .bg-emerald-500\/15 { background-color: #D1FAE5 !important; }
+    .light-theme #stock-2027-modal .text-indigo-300,
+    .light-theme #stock-2027-verify-modal .text-indigo-300 { color: #4338CA !important; }
+    .light-theme #stock-2027-modal .text-orange-300,
+    .light-theme #stock-2027-verify-modal .text-orange-300 { color: #C2410C !important; }
+    .light-theme #stock-2027-modal .text-pink-300,
+    .light-theme #stock-2027-verify-modal .text-pink-300 { color: #BE185D !important; }
+    .light-theme #stock-2027-modal .text-teal-300,
+    .light-theme #stock-2027-verify-modal .text-teal-300 { color: #0F766E !important; }
+    .light-theme #stock-2027-modal .bg-sky-500\/15,
+    .light-theme #stock-2027-verify-modal .bg-sky-500\/15 { background-color: #E0F2FE !important; }
+    .light-theme #stock-2027-modal .bg-indigo-500\/15,
+    .light-theme #stock-2027-verify-modal .bg-indigo-500\/15 { background-color: #E0E7FF !important; }
+    .light-theme #stock-2027-modal .bg-amber-500\/15,
+    .light-theme #stock-2027-verify-modal .bg-amber-500\/15 { background-color: #FEF3C7 !important; }
+    .light-theme #stock-2027-modal .bg-orange-500\/15,
+    .light-theme #stock-2027-verify-modal .bg-orange-500\/15 { background-color: #FFEDD5 !important; }
+    .light-theme #stock-2027-modal .bg-pink-500\/15,
+    .light-theme #stock-2027-verify-modal .bg-pink-500\/15 { background-color: #FCE7F3 !important; }
+    .light-theme #stock-2027-modal .bg-teal-500\/15,
+    .light-theme #stock-2027-verify-modal .bg-teal-500\/15 { background-color: #CCFBF1 !important; }
+    .light-theme #stock-2027-modal .bg-emerald-500\/15,
+    .light-theme #stock-2027-verify-modal .bg-emerald-500\/15 { background-color: #D1FAE5 !important; }
     .light-theme #stock-2027-modal .bg-black\/25,
     .light-theme #stock-2027-modal .bg-black\/20,
     .light-theme #stock-2027-modal .bg-white\/5,
@@ -10164,7 +10187,7 @@
   <!-- ========================================================= -->
   <!-- MODAL: 🔍 ពិនិត្យកុម្ម៉ង់ BostarApps (Manager Verification)  -->
   <!-- ========================================================= -->
-  <div id="stock-2027-verify-modal" class="fixed inset-0 z-[97] bg-[#070D18] hidden flex flex-col overflow-hidden font-kantumruy select-none transition-all duration-300">
+  <div id="stock-2027-verify-modal" class="fixed inset-0 z-[97] bg-[#070D18] hidden flex flex-col overflow-hidden select-none transition-all duration-300">
     <!-- Sticky Header -->
     <div class="stock-2027-header shrink-0 bg-[#0B1528]/95 backdrop-blur-xl border-b border-white/10 px-3.5 py-2.5 pt-[calc(env(safe-area-inset-top,0px)+10px)]">
       <div class="flex items-center justify-between gap-2 max-w-2xl mx-auto">
@@ -10177,7 +10200,7 @@
           </div>
           <div class="min-w-0">
             <h3 class="font-bold text-sm text-white leading-tight truncate">ពិនិត្យកុម្ម៉ង់ BostarApps</h3>
-            <p id="stock-2027-verify-subtitle" class="text-[10.5px] text-emerald-400 font-semibold truncate mt-0.5">ផ្ទៀងផ្ទាត់ Row · ថ្ងៃទី · អ្នកលក់ · លេខទូរស័ព្ទ</p>
+            <p id="stock-2027-verify-subtitle" class="text-[0.6875rem] text-emerald-400 font-semibold truncate mt-0.5">ផ្ទៀងផ្ទាត់ Row · ថ្ងៃទី · អ្នកលក់ · លេខទូរស័ព្ទ</p>
           </div>
         </div>
         <button type="button" onclick="refreshStock2027VerifyData()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-emerald-400 flex items-center justify-center shrink-0 transition" title="ផ្ទៀងផ្ទាត់ទិន្នន័យ">
@@ -10258,23 +10281,25 @@
 
           <div class="flex items-center gap-2 px-3 h-9 rounded-full bg-white/10 border border-white/15 focus-within:border-emerald-500/60 transition min-w-0">
             <i data-lucide="search" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
-            <input type="text" id="stock-2027-verify-search" oninput="renderStock2027VerifyList()"
+            <input type="search" id="stock-2027-verify-search" oninput="renderStock2027VerifyList()"
+                   onkeydown="if(event.key==='Enter'){this.blur();}"
+                   enterkeyhint="search"
                    placeholder="កន្ទុយលេខ, អ្នកលក់, ទីតាំង..."
                    autocomplete="off" autocorrect="off" spellcheck="false"
-                   class="w-full bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none min-w-0 font-medium">
-            <button type="button" id="stock-2027-verify-clear" onclick="clearStock2027VerifySearch()" class="hidden w-5 h-5 rounded-full bg-white/20 text-slate-200 hover:text-white flex items-center justify-center text-[10px] shrink-0 active:scale-95 transition">✕</button>
+                   class="w-full bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none min-w-0 font-medium [&::-webkit-search-cancel-button]:hidden">
+            <button type="button" id="stock-2027-verify-clear" onclick="clearStock2027VerifySearch()" class="hidden w-5 h-5 rounded-full bg-white/20 text-slate-200 hover:text-white flex items-center justify-center text-[0.625rem] shrink-0 active:scale-95 transition">✕</button>
           </div>
         </div>
 
         <!-- Live Match Status Banner -->
-        <div id="stock-2027-verify-status" class="text-[11px] font-semibold flex items-center justify-between gap-2 px-0.5"></div>
+        <div id="stock-2027-verify-status" class="text-[0.6875rem] font-semibold flex items-center justify-between gap-2 px-0.5"></div>
       </div>
     </div>
 
     <!-- Table Header + Scrollable Order List -->
     <div class="flex-1 overflow-y-auto no-scrollbar px-3.5 py-3 pb-24 max-w-2xl w-full mx-auto" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain;">
-      <div class="rounded-2xl border border-white/10 bg-[#0B1528]/60 overflow-hidden">
-        <div class="grid grid-cols-[44px_42px_1fr_102px] gap-1 px-3 py-2 bg-white/5 border-b border-white/10 text-[10px] font-bold text-slate-400 tracking-wide">
+      <div class="stock-2027-card ios-glass-card rounded-2xl border border-white/10 overflow-hidden">
+        <div class="grid grid-cols-[44px_50px_1fr_100px] gap-1.5 px-3 py-2 bg-white/5 border-b border-white/10 text-[0.625rem] font-bold text-slate-400">
           <div>Row</div>
           <div>ថ្ងៃទី</div>
           <div>អ្នកលក់</div>
@@ -10291,6 +10316,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="shared/bostarCore.js?v=68.39"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.js?v=68.63"></script>
+  <script src="app.js?v=68.64"></script>
 </body>
 </html>
