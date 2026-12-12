@@ -1,5 +1,5 @@
 {
-  "version": "68.84",
+  "version": "68.85",
   "released": "2026-12-12",
-  "notes": "v68.84: Upgraded Custom Date Range (ជ្រើសរើស) to interactive Khmer Range Calendar Popover (Mobile & Desktop) + dynamic range pill label; achieved 100% unified Day/Month/Year standard across Home, Expenses, Team & Sales Structure (fixed Expenses Light Mode button leak, centered Year menus, unified Orange active & current-period outline highlights, identical heights & pill tracks)."
+  "notes": "v68.85: Interactive Khmer Range Calendar Popover for Custom filter (Mobile & Desktop) + subpixel-identical 3x4 Month Grid height across Home and all Modals, centered Year dropdowns, unified Orange highlights, and clean Light Mode surfaces."
 }

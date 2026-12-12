@@ -3624,9 +3624,9 @@ function buildStandardMonthGridHTML({ calYear, onPrevYear, onNextYear, onSelectM
     const stateCls = selected ? activeCls : (isCurrentReal ? currentOutlineCls : inactiveCls);
     return `
       <button type="button" onclick="${onSelectMonth(m.num, m.name)}"
-              class="py-2 px-1 rounded-xl text-center text-[11px] leading-tight transition active:scale-95 flex flex-col items-center justify-center gap-0.5 ${stateCls}">
-        <span class="font-mono text-[10px] opacity-75">${numStr}</span>
-        <span class="truncate max-w-full">${m.name}</span>
+              class="py-2 px-1 rounded-xl text-center text-[11.5px] leading-tight transition active:scale-95 flex flex-col items-center justify-center gap-0.5 ${stateCls}">
+        <span class="font-mono text-[10.5px] leading-tight opacity-75">${numStr}</span>
+        <span class="truncate max-w-full leading-tight">${m.name}</span>
       </button>
     `;
   }).join('');
@@ -22178,7 +22178,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.84';
+const CURRENT_APP_VERSION = '68.85';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
