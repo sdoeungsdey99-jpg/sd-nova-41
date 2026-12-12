@@ -1,5 +1,5 @@
 {
-  "version": "68.79",
+  "version": "68.80",
   "released": "2026-12-12",
-  "notes": "v68.79: Unified Search Bar standard across all screens (zero height jump In-Header Capsule Search on Customers, Team Members, Expenses & Customer Dock; Light Mode close/clear button contrast; Global Search inner clear button; iOS Search keyboard support), standardized remaining Modal headers to modal-header-safe p-3, and suppressed Bottom Dock & Blur across all full-screen data modals."
+  "notes": "v68.80: Fused Learning title bar and Books sub-tab bar into one seamless surface (no gap, no hairline between) in Dark & Light Mode."
 }

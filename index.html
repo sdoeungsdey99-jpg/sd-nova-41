@@ -2539,9 +2539,19 @@
     }
     .light-theme #learning-modal-header {
       background-color: #FFFFFF !important;
-      border-color: #E2E8F0 !important;
+      border-bottom: none !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
+    }
+    /* v68.80: Title Bar + Sub-Tab Bar fused into one seamless surface (zero gap, zero hairline between) */
+    #learning-modal #study-sticky-header {
+      background-color: #0B1528 !important;
+      padding-top: 0 !important;
+      padding-bottom: 8px !important;
+    }
+    html.light-theme #learning-modal #study-sticky-header,
+    body.light-theme #learning-modal #study-sticky-header {
+      background-color: #FFFFFF !important;
     }
     .light-theme #learning-modal-header h3 {
       color: #0F172A !important;
@@ -7606,7 +7616,7 @@
     <div class="w-full max-w-lg lg:max-w-xl mx-auto flex flex-col h-full overflow-hidden">
       <!-- Top Bar (100% Full-Screen Fixed Modal Standard — Zero iOS Safari Top Scroll-Pocket Blur) -->
       <div id="learning-modal-header" onclick="handleHeaderScrollToTop(event, 'learning-modal-body')" 
-           class="modal-header-safe relative z-30 p-3 border-b border-white/10 bg-[#0B1528]/95 backdrop-blur-xl shrink-0 flex items-center justify-between gap-2 cursor-pointer select-none transition">
+           class="modal-header-safe relative z-30 p-3 bg-[#0B1528] shrink-0 flex items-center justify-between gap-2 cursor-pointer select-none transition">
         <div class="flex items-center gap-2.5 min-w-0">
           <button type="button" onclick="event.stopPropagation(); closeLearningModal();" 
                   class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition"
@@ -10584,6 +10594,6 @@
   <script src="shared/bostarCore.js?v=68.39"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.js?v=68.79"></script>
+  <script src="app.js?v=68.80"></script>
 </body>
 </html>
