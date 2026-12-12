@@ -2537,6 +2537,22 @@ function hookScrollableForDock(el, isMain = false) {
       }
     }
 
+    // Customer View Header: Reduce opacity to 0 when scrolling down (reading deeper), restore when scrolling up
+    if (isMain && appState.currentView === 'customer') {
+      const custHeader = document.getElementById('customer-view-header');
+      if (custHeader) {
+        if (diff > 8 && currentScrollTop > 25) {
+          if (!custHeader.classList.contains('customer-header-scrolled')) {
+            custHeader.classList.add('customer-header-scrolled');
+          }
+        } else if (diff < -6 || currentScrollTop <= 10) {
+          if (custHeader.classList.contains('customer-header-scrolled')) {
+            custHeader.classList.remove('customer-header-scrolled');
+          }
+        }
+      }
+    }
+
     // 1. Scrolling content down (finger dragging up, reading down) -> Smoothly hide Bottom Dock only (Matching All Customers list)
     if (diff > 14 && currentScrollTop > 60) {
       setDockVisible(false);
@@ -22003,7 +22019,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.75';
+const CURRENT_APP_VERSION = '68.76';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {

@@ -1,5 +1,5 @@
 {
-  "version": "68.75",
+  "version": "68.76",
   "released": "2026-12-12",
-  "notes": "v68.75: Suppressed Bottom Dock & frosted blur backdrop across all 6 Profile Drawer screens (including Learning Library) + removed header blur on Learning, and aligned Customer Dock header 100% with Home header (44px framed icon box, exact baseline alignment, stationary solid bar without scroll fade)."
+  "notes": "v68.76: Restored smooth scroll opacity fade on Customer Dock header for uncluttered list reading, matched Learning top header 100% to the other 5 Profile Drawer modals (bg-[#0B1528]/95 + text-slate-400 subtitle), and upgraded Learning sub-tab bar Light Mode track to #F1F5F9."
 }

@@ -641,7 +641,12 @@
       box-sizing: border-box !important;
     }
     #customer-view-header {
-      transition: background-color 0.28s ease;
+      transition: opacity 0.28s cubic-bezier(0.4, 0, 0.2, 1), transform 0.28s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.28s ease;
+    }
+    #customer-view-header.customer-header-scrolled {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translateY(-8px) !important;
     }
     #sticky-filter-bar {
       width: 100%;
@@ -702,9 +707,9 @@
       box-sizing: content-box !important;
     }
     #top-header.learning-header-standard {
-      background-color: #0B1528 !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
+      background-color: rgba(11, 21, 40, 0.95) !important;
+      backdrop-filter: blur(20px) !important;
+      -webkit-backdrop-filter: blur(20px) !important;
       border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
       padding-top: max(env(safe-area-inset-top, 0px), 12px) !important;
       padding-bottom: 0.75rem !important;
@@ -741,6 +746,10 @@
     html.light-theme #top-header.learning-header-standard .text-amber-400,
     body.light-theme #top-header.learning-header-standard .text-amber-400 {
       color: #B45309 !important;
+    }
+    html.light-theme #top-header.learning-header-standard .text-slate-400,
+    body.light-theme #top-header.learning-header-standard .text-slate-400 {
+      color: #64748B !important;
     }
     html.light-theme #top-header.learning-header-standard .bg-white\/5,
     body.light-theme #top-header.learning-header-standard .bg-white\/5 {
@@ -3393,11 +3402,18 @@
 
     /* 13.2. ផ្ទាំងសិក្សា (Study / Learning Hub View) - Full Dual-Mode Support (Light & Dark) */
     .light-theme #study-sticky-header > div {
-      background-color: #FFFFFF !important;
+      background-color: #F1F5F9 !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
       border-color: #E2E8F0 !important;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05) !important;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+    }
+    .light-theme #study-sticky-header > div button:not([class*="from-orange-"]) {
+      color: #64748B !important;
+    }
+    .light-theme #study-sticky-header > div button:not([class*="from-orange-"]):hover {
+      background-color: #E2E8F0 !important;
+      color: #0F172A !important;
     }
 
     /* 1. Promo Hero Announcement Card in Light Mode */
@@ -5698,9 +5714,9 @@
             <div class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-300 shrink-0 shadow-md">
               <i data-lucide="book-open" class="w-4 h-4 text-amber-400"></i>
             </div>
-            <div class="min-w-0">
+            <div class="min-w-0 truncate">
               <h2 class="font-bold text-sm text-white leading-tight truncate">ឯកសារ និងមេរៀន</h2>
-              <p class="text-[0.6875rem] text-amber-400 font-semibold leading-tight truncate mt-0.5">បណ្ណាល័យចំណេះដឹង & វគ្គបណ្តុះបណ្តាល</p>
+              <p class="text-[11px] text-slate-400 leading-tight truncate mt-0.5">បណ្ណាល័យចំណេះដឹង & វគ្គបណ្តុះបណ្តាល</p>
             </div>
           </div>
           <button type="button" onclick="openSearchBar()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-orange-400 flex items-center justify-center shrink-0 transition" title="ស្វែងរកក្នុងបណ្ណាល័យ">
@@ -10435,6 +10451,6 @@
   <script src="shared/bostarCore.js?v=68.39"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.js?v=68.75"></script>
+  <script src="app.js?v=68.76"></script>
 </body>
 </html>
