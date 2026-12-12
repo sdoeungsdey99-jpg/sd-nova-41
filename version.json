@@ -1,5 +1,5 @@
 {
-  "version": "68.70",
-  "buildTime": "2026-12-12T18:38:00+07:00",
-  "notes": "v68.70: Full Digital Library upgrade on SD Nova 4.1 (Mobile & Desktop): standard Learning header with title & single Search button, unified library search across all lessons/quotes/vocab with direct jump, Sot Masya placed first ahead of Founder, stopped background auto-reload from interrupting reading, removed promo banner / coming-soon cards / dots row / duplicate search box, renamed Tab 1 to 'សៀវភៅ & មេរៀន', and added lesson bookmarks (★ ចំណាំ) & expand/collapse all."
+  "version": "68.71",
+  "buildTime": "2026-12-12T19:13:00+07:00",
+  "notes": "v68.71: Disabled edge swipe-back strictly in Learning view for smooth trainer carousel swiping, added 3 interactive quick-filter pillars on Sot Masya Slide 1 to balance card height, and updated Sdey Sdoeung profile & 3 core lessons (SD Dashboard, AI Sharing, Digital Mindset & Data-Driven Leadership) across Mobile & Desktop."
 }

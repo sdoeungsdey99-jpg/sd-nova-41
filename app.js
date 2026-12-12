@@ -2064,8 +2064,8 @@ function setupSwipeToBack() {
       // 1. Touching anywhere when a profile submodal is open (Books & Notes, Customers, Attendance, QR...)
       isPotentialSwipe = true;
       swipeOrigin = 'profile-submodal';
-    } else if (touchStartX <= 80) {
-      // 2. Started from screen left edge (<= 80px)
+    } else if (touchStartX <= 80 && appState.currentView !== 'learning') {
+      // 2. Started from screen left edge (<= 80px) — disabled inside Learning view so trainer carousel swipes smoothly!
       isPotentialSwipe = true;
       swipeOrigin = 'edge-left';
     } else if (touchStartX >= screenWidth - 60) {
@@ -11451,50 +11451,35 @@ const SDEY_SDOEUNG_TOPICS = [
   {
     id: 'sdoeung-1',
     num: 1,
-    category: 'ai_system',
-    title: 'ការប្រើប្រាស់ប្រព័ន្ធ SD Dashboard & ជំនួយការ AI (Gemini, ChatGPT) ពន្លឿនការងារលក់',
-    tag: 'AI & SD Dashboard',
+    category: 'sd_system',
+    title: 'ប្រើប្រាស់ប្រព័ន្ធ SD Dashboard & ទូទាត់ស្តុកតាមស្តង់ដារ (Mobile & Desktop)',
+    tag: 'SD Dashboard',
     tagColor: 'bg-sky-500/20 text-sky-300 border-sky-500/30',
     iconBg: 'from-sky-500 to-blue-600',
-    summary: 'របៀបទាញយកផលប្រយោជន៍អតិបរមាពី SD Dashboard និងការប្រើប្រាស់ AI (Gemini, ChatGPT) ដើម្បីសរសេរ Caption, រកគំនិតមាតិកាលក់ និងឆ្លើយតបភ្ញៀវបានរហ័សទាន់ចិត្ត។',
-    motto: '«ប្រើប្រាស់ AI និង Dashboard ឱ្យដូចជាជំនួយការផ្ទាល់ខ្លួន ដើម្បីសម្រាលការងារ និងពន្លឿនលទ្ធផល!»',
-    status: 'coming_soon'
+    summary: 'ការកត់ត្រាកុម្ម៉ង់ តាមដាន COD កម្ពុជា–ថៃ កត់ត្រាចំណាយ ផ្ទៀងផ្ទាត់ BostarApps ទូទាត់ថ្លៃដើមស្តុកតាមវគ្គ និងពិនិត្យស្ថានភាពសាច់ប្រាក់ពិតប្រាកដប្រចាំថ្ងៃ។',
+    motto: '«ប្រព័ន្ធមានស្តង់ដារ និងតម្លាភាព ធ្វើឱ្យក្រុមការងារដើរលឿន និងរឹងមាំជាងគេ!»'
   },
   {
     id: 'sdoeung-2',
     num: 2,
-    category: 'page_media',
-    title: 'យុទ្ធសាស្ត្រគ្រប់គ្រង Facebook Page & ការកសាងទំនុកចិត្តទាក់ទាញអតិថិជន',
-    tag: 'FB Page & Ads',
-    tagColor: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
-    iconBg: 'from-blue-600 to-indigo-600',
-    summary: 'គន្លឹះរៀបចំ Facebook Page ឱ្យមានស្តង់ដារវិជ្ជាជីវៈ ការរៀបចំប្រព័ន្ធឆ្លើយតប Inbox ស្វ័យប្រវត្តិ ការជ្រើសរើសម៉ោងផុស និងការបង្កើតទំនុកចិត្តខ្ពស់ជាមួយភ្ញៀវ។',
-    motto: '«Facebook Page មានស្តង់ដារ និងឆ្លើយតបរហ័ស បង្កើតទំនុកចិត្ត និងទាក់ទាញភ្ញៀវឥតឈប់ឈរ!»',
-    status: 'coming_soon'
+    category: 'ai_guide',
+    title: 'ចំណេះដឹង និងវិធីប្រើប្រាស់ AI ជំនាន់ថ្មីឱ្យមានប្រសិទ្ធភាពក្នុងការងារ',
+    tag: 'ចែករំលែក AI',
+    tagColor: 'bg-teal-500/20 text-teal-300 border-teal-500/30',
+    iconBg: 'from-teal-500 to-emerald-600',
+    summary: 'របៀបសួរសំណួរ (Prompting) ការវិភាគការងារ ការរៀបចំឯកសារ និងការប្រើប្រាស់ AI ជាជំនួយការប្រចាំថ្ងៃ ដើម្បីបង្កើនល្បឿន និងគុណភាពការងារឱ្យកាន់តែខ្ពស់។',
+    motto: '«AI មិនមែនមកជំនួសមនុស្សទេ តែអ្នកចេះប្រើ AI នឹងដឹកនាំមុខគេជានិច្ច!»'
   },
   {
     id: 'sdoeung-3',
     num: 3,
-    category: 'pc_video',
-    title: 'ជំនាញកុំព្យូទ័រ និងការកាត់តវីដេអូខ្លី (CapCut/Canva) សម្រាប់អ្នកលក់សម័យ AI',
-    tag: 'PC & Video Editing',
-    tagColor: 'bg-teal-500/20 text-teal-300 border-teal-500/30',
-    iconBg: 'from-teal-500 to-emerald-600',
-    summary: 'ការប្រើប្រាស់កុំព្យូទ័រក្នុងការរៀបចំឯកសារ ការកាត់តវីដេអូខ្លីៗ (TikTok, Reels) និងការឌីហ្សាញរូបភាពមាតិកាលក់ឱ្យទាក់ទាញភ្នែក និងមានតម្លៃខ្ពស់។',
-    motto: '«វីដេអូស្អាត និងជំនាញកុំព្យូទ័ររហ័ស ធ្វើឱ្យការលក់របស់យើងកាន់តែទាក់ទាញ និងទាន់សម័យ!»',
-    status: 'coming_soon'
-  },
-  {
-    id: 'sdoeung-4',
-    num: 4,
     category: 'growth',
-    title: 'ការអភិវឌ្ឍខ្លួនឱ្យទាន់បច្ចេកវិទ្យា (Continuous Upskilling) និងផ្នត់គំនិតឌីជីថល',
-    tag: 'Digital Mindset',
+    title: 'ផ្នត់គំនិតឌីជីថល & ការគ្រប់គ្រងក្រុមតាមទិន្នន័យ (Data-Driven Leadership)',
+    tag: 'ផ្នត់គំនិតឌីជីថល',
     tagColor: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30',
     iconBg: 'from-indigo-500 to-purple-600',
-    summary: 'ផ្នត់គំនិតរៀនសូត្របច្ចេកវិទ្យាថ្មីៗរាល់ថ្ងៃ ការបើកចិត្តទទួលយកឧបករណ៍ Digital ទំនើបៗ និងការកែច្នៃទម្លាប់ធ្វើការបែបចាស់ៗមកជាប្រព័ន្ធស្វ័យប្រវត្តិកម្ម។',
-    motto: '«អ្នកដែលរៀនមិនឈប់ គឺជាអ្នកដែលដើរទាន់សម័យកាល និងទទួលបានជោគជ័យ!»',
-    status: 'coming_soon'
+    summary: 'ការអានតួលេខវិភាគ (Analytics) តាមដានវឌ្ឍនភាពសមាជិកម្នាក់ៗដោយផ្អែកលើទិន្នន័យជាក់ស្តែង (មិនស្មាន) និងការកសាងទម្លាប់ការងារឌីជីថលទាន់សម័យ។',
+    motto: '«ទិន្នន័យច្បាស់លាស់ បង្កើតការសម្រេចចិត្តត្រឹមត្រូវ និងភាពជាអ្នកដឹកនាំដ៏រឹងមាំ!»'
   }
 ];
 
@@ -12244,23 +12229,19 @@ function renderSdoeungLessonsContentHTML() {
     <div id="sdoeung-category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 select-none" style="-webkit-overflow-scrolling: touch; scroll-behavior: smooth;">
       <button onclick="setSdoeungCategory('all', event)" data-category="all"
               class="sdoeung-category-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition active:scale-95 ${activeCategory === 'all' ? 'bg-sky-500 text-black font-bold shadow-md shadow-sky-500/20' : 'bg-white/5 text-slate-300 hover:bg-white/10 border border-white/5'}">
-        ✨ ទាំងអស់ (4)
+        ✨ ទាំងអស់ (3)
       </button>
-      <button onclick="setSdoeungCategory('ai_system', event)" data-category="ai_system"
-              class="sdoeung-category-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition active:scale-95 ${activeCategory === 'ai_system' ? 'bg-sky-500 text-black font-bold shadow-md shadow-sky-500/20' : 'bg-white/5 text-slate-300 hover:bg-white/10 border border-white/5'}">
-        🤖 AI & Dashboard
+      <button onclick="setSdoeungCategory('sd_system', event)" data-category="sd_system"
+              class="sdoeung-category-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition active:scale-95 ${activeCategory === 'sd_system' ? 'bg-sky-500 text-black font-bold shadow-md shadow-sky-500/20' : 'bg-white/5 text-slate-300 hover:bg-white/10 border border-white/5'}">
+        📊 SD Dashboard
       </button>
-      <button onclick="setSdoeungCategory('page_media', event)" data-category="page_media"
-              class="sdoeung-category-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition active:scale-95 ${activeCategory === 'page_media' ? 'bg-sky-500 text-black font-bold shadow-md shadow-sky-500/20' : 'bg-white/5 text-slate-300 hover:bg-white/10 border border-white/5'}">
-        📱 Facebook Page
-      </button>
-      <button onclick="setSdoeungCategory('pc_video', event)" data-category="pc_video"
-              class="sdoeung-category-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition active:scale-95 ${activeCategory === 'pc_video' ? 'bg-sky-500 text-black font-bold shadow-md shadow-sky-500/20' : 'bg-white/5 text-slate-300 hover:bg-white/10 border border-white/5'}">
-        🎬 កុំព្យូទ័រ & កាត់តវីដេអូ
+      <button onclick="setSdoeungCategory('ai_guide', event)" data-category="ai_guide"
+              class="sdoeung-category-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition active:scale-95 ${activeCategory === 'ai_guide' ? 'bg-sky-500 text-black font-bold shadow-md shadow-sky-500/20' : 'bg-white/5 text-slate-300 hover:bg-white/10 border border-white/5'}">
+        🤖 ចែករំលែក AI
       </button>
       <button onclick="setSdoeungCategory('growth', event)" data-category="growth"
               class="sdoeung-category-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition active:scale-95 ${activeCategory === 'growth' ? 'bg-sky-500 text-black font-bold shadow-md shadow-sky-500/20' : 'bg-white/5 text-slate-300 hover:bg-white/10 border border-white/5'}">
-        🚀 អភិវឌ្ឍខ្លួនទាន់សម័យ
+        🧠 ផ្នត់គំនិតឌីជីថល
       </button>
     </div>
 
@@ -12711,6 +12692,25 @@ function renderSalesResetContent() {
                 <span>សារដាស់ស្មារតីសុខភាព ៖</span>
               </div>
               <h3 class="text-sm sm:text-base font-bold text-white leading-relaxed">«សុខភាពល្អ គឺជាទ្រព្យសម្បត្តិទី១ និងជាគ្រឹះនៃថាមពលលក់»</h3>
+            </div>
+
+            <!-- 3 Interactive Quick-Filter Pillars (Fills height evenly with other 7 trainer cards) -->
+            <div class="grid grid-cols-3 gap-2.5 text-center select-none mt-3">
+              <button type="button" onclick="setHealthCategory('conditions')" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/5 transition">
+                <span class="text-xs">🩺</span>
+                <p class="text-[10px] font-bold text-white mt-0.5">រោគស្ត្រី & ជំងឺ</p>
+                <span class="text-[8.5px] text-slate-400 block">មេរៀន ១–១២</span>
+              </button>
+              <button type="button" onclick="setHealthCategory('beauty')" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/5 transition">
+                <span class="text-xs">✨</span>
+                <p class="text-[10px] font-bold text-rose-300 mt-0.5">សម្រស់ & អ័រម៉ូន</p>
+                <span class="text-[8.5px] text-slate-400 block">មេរៀន ១៣–១៥</span>
+              </button>
+              <button type="button" onclick="setHealthCategory('diet')" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/5 transition">
+                <span class="text-xs">🥗</span>
+                <p class="text-[10px] font-bold text-pink-300 mt-0.5">របបអាហារ</p>
+                <span class="text-[8.5px] text-slate-400 block">មេរៀន ១៦–១៧</span>
+              </button>
             </div>
           </div>
         </div>
@@ -13167,10 +13167,10 @@ function renderSalesResetContent() {
                 <!-- ជួរទី ២ ៖ ឈ្មោះឡាតាំងនៅក្រោម -->
                 <p class="text-xs sm:text-sm font-bold text-sky-400 mt-0.5 tracking-wide">Sdey Sdoeung</p>
                 <!-- ជួរទី ៣ ៖ តួនាទី -->
-                <p class="text-xs text-slate-300 font-medium mt-0.5 whitespace-nowrap truncate">Manager • បច្ចេកទេសផេក កាត់ត & Dev</p>
+                <p class="text-xs text-slate-300 font-medium mt-0.5 truncate">Manager · ប្រព័ន្ធ SD Dashboard & AI</p>
                 <div class="mt-2 flex items-center gap-1.5 overflow-hidden">
                   <span class="px-2.5 py-0.5 rounded-lg bg-sky-500/20 text-sky-300 font-bold text-[9px] sm:text-[9.5px] border border-sky-500/40 whitespace-nowrap shrink-0">
-                    អ្នកបច្ចេកទេសផេក • កាត់តវីដេអូ • App Dev
+                    SD SYSTEM · AI · DIGITAL
                   </span>
                 </div>
               </div>
@@ -13179,34 +13179,31 @@ function renderSalesResetContent() {
             <!-- Key Banner Quote -->
             <div class="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-500/25 backdrop-blur-md mt-3">
               <div class="flex items-center gap-1.5 text-sky-300 text-xs font-bold mb-1">
-                <span>🤖</span>
-                <span>ទស្សនៈបច្ចេកវិទ្យា & AI ៖</span>
+                <span>💻</span>
+                <span>ទស្សនៈបច្ចេកវិទ្យា & ទិន្នន័យ ៖</span>
               </div>
               <h3 class="text-sm sm:text-base font-bold text-white leading-relaxed">
-                «AI និងបច្ចេកវិទ្យាមិនជំនួសយើងទេ តែអ្នកចេះប្រើ AI នឹងជំនួសអ្នកមិនចេះប្រើ!»
+                «ទិន្នន័យច្បាស់លាស់ បង្កើតការសម្រេចចិត្តត្រឹមត្រូវ — ប្រព័ន្ធមានស្តង់ដារ ធ្វើឱ្យក្រុមខ្លាំង និងដើរលឿនជាងគេ!»
               </h3>
-              <p class="text-[11px] text-sky-200/90 font-kantumruy leading-relaxed mt-1">
-                “ការអភិវឌ្ឍខ្លួនឱ្យទាន់សម័យកាល តាមរយៈការប្រើប្រាស់ប្រព័ន្ធ SD Dashboard, AI (Gemini, ChatGPT), ការគ្រប់គ្រង Facebook Page, ជំនាញកុំព្យូទ័រ និងការកាត់តវីដេអូ គឺជាកម្លាំងចលករជួយឱ្យការងារលក់ស្ទុះទៅមុខលឿនជាងមុន ១០ដង។”
-              </p>
             </div>
 
             <!-- 3 Quick Pillars Pills -->
             <div class="grid grid-cols-3 gap-2.5 text-center select-none mt-3">
-              <div class="p-2 rounded-xl bg-white/5 border border-white/5">
+              <button type="button" onclick="setSdoeungCategory('sd_system')" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/5 transition">
+                <span class="text-xs">📊</span>
+                <p class="text-[10px] font-bold text-white mt-0.5">SD Dashboard</p>
+                <span class="text-[8.5px] text-slate-400 block">លក់ · ស្តុក · ហិរញ្ញវត្ថុ</span>
+              </button>
+              <button type="button" onclick="setSdoeungCategory('ai_guide')" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/5 transition">
                 <span class="text-xs">🤖</span>
-                <p class="text-[10px] font-bold text-white mt-0.5">AI & Dashboard</p>
-                <span class="text-[8.5px] text-slate-400 block">Gemini & ChatGPT</span>
-              </div>
-              <div class="p-2 rounded-xl bg-white/5 border border-white/5">
-                <span class="text-xs">📱</span>
-                <p class="text-[10px] font-bold text-sky-400 mt-0.5">Page & Video</p>
-                <span class="text-[8.5px] text-slate-400 block">Facebook & កាត់ត</span>
-              </div>
-              <div class="p-2 rounded-xl bg-white/5 border border-white/5">
-                <span class="text-xs">💻</span>
-                <p class="text-[10px] font-bold text-emerald-400 mt-0.5">កុំព្យូទ័រ & ឌីជីថល</p>
+                <p class="text-[10px] font-bold text-sky-400 mt-0.5">ចែករំលែក AI</p>
+                <span class="text-[8.5px] text-slate-400 block">ប្រើប្រាស់ AI ក្នុងការងារ</span>
+              </button>
+              <button type="button" onclick="setSdoeungCategory('growth')" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/5 transition">
+                <span class="text-xs">🧠</span>
+                <p class="text-[10px] font-bold text-emerald-400 mt-0.5">ផ្នត់គំនិតឌីជីថល</p>
                 <span class="text-[8.5px] text-slate-400 block">អភិវឌ្ឍខ្លួនទាន់សម័យ</span>
-              </div>
+              </button>
             </div>
           </div>
         </div>
@@ -21988,7 +21985,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.70';
+const CURRENT_APP_VERSION = '68.71';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
