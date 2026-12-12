@@ -706,6 +706,34 @@
       height: 0 !important;
       box-sizing: content-box !important;
     }
+    #top-header.learning-header-standard {
+      background-color: rgba(11, 21, 40, 0.95) !important;
+      backdrop-filter: blur(20px) !important;
+      -webkit-backdrop-filter: blur(20px) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+      padding-top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
+      padding-bottom: 10px !important;
+      padding-left: 0.875rem !important;
+      padding-right: 0.875rem !important;
+    }
+    html.light-theme #top-header.learning-header-standard,
+    body.light-theme #top-header.learning-header-standard {
+      background-color: #FFFFFF !important;
+      border-bottom-color: #E2E8F0 !important;
+    }
+    html.light-theme #top-header.learning-header-standard .text-white,
+    body.light-theme #top-header.learning-header-standard .text-white {
+      color: #0F172A !important;
+    }
+    html.light-theme #top-header.learning-header-standard .text-amber-400,
+    body.light-theme #top-header.learning-header-standard .text-amber-400 {
+      color: #B45309 !important;
+    }
+    html.light-theme #top-header.learning-header-standard .bg-white\/5,
+    body.light-theme #top-header.learning-header-standard .bg-white\/5 {
+      background-color: #F1F5F9 !important;
+      border-color: #CBD5E1 !important;
+    }
     html.light-theme #top-header,
     body.light-theme #top-header,
     html.light-theme #customer-view-header,
@@ -5626,18 +5654,23 @@
       
       <!-- Normal Header Bar -->
       <div id="header-normal" class="w-full flex items-center justify-between">
-        <!-- Standard Header Bar for Documents & Study (ឯកសារ និងមេរៀន) -->
-        <div id="header-learning-bar" class="hidden items-center gap-2.5 min-w-0 flex-1 pr-2">
-          <button type="button" onclick="handleLearningHeaderBack()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
-            <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
+        <!-- Standard Header Bar for Documents & Study (ឯកសារ និងមេរៀន — Matches all standard sub-modal headers 100%) -->
+        <div id="header-learning-bar" class="hidden items-center justify-between gap-2 w-full">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button type="button" onclick="handleLearningHeaderBack()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
+              <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
+            </button>
+            <div class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-300 shrink-0 shadow-md">
+              <i data-lucide="book-open" class="w-4 h-4 text-amber-400"></i>
+            </div>
+            <div class="min-w-0">
+              <h2 class="font-bold text-sm text-white leading-tight truncate">ឯកសារ និងមេរៀន</h2>
+              <p class="text-[0.6875rem] text-amber-400 font-semibold leading-tight truncate mt-0.5">បណ្ណាល័យចំណេះដឹង & វគ្គបណ្តុះបណ្តាល</p>
+            </div>
+          </div>
+          <button type="button" onclick="openSearchBar()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-orange-400 flex items-center justify-center shrink-0 transition" title="ស្វែងរកក្នុងបណ្ណាល័យ">
+            <i data-lucide="search" class="w-4 h-4 text-orange-400"></i>
           </button>
-          <div class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-300 shrink-0 shadow-sm">
-            <i data-lucide="book-open" class="w-4 h-4 text-amber-400"></i>
-          </div>
-          <div class="min-w-0">
-            <h2 class="font-bold text-sm text-white leading-tight truncate">ឯកសារ និងមេរៀន</h2>
-            <p class="text-[0.6875rem] text-amber-400 font-semibold leading-tight truncate mt-0.5">បណ្ណាល័យចំណេះដឹង & វគ្គបណ្តុះបណ្តាល</p>
-          </div>
         </div>
 
         <!-- Back Button shown only when inside Profile View -->
@@ -5665,7 +5698,7 @@
         </div>
 
         <!-- Action Buttons -->
-        <div class="flex items-center gap-1.5 shrink-0">
+        <div id="header-right-actions" class="flex items-center gap-1.5 shrink-0">
           <!-- PC-only Switch back to Desktop ERP (0% visible on iPhone / Mobile < 1024px) -->
           <button type="button" onclick="try{sessionStorage.removeItem('sd_prefer_mobile');}catch(_){} window.location.href='./desktop/';"
                   class="hidden lg:inline-flex h-9 px-2.5 rounded-xl bg-[#0F1B2E] hover:bg-[#16253D] active:scale-95 border border-orange-500/35 text-xs font-bold text-orange-400 items-center gap-1.5 transition shadow-sm"
@@ -10355,6 +10388,6 @@
   <script src="shared/bostarCore.js?v=68.39"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.js?v=68.71"></script>
+  <script src="app.js?v=68.72"></script>
 </body>
 </html>

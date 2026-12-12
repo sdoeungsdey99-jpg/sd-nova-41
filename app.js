@@ -2068,8 +2068,8 @@ function setupSwipeToBack() {
       // 2. Started from screen left edge (<= 80px) — disabled inside Learning view so trainer carousel swipes smoothly!
       isPotentialSwipe = true;
       swipeOrigin = 'edge-left';
-    } else if (touchStartX >= screenWidth - 60) {
-      // 3. Started from screen right edge (within 60px from right)
+    } else if (touchStartX >= screenWidth - 60 && appState.currentView !== 'learning') {
+      // 3. Started from screen right edge (within 60px from right) — disabled inside Learning view!
       isPotentialSwipe = true;
       swipeOrigin = 'edge-right';
     } else if (isDrawerOpen && e.target && e.target.closest('#profile-drawer-modal')) {
@@ -3202,11 +3202,16 @@ function switchView(viewName, shouldReload = false) {
   // Profile block, Learning header & Back button in Header
   const headerProfile = document.getElementById('header-profile-block');
   const headerLearningBar = document.getElementById('header-learning-bar');
+  const headerRightActions = document.getElementById('header-right-actions');
   const headerProfileBack = document.getElementById('header-profile-back');
   const headerDailyReportBtn = document.getElementById('header-daily-report-btn');
   const headerNotifWrapper = document.getElementById('header-notif-wrapper');
   const btnReload = document.getElementById('btn-reload');
   const isLearningView = (viewName === 'learning');
+
+  if (topHeader) {
+    topHeader.classList.toggle('learning-header-standard', isLearningView);
+  }
 
   if (headerLearningBar) {
     if (isLearningView) {
@@ -3216,6 +3221,11 @@ function switchView(viewName, shouldReload = false) {
       headerLearningBar.classList.add('hidden');
       headerLearningBar.classList.remove('flex');
     }
+  }
+
+  if (headerRightActions) {
+    if (isLearningView) headerRightActions.classList.add('hidden');
+    else headerRightActions.classList.remove('hidden');
   }
 
   if (headerProfile) {
@@ -12692,6 +12702,9 @@ function renderSalesResetContent() {
                 <span>សារដាស់ស្មារតីសុខភាព ៖</span>
               </div>
               <h3 class="text-sm sm:text-base font-bold text-white leading-relaxed">«សុខភាពល្អ គឺជាទ្រព្យសម្បត្តិទី១ និងជាគ្រឹះនៃថាមពលលក់»</h3>
+              <p class="text-[11px] text-rose-200/90 leading-relaxed mt-1">
+                “ការយល់ដឹងច្បាស់ពីសុខភាពស្ត្រី និងរោគស្ត្រី ជួយឱ្យអ្នកលក់ក្លាយជាអ្នកជំនាញប្រឹក្សាដែលអតិថិជនជឿទុកចិត្តបំផុត។”
+              </p>
             </div>
 
             <!-- 3 Interactive Quick-Filter Pillars (Fills height evenly with other 7 trainer cards) -->
@@ -13185,6 +13198,9 @@ function renderSalesResetContent() {
               <h3 class="text-sm sm:text-base font-bold text-white leading-relaxed">
                 «ទិន្នន័យច្បាស់លាស់ បង្កើតការសម្រេចចិត្តត្រឹមត្រូវ — ប្រព័ន្ធមានស្តង់ដារ ធ្វើឱ្យក្រុមខ្លាំង និងដើរលឿនជាងគេ!»
               </h3>
+              <p class="text-[11px] text-sky-200/90 leading-relaxed mt-1">
+                “ប្រើប្រាស់ប្រព័ន្ធ SD Dashboard, AI ជំនាន់ថ្មី និងផ្នត់គំនិតឌីជីថល ដើម្បីដឹកនាំការងារប្រកបដោយប្រសិទ្ធភាពខ្ពស់។”
+              </p>
             </div>
 
             <!-- 3 Quick Pillars Pills -->
@@ -21985,7 +22001,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.71';
+const CURRENT_APP_VERSION = '68.72';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
