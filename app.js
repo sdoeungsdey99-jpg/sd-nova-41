@@ -21904,7 +21904,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.63';
+const CURRENT_APP_VERSION = '68.65';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -41754,14 +41754,14 @@ async function refreshStock2027VerifyData() {
 
 function buildVerifyOrderProductTagsHtml(o) {
   const tags = [];
-  if (Number(o.qtyKN) > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 font-mono text-[0.625rem] font-bold leading-none">KN:${Number(o.qtyKN)}</span>`);
-  if (Number(o.qtyPDO) > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-indigo-500/15 text-indigo-300 font-mono text-[0.625rem] font-bold leading-none">PDO:${Number(o.qtyPDO)}</span>`);
-  if (Number(o.qtyYL) > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 font-mono text-[0.625rem] font-bold leading-none">YL:${Number(o.qtyYL)}</span>`);
-  if (Number(o.qtyYLP) > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-300 font-mono text-[0.625rem] font-bold leading-none">YL+:${Number(o.qtyYLP)}</span>`);
-  if (Number(o.qtyEmmi) > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-pink-500/15 text-pink-300 font-mono text-[0.625rem] font-bold leading-none">Emmi:${Number(o.qtyEmmi)}</span>`);
-  if (Number(o.qtySG) > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-teal-500/15 text-teal-300 font-mono text-[0.625rem] font-bold leading-none">SG:${Number(o.qtySG)}</span>`);
-  if (Number(o.freeQty) > 0) tags.push(`<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono text-[0.625rem] font-bold leading-none">Free:${Number(o.freeQty)}</span>`);
-  return tags.join('');
+  if (Number(o.qtyKN) > 0) tags.push(`<span class="text-sky-300">KN:${Number(o.qtyKN)}</span>`);
+  if (Number(o.qtyPDO) > 0) tags.push(`<span class="text-indigo-300">PDO:${Number(o.qtyPDO)}</span>`);
+  if (Number(o.qtyYL) > 0) tags.push(`<span class="text-amber-300">YL:${Number(o.qtyYL)}</span>`);
+  if (Number(o.qtyYLP) > 0) tags.push(`<span class="text-orange-300">YL+:${Number(o.qtyYLP)}</span>`);
+  if (Number(o.qtyEmmi) > 0) tags.push(`<span class="text-pink-300">Emmi:${Number(o.qtyEmmi)}</span>`);
+  if (Number(o.qtySG) > 0) tags.push(`<span class="text-teal-300">SG:${Number(o.qtySG)}</span>`);
+  if (Number(o.freeQty) > 0) tags.push(`<span class="text-emerald-300">Free:${Number(o.freeQty)}</span>`);
+  return tags.join('<span class="text-slate-400">, </span>');
 }
 
 function getVerifyOrderTotalBoxes(o) {
@@ -41974,7 +41974,7 @@ function renderStock2027VerifyList() {
             <span class="text-xs font-bold text-white truncate leading-tight">${sellerDisplay}</span>
             ${dupPill}
           </div>
-          ${productTagsHtml ? `<div class="flex flex-wrap gap-1 mt-1">${productTagsHtml}</div>` : ''}
+          ${productTagsHtml ? `<div class="font-mono text-[0.625rem] font-semibold leading-snug mt-0.5 break-words">${productTagsHtml}</div>` : ''}
         </div>
         <div class="min-w-0 text-right">
           <div class="font-mono text-[0.6875rem] truncate text-slate-200 font-semibold leading-tight">${phoneHtml}</div>

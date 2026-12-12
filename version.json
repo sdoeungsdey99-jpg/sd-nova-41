@@ -1,5 +1,5 @@
 {
-  "version": "68.64",
-  "buildTime": "2026-12-12T15:30:00+07:00",
-  "notes": "v68.64: Standardized BostarApps Order Verification modal typography (dynamic rem scale, inherited app font, ios-glass-card), moved box count under Date column, added non-truncating colored product badges under Seller, and upgraded search input to iOS type=search with enterkeyhint=search."
+  "version": "68.65",
+  "buildTime": "2026-12-12T15:40:00+07:00",
+  "notes": "v68.65: Compact inline product text without background pills in BostarApps Verify modal, shortened search placeholder to 'លេខ, ទីតាំង, ...', and synced CURRENT_APP_VERSION to fix repeated update banner."
 }
