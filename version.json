@@ -1,5 +1,5 @@
 {
-  "version": "68.78",
+  "version": "68.79",
   "released": "2026-12-12",
-  "notes": "v68.78: Unified zero-shadow 1px hairline bar standard across all Top Header Bars, Header Icon Boxes/Buttons, and Sub-Tab/Filter Bars (Dark & Light Mode), preserving floating shadows exclusively for Bottom Dock and Popover Menus."
+  "notes": "v68.79: Unified Search Bar standard across all screens (zero height jump In-Header Capsule Search on Customers, Team Members, Expenses & Customer Dock; Light Mode close/clear button contrast; Global Search inner clear button; iOS Search keyboard support), standardized remaining Modal headers to modal-header-safe p-3, and suppressed Bottom Dock & Blur across all full-screen data modals."
 }

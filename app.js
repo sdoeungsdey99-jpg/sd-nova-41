@@ -2397,6 +2397,15 @@ function isDialogModalOpen() {
     'learning-modal',
     'all-customers-modal',
     'expenses-modal',
+    'sales-modal',
+    'boost-modal',
+    'cod-modal',
+    'bank-modal',
+    'team-sets-modal',
+    'notif-modal',
+    'stock-2027-modal',
+    'stock-2027-verify-modal',
+    'stock-2027-invoice-modal',
     'honors-modal',
     'executive-hierarchy-modal',
     'team-members-modal',
@@ -2735,6 +2744,7 @@ window.jumpToLibrarySearchResult = jumpToLibrarySearchResult;
 function openSearchBar() {
   const modal = document.getElementById('global-search-modal');
   const input = document.getElementById('global-search-input');
+  const clearBtn = document.getElementById('global-search-clear-btn');
   if (modal) modal.classList.remove('hidden');
   setDockVisible(false);
   if (input) {
@@ -2743,16 +2753,31 @@ function openSearchBar() {
     } else {
       input.placeholder = 'ស្វែងរកអតិថិជន, Order, ចំណាយ...';
     }
+    if (clearBtn) clearBtn.classList.toggle('hidden', !input.value.trim());
     input.focus();
     handleGlobalSearch(input.value);
   }
   if (window.lucide) window.lucide.createIcons();
 }
 
+function clearGlobalSearchInput() {
+  const input = document.getElementById('global-search-input');
+  const clearBtn = document.getElementById('global-search-clear-btn');
+  if (input) {
+    input.value = '';
+    input.focus();
+  }
+  if (clearBtn) clearBtn.classList.add('hidden');
+  handleGlobalSearch('');
+}
+window.clearGlobalSearchInput = clearGlobalSearchInput;
+
 function closeSearchBar() {
   const modal = document.getElementById('global-search-modal');
   const input = document.getElementById('global-search-input');
+  const clearBtn = document.getElementById('global-search-clear-btn');
   if (input) input.value = '';
+  if (clearBtn) clearBtn.classList.add('hidden');
   if (modal) modal.classList.add('hidden');
   const container = document.getElementById('search-results-container');
   if (container) container.innerHTML = '';
@@ -2770,6 +2795,8 @@ function highlightSearchText(text, query) {
 
 function handleGlobalSearch(query) {
   const container = document.getElementById('search-results-container');
+  const clearBtn = document.getElementById('global-search-clear-btn');
+  if (clearBtn) clearBtn.classList.toggle('hidden', !(query && query.trim().length > 0));
   if (!container) return;
 
   const isLearning = (appState.currentView === 'learning') || (typeof isLearningModalOpen === 'function' && isLearningModalOpen());
@@ -10723,28 +10750,30 @@ function getCustomerViewHTML() {
             </div>
           </div>
 
-          <!-- Floating iOS Capsule Search Bar matching Profile Settings Search in Profile Drawer -->
-          <div id="customer-view-search-bar" class="hidden w-full flex items-center gap-3 min-w-0 animate-fade-in py-0.5">
-            <div class="flex-1 min-w-0 flex items-center gap-2.5 px-4 h-10 rounded-full bg-white/10 border border-white/15 text-white shadow-xl focus-within:border-orange-500/60 focus-within:bg-white/15 transition-all">
+          <!-- Unified In-Header Capsule Search Bar (Zero height jump, matching 36px w-9 h-9 Dock buttons) -->
+          <div id="customer-view-search-bar" class="hidden w-full flex items-center gap-2.5 min-w-0 animate-fade-in">
+            <div class="flex-1 min-w-0 flex items-center gap-2.5 px-3.5 h-9 rounded-full bg-white/10 border border-white/15 text-white focus-within:border-orange-500/60 focus-within:bg-white/15 transition-all">
               <svg class="w-4 h-4 text-orange-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="11" cy="11" r="8"></circle>
                 <path d="m21 21-4.3-4.3"></path>
               </svg>
-              <input type="text" id="customer-view-search-input" 
+              <input type="search" id="customer-view-search-input" 
                      oninput="onCustomerViewSearchInput()"
+                     onkeydown="if(event.key==='Enter'){this.blur();}"
+                     enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"
                      placeholder="ស្វែងរកឈ្មោះ, ទូរសព្ទ..." 
-                     class="w-full bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none min-w-0 font-medium">
+                     class="w-full bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none min-w-0 font-medium [&::-webkit-search-cancel-button]:hidden">
               <button type="button" id="customer-view-clear-btn" onclick="clearCustomerViewSearchInput()" 
                       title="សម្អាត"
-                      class="hidden w-5 h-5 rounded-full bg-white/20 text-slate-300 hover:text-white flex items-center justify-center text-xs shrink-0 active:scale-95 transition">
+                      class="ios-search-clear-btn hidden w-5 h-5 rounded-full bg-white/20 text-slate-300 hover:text-white flex items-center justify-center text-[10px] shrink-0 active:scale-95 transition">
                 ✕
               </button>
             </div>
-            <!-- Independent Circular ✕ Button matching Profile Settings Search (w-10 h-10) -->
+            <!-- Unified Circular ✕ Button (w-9 h-9 matching Dock header buttons) -->
             <button type="button" onclick="clearAndHideCustomerViewSearch()" 
-                    class="w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center shrink-0 border border-white/15 shadow-xl transition-all"
+                    class="ios-search-close-btn w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center shrink-0 border border-white/15 transition-all"
                     title="បិទ (Close)">
-              <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M18 6 6 18"></path>
                 <path d="m6 6 12 12"></path>
               </svg>
@@ -17660,23 +17689,24 @@ let currentLoadedExpenses = [];
 
 function toggleExpensesSearch() {
   const container = document.getElementById('expenses-modal-search-container');
+  const normalNav = document.getElementById('expenses-normal-nav');
   const input = document.getElementById('expenses-modal-search-input');
   const toggleBtn = document.getElementById('expenses-modal-search-toggle-btn');
+  const clearBtn = document.getElementById('expenses-modal-clear-search');
   if (!container) return;
 
   const isHidden = container.classList.contains('hidden');
   if (isHidden) {
+    if (normalNav) normalNav.classList.add('hidden');
     container.classList.remove('hidden');
     expensesFilterState.isSearchOpen = true;
-    if (toggleBtn) {
-      toggleBtn.classList.add('bg-orange-500/20', 'text-white', 'border-orange-500/40');
-      toggleBtn.classList.remove('bg-white/5', 'text-orange-400', 'border-white/10');
-    }
+    if (clearBtn) clearBtn.classList.toggle('hidden', !(input && input.value.trim()));
     if (input) {
       input.focus();
     }
   } else {
     container.classList.add('hidden');
+    if (normalNav) normalNav.classList.remove('hidden');
     expensesFilterState.isSearchOpen = false;
     if (toggleBtn) {
       toggleBtn.classList.remove('bg-orange-500/20', 'text-white', 'border-orange-500/40');
@@ -17684,9 +17714,10 @@ function toggleExpensesSearch() {
     }
     if (input && input.value) {
       input.value = '';
-      const clearBtn = document.getElementById('expenses-modal-clear-search');
       if (clearBtn) clearBtn.classList.add('hidden');
       applyExpensesFilterAndRender();
+    } else if (clearBtn) {
+      clearBtn.classList.add('hidden');
     }
   }
   if (window.lucide) window.lucide.createIcons();
@@ -18966,7 +18997,11 @@ function clearExpensesModalSearch() {
 function closeExpensesModal() {
   closeAllExpensesDropdowns();
   const searchContainer = document.getElementById('expenses-modal-search-container');
+  const normalNav = document.getElementById('expenses-normal-nav');
+  const clearBtn = document.getElementById('expenses-modal-clear-search');
   if (searchContainer) searchContainer.classList.add('hidden');
+  if (normalNav) normalNav.classList.remove('hidden');
+  if (clearBtn) clearBtn.classList.add('hidden');
   const searchToggleBtn = document.getElementById('expenses-modal-search-toggle-btn');
   if (searchToggleBtn) {
     searchToggleBtn.classList.remove('bg-orange-500/20', 'text-white', 'border-orange-500/40');
@@ -22040,7 +22075,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.78';
+const CURRENT_APP_VERSION = '68.79';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -29802,27 +29837,45 @@ window.escapeHtml = escapeHtml;
 
 function toggleTeamMembersSearch() {
   const normalNav = document.getElementById('team-members-normal-nav');
+  const backBtn = document.getElementById('team-members-back-btn');
   const searchBar = document.getElementById('team-members-search-bar');
   const input = document.getElementById('team-members-search-input');
+  const clearBtn = document.getElementById('team-members-clear-btn');
   if (!normalNav || !searchBar) return;
   const isSearchOpen = !searchBar.classList.contains('hidden');
   if (isSearchOpen) {
     searchBar.classList.add('hidden');
     normalNav.classList.remove('hidden');
+    if (backBtn) backBtn.classList.remove('hidden');
     if (input) input.value = '';
+    if (clearBtn) clearBtn.classList.add('hidden');
     renderTeamMembersList();
   } else {
     normalNav.classList.add('hidden');
+    if (backBtn) backBtn.classList.add('hidden');
     searchBar.classList.remove('hidden');
+    if (clearBtn) clearBtn.classList.add('hidden');
     if (input) {
       input.value = '';
-      setTimeout(() => input.focus(), 80);
+      input.focus();
     }
   }
 }
 
+function onTeamMembersSearchInput() {
+  const input = document.getElementById('team-members-search-input');
+  const clearBtn = document.getElementById('team-members-clear-btn');
+  if (clearBtn) {
+    clearBtn.classList.toggle('hidden', !(input && input.value.trim().length > 0));
+  }
+  renderTeamMembersList();
+}
+window.onTeamMembersSearchInput = onTeamMembersSearchInput;
+
 function clearTeamMembersSearch() {
   const input = document.getElementById('team-members-search-input');
+  const clearBtn = document.getElementById('team-members-clear-btn');
+  if (clearBtn) clearBtn.classList.add('hidden');
   if (input) {
     input.value = '';
     input.focus();
@@ -29845,11 +29898,15 @@ function openTeamMembersModal(memberNameToOpen = null, fromDrawer = false) {
   if (!modal) return;
 
   const normalNav = document.getElementById('team-members-normal-nav');
+  const backBtn = document.getElementById('team-members-back-btn');
   const searchBar = document.getElementById('team-members-search-bar');
   const searchInput = document.getElementById('team-members-search-input');
+  const clearBtn = document.getElementById('team-members-clear-btn');
   if (normalNav) normalNav.classList.remove('hidden');
+  if (backBtn) backBtn.classList.remove('hidden');
   if (searchBar) searchBar.classList.add('hidden');
   if (searchInput) searchInput.value = '';
+  if (clearBtn) clearBtn.classList.add('hidden');
 
   const teamHeader = document.getElementById('team-members-header');
   if (teamHeader) teamHeader.classList.remove('hidden');
