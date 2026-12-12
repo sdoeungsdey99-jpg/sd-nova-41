@@ -10622,7 +10622,7 @@ function getCustomerViewHTML() {
           <!-- Normal Header Content (44px Framed Icon + Title + Scope + Count + Action Buttons — 100% aligned with Home #header-profile-block) -->
           <div id="customer-view-normal-nav" class="flex items-center justify-between gap-2 flex-1 min-w-0 transition-all duration-200">
             <div id="customer-header-title-block" class="flex items-center gap-2.5 min-w-0 select-none">
-              <div class="customer-header-icon-box shrink-0 w-11 h-11 rounded-2xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400 shadow-sm">
+              <div class="customer-header-icon-box shrink-0 w-11 h-11 rounded-2xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400">
                 <i data-lucide="users" class="w-5 h-5 text-blue-400"></i>
               </div>
               <div id="customer-view-title-heading" class="min-w-0 flex-1 truncate">
@@ -11206,7 +11206,7 @@ function getLearningViewHTML() {
     <div class="w-full pb-8" id="study-container">
       <!-- Top Sticky Segmented Tab Bar (Solid crisp surface, zero blur bleed) -->
       <div id="study-sticky-header" class="sticky top-0 z-30 w-full px-3 py-1.5 transition-colors">
-        <div class="flex items-center p-1 rounded-2xl bg-[#091122] border border-white/10 shadow-lg shadow-black/40 select-none">
+        <div class="flex items-center p-1 rounded-2xl bg-[#091122] border border-white/10 shadow-[0_1px_3px_rgba(0,0,0,0.08)] select-none">
           <button onclick="setStudyTab('sales_reset')" 
                   class="flex-1 py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${currentTab === 'sales_reset' ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/30' : 'text-slate-400 hover:text-white'}">
             <i data-lucide="book-open" class="w-3.5 h-3.5 ${currentTab === 'sales_reset' ? 'text-white' : 'text-amber-400'}"></i>
@@ -11246,7 +11246,7 @@ function setStudyTab(tab) {
   if (container) {
     container.innerHTML = `
       <div id="study-sticky-header" class="sticky top-0 z-30 w-full px-3 py-1.5 transition-colors">
-        <div class="flex items-center p-1 rounded-2xl bg-[#091122] border border-white/10 shadow-lg shadow-black/40 select-none">
+        <div class="flex items-center p-1 rounded-2xl bg-[#091122] border border-white/10 shadow-[0_1px_3px_rgba(0,0,0,0.08)] select-none">
           <button onclick="setStudyTab('sales_reset')" 
                   class="flex-1 py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${tab === 'sales_reset' ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/30' : 'text-slate-400 hover:text-white'}">
             <i data-lucide="book-open" class="w-3.5 h-3.5 ${tab === 'sales_reset' ? 'text-white' : 'text-amber-400'}"></i>
@@ -18463,7 +18463,7 @@ function renderExpensesBreakdownView(items, totalAmount, listEl) {
     </div>
 
     <!-- 2. Sticky Category Filter Pills Bar (ស្អិតជាប់ខាងលើ មិនរត់បាត់ពេល Scroll ឬពេលជ្រើសរើស) -->
-    <div id="expense-category-pills-sticky-bar" class="sticky top-0 z-30 bg-[#070D18]/95 backdrop-blur-xl -mx-3.5 px-3.5 py-2 border-b border-white/10 mb-3 shadow-lg">
+    <div id="expense-category-pills-sticky-bar" class="sticky top-0 z-30 bg-[#070D18]/95 backdrop-blur-xl -mx-3.5 px-3.5 py-2 border-b border-white/10 mb-3">
       <div id="expense-category-pills-container" class="w-full flex items-center gap-1.5 p-1 rounded-2xl bg-black/50 border border-white/10 overflow-x-auto no-scrollbar text-xs font-semibold">
         <button type="button" onclick="filterExpensesByCategory('all')"
                 ${activeCat === 'all' ? 'id="active-expense-cat-pill"' : ''}
@@ -22040,7 +22040,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.77';
+const CURRENT_APP_VERSION = '68.78';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -30238,7 +30238,7 @@ function openTeamMemberDetail(sellerKmName) {
     <!-- 1. Sticky Locked Identity Bar (រូបសំណូមពរ៖ ជាប់ស្អិតនៅខាងលើបង្អស់ Lock Permanently on Scroll + Tap to Scroll to Top) -->
     <div id="team-member-locked-bar" 
          onclick="handleHeaderScrollToTop(event, 'team-members-detail-view')"
-         class="sticky top-0 z-40 bg-[#070D18]/98 backdrop-blur-2xl px-3.5 pt-2 pb-2 space-y-2 border-b border-white/10 shadow-lg select-none cursor-pointer">
+         class="sticky top-0 z-40 bg-[#070D18]/98 backdrop-blur-2xl px-3.5 pt-2 pb-2 space-y-2 border-b border-white/10 select-none cursor-pointer">
       <!-- Back Navigation & Member ID -->
       <div class="flex items-center justify-between pb-0.5">
         <button onclick="backToTeamMembersList()" 

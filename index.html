@@ -525,6 +525,29 @@
     }
     .modal-header-safe {
       padding-top: max(env(safe-area-inset-top, 0px), 12px) !important;
+      box-shadow: none !important;
+    }
+    /* Unified Zero-Shadow 1px Hairline Bar Standard across all Modal Headers, Header Buttons/Icons & Sub-Bars */
+    .stock-2027-header,
+    .lb-header,
+    .lb-header > div,
+    [id$="-modal"] > div > div.border-b,
+    #expenses-modal-date-filter-bar,
+    #cod-modal-tabs-bar,
+    #daily-report-top-tabs,
+    #expense-category-pills-sticky-bar,
+    #team-member-locked-bar {
+      box-shadow: none !important;
+    }
+    .modal-header-safe div.w-8.h-8,
+    .modal-header-safe img.w-8.h-8,
+    .modal-header-safe button.w-8.h-8,
+    .stock-2027-header div.w-8.h-8,
+    .stock-2027-header button.w-8.h-8,
+    [id$="-modal"] > div > div.border-b div.w-8.h-8,
+    [id$="-modal"] > div > div.border-b img.w-8.h-8,
+    [id$="-modal"] > div > div.border-b button.w-8.h-8 {
+      box-shadow: none !important;
     }
     #app-container {
       overflow-x: hidden !important;
@@ -6000,7 +6023,7 @@
       <!-- Backdrop Blur Overlay for Context Menu -->
       <div onclick="closeAllModalContextMenus()" class="modal-context-backdrop hidden absolute inset-0 z-40 bg-black/50 backdrop-blur-sm transition-all duration-200"></div>
 
-      <div onclick="handleHeaderScrollToTop(event, 'sales-modal-list')" class="modal-header-safe relative z-50 p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 cursor-pointer shadow-md shadow-black/20">
+      <div onclick="handleHeaderScrollToTop(event, 'sales-modal-list')" class="modal-header-safe relative z-50 p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 cursor-pointer">
         <div class="flex items-center gap-2.5 min-w-0">
           <button onclick="closeSalesModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
             <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
@@ -6145,7 +6168,7 @@
       <!-- Backdrop Blur Overlay for Context Menu -->
       <div onclick="closeAllModalContextMenus()" class="modal-context-backdrop hidden absolute inset-0 z-40 bg-black/50 backdrop-blur-sm transition-all duration-200"></div>
 
-      <div onclick="handleHeaderScrollToTop(event, 'expenses-modal-list')" class="modal-header-safe relative z-50 p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 cursor-pointer shadow-md shadow-black/20">
+      <div onclick="handleHeaderScrollToTop(event, 'expenses-modal-list')" class="modal-header-safe relative z-50 p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 cursor-pointer">
         <div class="flex items-center gap-2.5 min-w-0">
           <button onclick="closeExpensesModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
             <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
@@ -6912,7 +6935,7 @@
   <div id="all-customers-modal" class="fixed inset-0 z-50 bg-[#070D18] hidden flex flex-col overflow-hidden font-kantumruy">
     <div class="w-full max-w-md mx-auto flex flex-col h-full overflow-hidden">
       <!-- Top Bar -->
-      <div id="all-customers-top-header-container" onclick="handleHeaderScrollToTop(event, 'all-customers-list')" class="modal-header-safe relative z-30 p-3 border-b border-white/10 bg-[#0B1528]/95 backdrop-blur-xl shrink-0 space-y-2 shadow-md shadow-black/20 cursor-pointer transition-all duration-200">
+      <div id="all-customers-top-header-container" onclick="handleHeaderScrollToTop(event, 'all-customers-list')" class="modal-header-safe relative z-30 p-3 border-b border-white/10 bg-[#0B1528]/95 backdrop-blur-xl shrink-0 space-y-2 cursor-pointer transition-all duration-200">
         <!-- Morphing Header: Default Bar vs Search Expanded Bar -->
         <div id="all-customers-header-bar" class="flex items-center justify-between gap-2.5">
           <!-- Minimalist Back Button (32x32) -->
@@ -9631,7 +9654,7 @@
     <div class="w-full max-w-md mx-auto flex flex-col h-full overflow-hidden shadow-2xl animate-fade-in">
       
       <!-- Top Modal Header -->
-      <div onclick="handleHeaderScrollToTop(event, 'seller-reward-modal-body')" class="p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 cursor-pointer select-none shadow-md shadow-black/20" style="padding-top: max(env(safe-area-inset-top, 0px), 12px);">
+      <div onclick="handleHeaderScrollToTop(event, 'seller-reward-modal-body')" class="modal-header-safe p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 cursor-pointer select-none">
         <div class="flex items-center gap-2.5 min-w-0">
           <button type="button" onclick="event.stopPropagation(); closeSellerRewardModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
             <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
@@ -10507,6 +10530,6 @@
   <script src="shared/bostarCore.js?v=68.39"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.js?v=68.77"></script>
+  <script src="app.js?v=68.78"></script>
 </body>
 </html>

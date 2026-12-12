@@ -1,5 +1,5 @@
 {
-  "version": "68.77",
+  "version": "68.78",
   "released": "2026-12-12",
-  "notes": "v68.77: Migrated Documents & Study (ឯកសារ និងមេរៀន) into a true full-screen fixed modal (#learning-modal, fixed inset-0 z-[70]) identical to the other 5 Profile Drawer screens, completely eliminating iOS 26 Safari Top Scroll-Pocket Blur."
+  "notes": "v68.78: Unified zero-shadow 1px hairline bar standard across all Top Header Bars, Header Icon Boxes/Buttons, and Sub-Tab/Filter Bars (Dark & Light Mode), preserving floating shadows exclusively for Bottom Dock and Popover Menus."
 }
