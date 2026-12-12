@@ -39,7 +39,7 @@
     customersSearch: '',
     expensesSearch: '',
     expensesCategory: 'ALL',
-    activeTrainer: 'ceo',
+    activeTrainer: 'masya',
     ceoLessonCategory: 'all',
     expandedLessons: {},     // undefined/true = expanded by default, false = collapsed
     honorsTab: 'honors',     // 'honors' | 'benefits'

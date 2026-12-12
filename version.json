@@ -1,5 +1,5 @@
 {
-  "version": "68.69",
-  "buildTime": "2026-12-12T18:15:00+07:00",
-  "notes": "v68.69: Added full 17-lesson Gynecology Handbook ('សៀវភៅ រោគស្ត្រី' by CEO Vann Sitha, color-coded sections, symptom search, 1-tap Sales Talk copy, no PDF download) to Sot Masya's Learning section on SD Nova 4.1 Mobile & Desktop, and standardized Profile Drawer with a Back button returning from Learning to Profile Drawer."
+  "version": "68.70",
+  "buildTime": "2026-12-12T18:38:00+07:00",
+  "notes": "v68.70: Full Digital Library upgrade on SD Nova 4.1 (Mobile & Desktop): standard Learning header with title & single Search button, unified library search across all lessons/quotes/vocab with direct jump, Sot Masya placed first ahead of Founder, stopped background auto-reload from interrupting reading, removed promo banner / coming-soon cards / dots row / duplicate search box, renamed Tab 1 to 'សៀវភៅ & មេរៀន', and added lesson bookmarks (★ ចំណាំ) & expand/collapse all."
 }

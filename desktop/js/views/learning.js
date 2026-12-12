@@ -123,12 +123,13 @@ const CEO_SALES_RESET_LESSONS = [
 ];
 
 const ACADEMY_LEADERS = [
-  { id: 'ceo', km: 'លោកអគ្គនាយក វណ្ណ ស៊ីថា', en: 'CEO VANN SITHA', role: 'CEO', title: 'អគ្គនាយក • Vann Sitha Trading Co., Ltd.', photo: 'assets/ceo-vann-sitha.jpg', countLabel: '10 មេរៀន', quote: '«ពេលការលក់ធ្លាក់ចុះ យើងត្រូវតែខ្លាំងឡើង»' },
+  { id: 'masya', km: 'អ្នកគ្រូ សូត្រ ម៉ាស់យ៉ា', en: 'SOT MASYA', role: 'Health', title: 'សៀវភៅ រោគស្ត្រី · សុខភាពស្ត្រី', photo: 'assets/coach-sot-masya.jpg', countLabel: '១៧ មេរៀន', quote: '«សុខភាពល្អ គឺជាទ្រព្យសម្បត្តិទី១ និងជាគ្រឹះនៃថាមពលលក់»', topics: [] },
   { id: 'founder', km: 'លោក ប៊ិច នោរ៉ា', en: 'BECH NORA', role: 'Founder', title: 'ស្ថាបនិក • Bostar Group', photo: 'assets/founder-bech-nora.jpg', countLabel: '3 មេរៀន', quote: '«ភាពជាអ្នកដឹកនាំ គឺការបង្កើតអ្នកដឹកនាំបន្ត!»', topics: [
     { num: 1, title: 'ទស្សនវិស័យ និងការកសាងប្រព័ន្ធអាជីវកម្មប្រកបដោយចីរភាព', tag: 'ចក្ខុវិស័យ', summary: 'យុទ្ធសាស្ត្រក្នុងការកំណត់ទិសដៅធំ និងការរៀបចំគ្រឹះអាជីវកម្មឱ្យមានស្ថិរភាព។', motto: '«ចក្ខុវិស័យច្បាស់លាស់ នាំទៅរកលទ្ធផលអស្ចារ្យ!»' },
     { num: 2, title: 'ភាពជាអ្នកដឹកនាំ និងការលើកទឹកចិត្តក្រុមការងារឆ្ពោះទៅរកគោលដៅរួម', tag: 'ភាពជាអ្នកដឹកនាំ', summary: 'សិល្បៈនៃការដឹកនាំមនុស្ស ការបង្កើតបរិយាកាសការងារវិជ្ជមាន និងការបណ្តុះស្មារតីទទួលខុសត្រូវខ្ពស់។', motto: '«ភាពជាអ្នកដឹកនាំ គឺការបង្កើតអ្នកដឹកនាំបន្ត!»' },
     { num: 3, title: 'យុទ្ធសាស្ត្រពង្រីកទីផ្សារ និងការបង្កើតកាលានុវត្តភាពថ្មីៗ', tag: 'យុទ្ធសាស្ត្រ', summary: 'ការវិភាគឱកាសទីផ្សារ ការពង្រីកបណ្តាញលក់ និងការច្នៃប្រឌិតដំណោះស្រាយ។', motto: '«ការរីកចម្រើនពិតប្រាកដ ចាប់ផ្តើមពីការហ៊ានផ្លាស់ប្តូរ និងសកម្មភាព!»' }
   ]},
+  { id: 'ceo', km: 'លោកអគ្គនាយក វណ្ណ ស៊ីថា', en: 'CEO VANN SITHA', role: 'CEO', title: 'អគ្គនាយក • Vann Sitha Trading Co., Ltd.', photo: 'assets/ceo-vann-sitha.jpg', countLabel: '10 មេរៀន', quote: '«ពេលការលក់ធ្លាក់ចុះ យើងត្រូវតែខ្លាំងឡើង»' },
   { id: 'yaith', km: 'លោក ហ៊ួរ យ៉ារិទ្ធ', en: 'HOU YARITH', role: 'Manager', title: 'Manager គ្រូបង្វឹកផ្នែកលក់', photo: 'assets/coach-hour-yaith.jpg', countLabel: '3 មេរៀន', quote: '«សំណួរត្រឹមត្រូវ នាំទៅរកការបិទការលក់ដ៏រលូន!»', topics: [
     { num: 1, title: 'តិចនិកសួរដេញដោល ដើម្បីឈានទៅរកការបិទការលក់ដោយស្វ័យប្រវត្ត', tag: 'បិទការលក់', summary: 'របៀបប្រើសំណួរបើក និងសំណួរនាំផ្លូវ ដើម្បីឱ្យអតិថិជនបង្ហាញតម្រូវការ និងយល់ព្រមទិញ។', motto: '«សំណួរត្រឹមត្រូវ នាំទៅរកការបិទការលក់ដ៏រលូន!»' },
     { num: 2, title: 'វិធីដោះស្រាយការស្ទាក់ស្ទើររបស់អតិថិជននៅវិនាទីចុងក្រោយ', tag: 'ដោះស្រាយស្ទាក់ស្ទើរ', summary: 'តិចនិកស្រាយចម្ងល់ពេលភ្ញៀវថា "ចាំគិតសិន" ប្រកបដោយភាពកក់ក្តៅ និងវិជ្ជាជីវៈ។', motto: '«ការស្ទាក់ស្ទើរ គឺជាសញ្ញានៃការចាប់អារម្មណ៍!»' },
@@ -149,7 +150,6 @@ const ACADEMY_LEADERS = [
     { num: 2, title: 'ការកសាងសាមគ្គីភាព និងការលើកទឹកចិត្តក្រុម', tag: 'សាមគ្គីភាព', summary: 'វិធីបង្កើតបរិយាកាសស្និទ្ធស្នាល ជួយគ្នាទៅវិញទៅមក និងរក្សាថាមពលលក់។', motto: '«សាមគ្គីភាពជាកម្លាំង ភាពជាក្រុមជាជោគជ័យ!»' },
     { num: 3, title: 'ការកសាងទំនាក់ទំនងល្អជាមួយអតិថិជន (Referral System)', tag: 'សេវាកម្មល្អ', summary: 'របៀបថែទាំអតិថិជនចាស់ៗឱ្យក្លាយជាអ្នកណែនាំភ្ញៀវថ្មីៗបន្តទៀត។', motto: '«អតិថិជនសប្បាយចិត្ត គឺជាអ្នកលក់ដ៏ពូកែបំផុតរបស់យើង!»' }
   ]},
-  { id: 'masya', km: 'អ្នកគ្រូ សូត្រ ម៉ាស់យ៉ា', en: 'SOT MASYA', role: 'Health', title: 'សៀវភៅ រោគស្ត្រី · សុខភាពស្ត្រី', photo: 'assets/coach-sot-masya.jpg', countLabel: '១៧ មេរៀន', quote: '«សុខភាពល្អ គឺជាទ្រព្យសម្បត្តិទី១ និងជាគ្រឹះនៃថាមពលលក់»', topics: [] },
   { id: 'sdoeung', km: 'លោក ស្ដី ស្ដើង', en: 'SDEY SDOEUNG', role: 'Manager', title: 'Manager បច្ចេកទេស និង អភិវឌ្ឍន៍កម្មវិធី', photo: 'assets/leader-sdey-sdoeung.jpg', countLabel: '4 មេរៀន', quote: '«AI និងបច្ចេកវិទ្យាមិនជំនួសយើងទេ តែអ្នកចេះប្រើ AI នឹងជំនួសអ្នកមិនចេះប្រើ!»', topics: [
     { num: 1, title: 'ការប្រើប្រាស់ប្រព័ន្ធ SD Dashboard & ជំនួយការ AI (Gemini, ChatGPT)', tag: 'AI & System', summary: 'របៀបទាញយកផលប្រយោជន៍អតិបរមាពី Dashboard និង AI ដើម្បីពន្លឿនការងារលក់។', motto: '«ប្រើប្រាស់ AI ឱ្យដូចជាជំនួយការផ្ទាល់ខ្លួន!»' },
     { num: 2, title: 'យុទ្ធសាស្ត្រគ្រប់គ្រង Facebook Page & ការកសាងទំនុកចិត្ត', tag: 'FB Page', summary: 'គន្លឹះរៀបចំ Facebook Page ឱ្យមានស្តង់ដាវិជ្ជាជីវៈ និងឆ្លើយតប Inbox រហ័ស។', motto: '«Facebook Page មានស្តង់ដា ទាក់ទាញភ្ញៀវឥតឈប់ឈរ!»' },
@@ -190,6 +190,25 @@ window.toggleMasyaLesson = function (num) {
   renderCurrentView();
 };
 
+function getDesktopBookmarkedHealthSet() {
+  try {
+    const raw = localStorage.getItem('sd_bookmarked_health_lessons');
+    const arr = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(arr) ? arr.map(Number) : []);
+  } catch (_) {
+    return new Set();
+  }
+}
+
+window.toggleMasyaBookmark = function (num, ev) {
+  if (ev) ev.stopPropagation();
+  const set = getDesktopBookmarkedHealthSet();
+  if (set.has(num)) set.delete(num);
+  else set.add(num);
+  try { localStorage.setItem('sd_bookmarked_health_lessons', JSON.stringify(Array.from(set))); } catch (_) {}
+  renderCurrentView();
+};
+
 window.toggleAllMasyaLessons = function () {
   if (!AppState.expandedMasyaLessons) AppState.expandedMasyaLessons = {};
   const list = Array.isArray(window.GYNECOLOGY_LESSONS) ? window.GYNECOLOGY_LESSONS : [];
@@ -209,10 +228,12 @@ function renderMasyaDesktopSectionHTML() {
   const cat = AppState.masyaCategory || 'all';
   const q = String(AppState.masyaSearch || '').trim().toLowerCase();
   const expandedMap = AppState.expandedMasyaLessons || {};
+  const bookmarkedSet = getDesktopBookmarkedHealthSet();
   const anyCollapsed = lessons.some(l => !expandedMap[l.num]);
 
   const filtered = lessons.filter(l => {
-    if (cat !== 'all' && l.category !== cat) return false;
+    if (cat === 'bookmarked' && !bookmarkedSet.has(l.num)) return false;
+    if (cat !== 'all' && cat !== 'bookmarked' && l.category !== cat) return false;
     if (!q) return true;
     const hay = [l.title, l.tag, l.summary, l.copyText || '', ...(l.sections || []).flatMap(s => [s.heading, ...(s.items || [])])].join(' ').toLowerCase();
     return hay.includes(q);
@@ -248,6 +269,7 @@ function renderMasyaDesktopSectionHTML() {
 
     <div class="tab-bar" style="flex-wrap:wrap;">
       <button type="button" class="tab-btn ${cat === 'all' ? 'active' : ''}" onclick="setMasyaCategory('all')">✨ ទាំងអស់ (${lessons.length})</button>
+      <button type="button" class="tab-btn ${cat === 'bookmarked' ? 'active' : ''}" onclick="setMasyaCategory('bookmarked')">★ បានចំណាំ (${bookmarkedSet.size})</button>
       <button type="button" class="tab-btn ${cat === 'general' ? 'active' : ''}" onclick="setMasyaCategory('general')">🩺 បញ្ហាទូទៅ</button>
       <button type="button" class="tab-btn ${cat === 'conditions' ? 'active' : ''}" onclick="setMasyaCategory('conditions')">🔬 ជំងឺឯកទេស</button>
       <button type="button" class="tab-btn ${cat === 'beauty' ? 'active' : ''}" onclick="setMasyaCategory('beauty')">✨ សម្រស់ &amp; អ័រម៉ូន</button>
@@ -257,6 +279,7 @@ function renderMasyaDesktopSectionHTML() {
     <div class="grid-2" style="align-items:start;">
       ${filtered.map(l => {
         const isExp = Boolean(expandedMap[l.num] || q);
+        const isSaved = bookmarkedSet.has(l.num);
         return `
           <div class="card card-lift" style="padding:16px;display:flex;flex-direction:column;gap:10px;">
             <div onclick="toggleMasyaLesson(${l.num})" style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;cursor:pointer;">
@@ -270,7 +293,10 @@ function renderMasyaDesktopSectionHTML() {
                   <p style="font-size:12px;color:var(--text-secondary);margin-top:3px;">${ERP.escapeHtml(l.summary)}</p>
                 </div>
               </div>
-              <i data-lucide="${isExp ? 'chevron-up' : 'chevron-down'}" style="width:18px;height:18px;color:var(--text-muted);flex-shrink:0;"></i>
+              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                <button type="button" onclick="toggleMasyaBookmark(${l.num}, event)" title="${isSaved ? 'ដកចំណាំ' : 'ចំណាំមេរៀន'}" style="border:none;background:transparent;cursor:pointer;font-size:16px;line-height:1;color:${isSaved ? '#f59e0b' : 'var(--text-muted)'};">${isSaved ? '★' : '☆'}</button>
+                <i data-lucide="${isExp ? 'chevron-up' : 'chevron-down'}" style="width:18px;height:18px;color:var(--text-muted);"></i>
+              </div>
             </div>
             ${isExp ? `
               <div style="display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--border-subtle);">
@@ -436,7 +462,7 @@ function renderCeoLessonDetail(l) {
 }
 
 window.Views.learning = function () {
-  const activeId = AppState.activeTrainer || 'ceo';
+  const activeId = AppState.activeTrainer || 'masya';
   const curLeader = ACADEMY_LEADERS.find(l => l.id === activeId) || ACADEMY_LEADERS[0];
   const cat = AppState.ceoLessonCategory || 'all';
   const filteredCeo = cat === 'all' ? CEO_SALES_RESET_LESSONS : CEO_SALES_RESET_LESSONS.filter(l => l.category === cat);
@@ -444,108 +470,7 @@ window.Views.learning = function () {
 
   return `
     <div class="view-wrap">
-      <!-- ==================== 1. DESKTOP PROMOTION ANNOUNCEMENT ==================== -->
-      <div class="hero-banner orange" style="text-align:center;">
-        <div style="display:inline-flex;align-items:center;gap:8px;margin-bottom:6px;">
-          <span style="font-size:24px;">🎁</span>
-          <h2 style="font-size:22px;font-weight:800;color:var(--text-primary);">កម្មវិធីប្រូម៉ូសិន &amp; តម្លៃថ្មី</h2>
-        </div>
-        <div style="font-size:14px;font-weight:800;color:var(--gold-text);">ក្រុមហ៊ុន វណ្ណ ស៊ីថា ត្រេឌីង (VANN SITHA TRADING CO., LTD.)</div>
-        <div style="font-size:12.5px;color:var(--text-secondary);margin-top:4px;">សេចក្តីជូនដំណឹងផ្លូវការ • អនុវត្តពី ០១ វិច្ឆិកា ដល់ ៣១ ធ្នូ ២០២៦</div>
-        <div style="margin-top:10px;">
-          <span class="badge orange mono">BUY 4 GET 1 FREE • BONUS $50 - $100</span>
-        </div>
-      </div>
-
-      <!-- Desktop 2-Column Grid: Customer Value | Seller Rewards -->
-      <div class="grid-2">
-        <!-- Customer Value & Official Price Table -->
-        <div class="card card-lift" style="display:flex;flex-direction:column;gap:14px;">
-          <div class="card-header" style="margin-bottom:0;">
-            <div>
-              <div class="card-title">🎁 ការចំណេញរបស់អតិថិជន</div>
-              <div class="card-subtitle">ទិញ ០៤ ប្រអប់ ថែមជូន ០១ ប្រអប់ ឥតគិតថ្លៃ!</div>
-            </div>
-            <span class="badge emerald">BUY 4 GET 1 FREE</span>
-          </div>
-
-          <div style="padding:12px 14px;border-radius:12px;background:var(--emerald-soft);border:1px solid var(--emerald-border);font-size:12.5px;">
-            ចំណាយត្រឹម <strong class="mono" style="color:var(--gold-text);font-size:14px;">150$</strong> (5,700฿) បានដល់ទៅ
-            <strong style="color:var(--emerald-text);font-size:14px;">05 ប្រអប់</strong>
-            (មធ្យមត្រឹម <strong>30$/ប្រអប់</strong> — សន្សំបាន <strong>75$</strong>)
-          </div>
-
-          <div class="erp-table-wrap" style="max-height:none;">
-            <table class="erp-table">
-              <thead>
-                <tr>
-                  <th>ចំនួន</th>
-                  <th class="text-center">ចាស់ ($)</th>
-                  <th class="text-center">ថ្មី ($)</th>
-                  <th class="text-center">ចាស់ (฿)</th>
-                  <th class="text-center">ថ្មី (฿)</th>
-                  <th class="text-right">ការចំណេញ</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td><strong>01 ប្រអប់</strong></td><td class="text-center mono" style="text-decoration:line-through;color:var(--text-muted);">50$</td><td class="text-center mono" style="font-weight:800;color:var(--emerald-text);">45$</td><td class="text-center mono" style="text-decoration:line-through;color:var(--text-muted);">2,000฿</td><td class="text-center mono" style="font-weight:800;color:var(--emerald-text);">1,800฿</td><td class="text-right" style="color:var(--emerald-text);">ចុះ 5$</td></tr>
-                <tr><td><strong>02 ប្រអប់</strong></td><td class="text-center mono" style="text-decoration:line-through;color:var(--text-muted);">90$</td><td class="text-center mono" style="font-weight:800;color:var(--emerald-text);">80$</td><td class="text-center mono" style="text-decoration:line-through;color:var(--text-muted);">3,400฿</td><td class="text-center mono" style="font-weight:800;color:var(--emerald-text);">3,000฿</td><td class="text-right" style="color:var(--emerald-text);">ចុះ 10$</td></tr>
-                <tr><td><strong>03 ប្រអប់</strong></td><td class="text-center mono" style="text-decoration:line-through;color:var(--text-muted);">135$</td><td class="text-center mono" style="font-weight:800;color:var(--emerald-text);">120$</td><td class="text-center mono" style="text-decoration:line-through;color:var(--text-muted);">4,700฿</td><td class="text-center mono" style="font-weight:800;color:var(--emerald-text);">4,500฿</td><td class="text-right" style="color:var(--emerald-text);">ចុះ 15$</td></tr>
-                <tr style="background:var(--gold-soft);"><td><strong style="color:var(--gold-text);">04 ប្រអប់</strong></td><td class="text-center">—</td><td class="text-center mono" style="font-weight:800;color:var(--gold-text);">150$</td><td class="text-center">—</td><td class="text-center mono" style="font-weight:800;color:var(--gold-text);">5,700฿</td><td class="text-right" style="font-weight:800;color:var(--gold-text);">🔥 ថែម 1 Free</td></tr>
-                <tr><td><strong>05 ប្រអប់</strong></td><td class="text-center mono">180$</td><td class="text-center mono" style="font-weight:800;color:var(--emerald-text);">180$</td><td class="text-center mono">6,400฿</td><td class="text-center mono" style="font-weight:800;color:var(--emerald-text);">6,400฿</td><td class="text-right" style="color:var(--text-muted);">36$/ប្រអប់</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Seller Advantage & Cash Bonus -->
-        <div class="card card-lift" style="display:flex;flex-direction:column;gap:14px;">
-          <div class="card-header" style="margin-bottom:0;">
-            <div>
-              <div class="card-title">🚀 ឱកាសចំណេញ &amp; រង្វាន់អ្នកលក់</div>
-              <div class="card-subtitle">Seller Benefits &amp; Cash Incentives</div>
-            </div>
-            <span class="badge indigo">BONUS +$50 / +$100</span>
-          </div>
-
-          <div style="padding:14px;border-radius:12px;background:var(--indigo-soft);border:1px solid var(--indigo-border);font-size:12.5px;">
-            <strong style="color:var(--indigo-text);display:block;margin-bottom:4px;">💡 ក្រុមហ៊ុនទទួលខុសត្រូវថ្លៃដើមប្រអប់ថែម ១០០%</strong>
-            <span style="color:var(--text-secondary);">អ្នកលក់ទូទាត់ថ្លៃដើមឱ្យក្រុមហ៊ុនតែ <strong>04 ប្រអប់ប៉ុណ្ណោះ</strong> ចំណែកប្រអប់ថែម 01 ប្រអប់ ជាការទទួលខុសត្រូវរបស់ក្រុមហ៊ុន។</span>
-          </div>
-
-          <div class="grid-2" style="gap:12px;">
-            <div style="padding:16px;border-radius:14px;background:var(--gold-soft);border:1px solid var(--gold-border);">
-              <span class="badge gold">🎯 គោលដៅទី ១</span>
-              <div style="font-size:13px;margin-top:8px;">លក់បាន <strong>100 ប្រអប់</strong></div>
-              <div class="mono" style="font-size:26px;font-weight:800;color:var(--gold-text);margin-top:6px;">+$50</div>
-              <div style="font-size:11.5px;color:var(--text-muted);">ដុល្លារសុទ្ធ (Cash Bonus)</div>
-            </div>
-
-            <div style="padding:16px;border-radius:14px;background:var(--orange-soft);border:1px solid var(--orange-border);">
-              <span class="badge orange">🏆 គោលដៅទី ២ (VIP)</span>
-              <div style="font-size:13px;margin-top:8px;">លក់បាន <strong>150 ប្រអប់</strong></div>
-              <div class="mono" style="font-size:26px;font-weight:800;color:var(--orange-text);margin-top:6px;">+$100</div>
-              <div style="font-size:11.5px;color:var(--text-muted);">ដុល្លារសុទ្ធ (Cash Bonus)</div>
-            </div>
-          </div>
-
-          <!-- 5 Products + Official PDF -->
-          <div style="padding:12px 14px;border-radius:12px;background:var(--bg-surface-2);border:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:auto;">
-            <div style="display:flex;flex-wrap:wrap;gap:6px;">
-              <span class="badge blue">💊 Kidney Pro</span>
-              <span class="badge indigo">🛡️ Pro D.O</span>
-              <span class="badge emerald">🌿 Yong Liang</span>
-              <span class="badge emerald">✨ Yong Liang Plus</span>
-              <span class="badge gold">💎 S.G Pro</span>
-            </div>
-            <button type="button" class="header-btn primary" onclick="openPromoPdfModal()">
-              <i data-lucide="file-text"></i> បើកឯកសារ PDF ដើម
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- ==================== 2. ALL 8 LEADER SELECTOR CARDS (No Star Badges) ==================== -->
+      <!-- ==================== 1. ALL 8 LEADER SELECTOR CARDS ==================== -->
       <div class="card">
         <div class="card-header" style="margin-bottom:10px;">
           <div class="card-title"><i data-lucide="graduation-cap" style="color:var(--gold);"></i> ថ្នាក់ដឹកនាំ &amp; គ្រូបង្វឹកឆ្នើម (៨ រូប)</div>

@@ -1289,7 +1289,10 @@ function onDataUpdated(service) {
   }
 
   updateReloadBadge(service);
-  renderCurrentView();
+  // Never interrupt reading in Documents & Study (Learning) view on background data auto-reload
+  if (appState.currentView !== 'learning') {
+    renderCurrentView();
+  }
   const urlParams = new URLSearchParams(window.location.search);
   if (urlParams.get('expand_cust') === '1') {
     openAllCustomersModal();
@@ -2677,6 +2680,41 @@ function launchNativeOrWeb(nativeScheme, webUrl) {
   }
 }
 
+function jumpToLibrarySearchResult(kind, trainerId, num) {
+  closeSearchBar();
+  if (kind === 'quote') {
+    appState.quoteCategory = 'all';
+    setStudyTab('quotes');
+    return;
+  }
+  if (kind === 'vocab') {
+    setStudyTab('english');
+    return;
+  }
+  // Lesson or topic inside សៀវភៅ & មេរៀន
+  appState.activeTrainer = trainerId || 'masya';
+  if (trainerId === 'masya') {
+    appState.healthCategory = 'all';
+    if (!appState.expandedHealthLessons) appState.expandedHealthLessons = {};
+    if (num) appState.expandedHealthLessons[num] = true;
+  } else if (trainerId === 'ceo') {
+    appState.lessonCategory = 'all';
+    if (num) appState.expandedLesson = num;
+  }
+  if ((appState.studyTab || 'sales_reset') !== 'sales_reset') {
+    setStudyTab('sales_reset');
+  } else {
+    switchTrainer(appState.activeTrainer);
+  }
+  if (num) {
+    setTimeout(() => {
+      const targetEl = document.getElementById(`health-lesson-card-${num}`) || document.getElementById(`lesson-card-${num}`);
+      if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 120);
+  }
+}
+window.jumpToLibrarySearchResult = jumpToLibrarySearchResult;
+
 function openSearchBar() {
   const modal = document.getElementById('global-search-modal');
   const input = document.getElementById('global-search-input');
@@ -2684,7 +2722,7 @@ function openSearchBar() {
   setDockVisible(false);
   if (input) {
     if (appState.currentView === 'learning') {
-      input.placeholder = 'ស្វែងរកពាក្យអង់គ្លេស, អាន, ខ្មែរ (Vocabulary)...';
+      input.placeholder = 'ស្វែងរកមេរៀន, រោគស្ត្រី, CEO, ស្លោក, អង់គ្លេស...';
     } else {
       input.placeholder = 'ស្វែងរកអតិថិជន, Order, ចំណាយ...';
     }
@@ -2724,8 +2762,8 @@ function handleGlobalSearch(query) {
       container.innerHTML = `
         <div class="py-16 text-center text-slate-400">
           <i data-lucide="book-open" class="w-8 h-8 mx-auto mb-2 opacity-40 text-orange-400"></i>
-          <p class="text-xs">វាយបញ្ចូលពាក្យដើម្បីស្វែងរកក្នុងមេរៀន...</p>
-          <p class="text-[10px] text-slate-500 mt-1">ស្វែងរកពាក្យអង់គ្លេស, ការបញ្ចេញសំឡេង, ប្រែសម្រួលជាភាសាខ្មែរ ឬឧទាហរណ៍</p>
+          <p class="text-xs font-semibold text-slate-200">ស្វែងរកគ្រប់អត្ថបទក្នុងបណ្ណាល័យ...</p>
+          <p class="text-[10.5px] text-slate-400 mt-1">ឧ. ធ្លាក់ស, គីស, រដូវ, តម, L.U.C.A, បិទការលក់, ឬពាក្យអង់គ្លេស</p>
         </div>
       `;
     } else {
@@ -2741,32 +2779,51 @@ function handleGlobalSearch(query) {
     return;
   }
 
-  // Option: Search in Vocabulary strictly when in Dock សិក្សា (Learning)
+  // Unified Library Search across ALL lessons, Gynecology book, CEO Sales Reset, Leaders, Quotes & English Vocabulary
   if (isLearning) {
-    const learnedCount = appState.studyWordCount || 5;
-    const matchedWords = DAILY_ENGLISH_WORDS.map((w, idx) => ({
-      ...w,
-      wordIndex: idx + 1,
-      isLearned: idx < learnedCount
-    })).filter(w => {
-      return (w.en && w.en.toLowerCase().includes(q)) ||
-             (w.km && w.km.toLowerCase().includes(q)) ||
-             (w.pron && w.pron.toLowerCase().includes(q)) ||
-             (w.pos && w.pos.toLowerCase().includes(q)) ||
-             (w.ex && w.ex.toLowerCase().includes(q));
+    const matchedHealth = (SOT_MASYA_HEALTH_TOPICS || []).filter(t => {
+      const hay = [t.title, t.tag, t.summary, t.copyText || '', ...(t.sections || []).flatMap(s => [s.heading, ...(s.items || [])])].join(' ').toLowerCase();
+      return hay.includes(q);
     });
-
-    matchedWords.sort((a, b) => {
-      if (a.isLearned === b.isLearned) return a.wordIndex - b.wordIndex;
-      return a.isLearned ? -1 : 1;
+    const matchedCeo = (typeof CEO_SALES_RESET_LESSONS !== 'undefined' ? CEO_SALES_RESET_LESSONS : []).filter(l => {
+      const hay = [l.title, l.tag, l.summary, l.motto, l.dangerCycle, l.quoteBox, l.funnelDesc, JSON.stringify(l.rules || ''), JSON.stringify(l.steps || ''), JSON.stringify(l.checklist || ''), JSON.stringify(l.mantraList || '')].join(' ').toLowerCase();
+      return hay.includes(q);
     });
+    const leaderBuckets = [
+      { id: 'founder', label: 'លោក ប៊ិច នោរ៉ា', list: typeof BECH_NORA_FOUNDER_TOPICS !== 'undefined' ? BECH_NORA_FOUNDER_TOPICS : [] },
+      { id: 'yaith', label: 'លោក ហ៊ួរ យ៉ារិទ្ធ', list: typeof HOUR_YAITH_CLOSING_TOPICS !== 'undefined' ? HOUR_YAITH_CLOSING_TOPICS : [] },
+      { id: 'chanthy', label: 'លោក ហែម ចន្ធី', list: typeof HEM_CHANTHY_TOPICS !== 'undefined' ? HEM_CHANTHY_TOPICS : [] },
+      { id: 'udom', label: 'លោក ប៊ិច ឧត្តម', list: typeof BECH_UDOM_TOPICS !== 'undefined' ? BECH_UDOM_TOPICS : [] },
+      { id: 'leanghak', label: 'លោក ស្រឿន លាងហាក់', list: typeof SROEUN_LEANGHAK_TOPICS !== 'undefined' ? SROEUN_LEANGHAK_TOPICS : [] },
+      { id: 'sdoeung', label: 'លោក ស្ដី ស្ដើង', list: typeof SDEY_SDOEUNG_TOPICS !== 'undefined' ? SDEY_SDOEUNG_TOPICS : [] }
+    ];
+    const matchedLeaders = [];
+    leaderBuckets.forEach(b => {
+      b.list.forEach(item => {
+        const hay = `${item.title || ''} ${item.tag || ''} ${item.summary || ''} ${item.motto || ''} ${b.label}`.toLowerCase();
+        if (hay.includes(q)) matchedLeaders.push({ ...item, trainerId: b.id, trainerLabel: b.label });
+      });
+    });
+    const matchedQuotes = (typeof SALES_QUOTES_LIBRARY !== 'undefined' ? SALES_QUOTES_LIBRARY : []).filter(qt => {
+      const hay = `${qt.quoteKm || ''} ${qt.quoteEn || ''} ${qt.author || ''} ${qt.tip || ''}`.toLowerCase();
+      return hay.includes(q);
+    });
+    const matchedWords = (typeof DAILY_ENGLISH_WORDS !== 'undefined' ? DAILY_ENGLISH_WORDS : []).map((w, idx) => ({
+      ...w, wordIndex: idx + 1
+    })).filter(w =>
+      (w.en && w.en.toLowerCase().includes(q)) ||
+      (w.km && w.km.toLowerCase().includes(q)) ||
+      (w.pron && w.pron.toLowerCase().includes(q)) ||
+      (w.ex && w.ex.toLowerCase().includes(q))
+    );
 
-    if (matchedWords.length === 0) {
+    const totalHits = matchedHealth.length + matchedCeo.length + matchedLeaders.length + matchedQuotes.length + matchedWords.length;
+    if (totalHits === 0) {
       container.innerHTML = `
         <div class="py-16 text-center text-slate-400">
           <i data-lucide="alert-circle" class="w-8 h-8 mx-auto mb-2 opacity-40 text-rose-400"></i>
-          <p class="text-xs">រកមិនឃើញពាក្យដែលត្រូវនឹង “${query}” ទេ</p>
-          <p class="text-[10px] text-slate-500 mt-1">សូមសាកល្បងវាយពាក្យអង់គ្លេស ឬអត្ថន័យខ្មែរផ្សេងទៀត</p>
+          <p class="text-xs font-semibold text-white">រកមិនឃើញអត្ថបទត្រូវនឹង «${escapeHtml(query)}» ទេ</p>
+          <p class="text-[10.5px] text-slate-400 mt-1">សូមសាកល្បងពាក្យ៖ ធ្លាក់ស, គីស, រដូវ, តម, L.U.C.A ឬពាក្យអង់គ្លេស</p>
         </div>
       `;
       if (window.lucide) window.lucide.createIcons();
@@ -2775,41 +2832,75 @@ function handleGlobalSearch(query) {
 
     let html = `
       <div class="text-[11px] text-slate-400 pb-2 border-b border-white/10 flex items-center justify-between">
-        <span>លទ្ធផលស្វែងរក: <strong class="text-white">${matchedWords.length}</strong> ពាក្យ</span>
-        <span class="text-[10px] text-orange-400 font-medium">📚 មេរៀនភាសាអង់គ្លេស</span>
+        <span>រកឃើញសរុប <strong class="text-white font-mono">${totalHits}</strong> លទ្ធផល</span>
+        <span class="text-[10px] text-amber-400 font-semibold">បណ្ណាល័យមេរៀន</span>
       </div>
-      <div class="pt-2 space-y-2.5">
-        ${matchedWords.map(w => `
-          <div class="ios-glass-card rounded-2xl p-3.5 border border-white/10 flex items-start gap-3 transition">
-            <div class="w-8 h-8 rounded-xl bg-orange-500/20 text-orange-400 font-bold text-sm flex items-center justify-center shrink-0">
-              ${w.wordIndex}
-            </div>
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center justify-between gap-2 mb-1">
-                <div class="flex items-baseline gap-2 flex-wrap">
-                  <h4 class="font-bold text-base text-white tracking-wide">${highlightSearchText(w.en, q)}</h4>
-                  <span class="text-xs text-orange-400 font-medium">(${highlightSearchText(w.pron, q)})</span>
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-slate-400">${w.pos}</span>
-                </div>
-                ${w.isLearned ? `
-                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold shrink-0">
-                    ✓ បានរៀន
-                  </span>
-                ` : `
-                  <span class="px-2 py-0.5 rounded-full bg-white/10 border border-white/10 text-slate-400 text-[10px] font-medium shrink-0">
-                    ពាក្យបន្ទាប់
-                  </span>
-                `}
-              </div>
-              <p class="text-xs text-emerald-300 font-semibold mb-1">👉 ${highlightSearchText(w.km, q)}</p>
-              <div class="p-2 rounded-xl bg-black/30 border border-white/5">
-                <p class="text-[11px] text-slate-300 italic font-sans">“${highlightSearchText(w.ex, q)}”</p>
-              </div>
-            </div>
-          </div>
-        `).join('')}
-      </div>
+      <div class="pt-2 space-y-2.5 pb-12">
     `;
+
+    if (matchedHealth.length > 0) {
+      html += `<div class="text-[10.5px] font-bold text-pink-300 px-1 pt-1">🌸 សៀវភៅ រោគស្ត្រី (${matchedHealth.length})</div>`;
+      html += matchedHealth.map(t => `
+        <div onclick="jumpToLibrarySearchResult('lesson', 'masya', ${t.num})" class="ios-glass-card rounded-2xl p-3 border border-pink-500/25 cursor-pointer active:scale-[0.99] transition space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-white leading-snug">${highlightSearchText(escapeHtml(t.title), q)}</span>
+            <span class="px-1.5 py-0.5 rounded-full bg-pink-500/20 text-pink-300 text-[9.5px] font-bold shrink-0">${escapeHtml(t.tag)}</span>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-relaxed">${highlightSearchText(escapeHtml(t.summary), q)}</p>
+        </div>
+      `).join('');
+    }
+
+    if (matchedCeo.length > 0) {
+      html += `<div class="text-[10.5px] font-bold text-amber-300 px-1 pt-1">🎓 មេរៀនអគ្គនាយក វណ្ណ ស៊ីថា (${matchedCeo.length})</div>`;
+      html += matchedCeo.map(l => `
+        <div onclick="jumpToLibrarySearchResult('lesson', 'ceo', ${l.num})" class="ios-glass-card rounded-2xl p-3 border border-amber-500/25 cursor-pointer active:scale-[0.99] transition space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-white leading-snug">${l.num}. ${highlightSearchText(escapeHtml(l.title), q)}</span>
+            <span class="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[9.5px] font-bold shrink-0">${escapeHtml(l.tag || '')}</span>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-relaxed">${highlightSearchText(escapeHtml(l.summary || ''), q)}</p>
+        </div>
+      `).join('');
+    }
+
+    if (matchedLeaders.length > 0) {
+      html += `<div class="text-[10.5px] font-bold text-sky-300 px-1 pt-1">👥 មេរៀនថ្នាក់ដឹកនាំ (${matchedLeaders.length})</div>`;
+      html += matchedLeaders.map(item => `
+        <div onclick="jumpToLibrarySearchResult('lesson', '${item.trainerId}', ${item.num || 0})" class="ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer active:scale-[0.99] transition space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-white leading-snug">${highlightSearchText(escapeHtml(item.title), q)}</span>
+            <span class="text-[9.5px] text-sky-300 font-semibold shrink-0">${escapeHtml(item.trainerLabel)}</span>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-relaxed">${highlightSearchText(escapeHtml(item.summary || ''), q)}</p>
+        </div>
+      `).join('');
+    }
+
+    if (matchedQuotes.length > 0) {
+      html += `<div class="text-[10.5px] font-bold text-orange-300 px-1 pt-1">✨ ពាក្យស្លោកលក់ (${matchedQuotes.length})</div>`;
+      html += matchedQuotes.slice(0, 12).map(qt => `
+        <div onclick="jumpToLibrarySearchResult('quote')" class="ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer active:scale-[0.99] transition space-y-1">
+          <p class="text-xs font-bold text-white leading-relaxed">«${highlightSearchText(escapeHtml(qt.quoteKm), q)}»</p>
+          <p class="text-[10.5px] text-amber-300">${escapeHtml(qt.author || '')}</p>
+        </div>
+      `).join('');
+    }
+
+    if (matchedWords.length > 0) {
+      html += `<div class="text-[10.5px] font-bold text-emerald-300 px-1 pt-1">🔤 វាក្យសព្ទអង់គ្លេស (${matchedWords.length})</div>`;
+      html += matchedWords.slice(0, 15).map(w => `
+        <div onclick="jumpToLibrarySearchResult('vocab')" class="ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer active:scale-[0.99] transition">
+          <div class="flex items-baseline gap-2 flex-wrap">
+            <span class="font-bold text-xs text-white">${highlightSearchText(escapeHtml(w.en), q)}</span>
+            <span class="text-[11px] text-orange-400">(${highlightSearchText(escapeHtml(w.pron || ''), q)})</span>
+          </div>
+          <p class="text-[11px] text-emerald-300 font-semibold mt-0.5">➔ ${highlightSearchText(escapeHtml(w.km || ''), q)}</p>
+        </div>
+      `).join('');
+    }
+
+    html += `</div>`;
     container.innerHTML = html;
     if (window.lucide) window.lucide.createIcons();
     return;
@@ -3108,19 +3199,30 @@ function switchView(viewName, shouldReload = false) {
     }
   }
 
-  // Profile block & Back button in Header
+  // Profile block, Learning header & Back button in Header
   const headerProfile = document.getElementById('header-profile-block');
+  const headerLearningBar = document.getElementById('header-learning-bar');
   const headerProfileBack = document.getElementById('header-profile-back');
+  const headerDailyReportBtn = document.getElementById('header-daily-report-btn');
   const headerNotifWrapper = document.getElementById('header-notif-wrapper');
   const btnReload = document.getElementById('btn-reload');
+  const isLearningView = (viewName === 'learning');
 
-  const isLearningFromDrawer = (viewName === 'learning' && Boolean(appState.learningFromDrawer));
+  if (headerLearningBar) {
+    if (isLearningView) {
+      headerLearningBar.classList.remove('hidden');
+      headerLearningBar.classList.add('flex');
+    } else {
+      headerLearningBar.classList.add('hidden');
+      headerLearningBar.classList.remove('flex');
+    }
+  }
 
   if (headerProfile) {
     if (viewName === 'settings') {
       headerProfile.classList.remove('hidden');
       headerProfile.classList.add('invisible', 'pointer-events-none');
-    } else if (viewName === 'profile' || isLearningFromDrawer) {
+    } else if (viewName === 'profile' || isLearningView) {
       headerProfile.classList.add('hidden');
     } else {
       headerProfile.classList.remove('hidden', 'invisible', 'pointer-events-none');
@@ -3128,8 +3230,8 @@ function switchView(viewName, shouldReload = false) {
   }
 
   if (headerProfileBack) {
-    if (viewName === 'profile' || isLearningFromDrawer) {
-      headerProfileBack.setAttribute('onclick', isLearningFromDrawer ? 'returnFromLearningToProfileDrawer()' : "switchView('dashboard')");
+    if (viewName === 'profile') {
+      headerProfileBack.setAttribute('onclick', "switchView('dashboard')");
       headerProfileBack.classList.remove('hidden');
       headerProfileBack.classList.add('flex');
     } else {
@@ -3138,9 +3240,13 @@ function switchView(viewName, shouldReload = false) {
     }
   }
 
-  // Remove Notification Button ONLY when inside Profile View (ទុកតែ Button Search ប៉ុណ្ណោះ)
+  // In Learning & Profile views, hide extra right buttons so ONLY Search button remains!
+  if (headerDailyReportBtn) {
+    if (isLearningView) headerDailyReportBtn.classList.add('hidden');
+    else headerDailyReportBtn.classList.remove('hidden');
+  }
   if (headerNotifWrapper) {
-    if (viewName === 'profile') {
+    if (viewName === 'profile' || isLearningView) {
       headerNotifWrapper.classList.add('hidden');
     } else {
       headerNotifWrapper.classList.remove('hidden');
@@ -3148,7 +3254,7 @@ function switchView(viewName, shouldReload = false) {
   }
 
   if (btnReload) {
-    if (viewName === 'profile') {
+    if (viewName === 'profile' || isLearningView) {
       btnReload.classList.add('hidden');
     } else {
       btnReload.classList.remove('hidden');
@@ -11071,8 +11177,8 @@ function getLearningViewHTML() {
         <div class="flex items-center p-1 rounded-2xl bg-[#091122]/90 border border-white/10 shadow-lg shadow-black/40 select-none">
           <button onclick="setStudyTab('sales_reset')" 
                   class="flex-1 py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${currentTab === 'sales_reset' ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/30' : 'text-slate-400 hover:text-white'}">
-            <i data-lucide="crown" class="w-3.5 h-3.5 ${currentTab === 'sales_reset' ? 'text-white' : 'text-amber-400'}"></i>
-            <span class="truncate">SALES RESET</span>
+            <i data-lucide="book-open" class="w-3.5 h-3.5 ${currentTab === 'sales_reset' ? 'text-white' : 'text-amber-400'}"></i>
+            <span class="truncate">សៀវភៅ & មេរៀន</span>
           </button>
           <button onclick="setStudyTab('quotes')" 
                   class="flex-1 py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${currentTab === 'quotes' ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/30' : 'text-slate-400 hover:text-white'}">
@@ -11109,8 +11215,8 @@ function setStudyTab(tab) {
         <div class="flex items-center p-1 rounded-2xl bg-[#091122]/90 border border-white/10 shadow-lg shadow-black/40 select-none">
           <button onclick="setStudyTab('sales_reset')" 
                   class="flex-1 py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${tab === 'sales_reset' ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/30' : 'text-slate-400 hover:text-white'}">
-            <i data-lucide="crown" class="w-3.5 h-3.5 ${tab === 'sales_reset' ? 'text-white' : 'text-amber-400'}"></i>
-            <span class="truncate">SALES RESET</span>
+            <i data-lucide="book-open" class="w-3.5 h-3.5 ${tab === 'sales_reset' ? 'text-white' : 'text-amber-400'}"></i>
+            <span class="truncate">សៀវភៅ & មេរៀន</span>
           </button>
           <button onclick="setStudyTab('quotes')" 
                   class="flex-1 py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${tab === 'quotes' ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/30' : 'text-slate-400 hover:text-white'}">
@@ -11140,7 +11246,7 @@ window.setStudyTab = setStudyTab;
 // ------------------------------------------
 // Sub-view 1: LEADERSHIP & TRAINERS (Founder, CEO, Closing Coach, Technical Managers, Health Specialist, Software Dev Manager)
 // ------------------------------------------
-const TRAINERS_LIST = ['founder', 'ceo', 'yaith', 'chanthy', 'udom', 'leanghak', 'masya', 'sdoeung'];
+const TRAINERS_LIST = ['masya', 'founder', 'ceo', 'yaith', 'chanthy', 'udom', 'leanghak', 'sdoeung'];
 
 const BECH_NORA_FOUNDER_TOPICS = [
   {
@@ -11394,31 +11500,19 @@ const SDEY_SDOEUNG_TOPICS = [
 
 function renderTrainerSelectorBarHTML(activeTrainer) {
   const trainers = [
+    { id: 'masya', name: 'ម៉ាស់យ៉ា', title: 'រោគស្ត្រី', icon: '🌸' },
     { id: 'founder', name: 'នោរ៉ា', title: 'ស្ថាបនិក', icon: '👑' },
     { id: 'ceo', name: 'ស៊ីថា', title: 'អគ្គនាយក', icon: '🎓' },
     { id: 'yaith', name: 'យ៉ារិទ្ធ', title: 'បិទការលក់', icon: '🎯' },
     { id: 'chanthy', name: 'ចន្ធី', title: 'ហិរញ្ញវត្ថុ', icon: '💰' },
     { id: 'udom', name: 'ឧត្ដម', title: 'ប្រព័ន្ធការងារ', icon: '⚙️' },
     { id: 'leanghak', name: 'លាងហាក់', title: 'សេវាកម្ម & ក្រុម', icon: '🤝' },
-    { id: 'masya', name: 'ម៉ាស៊ីយ៉ា', title: 'សុខភាព', icon: '🌸' },
     { id: 'sdoeung', name: 'ស្ដើង', title: 'AI & Dev', icon: '💻' }
   ];
 
-  const activeIdx = trainers.findIndex(t => t.id === activeTrainer);
-  const currentIdx = activeIdx >= 0 ? activeIdx : 0;
-
   return `
-    <div class="space-y-2 select-none pt-0.5">
-      <!-- 1. Apple-style Dots Indicator -->
-      <div id="trainer-dots-row" class="flex items-center justify-center gap-1.5 py-0.5">
-        ${trainers.map((t, idx) => `
-          <button type="button" onclick="switchTrainer('${t.id}')" title="${t.title} ${t.name}"
-                  class="trainer-dot-btn transition-all duration-300 rounded-full ${idx === currentIdx ? 'w-5 h-1.5 bg-gradient-to-r from-orange-500 to-amber-500 shadow-sm shadow-orange-500/40' : 'w-1.5 h-1.5 bg-white/20 hover:bg-white/40'}">
-          </button>
-        `).join('')}
-      </div>
-
-      <!-- 2. Horizontal Trainer Capsule Selector Bar (Quick 1-Tap Jump) -->
+    <div class="select-none pt-0.5">
+      <!-- Horizontal Trainer Capsule Selector Bar (Quick 1-Tap Jump) -->
       <div id="trainer-pills-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 scrollbar-none" style="-webkit-overflow-scrolling: touch; scroll-behavior: smooth;">
         ${trainers.map((t) => {
           const isActive = t.id === activeTrainer;
@@ -11439,7 +11533,7 @@ function renderTrainerSelectorBarHTML(activeTrainer) {
 window.renderTrainerSelectorBarHTML = renderTrainerSelectorBarHTML;
 
 function updateTrainerNavIndicators(trainer) {
-  const trainers = ['founder', 'ceo', 'yaith', 'chanthy', 'udom', 'leanghak', 'masya', 'sdoeung'];
+  const trainers = TRAINERS_LIST;
   const activeIdx = trainers.indexOf(trainer);
   if (activeIdx === -1) return;
 
@@ -11477,7 +11571,7 @@ function handleTrainerCarouselScroll(el) {
     const slideWidth = el.clientWidth || 360;
     const index = Math.round(el.scrollLeft / slideWidth);
     const clampedIndex = Math.max(0, Math.min(TRAINERS_LIST.length - 1, index));
-    const newTrainer = TRAINERS_LIST[clampedIndex] || 'founder';
+    const newTrainer = TRAINERS_LIST[clampedIndex] || 'masya';
     if (appState.activeTrainer !== newTrainer) {
       appState.activeTrainer = newTrainer;
       if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) {}
@@ -11538,7 +11632,7 @@ function setupTrainerCarouselGesture() {
 
     // Minimum horizontal swipe distance: 28px, and horizontal dominance
     if (Math.abs(deltaX) >= 28 && Math.abs(deltaX) > Math.abs(deltaY) * 0.7) {
-      const curIndex = TRAINERS_LIST.indexOf(appState.activeTrainer || 'founder');
+      const curIndex = TRAINERS_LIST.indexOf(appState.activeTrainer || 'masya');
       if (deltaX < 0) {
         // Swiped Left -> Next trainer
         const nextIdx = Math.min(TRAINERS_LIST.length - 1, (curIndex === -1 ? 0 : curIndex) + 1);
@@ -11568,7 +11662,7 @@ function setupTrainerCarouselGesture() {
     const deltaX = e.clientX - mouseStartX;
     const deltaY = e.clientY - mouseStartY;
     if (Math.abs(deltaX) >= 35 && Math.abs(deltaX) > Math.abs(deltaY)) {
-      const curIndex = TRAINERS_LIST.indexOf(appState.activeTrainer || 'founder');
+      const curIndex = TRAINERS_LIST.indexOf(appState.activeTrainer || 'masya');
       if (deltaX < 0) {
         const nextIdx = Math.min(TRAINERS_LIST.length - 1, (curIndex === -1 ? 0 : curIndex) + 1);
         switchTrainer(TRAINERS_LIST[nextIdx]);
@@ -11584,8 +11678,10 @@ window.setupTrainerCarouselGesture = setupTrainerCarouselGesture;
 function updateTrainerContentArea() {
   const container = document.getElementById('trainer-content-area');
   if (!container) return;
-  const trainer = appState.activeTrainer || 'founder';
-  if (trainer === 'founder') {
+  const trainer = appState.activeTrainer || 'masya';
+  if (trainer === 'masya') {
+    container.innerHTML = renderMasyaHealthContentHTML();
+  } else if (trainer === 'founder') {
     container.innerHTML = renderFounderLessonsContentHTML();
   } else if (trainer === 'ceo') {
     container.innerHTML = renderCeoLessonsContentHTML();
@@ -11597,12 +11693,10 @@ function updateTrainerContentArea() {
     container.innerHTML = renderUdomLessonsContentHTML();
   } else if (trainer === 'leanghak') {
     container.innerHTML = renderLeanghakLessonsContentHTML();
-  } else if (trainer === 'masya') {
-    container.innerHTML = renderMasyaHealthContentHTML();
   } else if (trainer === 'sdoeung') {
     container.innerHTML = renderSdoeungLessonsContentHTML();
   } else {
-    container.innerHTML = renderFounderLessonsContentHTML();
+    container.innerHTML = renderMasyaHealthContentHTML();
   }
   if (window.lucide) window.lucide.createIcons();
 }
@@ -11654,30 +11748,39 @@ function renderSingleLessonCardHTML(l) {
   `;
 }
 
+function copyTopicMotto(text, ev) {
+  if (ev) ev.stopPropagation();
+  if (!text) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      if (typeof showToast === 'function') showToast('បានចម្លងពាក្យស្លោក ✓');
+    }).catch(() => {});
+  }
+  if (navigator.vibrate) try { navigator.vibrate(10); } catch (_) {}
+}
+window.copyTopicMotto = copyTopicMotto;
+
 function renderSingleTopicPreviewCardHTML(item, borderColor = 'hover:border-amber-500/30') {
+  const safeMottoAttr = escapeHtml(item.motto || '').replace(/'/g, '&#39;');
   return `
-    <div class="ios-glass-card rounded-2xl border border-white/10 overflow-hidden transition-all duration-300 ${borderColor}">
-      <div class="p-3.5 sm:p-4 flex items-start justify-between gap-3">
-        <div class="flex items-start gap-3 min-w-0 flex-1">
-          <div class="w-7 h-7 rounded-xl bg-gradient-to-tr ${item.iconBg} text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-md">
-            ${item.num}
+    <div class="ios-glass-card rounded-2xl border border-white/10 overflow-hidden transition-all duration-200 ${borderColor}">
+      <div class="p-3.5 sm:p-4 flex items-start gap-3">
+        <div class="w-7 h-7 rounded-xl bg-gradient-to-tr ${item.iconBg} text-white font-mono font-bold text-xs flex items-center justify-center shrink-0 shadow-md">
+          ${item.num}
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2 mb-1 flex-wrap">
+            <h4 class="font-bold text-xs sm:text-sm text-white leading-snug">${item.title}</h4>
+            <span class="px-2 py-0.5 rounded-full text-[0.5625rem] font-semibold border ${item.tagColor} shrink-0">
+              ${item.tag}
+            </span>
           </div>
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2 mb-1 flex-wrap">
-              <h4 class="font-bold text-xs sm:text-sm text-white tracking-wide leading-tight">${item.title}</h4>
-              <span class="px-2 py-0.2 rounded-full text-[9px] font-semibold border ${item.tagColor} shrink-0">
-                ${item.tag}
-              </span>
-            </div>
-            <p class="text-[11px] text-slate-300 leading-relaxed font-kantumruy">${item.summary}</p>
-            <div class="mt-2.5 p-2 rounded-xl bg-white/5 border border-white/10 text-[10.5px] text-amber-300 font-kantumruy italic">
-              💡 ${item.motto}
-            </div>
+          <p class="text-[0.6875rem] text-slate-300 leading-relaxed">${item.summary}</p>
+          <div class="mt-2.5 p-2 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2">
+            <span class="text-[0.6875rem] text-amber-300 italic leading-snug">💡 ${item.motto}</span>
+            <button type="button" onclick="copyTopicMotto('${safeMottoAttr}', event)" class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 active:scale-95 text-[0.625rem] font-bold text-slate-300 shrink-0 transition" title="ចម្លង">ចម្លង</button>
           </div>
         </div>
-        <span class="px-2 py-0.5 rounded-lg bg-white/5 border border-white/10 text-[9.5px] text-slate-400 font-medium shrink-0">
-          កំពុងរៀបចំ
-        </span>
       </div>
     </div>
   `;
@@ -11690,24 +11793,6 @@ function renderFounderLessonsContentHTML() {
     : BECH_NORA_FOUNDER_TOPICS.filter(t => t.category === activeCategory);
 
   return `
-    <!-- Coming Soon Notice Card -->
-    <div class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-transparent border border-amber-500/25 flex items-center gap-3">
-      <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0 border border-amber-500/30 shadow-md">
-        <i data-lucide="crown" class="w-5 h-5 text-amber-400"></i>
-      </div>
-      <div class="min-w-0 flex-1">
-        <div class="flex items-center gap-2">
-          <h4 class="text-xs sm:text-sm font-bold text-white leading-tight">ទស្សនវិស័យ និងការដឹកនាំ</h4>
-          <span class="px-2 py-0.2 rounded-full text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-            នឹងផ្សាយឆាប់ៗ
-          </span>
-        </div>
-        <p class="text-[11px] text-slate-300 font-kantumruy mt-0.5 leading-relaxed">
-          អត្ថបទ និងមេរៀនភាពជាអ្នកដឹកនាំពី លោក ប៊ិច នោរ៉ា (ស្ថាបនិក បូស្តារ គ្រុប) នឹងត្រូវផ្សាយជូនលើ SD Dashboard ឆាប់ៗនេះ!
-        </p>
-      </div>
-    </div>
-
     <!-- Category Filter Pills (Auto-Center on Tap) -->
     <div id="founder-category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 select-none" style="-webkit-overflow-scrolling: touch; scroll-behavior: smooth;">
       <button onclick="setFounderCategory('all', event)" data-category="all"
@@ -11742,24 +11827,6 @@ function renderYaithLessonsContentHTML() {
     : HOUR_YAITH_CLOSING_TOPICS.filter(t => t.category === activeCategory);
 
   return `
-    <!-- Coming Soon Notice Card -->
-    <div class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-transparent border border-indigo-500/25 flex items-center gap-3">
-      <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center shrink-0 border border-indigo-500/30 shadow-md">
-        <i data-lucide="target" class="w-5 h-5 text-indigo-400"></i>
-      </div>
-      <div class="min-w-0 flex-1">
-        <div class="flex items-center gap-2">
-          <h4 class="text-xs sm:text-sm font-bold text-white leading-tight">តិចនិក និងសិល្បៈនៃការបិទការលក់</h4>
-          <span class="px-2 py-0.2 rounded-full text-[9px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-            នឹងផ្សាយឆាប់ៗ
-          </span>
-        </div>
-        <p class="text-[11px] text-slate-300 font-kantumruy mt-0.5 leading-relaxed">
-          អត្ថបទ និងគន្លឹះដោះស្រាយការស្ទាក់ស្ទើរដើម្បីបិទការលក់ពី លោក ហ៊ួរ យ៉ារិទ្ធ (Manager & Closing Coach) នឹងត្រូវផ្សាយជូនលើ SD Dashboard ឆាប់ៗនេះ!
-        </p>
-      </div>
-    </div>
-
     <!-- Category Filter Pills (Auto-Center on Tap) -->
     <div id="yaith-category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 select-none" style="-webkit-overflow-scrolling: touch; scroll-behavior: smooth;">
       <button onclick="setYaithCategory('all', event)" data-category="all"
@@ -11873,17 +11940,45 @@ function onHealthSearchInput(val) {
 }
 window.onHealthSearchInput = onHealthSearchInput;
 
+function getBookmarkedHealthLessonsSet() {
+  try {
+    const raw = localStorage.getItem('sd_bookmarked_health_lessons');
+    const arr = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(arr) ? arr.map(Number) : []);
+  } catch (_) {
+    return new Set();
+  }
+}
+
+function toggleHealthBookmark(num, ev) {
+  if (ev) ev.stopPropagation();
+  const set = getBookmarkedHealthLessonsSet();
+  const added = !set.has(num);
+  if (added) set.add(num);
+  else set.delete(num);
+  try { localStorage.setItem('sd_bookmarked_health_lessons', JSON.stringify(Array.from(set))); } catch (_) {}
+  if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) {}
+  if (typeof showToast === 'function') showToast(added ? 'បានចំណាំមេរៀនទុក ★' : 'បានដកចំណាំមេរៀន');
+  updateTrainerContentArea();
+}
+window.toggleHealthBookmark = toggleHealthBookmark;
+
+function toggleAllHealthLessons() {
+  if (!appState.expandedHealthLessons) appState.expandedHealthLessons = {};
+  const anyCollapsed = SOT_MASYA_HEALTH_TOPICS.some(t => !appState.expandedHealthLessons[t.num]);
+  SOT_MASYA_HEALTH_TOPICS.forEach(t => { appState.expandedHealthLessons[t.num] = anyCollapsed; });
+  if (navigator.vibrate) try { navigator.vibrate(10); } catch (_) {}
+  updateTrainerContentArea();
+}
+window.toggleAllHealthLessons = toggleAllHealthLessons;
+
 function getFilteredHealthLessons() {
   const activeCategory = appState.healthCategory || 'all';
-  const q = String(appState.healthSearchQuery || '').trim().toLowerCase();
+  const bookmarkedSet = getBookmarkedHealthLessonsSet();
   return SOT_MASYA_HEALTH_TOPICS.filter(t => {
+    if (activeCategory === 'bookmarked') return bookmarkedSet.has(t.num);
     if (activeCategory !== 'all' && t.category !== activeCategory) return false;
-    if (!q) return true;
-    const hay = [
-      t.title, t.tag, t.summary, t.copyText || '',
-      ...(t.sections || []).flatMap(s => [s.heading, ...(s.items || [])])
-    ].join(' ').toLowerCase();
-    return hay.includes(q);
+    return true;
   });
 }
 
@@ -11892,9 +11987,9 @@ function renderFilteredHealthLessonsInto(container) {
   if (filtered.length === 0) {
     container.innerHTML = `
       <div class="ios-glass-card rounded-2xl p-6 border border-white/10 text-center space-y-1.5">
-        <div class="text-lg">🔍</div>
-        <p class="text-xs font-bold text-white">មិនទាន់រកឃើញមេរៀនត្រូវនឹងពាក្យស្វែងរកទេ</p>
-        <p class="text-[0.6875rem] text-slate-400">សូមសាកល្បងពាក្យ៖ ធ្លាក់ស, គីស, រដូវ, ស្ងួត, សិរមាន់, តម</p>
+        <div class="text-lg">★</div>
+        <p class="text-xs font-bold text-white">មិនទាន់មានមេរៀនដែលបានចំណាំទេ</p>
+        <p class="text-[0.6875rem] text-slate-400">ចុចលើសញ្ញា ☆ នៅលើមេរៀនណាមួយដើម្បីចំណាំទុកអានរហ័ស</p>
       </div>
     `;
   } else {
@@ -11904,7 +11999,8 @@ function renderFilteredHealthLessonsInto(container) {
 }
 
 function renderSingleHealthCardHTML(item) {
-  const isExpanded = Boolean((appState.expandedHealthLessons && appState.expandedHealthLessons[item.num]) || String(appState.healthSearchQuery || '').trim());
+  const isExpanded = Boolean(appState.expandedHealthLessons && appState.expandedHealthLessons[item.num]);
+  const isBookmarked = getBookmarkedHealthLessonsSet().has(item.num);
   const catColors = {
     general: 'from-sky-500 to-blue-600',
     conditions: 'from-pink-500 to-rose-500',
@@ -11925,7 +12021,7 @@ function renderSingleHealthCardHTML(item) {
   }).join('');
 
   return `
-    <div class="ios-glass-card rounded-2xl border border-white/10 overflow-hidden transition-all duration-200 hover:border-pink-500/35">
+    <div id="health-lesson-card-${item.num}" class="ios-glass-card rounded-2xl border border-white/10 overflow-hidden transition-all duration-200 hover:border-pink-500/35">
       <div onclick="toggleHealthLesson(${item.num})" class="p-3.5 flex items-start justify-between gap-2.5 cursor-pointer active:bg-white/[0.02]">
         <div class="flex items-start gap-2.5 min-w-0 flex-1">
           <div class="w-7 h-7 rounded-xl bg-gradient-to-tr ${iconGrad} text-white font-mono font-bold text-xs flex items-center justify-center shrink-0 shadow-md">
@@ -11939,7 +12035,10 @@ function renderSingleHealthCardHTML(item) {
             <p class="text-[0.6875rem] text-slate-300 leading-relaxed mt-0.5">${escapeHtml(item.summary)}</p>
           </div>
         </div>
-        <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-slate-400 shrink-0 mt-1"></i>
+        <div class="flex items-center gap-1.5 shrink-0 mt-0.5">
+          <button type="button" onclick="toggleHealthBookmark(${item.num}, event)" class="w-7 h-7 rounded-lg flex items-center justify-center text-sm transition active:scale-90 ${isBookmarked ? 'text-amber-400' : 'text-slate-400 hover:text-amber-300'}" title="${isBookmarked ? 'ដកចំណាំ' : 'ចំណាំមេរៀន'}">${isBookmarked ? '★' : '☆'}</button>
+          <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-slate-400"></i>
+        </div>
       </div>
       ${isExpanded ? `
         <div class="px-3.5 pb-3.5 pt-2 border-t border-white/10 space-y-2.5">
@@ -11960,6 +12059,8 @@ function renderSingleHealthCardHTML(item) {
 
 function renderMasyaHealthContentHTML() {
   const activeCategory = appState.healthCategory || 'all';
+  const bookmarkedCount = getBookmarkedHealthLessonsSet().size;
+  const anyCollapsed = SOT_MASYA_HEALTH_TOPICS.some(t => !(appState.expandedHealthLessons && appState.expandedHealthLessons[t.num]));
   const meta = (typeof window !== 'undefined' && window.GYNECOLOGY_BOOK_META) ? window.GYNECOLOGY_BOOK_META : {
     title: 'សៀវភៅ រោគស្ត្រី',
     subtitle: 'អ្នកលក់ឆ្នើម គឺជាអ្នកលក់ដែលមានជំនាញក្នុងវិស័យដែលខ្លួនលក់',
@@ -11967,21 +12068,25 @@ function renderMasyaHealthContentHTML() {
     copyright: 'រក្សាសិទ្ធិដោយ វណ្ណ ស៊ីថា ត្រេឌីង ឯ.ក · ២០.០២.២០២៦'
   };
   const filtered = getFilteredHealthLessons();
-  const qVal = escapeHtml(appState.healthSearchQuery || '');
 
   return `
     <!-- Official Gynecology Book Cover Card (Credit & Copyright Preserved, NO PDF Download) -->
-    <div id="gynecology-book-cover" class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-pink-500/15 via-rose-500/10 to-purple-500/10 border border-pink-500/30 space-y-1.5">
+    <div id="gynecology-book-cover" class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-pink-500/15 via-rose-500/10 to-purple-500/10 border border-pink-500/30 space-y-2">
       <div class="flex items-start gap-3">
         <div class="w-10 h-10 rounded-xl bg-pink-500/20 text-rose-300 flex items-center justify-center shrink-0 border border-pink-500/35 shadow-md">
           <i data-lucide="book-heart" class="w-5 h-5 text-rose-400"></i>
         </div>
         <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-2 flex-wrap">
-            <h4 class="text-sm font-black text-white leading-tight">${escapeHtml(meta.title)}</h4>
-            <span class="px-2 py-0.5 rounded-full text-[0.5625rem] font-bold bg-pink-500/20 text-pink-300 border border-pink-500/30">
-              ១៧ មេរៀនផ្លូវការ
-            </span>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <h4 class="text-sm font-black text-white leading-tight">${escapeHtml(meta.title)}</h4>
+              <span class="px-2 py-0.5 rounded-full text-[0.5625rem] font-bold bg-pink-500/20 text-pink-300 border border-pink-500/30">
+                ១៧ មេរៀន
+              </span>
+            </div>
+            <button type="button" onclick="toggleAllHealthLessons()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 active:scale-95 border border-white/10 text-[0.625rem] font-bold text-slate-200 transition shrink-0">
+              ${anyCollapsed ? 'ពន្លាទាំងអស់' : 'បង្រួមទាំងអស់'}
+            </button>
           </div>
           <p class="text-[0.6875rem] text-rose-300 font-semibold mt-0.5 leading-snug">${escapeHtml(meta.subtitle)}</p>
           <p class="text-[0.625rem] text-slate-300 mt-1">${escapeHtml(meta.author)} · <span class="text-slate-400">${escapeHtml(meta.copyright)}</span></p>
@@ -11989,21 +12094,15 @@ function renderMasyaHealthContentHTML() {
       </div>
     </div>
 
-    <!-- Quick Symptom / Keyword Search -->
-    <div id="health-search-box" class="flex items-center gap-2 px-3 h-9 rounded-full bg-white/10 border border-white/15 focus-within:border-pink-500/60 transition">
-      <i data-lucide="search" class="w-3.5 h-3.5 text-pink-400 shrink-0"></i>
-      <input type="search" id="health-search-input" value="${qVal}" oninput="onHealthSearchInput(this.value)"
-             onkeydown="if(event.key==='Enter'){this.blur();}" enterkeyhint="search"
-             placeholder="ស្វែងរកអាការៈ (ធ្លាក់ស, គីស, រដូវ, ស្ងួត, តម...)"
-             autocomplete="off" autocorrect="off" spellcheck="false"
-             class="w-full bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none min-w-0 font-medium [&::-webkit-search-cancel-button]:hidden">
-    </div>
-
     <!-- Category Filter Pills (Auto-Center on Tap) -->
     <div id="health-category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 select-none" style="-webkit-overflow-scrolling: touch; scroll-behavior: smooth;">
       <button onclick="setHealthCategory('all', event)" data-category="all"
               class="health-category-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition active:scale-95 ${activeCategory === 'all' ? 'bg-pink-500 text-white font-bold shadow-md shadow-pink-500/20' : 'bg-white/5 text-slate-300 hover:bg-white/10 border border-white/5'}">
         ✨ ទាំងអស់ (${SOT_MASYA_HEALTH_TOPICS.length})
+      </button>
+      <button onclick="setHealthCategory('bookmarked', event)" data-category="bookmarked"
+              class="health-category-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition active:scale-95 ${activeCategory === 'bookmarked' ? 'bg-pink-500 text-white font-bold shadow-md shadow-pink-500/20' : 'bg-white/5 text-slate-300 hover:bg-white/10 border border-white/5'}">
+        ★ បានចំណាំ (${bookmarkedCount})
       </button>
       <button onclick="setHealthCategory('general', event)" data-category="general"
               class="health-category-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition active:scale-95 ${activeCategory === 'general' ? 'bg-pink-500 text-white font-bold shadow-md shadow-pink-500/20' : 'bg-white/5 text-slate-300 hover:bg-white/10 border border-white/5'}">
@@ -12025,7 +12124,9 @@ function renderMasyaHealthContentHTML() {
 
     <!-- Health Topics List (17 Lessons Accordion) -->
     <div id="health-topic-list" class="space-y-2.5">
-      ${filtered.map(t => renderSingleHealthCardHTML(t)).join('')}
+      ${filtered.length === 0
+        ? `<div class="ios-glass-card rounded-2xl p-6 border border-white/10 text-center space-y-1.5"><div class="text-lg">★</div><p class="text-xs font-bold text-white">មិនទាន់មានមេរៀនដែលបានចំណាំទេ</p><p class="text-[0.6875rem] text-slate-400">ចុចលើសញ្ញា ☆ នៅលើមេរៀនណាមួយដើម្បីចំណាំទុកអានរហ័ស</p></div>`
+        : filtered.map(t => renderSingleHealthCardHTML(t)).join('')}
     </div>
   `;
 }
@@ -12037,24 +12138,6 @@ function renderChanthyLessonsContentHTML() {
     : HEM_CHANTHY_TOPICS.filter(t => t.category === activeCategory);
 
   return `
-    <!-- Coming Soon Notice Card -->
-    <div class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-amber-500/10 via-cyan-500/10 to-transparent border border-cyan-500/25 flex items-center gap-3">
-      <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0 border border-amber-500/30 shadow-md">
-        <i data-lucide="wallet" class="w-5 h-5 text-amber-400"></i>
-      </div>
-      <div class="min-w-0 flex-1">
-        <div class="flex items-center gap-2">
-          <h4 class="text-xs sm:text-sm font-bold text-white leading-tight">ហិរញ្ញវត្ថុ ចំណូលចំណាយ, ស្គាល់ខ្លួនឯង & ឥរិយាបថការងារ</h4>
-          <span class="px-2 py-0.2 rounded-full text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-            នឹងផ្សាយឆាប់ៗ
-          </span>
-        </div>
-        <p class="text-[11px] text-slate-300 font-kantumruy mt-0.5 leading-relaxed">
-          អត្ថបទ និងមេរៀនចែករំលែកពីការគ្រប់គ្រងហិរញ្ញវត្ថុចំណូលចំណាយ ការស្វែងរកចំណុចខ្លាំងផ្ទាល់ខ្លួន និងការកសាងឥរិយាបថល្អនៅកន្លែងធ្វើការពី លោក ហែម ចន្ធី (Manager) នឹងត្រូវផ្សាយជូនលើ SD Dashboard ឆាប់ៗនេះ!
-        </p>
-      </div>
-    </div>
-
     <!-- Category Filter Pills (Auto-Center on Tap) -->
     <div id="chanthy-category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 select-none" style="-webkit-overflow-scrolling: touch; scroll-behavior: smooth;">
       <button onclick="setChanthyCategory('all', event)" data-category="all"
@@ -12089,24 +12172,6 @@ function renderUdomLessonsContentHTML() {
     : BECH_UDOM_TOPICS.filter(t => t.category === activeCategory);
 
   return `
-    <!-- Coming Soon Notice Card -->
-    <div class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-transparent border border-emerald-500/25 flex items-center gap-3">
-      <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0 border border-emerald-500/30 shadow-md">
-        <i data-lucide="sliders" class="w-5 h-5 text-emerald-400"></i>
-      </div>
-      <div class="min-w-0 flex-1">
-        <div class="flex items-center gap-2">
-          <h4 class="text-xs sm:text-sm font-bold text-white leading-tight">ប្រព័ន្ធការងារ និងការគាំទ្របច្ចេកទេស</h4>
-          <span class="px-2 py-0.2 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-            នឹងផ្សាយឆាប់ៗ
-          </span>
-        </div>
-        <p class="text-[11px] text-slate-300 font-kantumruy mt-0.5 leading-relaxed">
-          អត្ថបទ និងការណែនាំប្រព័ន្ធរៀបចំទិន្នន័យ ព្រមទាំងការដោះស្រាយបញ្ហាបច្ចេកទេសពី លោក ប៊ិច ឧត្តម (Bech Udom) នឹងត្រូវផ្សាយជូនលើ SD Dashboard ឆាប់ៗនេះ!
-        </p>
-      </div>
-    </div>
-
     <!-- Category Filter Pills (Auto-Center on Tap) -->
     <div id="udom-category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 select-none" style="-webkit-overflow-scrolling: touch; scroll-behavior: smooth;">
       <button onclick="setUdomCategory('all', event)" data-category="all"
@@ -12141,24 +12206,6 @@ function renderLeanghakLessonsContentHTML() {
     : SROEUN_LEANGHAK_TOPICS.filter(t => t.category === activeCategory);
 
   return `
-    <!-- Coming Soon Notice Card -->
-    <div class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-teal-500/10 via-cyan-500/10 to-transparent border border-teal-500/25 flex items-center gap-3">
-      <div class="w-10 h-10 rounded-xl bg-teal-500/20 text-teal-300 flex items-center justify-center shrink-0 border border-teal-500/30 shadow-md">
-        <i data-lucide="heart-handshake" class="w-5 h-5 text-teal-400"></i>
-      </div>
-      <div class="min-w-0 flex-1">
-        <div class="flex items-center gap-2">
-          <h4 class="text-xs sm:text-sm font-bold text-white leading-tight">សេវាកម្មអតិថិជន និងសាមគ្គីភាពក្រុម</h4>
-          <span class="px-2 py-0.2 rounded-full text-[9px] font-bold bg-teal-500/20 text-teal-300 border border-teal-500/30">
-            នឹងផ្សាយឆាប់ៗ
-          </span>
-        </div>
-        <p class="text-[11px] text-slate-300 font-kantumruy mt-0.5 leading-relaxed">
-          អត្ថបទ និងគន្លឹះដោះស្រាយបញ្ហាជូនអតិថិជន ព្រមទាំងការកសាងសាមគ្គីភាពក្នុងក្រុមពី លោក ស្រឿន លាងហាក់ (Sroeun Leanghak) នឹងត្រូវផ្សាយជូនលើ SD Dashboard ឆាប់ៗនេះ!
-        </p>
-      </div>
-    </div>
-
     <!-- Category Filter Pills (Auto-Center on Tap) -->
     <div id="leanghak-category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 select-none" style="-webkit-overflow-scrolling: touch; scroll-behavior: smooth;">
       <button onclick="setLeanghakCategory('all', event)" data-category="all"
@@ -12193,24 +12240,6 @@ function renderSdoeungLessonsContentHTML() {
     : SDEY_SDOEUNG_TOPICS.filter(t => t.category === activeCategory);
 
   return `
-    <!-- Coming Soon Notice Card -->
-    <div class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-sky-500/10 via-blue-500/10 to-transparent border border-sky-500/25 flex items-center gap-3">
-      <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center shrink-0 border border-sky-500/30 shadow-md">
-        <i data-lucide="code-2" class="w-5 h-5 text-sky-400"></i>
-      </div>
-      <div class="min-w-0 flex-1">
-        <div class="flex items-center gap-2">
-          <h4 class="text-xs sm:text-sm font-bold text-white leading-tight">បច្ចេកវិទ្យា AI, ប្រព័ន្ធ Dashboard & ជំនាញឌីជីថល</h4>
-          <span class="px-2 py-0.2 rounded-full text-[9px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">
-            នឹងផ្សាយឆាប់ៗ
-          </span>
-        </div>
-        <p class="text-[11px] text-slate-300 font-kantumruy mt-0.5 leading-relaxed">
-          អត្ថបទ និងមេរៀនណែនាំពីការប្រើប្រាស់ SD Dashboard, AI (Gemini, ChatGPT), ការគ្រប់គ្រង Facebook Page, ជំនាញកុំព្យូទ័រ និងការកាត់តវីដេអូពី លោក ស្ដី ស្ដើង (Manager) នឹងត្រូវផ្សាយជូនលើ SD Dashboard ឆាប់ៗនេះ!
-        </p>
-      </div>
-    </div>
-
     <!-- Category Filter Pills (Auto-Center on Tap) -->
     <div id="sdoeung-category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 select-none" style="-webkit-overflow-scrolling: touch; scroll-behavior: smooth;">
       <button onclick="setSdoeungCategory('all', event)" data-category="all"
@@ -12619,48 +12648,74 @@ function closeVstPromoPdfModal() {
 window.closeVstPromoPdfModal = closeVstPromoPdfModal;
 
 function renderSalesResetContent() {
-  const activeTrainer = appState.activeTrainer || 'founder';
+  const activeTrainer = appState.activeTrainer || 'masya';
 
-  // Schedule gesture attachment and scroll alignment
+  // Schedule gesture attachment and horizontal carousel alignment (without yanking vertical scroll!)
   setTimeout(() => {
     if (typeof setupTrainerCarouselGesture === 'function') setupTrainerCarouselGesture();
     const carousel = document.getElementById('trainer-carousel');
-    const targetTrainer = appState.activeTrainer || 'founder';
+    const targetTrainer = appState.activeTrainer || 'masya';
     const slide = document.getElementById('trainer-slide-' + targetTrainer);
     if (carousel && slide) {
       carousel.scrollTo({ left: slide.offsetLeft, behavior: 'instant' });
     }
     if (typeof updateTrainerNavIndicators === 'function') updateTrainerNavIndicators(targetTrainer);
-
-    // Refresh & scroll directly to top promo hero card (កាតខាងលើបង្អស់)
-    const main = document.getElementById('main-content');
-    if (main && appState.currentView === 'learning') {
-      main.scrollTo({ top: 0, behavior: 'instant' });
-    }
   }, 40);
 
-  let initialContent = renderFounderLessonsContentHTML();
-  if (activeTrainer === 'ceo') initialContent = renderCeoLessonsContentHTML();
+  let initialContent = renderMasyaHealthContentHTML();
+  if (activeTrainer === 'founder') initialContent = renderFounderLessonsContentHTML();
+  else if (activeTrainer === 'ceo') initialContent = renderCeoLessonsContentHTML();
   else if (activeTrainer === 'yaith') initialContent = renderYaithLessonsContentHTML();
   else if (activeTrainer === 'chanthy') initialContent = renderChanthyLessonsContentHTML();
   else if (activeTrainer === 'udom') initialContent = renderUdomLessonsContentHTML();
   else if (activeTrainer === 'leanghak') initialContent = renderLeanghakLessonsContentHTML();
-  else if (activeTrainer === 'masya') initialContent = renderMasyaHealthContentHTML();
   else if (activeTrainer === 'sdoeung') initialContent = renderSdoeungLessonsContentHTML();
 
   return `
     <div class="space-y-2.5 animate-fade-in text-left">
-      
-      <!-- 1. Hero Promotion Announcement (នៅមុខគេបង្អស់ ក្នុងផ្ទាំងសិក្សា) -->
-      ${renderPromotionAnnouncementBannerHTML()}
 
-      <!-- 2. Swipeable Trainer Carousel (8 VIP Leaders - Ultra Smooth 120Hz Snapping) -->
+      <!-- 1. Swipeable Trainer Carousel (8 VIP Leaders — អ្នកគ្រូ សូត្រ ម៉ាស់យ៉ា First!) -->
       <div id="trainer-carousel" 
            class="flex w-full max-w-full overflow-x-auto snap-x snap-mandatory no-scrollbar rounded-3xl" 
            style="-webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth;"
            onscroll="handleTrainerCarouselScroll(this)">
-        
-        <!-- Slide 1: ស្ថាបនិក បូស្តារ គ្រុប លោក ប៊ិច នោរ៉ា -->
+
+        <!-- Slide 1: អ្នកគ្រូ សូត្រ ម៉ាស់យ៉ា (សៀវភៅ រោគស្ត្រី ១៧ មេរៀន) -->
+        <div id="trainer-slide-masya" class="w-full min-w-full shrink-0 snap-center" style="scroll-snap-align: center; scroll-snap-stop: always;">
+          <div class="ios-glass-card rounded-3xl p-4 sm:p-5 border border-pink-500/35 relative overflow-hidden bg-gradient-to-br from-pink-500/15 via-[#170E22] to-[#070D18] shadow-2xl text-left">
+            <div class="absolute -top-16 -right-16 w-48 h-48 bg-pink-500/15 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-3 py-1 rounded-full bg-pink-500/20 border border-pink-500/40 text-rose-300 font-black text-[10px] sm:text-[10.5px] uppercase tracking-wider flex items-center gap-1.5 truncate">
+                <span>🌸</span>
+                <span class="truncate">អ្នកជំនាញសុខភាព</span>
+              </span>
+              <span class="text-[10px] text-rose-400 font-mono font-bold bg-pink-500/10 px-2 py-0.5 rounded-full border border-pink-500/30 shrink-0">១៧ មេរៀន</span>
+            </div>
+            <div class="flex items-center gap-3.5 sm:gap-4">
+              <div class="relative shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-pink-400 shadow-xl bg-black/40">
+                <img src="coach-sot-masya.jpg" alt="Coach Sot Masya" class="w-full h-full object-cover object-[50%_15%] scale-105 transition-transform duration-300">
+                <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-pink-500 border-2 border-[#09111D] flex items-center justify-center text-[10px] text-white font-black shadow">★</span>
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="text-base sm:text-lg font-black text-white truncate brand-title leading-tight">អ្នកគ្រូ សូត្រ ម៉ាស់យ៉ា</h3>
+                <p class="text-xs sm:text-sm font-bold text-rose-300 mt-0.5 tracking-wide">Coach Sot Masya</p>
+                <p class="text-xs text-slate-300 font-medium mt-0.5">សៀវភៅ រោគស្ត្រី · សុខភាពស្ត្រី</p>
+                <div class="mt-2 flex items-center gap-1.5 overflow-hidden">
+                  <span class="px-2.5 py-0.5 rounded-lg bg-pink-500/20 text-rose-300 font-bold text-[9px] sm:text-[9.5px] border border-pink-500/40 whitespace-nowrap shrink-0">HEALTH & WELLNESS</span>
+                </div>
+              </div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-pink-500/10 border border-pink-500/25 backdrop-blur-md mt-3">
+              <div class="flex items-center gap-1.5 text-rose-300 text-xs font-bold mb-1">
+                <span>🌸</span>
+                <span>សារដាស់ស្មារតីសុខភាព ៖</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-bold text-white leading-relaxed">«សុខភាពល្អ គឺជាទ្រព្យសម្បត្តិទី១ និងជាគ្រឹះនៃថាមពលលក់»</h3>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slide 2: ស្ថាបនិក បូស្តារ គ្រុប លោក ប៊ិច នោរ៉ា -->
         <div id="trainer-slide-founder" class="w-full min-w-full shrink-0 snap-center" style="scroll-snap-align: center; scroll-snap-stop: always;">
           <div class="ios-glass-card rounded-3xl p-4 sm:p-5 border border-amber-500/35 relative overflow-hidden bg-gradient-to-br from-amber-500/20 via-[#181528] to-[#070D18] shadow-2xl text-left">
             <div class="absolute -top-16 -right-16 w-48 h-48 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
@@ -13079,79 +13134,6 @@ function renderSalesResetContent() {
                 <span class="text-xs">🌟</span>
                 <p class="text-[10px] font-bold text-rose-400 mt-0.5">សេវាកម្មល្អ</p>
                 <span class="text-[8.5px] text-slate-400 block">ភ្ញៀវណែនាំបន្ត</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Slide 7: អ្នកគ្រូ សូត្រ ម៉ាស់យ៉ា -->
-        <div id="trainer-slide-masya" class="w-full min-w-full shrink-0 snap-center" style="scroll-snap-align: center; scroll-snap-stop: always;">
-          <div class="ios-glass-card rounded-3xl p-4 sm:p-5 border border-pink-500/35 relative overflow-hidden bg-gradient-to-br from-pink-500/15 via-[#170E22] to-[#070D18] shadow-2xl text-left">
-            <div class="absolute -top-16 -right-16 w-48 h-48 bg-pink-500/15 rounded-full blur-3xl pointer-events-none"></div>
-
-            <!-- Top Header Tags -->
-            <div class="flex items-center justify-between mb-3">
-              <span class="px-3 py-1 rounded-full bg-pink-500/20 border border-pink-500/40 text-rose-300 font-black text-[10px] sm:text-[10.5px] uppercase tracking-wider flex items-center gap-1.5 truncate">
-                <span>🌸</span>
-                <span class="truncate">អ្នកជំនាញសុខភាព</span>
-              </span>
-              <span class="text-[10px] text-rose-400 font-mono font-bold bg-pink-500/10 px-2 py-0.5 rounded-full border border-pink-500/30 shrink-0">HEALTH</span>
-            </div>
-
-            <!-- Horizontal Profile Row (ឈ្មោះខ្មែរនៅលើ ឈ្មោះឡាតាំងនៅក្រោម តួនាទី) -->
-            <div class="flex items-center gap-3.5 sm:gap-4">
-              <!-- HD Photo in Card Frame with Rose Border & Star -->
-              <div class="relative shrink-0 w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border-2 border-pink-400 shadow-xl bg-black/40">
-                <img src="coach-sot-masya.jpg" alt="Coach Sot Masya" 
-                     class="w-full h-full object-cover object-[50%_15%] scale-105 transition-transform duration-300">
-                <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-pink-500 border-2 border-[#09111D] flex items-center justify-center text-[10px] text-white font-black shadow">★</span>
-              </div>
-
-              <div class="min-w-0 flex-1">
-                <!-- ជួរទី ១ ៖ ឈ្មោះខ្មែរនៅលើ ធំ និងច្បាស់ -->
-                <h3 class="text-base sm:text-lg font-black text-white truncate brand-title leading-tight">អ្នកគ្រូ សូត្រ ម៉ាស់យ៉ា</h3>
-                <!-- ជួរទី ២ ៖ ឈ្មោះឡាតាំងនៅក្រោម -->
-                <p class="text-xs sm:text-sm font-bold text-rose-300 mt-0.5 tracking-wide">Coach Sot Masya</p>
-                <!-- ជួរទី ៣ ៖ តួនាទី -->
-                <p class="text-xs text-slate-300 font-medium mt-0.5">អ្នកចែករំលែកចំណេះដឹងសុខភាព</p>
-                <div class="mt-2 flex items-center gap-1.5 overflow-hidden">
-                  <span class="px-2.5 py-0.5 rounded-lg bg-pink-500/20 text-rose-300 font-bold text-[9px] sm:text-[9.5px] border border-pink-500/40 whitespace-nowrap shrink-0">
-                    HEALTH & WELLNESS
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Key Banner Quote -->
-            <div class="p-3.5 rounded-2xl bg-pink-500/10 border border-pink-500/25 backdrop-blur-md mt-3">
-              <div class="flex items-center gap-1.5 text-rose-300 text-xs font-bold mb-1">
-                <span>🌸</span>
-                <span>សារដាស់ស្មារតីសុខភាព ៖</span>
-              </div>
-              <h3 class="text-sm sm:text-base font-bold text-white leading-relaxed">
-                «សុខភាពល្អ គឺជាទ្រព្យសម្បត្តិទី១ និងជាគ្រឹះនៃថាមពលលក់»
-              </h3>
-              <p class="text-[11px] text-rose-200/90 font-kantumruy leading-relaxed mt-1">
-                “អ្នកលក់ដែលពូកែ និងមានថាមពលទាក់ទាញ គឺជាអ្នកដែលមានសុខភាពរាងកាយរឹងមាំ ស្មារតីស្រស់ស្រាយ និងសម្រស់ភ្លឺថ្លាជានិច្ច។”
-              </p>
-            </div>
-
-            <!-- 3 Quick Pillars Pills -->
-            <div class="grid grid-cols-3 gap-2.5 text-center select-none mt-3">
-              <div class="p-2 rounded-xl bg-white/5 border border-white/5">
-                <span class="text-xs">🥗</span>
-                <p class="text-[10px] font-bold text-white mt-0.5">អាហារូបត្ថម្ភ</p>
-                <span class="text-[8.5px] text-slate-400 block">បង្កើនថាមពល</span>
-              </div>
-              <div class="p-2 rounded-xl bg-white/5 border border-white/5">
-                <span class="text-xs">🧘</span>
-                <p class="text-[10px] font-bold text-rose-300 mt-0.5">ស្មារតីវិជ្ជមាន</p>
-                <span class="text-[8.5px] text-slate-400 block">គ្រប់គ្រង Stress</span>
-              </div>
-              <div class="p-2 rounded-xl bg-white/5 border border-white/5">
-                <span class="text-xs">✨</span>
-                <p class="text-[10px] font-bold text-pink-300 mt-0.5">សម្រស់ & ស្បែក</p>
-                <span class="text-[8.5px] text-slate-400 block">បង្កើនទំនុកចិត្ត</span>
               </div>
             </div>
           </div>
@@ -22006,7 +21988,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.69';
+const CURRENT_APP_VERSION = '68.70';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -26194,6 +26176,15 @@ function renderProfileDrawerContent() {
 
   const container = document.getElementById('profile-drawer-content');
   if (!container) return;
+
+function handleLearningHeaderBack() {
+  if (appState.learningFromDrawer) {
+    returnFromLearningToProfileDrawer();
+  } else {
+    switchView('dashboard');
+  }
+}
+window.handleLearningHeaderBack = handleLearningHeaderBack;
 
 function openLearningFromProfileDrawer() {
   closeProfileDrawer();

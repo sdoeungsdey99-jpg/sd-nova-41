@@ -5626,6 +5626,20 @@
       
       <!-- Normal Header Bar -->
       <div id="header-normal" class="w-full flex items-center justify-between">
+        <!-- Standard Header Bar for Documents & Study (ឯកសារ និងមេរៀន) -->
+        <div id="header-learning-bar" class="hidden items-center gap-2.5 min-w-0 flex-1 pr-2">
+          <button type="button" onclick="handleLearningHeaderBack()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
+            <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
+          </button>
+          <div class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-300 shrink-0 shadow-sm">
+            <i data-lucide="book-open" class="w-4 h-4 text-amber-400"></i>
+          </div>
+          <div class="min-w-0">
+            <h2 class="font-bold text-sm text-white leading-tight truncate">ឯកសារ និងមេរៀន</h2>
+            <p class="text-[0.6875rem] text-amber-400 font-semibold leading-tight truncate mt-0.5">បណ្ណាល័យចំណេះដឹង & វគ្គបណ្តុះបណ្តាល</p>
+          </div>
+        </div>
+
         <!-- Back Button shown only when inside Profile View -->
         <button id="header-profile-back" onclick="switchView('dashboard')" 
                 class="hidden items-center gap-1.5 py-1.5 px-3 rounded-xl bg-[#0F1B2E] hover:bg-[#16253D] active:scale-95 border border-white/10 text-xs font-bold text-slate-200 transition shadow-sm">
@@ -5668,7 +5682,7 @@
           </button>
 
           <!-- Daily Report Quick Header Button (Direct 1-Tap Access - Icon Only) -->
-          <button onclick="openDailyReportModal()" 
+          <button id="header-daily-report-btn" onclick="openDailyReportModal()" 
                   class="w-9 h-9 rounded-xl bg-[#0F1B2E] hover:bg-[#16253D] active:scale-95 border border-emerald-500/30 text-emerald-400 flex items-center justify-center transition shadow-sm"
                   title="របាយការណ៍លក់ប្រចាំថ្ងៃ ៩:០០ យប់">
             <i data-lucide="clipboard-check" class="w-4 h-4"></i>
@@ -10341,6 +10355,6 @@
   <script src="shared/bostarCore.js?v=68.39"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.js?v=68.69"></script>
+  <script src="app.js?v=68.70"></script>
 </body>
 </html>
