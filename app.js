@@ -21904,7 +21904,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.61';
+const CURRENT_APP_VERSION = '68.62';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -41876,7 +41876,7 @@ function renderStock2027VerifyList() {
     }
   });
 
-  // Apply member dropdown + search query (Phone digits, Seller Name, Row/Order ID, Date — NO customer name)
+  // Apply member dropdown + search query (Phone digits, Seller Name, Location, Row/Order ID, Date — NO customer name)
   const filtered = groupPeriodOrders.filter(o => {
     const sellerRaw = String(o.seller || '').trim();
     const sellerClean = cleanKhmerTitlePrefix(sellerRaw).toLowerCase();
@@ -41887,11 +41887,13 @@ function renderStock2027VerifyList() {
       const rowStr = String(o.sheetRow || o.no || '').toLowerCase();
       const oid = String(o.orderId || '').toLowerCase();
       const dateStr = String(o.date || o.isoDate || '').toLowerCase();
+      const locStr = String(o.location || '').toLowerCase();
       const matchPhone = qDigits.length >= 3 && phoneDigits.includes(qDigits);
       const matchSeller = sellerRaw.toLowerCase().includes(qLower) || (qCleanSeller && sellerClean.includes(qCleanSeller));
       const matchRowOrId = (`#${rowStr}`).includes(qLower) || rowStr === qLower || oid.includes(qLower);
       const matchDate = dateStr.includes(qLower);
-      if (!matchPhone && !matchSeller && !matchRowOrId && !matchDate) return false;
+      const matchLoc = locStr.includes(qLower);
+      if (!matchPhone && !matchSeller && !matchRowOrId && !matchDate && !matchLoc) return false;
     }
     return true;
   });
@@ -41951,6 +41953,8 @@ function renderStock2027VerifyList() {
       ? `<span class="px-1 py-0.2 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[9px] font-bold shrink-0" title="លេខទូរស័ព្ទនេះដាក់ ${sameDayHits} ដងក្នុងថ្ងៃតែមួយ">ស្ទួន ${sameDayHits}x</span>`
       : '';
     const phoneHtml = highlightMatchedPhoneHtml(o.phone || '—', qDigits);
+    const locRaw = String(o.location || '').trim();
+    const locHtml = locRaw ? `<div class="text-[9.5px] text-sky-300/90 truncate mt-0.5 text-right" title="${escapeHtml(locRaw)}">📍 ${escapeHtml(locRaw)}</div>` : '';
 
     return `
       <div class="grid grid-cols-[56px_46px_1fr_98px] gap-1.5 px-3 py-2 items-center text-[11px] hover:bg-white/[0.03] transition">
@@ -41966,7 +41970,10 @@ function renderStock2027VerifyList() {
           </div>
           <div class="text-[9.5px] text-slate-400 truncate mt-0.5 font-mono">${boxSummary}</div>
         </div>
-        <div class="font-mono text-[10.5px] text-right truncate text-slate-200 font-semibold">${phoneHtml}</div>
+        <div class="min-w-0 text-right">
+          <div class="font-mono text-[10.5px] truncate text-slate-200 font-semibold leading-tight">${phoneHtml}</div>
+          ${locHtml}
+        </div>
       </div>
     `;
   }).join('') + (filtered.length > 250 ? `<div class="text-center py-2 text-[10px] text-slate-400">បង្ហាញ 250 ជួរចុងក្រោយ — វាយកន្ទុយលេខទូរស័ព្ទដើម្បីស្វែងរកជាក់លាក់</div>` : '');
