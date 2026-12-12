@@ -1,5 +1,5 @@
 {
-  "version": "68.83",
+  "version": "68.84",
   "released": "2026-12-12",
-  "notes": "v68.83: Unified Date/Month/Year Picker standard (3x4 Month Grid on Mobile + Year stepper on Desktop, roomy Home Custom Range Popover, Lucide icons in Calendar shortcuts, Light Mode fixes & soft 16%/3px scrim, consistent ថ្ងៃទី 12 / ខែ 12 / ឆ្នាំ 2026 pill labels)."
+  "notes": "v68.84: Upgraded Custom Date Range (ជ្រើសរើស) to interactive Khmer Range Calendar Popover (Mobile & Desktop) + dynamic range pill label; achieved 100% unified Day/Month/Year standard across Home, Expenses, Team & Sales Structure (fixed Expenses Light Mode button leak, centered Year menus, unified Orange active & current-period outline highlights, identical heights & pill tracks)."
 }

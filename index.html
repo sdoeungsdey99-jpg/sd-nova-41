@@ -887,38 +887,36 @@
       color: #2563EB !important;
       stroke: #2563EB !important;
     }
+    .date-filter-pills-track,
     #sticky-filter-bar #filter-pills-bar {
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
       border-radius: 14px;
     }
+    .light-theme .date-filter-pills-track,
     html.light-theme #sticky-filter-bar #filter-pills-bar,
     body.light-theme #sticky-filter-bar #filter-pills-bar {
       background-color: #F1F5F9 !important;
       border-color: #E2E8F0 !important;
       box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04) !important;
     }
+    .light-theme .date-filter-pills-track > button:not(.accent-solid-btn),
+    .light-theme .date-filter-pills-track > div > button:not(.accent-solid-btn),
     html.light-theme #sticky-filter-bar #filter-pills-bar > button:not(.accent-solid-btn),
     body.light-theme #sticky-filter-bar #filter-pills-bar > button:not(.accent-solid-btn),
     html.light-theme #sticky-filter-bar #filter-pills-bar > div > button:not(.accent-solid-btn),
     body.light-theme #sticky-filter-bar #filter-pills-bar > div > button:not(.accent-solid-btn) {
+      background-color: transparent !important;
+      border-color: transparent !important;
       color: #64748B !important;
     }
+    .light-theme .date-filter-pills-track > button:not(.accent-solid-btn):hover,
+    .light-theme .date-filter-pills-track > div > button:not(.accent-solid-btn):hover,
     html.light-theme #sticky-filter-bar #filter-pills-bar > button:not(.accent-solid-btn):hover,
     body.light-theme #sticky-filter-bar #filter-pills-bar > button:not(.accent-solid-btn):hover,
     html.light-theme #sticky-filter-bar #filter-pills-bar > div > button:not(.accent-solid-btn):hover,
     body.light-theme #sticky-filter-bar #filter-pills-bar > div > button:not(.accent-solid-btn):hover {
       background-color: #E2E8F0 !important;
       color: #0F172A !important;
-    }
-    html.light-theme #custom-dropdown-menu input,
-    body.light-theme #custom-dropdown-menu input {
-      background-color: #FFFFFF !important;
-      color: #0F172A !important;
-      border: 1px solid #CBD5E1 !important;
-    }
-    html.light-theme #custom-dropdown-menu label,
-    body.light-theme #custom-dropdown-menu label {
-      color: #475569 !important;
     }
     html.light-theme #custom-date-cancel-btn,
     body.light-theme #custom-date-cancel-btn {
@@ -2934,33 +2932,41 @@
     .light-theme #expenses-month-dropdown-menu button[class*="bg-orange"],
     .light-theme #expenses-year-dropdown-menu button[class*="bg-orange"],
     .light-theme #team-month-dropdown-menu button[class*="bg-orange"],
-    .light-theme #team-year-dropdown-menu button[class*="bg-orange"] {
+    .light-theme #team-year-dropdown-menu button[class*="bg-orange"],
+    .light-theme #exec-month-dropdown-menu button[class*="bg-orange"],
+    .light-theme #exec-year-dropdown-menu button[class*="bg-orange"] {
       background-color: #FFF7ED !important;
-      border-color: #FDBA74 !important;
+      border-color: #FB923C !important;
       color: #C2410C !important;
     }
-    .light-theme #exec-month-dropdown-menu button[class*="bg-amber"],
-    .light-theme #exec-year-dropdown-menu button[class*="bg-amber"] {
-      background-color: #FFFBEB !important;
-      border-color: #FCD34D !important;
-      color: #B45309 !important;
+    .light-theme #month-dropdown-menu .border-orange-500\/55,
+    .light-theme #year-dropdown-menu .border-orange-500\/55,
+    .light-theme #expenses-month-dropdown-menu .border-orange-500\/55,
+    .light-theme #expenses-year-dropdown-menu .border-orange-500\/55,
+    .light-theme #team-month-dropdown-menu .border-orange-500\/55,
+    .light-theme #team-year-dropdown-menu .border-orange-500\/55,
+    .light-theme #exec-month-dropdown-menu .border-orange-500\/55,
+    .light-theme #exec-year-dropdown-menu .border-orange-500\/55 {
+      border: 1.5px solid #FB923C !important;
+      color: #EA580C !important;
+      background-color: transparent !important;
     }
     .light-theme #day-dropdown-menu span,
-    .light-theme #day-dropdown-menu button:not([class*="bg-orange"]),
-    .light-theme #month-dropdown-menu button:not([class*="bg-orange"]),
-    .light-theme #year-dropdown-menu button:not([class*="bg-orange"]),
+    .light-theme #day-dropdown-menu button:not([class*="bg-orange"]):not(.border-orange-500\/60),
+    .light-theme #month-dropdown-menu button:not([class*="bg-orange"]):not(.border-orange-500\/55),
+    .light-theme #year-dropdown-menu button:not([class*="bg-orange"]):not(.border-orange-500\/55),
     .light-theme #team-day-dropdown-menu span,
-    .light-theme #team-day-dropdown-menu button:not([class*="bg-orange"]),
-    .light-theme #team-month-dropdown-menu button:not([class*="bg-orange"]),
-    .light-theme #team-year-dropdown-menu button:not([class*="bg-orange"]),
+    .light-theme #team-day-dropdown-menu button:not([class*="bg-orange"]):not(.border-orange-500\/60),
+    .light-theme #team-month-dropdown-menu button:not([class*="bg-orange"]):not(.border-orange-500\/55),
+    .light-theme #team-year-dropdown-menu button:not([class*="bg-orange"]):not(.border-orange-500\/55),
     .light-theme #expenses-day-dropdown-menu span,
-    .light-theme #expenses-day-dropdown-menu button:not([class*="bg-orange"]),
-    .light-theme #expenses-month-dropdown-menu button:not([class*="bg-orange"]),
-    .light-theme #expenses-year-dropdown-menu button:not([class*="bg-orange"]),
+    .light-theme #expenses-day-dropdown-menu button:not([class*="bg-orange"]):not(.border-orange-500\/60),
+    .light-theme #expenses-month-dropdown-menu button:not([class*="bg-orange"]):not(.border-orange-500\/55),
+    .light-theme #expenses-year-dropdown-menu button:not([class*="bg-orange"]):not(.border-orange-500\/55),
     .light-theme #exec-day-dropdown-menu span,
-    .light-theme #exec-day-dropdown-menu button:not([class*="bg-amber"]),
-    .light-theme #exec-month-dropdown-menu button:not([class*="bg-amber"]),
-    .light-theme #exec-year-dropdown-menu button:not([class*="bg-amber"]),
+    .light-theme #exec-day-dropdown-menu button:not([class*="bg-orange"]):not(.border-orange-500\/60),
+    .light-theme #exec-month-dropdown-menu button:not([class*="bg-orange"]):not(.border-orange-500\/55),
+    .light-theme #exec-year-dropdown-menu button:not([class*="bg-orange"]):not(.border-orange-500\/55),
     .light-theme #order-mini-calendar-popup span,
     .light-theme #order-mini-calendar-popup button:not([class*="bg-orange"]),
     .light-theme #expense-mini-calendar-popup span,
@@ -2974,15 +2980,16 @@
     .light-theme #day-dropdown-menu button:not([class*="bg-orange"]):hover,
     .light-theme #month-dropdown-menu button:not([class*="bg-orange"]):hover,
     .light-theme #year-dropdown-menu button:not([class*="bg-orange"]):hover,
+    .light-theme #custom-dropdown-menu button:not([class*="bg-orange"]):not(.accent-solid-btn):not(.custom-range-chip):hover,
     .light-theme #team-day-dropdown-menu button:not([class*="bg-orange"]):hover,
     .light-theme #team-month-dropdown-menu button:not([class*="bg-orange"]):hover,
     .light-theme #team-year-dropdown-menu button:not([class*="bg-orange"]):hover,
     .light-theme #expenses-day-dropdown-menu button:not([class*="bg-orange"]):hover,
     .light-theme #expenses-month-dropdown-menu button:not([class*="bg-orange"]):hover,
     .light-theme #expenses-year-dropdown-menu button:not([class*="bg-orange"]):hover,
-    .light-theme #exec-day-dropdown-menu button:not([class*="bg-amber"]):hover,
-    .light-theme #exec-month-dropdown-menu button:not([class*="bg-amber"]):hover,
-    .light-theme #exec-year-dropdown-menu button:not([class*="bg-amber"]):hover,
+    .light-theme #exec-day-dropdown-menu button:not([class*="bg-orange"]):hover,
+    .light-theme #exec-month-dropdown-menu button:not([class*="bg-orange"]):hover,
+    .light-theme #exec-year-dropdown-menu button:not([class*="bg-orange"]):hover,
     .light-theme #order-mini-calendar-popup button:not([class*="bg-orange"]):hover,
     .light-theme #expense-mini-calendar-popup button:not([class*="bg-rose"]):hover {
       background-color: #F1F5F9 !important;
@@ -2992,6 +2999,7 @@
     .light-theme #day-dropdown-menu .border-b,
     .light-theme #month-dropdown-menu .border-b,
     .light-theme #custom-dropdown-menu .border-b,
+    .light-theme #custom-dropdown-menu .border-t,
     .light-theme #expenses-day-dropdown-menu .border-b,
     .light-theme #expenses-month-dropdown-menu .border-b,
     .light-theme #team-day-dropdown-menu .border-b,
@@ -3000,11 +3008,12 @@
     .light-theme #exec-month-dropdown-menu .border-b,
     .light-theme #order-mini-calendar-popup .border-b,
     .light-theme #expense-mini-calendar-popup .border-b {
+      background-color: transparent !important;
       border-color: #E2E8F0 !important;
     }
     .light-theme #day-dropdown-menu .border-b span,
     .light-theme #month-dropdown-menu .border-b span,
-    .light-theme #custom-dropdown-menu .border-b span,
+    .light-theme #custom-dropdown-menu .border-b > span,
     .light-theme #expenses-day-dropdown-menu .border-b span,
     .light-theme #expenses-month-dropdown-menu .border-b span,
     .light-theme #team-day-dropdown-menu .border-b span,
@@ -3016,6 +3025,7 @@
     }
     .light-theme #day-dropdown-menu .border-b button,
     .light-theme #month-dropdown-menu .border-b button,
+    .light-theme #custom-dropdown-menu .border-b button:not(.custom-range-chip),
     .light-theme #expenses-day-dropdown-menu .border-b button,
     .light-theme #expenses-month-dropdown-menu .border-b button,
     .light-theme #team-day-dropdown-menu .border-b button,
@@ -3028,6 +3038,7 @@
     }
     .light-theme #day-dropdown-menu .border-b button:hover,
     .light-theme #month-dropdown-menu .border-b button:hover,
+    .light-theme #custom-dropdown-menu .border-b button:not(.custom-range-chip):hover,
     .light-theme #expenses-day-dropdown-menu .border-b button:hover,
     .light-theme #expenses-month-dropdown-menu .border-b button:hover,
     .light-theme #team-day-dropdown-menu .border-b button:hover,
@@ -3036,6 +3047,30 @@
     .light-theme #exec-month-dropdown-menu .border-b button:hover {
       background-color: #E2E8F0 !important;
       color: #0F172A !important;
+    }
+    /* Custom Range Calendar Endpoint Chips & Mid-Range Days in Light Mode */
+    .light-theme #custom-dropdown-menu .custom-range-chip:not(.custom-range-chip-active) {
+      background-color: #F8FAFC !important;
+      border: 1px solid #E2E8F0 !important;
+    }
+    .light-theme #custom-dropdown-menu .custom-range-chip-active {
+      background-color: #FFF7ED !important;
+      border: 1.5px solid #FB923C !important;
+    }
+    .light-theme #custom-dropdown-menu .custom-range-chip span.text-white {
+      color: #0F172A !important;
+    }
+    .light-theme #custom-dropdown-menu .custom-range-chip span.text-slate-400 {
+      color: #64748B !important;
+    }
+    .light-theme #custom-dropdown-menu .custom-range-chip span.text-orange-400,
+    .light-theme #custom-dropdown-menu .custom-range-chip span.text-orange-300 {
+      color: #EA580C !important;
+    }
+    .light-theme #custom-dropdown-menu .custom-range-mid {
+      background-color: #FFEDD5 !important;
+      color: #C2410C !important;
+      font-weight: 700 !important;
     }
 
     /* Quick Shortcut Pills (Today / Yesterday) */
@@ -3058,6 +3093,7 @@
 
     /* Calendar Weekday Names (អា, ច, អ...) */
     .light-theme #day-dropdown-menu .text-slate-400,
+    .light-theme #custom-dropdown-menu .text-slate-400,
     .light-theme #expenses-day-dropdown-menu .text-slate-400,
     .light-theme #team-day-dropdown-menu .text-slate-400,
     .light-theme #exec-day-dropdown-menu .text-slate-400 {
@@ -3067,6 +3103,7 @@
 
     /* Calendar Grid Days */
     .light-theme #day-dropdown-menu .text-slate-200,
+    .light-theme #custom-dropdown-menu .text-slate-200,
     .light-theme #expenses-day-dropdown-menu .text-slate-200,
     .light-theme #team-day-dropdown-menu .text-slate-200,
     .light-theme #exec-day-dropdown-menu .text-slate-200 {
@@ -3074,6 +3111,7 @@
       font-weight: 600 !important;
     }
     .light-theme #day-dropdown-menu .border-orange-500\/60,
+    .light-theme #custom-dropdown-menu .border-orange-500\/60,
     .light-theme #expenses-day-dropdown-menu .border-orange-500\/60,
     .light-theme #team-day-dropdown-menu .border-orange-500\/60,
     .light-theme #exec-day-dropdown-menu .border-orange-500\/60 {
@@ -3082,20 +3120,24 @@
       font-weight: 700 !important;
     }
     .light-theme #day-dropdown-menu .border-orange-500\/60:hover,
+    .light-theme #custom-dropdown-menu .border-orange-500\/60:hover,
     .light-theme #expenses-day-dropdown-menu .border-orange-500\/60:hover,
     .light-theme #team-day-dropdown-menu .border-orange-500\/60:hover,
     .light-theme #exec-day-dropdown-menu .border-orange-500\/60:hover {
       background-color: #FFF7ED !important;
     }
     #day-dropdown-menu .bg-orange-500,
+    #custom-dropdown-menu .bg-orange-500,
     #expenses-day-dropdown-menu .bg-orange-500,
     #team-day-dropdown-menu .bg-orange-500,
     #exec-day-dropdown-menu .bg-orange-500,
     .light-theme #day-dropdown-menu .bg-orange-500,
+    .light-theme #custom-dropdown-menu .bg-orange-500,
     .light-theme #expenses-day-dropdown-menu .bg-orange-500,
     .light-theme #team-day-dropdown-menu .bg-orange-500,
     .light-theme #exec-day-dropdown-menu .bg-orange-500,
     .light-theme #day-dropdown-menu button.bg-orange-500,
+    .light-theme #custom-dropdown-menu button.bg-orange-500,
     .light-theme #expenses-day-dropdown-menu button.bg-orange-500,
     .light-theme #team-day-dropdown-menu button.bg-orange-500,
     .light-theme #exec-day-dropdown-menu button.bg-orange-500 {
@@ -4055,11 +4097,6 @@
     /* 13.3. ផ្ទាំងបញ្ជីចំណាយ (Master Expenses Modal) */
     .light-theme #expenses-modal-date-filter-bar {
       background-color: rgba(255, 255, 255, 0.96) !important;
-      border-color: #E2E8F0 !important;
-    }
-    .light-theme #expenses-modal-date-filter-bar button:not(.accent-solid-btn) {
-      background-color: #F1F5F9 !important;
-      color: #334155 !important;
       border-color: #E2E8F0 !important;
     }
     .light-theme #expense-category-pills-sticky-bar {
@@ -6373,12 +6410,12 @@
       <!-- Backdrop Blur Overlay for Expenses Filter Dropdowns -->
       <div id="expenses-dropdown-backdrop" onclick="closeAllExpensesDropdowns()" class="hidden absolute inset-0 z-30 bg-black/30 backdrop-blur-[3px] transition-opacity duration-200"></div>
 
-      <!-- Date Filter Bar (Pills matching Image 3 with relative z-40) -->
+      <!-- Date Filter Bar (Unified Standard matching Home Page) -->
       <div id="expenses-modal-date-filter-bar" class="relative z-40 px-3 py-2 border-b border-white/10 bg-[#050B14] shrink-0">
-        <div class="flex items-center gap-1 bg-black/40 p-1 rounded-2xl border border-white/5 w-full relative">
+        <div class="date-filter-pills-track flex items-center gap-1 bg-[#050B14] p-1 rounded-2xl border border-white/5 w-full relative">
           
-          <!-- 1. Day Popover Pill (ថ្ងៃ ⌄) -> Opens Mini Calendar -->
-          <div class="relative flex-1">
+          <!-- 1. Day Popover Pill (ថ្ងៃទី ⌄) -> Opens Mini Calendar -->
+          <div class="relative flex-1 min-w-0">
             <button onclick="toggleExpensesDayDropdown(event)" id="expenses-filter-btn-day" 
                     class="w-full py-1.5 px-1.5 rounded-xl text-xs font-semibold text-center transition dock-btn accent-solid-btn shadow-md flex items-center justify-center gap-1 whitespace-nowrap">
               <span id="expenses-day-pill-label" class="truncate">ថ្ងៃទី</span>
@@ -6387,12 +6424,12 @@
 
             <!-- Mini Calendar Dropdown Popover -->
             <div id="expenses-day-dropdown-menu" 
-                 class="hidden absolute top-full left-0 mt-2 w-72 max-w-[calc(100vw-2rem)] bg-[#0C1425]/98 backdrop-blur-3xl border border-white/20 rounded-3xl shadow-2xl p-3.5 z-50 flex flex-col gap-2.5 font-sans ring-1 ring-white/10 animate-fade-in">
+                 class="hidden absolute top-full left-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-2xl p-3.5 z-50 flex flex-col gap-2.5 font-sans animate-fade-in">
             </div>
           </div>
 
           <!-- 2. Month Popover Pill (ខែ ⌄) -->
-          <div class="relative flex-1">
+          <div class="relative flex-1 min-w-0">
             <button onclick="toggleExpensesMonthDropdown(event)" id="expenses-filter-btn-month" 
                     class="w-full py-1.5 px-1.5 rounded-xl text-xs font-semibold text-center transition dock-btn text-slate-400 hover:text-white flex items-center justify-center gap-1 whitespace-nowrap">
               <span id="expenses-month-pill-label" class="truncate">ខែ</span>
@@ -6401,12 +6438,12 @@
 
             <!-- Month Dropdown Menu -->
             <div id="expenses-month-dropdown-menu" 
-                 class="hidden absolute top-full left-1/2 -translate-x-1/2 mt-2 w-64 max-w-[calc(100vw-1.5rem)] bg-[#0C1425]/98 backdrop-blur-2xl border border-white/20 rounded-3xl shadow-2xl p-3 z-50 font-sans ring-1 ring-white/10 animate-fade-in">
+                 class="hidden absolute top-full left-1/2 -translate-x-1/2 mt-2 w-64 max-w-[calc(100vw-1.5rem)] bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-2xl p-3 z-50 font-sans animate-fade-in">
             </div>
           </div>
 
           <!-- 3. Year Popover Pill (ឆ្នាំ ⌄) -->
-          <div class="relative flex-1">
+          <div class="relative flex-1 min-w-0">
             <button onclick="toggleExpensesYearDropdown(event)" id="expenses-filter-btn-year" 
                     class="w-full py-1.5 px-1.5 rounded-xl text-xs font-semibold text-center transition dock-btn text-slate-400 hover:text-white flex items-center justify-center gap-1 whitespace-nowrap">
               <span id="expenses-year-pill-label" class="truncate">ឆ្នាំ</span>
@@ -6415,7 +6452,7 @@
 
             <!-- Year Dropdown Menu -->
             <div id="expenses-year-dropdown-menu" 
-                 class="hidden absolute top-full right-0 mt-2 w-36 bg-[#0C1425]/98 backdrop-blur-3xl border border-white/20 rounded-2xl shadow-2xl p-1.5 z-50 flex flex-col gap-0.5 font-sans ring-1 ring-white/10 animate-fade-in">
+                 class="hidden absolute top-full left-1/2 -translate-x-1/2 mt-2 w-36 bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-2xl p-1.5 z-50 flex flex-col gap-0.5 font-sans animate-fade-in">
             </div>
           </div>
 
@@ -7575,12 +7612,12 @@
           </div>
         </div>
 
-        <!-- Date Filter Bar (Interactive iOS Pills matching Home Page) -->
+        <!-- Date Filter Bar (Unified Standard matching Home Page) -->
         <div id="team-modal-date-filter-bar" class="relative z-40">
-          <div class="flex items-center gap-1 bg-black/40 p-1 rounded-2xl border border-white/5 w-full relative">
+          <div class="date-filter-pills-track flex items-center gap-1 bg-[#050B14] p-1 rounded-2xl border border-white/5 w-full relative">
             
-            <!-- 1. Day Popover Pill (ថ្ងៃ ⌄) -> Opens Mini Calendar -->
-            <div class="relative flex-1">
+            <!-- 1. Day Popover Pill (ថ្ងៃទី ⌄) -> Opens Mini Calendar -->
+            <div class="relative flex-1 min-w-0">
               <button onclick="toggleTeamDayDropdown(event)" id="team-filter-btn-day" 
                       class="w-full py-1.5 px-1.5 rounded-xl text-xs font-semibold text-center transition dock-btn accent-solid-btn shadow-md flex items-center justify-center gap-1 whitespace-nowrap">
                 <span id="team-day-pill-label" class="truncate">ថ្ងៃទី</span>
@@ -7589,12 +7626,12 @@
 
               <!-- Mini Calendar Dropdown Popover -->
               <div id="team-day-dropdown-menu" 
-                   class="hidden absolute top-full left-0 mt-2 w-72 max-w-[calc(100vw-2rem)] bg-[#0C1425]/98 backdrop-blur-3xl border border-white/20 rounded-3xl shadow-2xl p-3.5 z-50 flex flex-col gap-2.5 font-sans ring-1 ring-white/10 animate-fade-in">
+                   class="hidden absolute top-full left-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-2xl p-3.5 z-50 flex flex-col gap-2.5 font-sans animate-fade-in">
               </div>
             </div>
 
             <!-- 2. Month Popover Pill (ខែ ⌄) -->
-            <div class="relative flex-1">
+            <div class="relative flex-1 min-w-0">
               <button onclick="toggleTeamMonthDropdown(event)" id="team-filter-btn-month" 
                       class="w-full py-1.5 px-1.5 rounded-xl text-xs font-semibold text-center transition dock-btn text-slate-400 hover:text-white flex items-center justify-center gap-1 whitespace-nowrap">
                 <span id="team-month-pill-label" class="truncate">ខែ</span>
@@ -7603,12 +7640,12 @@
 
               <!-- Month Dropdown Menu -->
               <div id="team-month-dropdown-menu" 
-                   class="hidden absolute top-full left-1/2 -translate-x-1/2 mt-2 w-64 max-w-[calc(100vw-1.5rem)] bg-[#0C1425]/98 backdrop-blur-2xl border border-white/20 rounded-3xl shadow-2xl p-3 z-50 font-sans ring-1 ring-white/10 animate-fade-in">
+                   class="hidden absolute top-full left-1/2 -translate-x-1/2 mt-2 w-64 max-w-[calc(100vw-1.5rem)] bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-2xl p-3 z-50 font-sans animate-fade-in">
               </div>
             </div>
 
             <!-- 3. Year Popover Pill (ឆ្នាំ ⌄) -->
-            <div class="relative flex-1">
+            <div class="relative flex-1 min-w-0">
               <button onclick="toggleTeamYearDropdown(event)" id="team-filter-btn-year" 
                       class="w-full py-1.5 px-1.5 rounded-xl text-xs font-semibold text-center transition dock-btn text-slate-400 hover:text-white flex items-center justify-center gap-1 whitespace-nowrap">
                 <span id="team-year-pill-label" class="truncate">ឆ្នាំ</span>
@@ -7617,7 +7654,7 @@
 
               <!-- Year Dropdown Menu -->
               <div id="team-year-dropdown-menu" 
-                   class="hidden absolute top-full right-0 mt-2 w-36 bg-[#0C1425]/98 backdrop-blur-3xl border border-white/20 rounded-2xl shadow-2xl p-1.5 z-50 flex flex-col gap-0.5 font-sans ring-1 ring-white/10 animate-fade-in">
+                   class="hidden absolute top-full left-1/2 -translate-x-1/2 mt-2 w-36 bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-2xl p-1.5 z-50 flex flex-col gap-0.5 font-sans animate-fade-in">
               </div>
             </div>
 
@@ -10680,6 +10717,6 @@
   <script src="shared/bostarCore.js?v=68.39"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.js?v=68.83"></script>
+  <script src="app.js?v=68.84"></script>
 </body>
 </html>

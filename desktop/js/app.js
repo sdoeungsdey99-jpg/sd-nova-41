@@ -348,30 +348,129 @@ window.selectPeriodYear = function (yr) {
   renderCurrentView();
 };
 
-function renderCustomRangePopover(el) {
+let desktopCustomRangeState = {
+  calYear: new Date().getFullYear(),
+  calMonth: new Date().getMonth(), // 0-11
+  draftStart: '',
+  draftEnd: '',
+  step: 'start',
+  initializedOpen: false
+};
+
+function renderCustomRangePopover(el, keepDraft = false) {
+  const now = new Date();
+  const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  if (!keepDraft) {
+    desktopCustomRangeState.draftStart = AppState.customStart || todayIso;
+    desktopCustomRangeState.draftEnd = AppState.customEnd || desktopCustomRangeState.draftStart;
+    const anchor = desktopCustomRangeState.draftEnd || desktopCustomRangeState.draftStart || todayIso;
+    const parts = anchor.split('-');
+    desktopCustomRangeState.calYear = parseInt(parts[0], 10);
+    desktopCustomRangeState.calMonth = parseInt(parts[1], 10) - 1;
+    desktopCustomRangeState.step = 'start';
+  }
+
+  const y = desktopCustomRangeState.calYear;
+  const m = desktopCustomRangeState.calMonth;
+  const sIso = desktopCustomRangeState.draftStart;
+  const eIso = desktopCustomRangeState.draftEnd;
+  const step = desktopCustomRangeState.step;
+
+  const firstDay = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+
+  let daysHtml = '';
+  for (let i = 0; i < firstDay; i++) daysHtml += '<div></div>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const iso = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const isStartOrEnd = (sIso && iso === sIso) || (eIso && iso === eIso);
+    const isInRange = sIso && eIso && iso > sIso && iso < eIso;
+    const isToday = iso === todayIso;
+    const midStyle = isInRange ? 'background:var(--orange-soft);color:var(--orange-text);border-radius:8px;font-weight:700;' : '';
+    daysHtml += `<button type="button" class="cal-day ${isToday && !isStartOrEnd && !isInRange ? 'today' : ''} ${isStartOrEnd ? 'selected' : ''}" style="${midStyle}" onclick="selectDesktopCustomRangeDay('${iso}', event)">${d}</button>`;
+  }
+
+  const sDisp = sIso ? ERP.isoToDDMMYYYY(sIso) : 'រើសថ្ងៃ...';
+  const eDisp = eIso ? ERP.isoToDDMMYYYY(eIso) : 'រើសថ្ងៃបញ្ចប់...';
+
   el.innerHTML = `
-    <div style="font-size:12.5px;font-weight:800;margin-bottom:10px;">ជ្រើសរើសចន្លោះកាលបរិច្ឆេទ</div>
-    <div style="display:flex;flex-direction:column;gap:10px;">
-      <div>
-        <label class="form-label">ចាប់ពីថ្ងៃទី</label>
-        <input type="date" id="custom-range-start" class="form-input mono" value="${AppState.customStart}">
-      </div>
-      <div>
-        <label class="form-label">ដល់ថ្ងៃទី</label>
-        <input type="date" id="custom-range-end" class="form-input mono" value="${AppState.customEnd}">
-      </div>
-      <div style="display:flex;gap:8px;margin-top:4px;">
-        <button type="button" class="header-btn" style="flex:1;justify-content:center;" onclick="closeAllFilterPopovers()">បោះបង់</button>
-        <button type="button" class="header-btn primary" style="flex:1;justify-content:center;" onclick="applyCustomPeriodRange()">អនុវត្ត</button>
-      </div>
+    <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--border-subtle);">
+      <button type="button" onclick="setDesktopCustomRangeStep('start', event)" style="text-align:left;padding:6px 8px;border-radius:10px;cursor:pointer;background:${step === 'start' ? 'var(--orange-soft)' : 'var(--bg-subtle)'};border:1px solid ${step === 'start' ? 'var(--orange-border)' : 'var(--border-subtle)'};">
+        <span style="display:block;font-size:10px;font-weight:700;color:${step === 'start' ? 'var(--orange-text)' : 'var(--text-muted)'};">ចាប់ពីថ្ងៃទី</span>
+        <span class="mono" style="display:block;font-size:11.5px;font-weight:800;color:var(--text-primary);">${sDisp}</span>
+      </button>
+      <span style="color:var(--orange-text);font-weight:800;font-size:12px;">→</span>
+      <button type="button" onclick="setDesktopCustomRangeStep('end', event)" style="text-align:left;padding:6px 8px;border-radius:10px;cursor:pointer;background:${step === 'end' ? 'var(--orange-soft)' : 'var(--bg-subtle)'};border:1px solid ${step === 'end' ? 'var(--orange-border)' : 'var(--border-subtle)'};">
+        <span style="display:block;font-size:10px;font-weight:700;color:${step === 'end' ? 'var(--orange-text)' : 'var(--text-muted)'};">ដល់ថ្ងៃទី</span>
+        <span class="mono" style="display:block;font-size:11.5px;font-weight:800;color:${eIso ? 'var(--text-primary)' : 'var(--orange-text)'};">${eDisp}</span>
+      </button>
+    </div>
+    <div class="cal-header">
+      <button type="button" class="icon-btn" style="width:28px;height:28px;" onclick="shiftDesktopCustomMonth(-1, event)">‹</button>
+      <span>ខែ${window.KH_MONTHS[m]} ${y}</span>
+      <button type="button" class="icon-btn" style="width:28px;height:28px;" onclick="shiftDesktopCustomMonth(1, event)">›</button>
+    </div>
+    <div class="cal-weekdays">
+      <span>អា</span><span>ច</span><span>អ</span><span>ព</span><span>ព្រ</span><span>សុ</span><span>ស</span>
+    </div>
+    <div class="cal-grid">${daysHtml}</div>
+    <div style="display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border-subtle);">
+      <button type="button" class="header-btn" style="flex:1;justify-content:center;" onclick="closeAllFilterPopovers()">បោះបង់</button>
+      <button type="button" class="header-btn primary" style="flex:1;justify-content:center;" onclick="applyCustomPeriodRange()">យល់ព្រម</button>
     </div>
   `;
 }
 
+window.setDesktopCustomRangeStep = function (step, event) {
+  if (event) event.stopPropagation();
+  desktopCustomRangeState.step = step;
+  const iso = step === 'start' ? desktopCustomRangeState.draftStart : desktopCustomRangeState.draftEnd;
+  if (iso && iso.includes('-')) {
+    const p = iso.split('-');
+    desktopCustomRangeState.calYear = parseInt(p[0], 10);
+    desktopCustomRangeState.calMonth = parseInt(p[1], 10) - 1;
+  }
+  const el = document.getElementById('popover-custom');
+  if (el) renderCustomRangePopover(el, true);
+};
+
+window.shiftDesktopCustomMonth = function (delta, event) {
+  if (event) event.stopPropagation();
+  desktopCustomRangeState.calMonth += delta;
+  if (desktopCustomRangeState.calMonth < 0) {
+    desktopCustomRangeState.calMonth = 11;
+    desktopCustomRangeState.calYear -= 1;
+  } else if (desktopCustomRangeState.calMonth > 11) {
+    desktopCustomRangeState.calMonth = 0;
+    desktopCustomRangeState.calYear += 1;
+  }
+  const el = document.getElementById('popover-custom');
+  if (el) renderCustomRangePopover(el, true);
+};
+
+window.selectDesktopCustomRangeDay = function (iso, event) {
+  if (event) event.stopPropagation();
+  if (desktopCustomRangeState.step === 'start' || !desktopCustomRangeState.draftStart) {
+    desktopCustomRangeState.draftStart = iso;
+    desktopCustomRangeState.draftEnd = '';
+    desktopCustomRangeState.step = 'end';
+  } else {
+    if (iso < desktopCustomRangeState.draftStart) {
+      desktopCustomRangeState.draftEnd = desktopCustomRangeState.draftStart;
+      desktopCustomRangeState.draftStart = iso;
+    } else {
+      desktopCustomRangeState.draftEnd = iso;
+    }
+    desktopCustomRangeState.step = 'start';
+  }
+  const el = document.getElementById('popover-custom');
+  if (el) renderCustomRangePopover(el, true);
+};
+
 window.applyCustomPeriodRange = function () {
-  const s = document.getElementById('custom-range-start')?.value;
-  const e = document.getElementById('custom-range-end')?.value;
-  if (!s || !e) return;
+  const s = desktopCustomRangeState.draftStart;
+  const e = desktopCustomRangeState.draftEnd || s;
+  if (!s) return;
   AppState.periodFilter = 'custom';
   AppState.customStart = s <= e ? s : e;
   AppState.customEnd = s <= e ? e : s;
