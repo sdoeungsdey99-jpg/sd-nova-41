@@ -123,6 +123,42 @@
       document.write('<script src="https://unpkg.com/lucide@latest"><\/script>');
     }
   </script>
+  <script>
+    // v68.91: Fast Scoped Lucide Icon Renderer — skips full-DOM re-scan & targets only unrendered <i>/<span> containers
+    (function () {
+      if (!window.lucide || typeof window.lucide.createIcons !== 'function') return;
+      var origCreate = window.lucide.createIcons;
+      window.lucide.createIcons = function (opts) {
+        try {
+          var o = opts || {};
+          var attr = o.nameAttr || 'data-lucide';
+          var root = o.root || document;
+          if (!root || typeof root.querySelectorAll !== 'function') return origCreate(opts);
+          var pending = root.querySelectorAll('i[' + attr + '], span[' + attr + ']');
+          if (!pending.length) {
+            if (root.querySelector('[icon-name]')) return origCreate(opts);
+            return;
+          }
+          if (!o.root) {
+            var parents = new Set();
+            for (var i = 0; i < pending.length; i++) {
+              var p = pending[i].parentNode;
+              if (p && p.querySelectorAll) parents.add(p);
+            }
+            if (parents.size > 0 && parents.size <= 32) {
+              parents.forEach(function (parentEl) {
+                origCreate(Object.assign({}, o, { root: parentEl }));
+              });
+              return;
+            }
+          }
+          return origCreate(opts);
+        } catch (_) {
+          return origCreate(opts);
+        }
+      };
+    })();
+  </script>
 
   <style>
     /* iOS System Status Bar & UI Mode Synchronization */
@@ -571,6 +607,20 @@
     .lb-header button.w-8.h-8 svg {
       width: 16px !important;
       height: 16px !important;
+    }
+    /* v68.91: Phase 1 Scroll Performance — skip offscreen painting on long lists (0px UI shift) */
+    #sales-modal-list > div,
+    #expenses-modal-list > div,
+    #all-customers-list > div,
+    #team-members-list > div,
+    #notif-feed-list > div,
+    #cod-modal-tbody > div,
+    #cod-thai-orders-list > div,
+    #bostargift-leaderboard-list > div,
+    #stock-2027-member-list > div,
+    #stock-2027-verify-list > div {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 76px;
     }
     #app-container {
       overflow-x: hidden !important;
@@ -10855,11 +10905,9 @@
     </div>
   </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="shared/bostarCore.js?v=68.39"></script>
+  <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.js?v=68.90"></script>
+  <script src="app.js?v=68.91"></script>
 </body>
 </html>

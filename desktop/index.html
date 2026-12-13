@@ -256,14 +256,48 @@
 
 <!-- ==================== SCRIPTS (CLEAN MODULAR ORDER) ==================== -->
 <script src="js/lucide.min.js"></script>
+<script>
+  // v68.91: Fast Scoped Lucide Icon Renderer (Desktop)
+  (function () {
+    if (!window.lucide || typeof window.lucide.createIcons !== 'function') return;
+    var origCreate = window.lucide.createIcons;
+    window.lucide.createIcons = function (opts) {
+      try {
+        var o = opts || {};
+        var attr = o.nameAttr || 'data-lucide';
+        var root = o.root || document;
+        if (!root || typeof root.querySelectorAll !== 'function') return origCreate(opts);
+        var pending = root.querySelectorAll('i[' + attr + '], span[' + attr + ']');
+        if (!pending.length) {
+          if (root.querySelector('[icon-name]')) return origCreate(opts);
+          return;
+        }
+        if (!o.root) {
+          var parents = new Set();
+          for (var i = 0; i < pending.length; i++) {
+            var p = pending[i].parentNode;
+            if (p && p.querySelectorAll) parents.add(p);
+          }
+          if (parents.size > 0 && parents.size <= 32) {
+            parents.forEach(function (parentEl) {
+              origCreate(Object.assign({}, o, { root: parentEl }));
+            });
+            return;
+          }
+        }
+        return origCreate(opts);
+      } catch (_) {
+        return origCreate(opts);
+      }
+    };
+  })();
+</script>
 <script src="js/charts.js?v=68.26"></script>
 <script src="js/dataService.js?v=68.67"></script>
 <script src="js/state.js?v=68.70"></script>
 <script src="js/views/dashboard.js?v=68.57"></script>
 <script src="js/views/analytics.js?v=68.57"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="../shared/bostarCore.js?v=68.39"></script>
+<script src="../shared/bostarCore.js?v=68.91"></script>
 <script src="../shared/gynecologyBook.js?v=68.69"></script>
 <script src="js/views/customers.js?v=68.38"></script>
 <script src="js/views/stock2027.js?v=68.67"></script>

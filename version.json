@@ -1,5 +1,5 @@
 {
-  "version": "68.90",
+  "version": "68.91",
   "released": "2026-12-13",
-  "notes": "v68.90: Unified Khmer modal subtitles across all 5 remaining English headers (COD, Bank, Attendance, Honors, Tutorial) + Desktop ERP standards (uniform 20px view h2 titles, 16px topbar icons, Khmer 3-tier vertical safety on topbar/sidebar labels, and Khmer ទាញទិន្នន័យ Sync label)."
+  "notes": "v68.91: Performance Phase 1 on SD Nova 4.1 (Mobile & Desktop) — Fast Scoped lucide.createIcons() wrapper, content-visibility: auto on 10 long scroll lists, and on-demand Lazy Loading of html2canvas + jsPDF (~550 KB startup savings)."
 }

@@ -201,8 +201,36 @@
     return parsed;
   }
 
+  let pdfLibsPromise = null;
+  function loadExternalScript(src) {
+    return new Promise((resolve, reject) => {
+      const existing = document.querySelector(`script[src="${src}"]`);
+      if (existing) { resolve(); return; }
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('Failed to load ' + src));
+      document.head.appendChild(s);
+    });
+  }
+
+  async function ensurePdfLibraries() {
+    if (typeof html2canvas !== 'undefined' && global.jspdf && global.jspdf.jsPDF) return true;
+    if (!pdfLibsPromise) {
+      pdfLibsPromise = Promise.all([
+        typeof html2canvas !== 'undefined' ? Promise.resolve() : loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),
+        (global.jspdf && global.jspdf.jsPDF) ? Promise.resolve() : loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')
+      ]).then(() => (typeof html2canvas !== 'undefined' && global.jspdf && global.jspdf.jsPDF))
+        .catch(() => { pdfLibsPromise = null; return false; });
+    }
+    return pdfLibsPromise;
+  }
+
   async function exportElementAsPdf(paperEl, fileName, options = {}) {
-    if (!paperEl || typeof html2canvas === 'undefined' || !global.jspdf || !global.jspdf.jsPDF) {
+    if (!paperEl) return { ok: false, reason: 'missing_paper' };
+    const libsReady = await ensurePdfLibraries();
+    if (!libsReady || typeof html2canvas === 'undefined' || !global.jspdf || !global.jspdf.jsPDF) {
       return { ok: false, reason: 'missing_libs' };
     }
     if (document.fonts && document.fonts.ready) {
