@@ -1,5 +1,5 @@
 {
-  "version": "68.91",
+  "version": "68.92",
   "released": "2026-12-13",
-  "notes": "v68.91: Performance Phase 1 on SD Nova 4.1 (Mobile & Desktop) — Fast Scoped lucide.createIcons() wrapper, content-visibility: auto on 10 long scroll lists, and on-demand Lazy Loading of html2canvas + jsPDF (~550 KB startup savings)."
+  "notes": "v68.92: Performance Phases 2 & 3 on SD Nova 4.1 — Replaced cdn.tailwindcss.com (~400KB runtime JS) with pre-compiled minified styles.tailwind.css (~19.7KB gzip), capped ultra-heavy backdrop-blur-2xl/3xl radii for iPhone Safari GPU smoothness, converted layout-thrashing transition-all rules to GPU-safe properties, and added 200ms iOS modal entrance spring animation."
 }

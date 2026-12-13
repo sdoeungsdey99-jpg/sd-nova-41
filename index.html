@@ -82,34 +82,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Bokor&family=Freehand&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@300;400;500;600;700&family=Koh+Santepheap:wght@400;700&family=Koulen&family=Noto+Sans+Khmer:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Siemreap&display=swap" rel="stylesheet">
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Kantumruy Pro"', '-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"Plus Jakarta Sans"', 'sans-serif'],
-            mono: ['"SF Mono"', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
-          },
-          colors: {
-            ios: {
-              bg: '#070D18',
-              card: '#0F1B2E',
-              border: '#1E2D4A',
-              orange: '#F97316',
-              amber: '#F59E0B',
-              blue: '#1877F2', /* Facebook Blue */
-              abaBlue: '#007AFF', /* iOS Accent */
-              emerald: '#10B981',
-              rose: '#F43F5E'
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
+  <link rel="stylesheet" href="styles.tailwind.css?v=68.92">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -621,6 +595,29 @@
     #stock-2027-verify-list > div {
       content-visibility: auto;
       contain-intrinsic-size: auto 76px;
+    }
+    /* v68.92: Phase 3 GPU 60-120fps Smoothness — cap ultra-heavy blur radii, eliminate layout-thrash 'transition: all', & smooth iOS modal entrance */
+    .backdrop-blur-2xl,
+    .backdrop-blur-3xl {
+      -webkit-backdrop-filter: blur(16px) !important;
+      backdrop-filter: blur(16px) !important;
+    }
+    .backdrop-blur-xl {
+      -webkit-backdrop-filter: blur(14px) !important;
+      backdrop-filter: blur(14px) !important;
+    }
+    .transition-all:not([id*="progress"]):not([id*="fill-bar"]):not([style*="width"]) {
+      transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter !important;
+    }
+    @keyframes sdModalSlideIn {
+      from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.992); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    [id$="-modal"].fixed.inset-0:not(.hidden) > div {
+      animation: sdModalSlideIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @media (prefers-reduced-motion: reduce), print {
+      [id$="-modal"].fixed.inset-0 > div { animation: none !important; }
     }
     #app-container {
       overflow-x: hidden !important;
@@ -10908,6 +10905,6 @@
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.js?v=68.91"></script>
+  <script src="app.js?v=68.92"></script>
 </body>
 </html>
