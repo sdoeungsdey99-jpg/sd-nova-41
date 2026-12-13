@@ -434,7 +434,8 @@ a {
   border-color: var(--border-strong);
 }
 
-.icon-btn svg { width: 17px; height: 17px; }
+.icon-btn svg { width: 16px; height: 16px; }
+#top-view-title, .user-name, .nav-label { padding-block: 4px; margin-block: -4px; line-height: 1.55; }
 
 .header-btn {
   height: 36px;

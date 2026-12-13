@@ -68,7 +68,7 @@ window.Views.honors = function () {
           <img src="assets/bostar-gold-crest.png" onerror="this.src='assets/bostar-star-logo.png'" alt="Bostar Group"
                style="width:74px;height:74px;object-fit:contain;margin:0 auto 10px;display:block;">
           <span class="badge gold mono" style="letter-spacing:0.08em;">★ BOSTAR GROUP LEADERSHIP ★</span>
-          <h2 style="font-size:24px;font-weight:800;color:var(--text-primary);margin-top:10px;">កាតកិត្តិយស &amp; ការដឹងគុណ</h2>
+          <h2 style="font-size:1.25rem;font-weight:800;color:var(--text-primary);margin-top:10px;">កាតកិត្តិយស &amp; ការដឹងគុណ</h2>
           <p style="font-size:13.5px;color:var(--text-secondary);margin-top:6px;">
             សូមថ្លែងអំណរគុណយ៉ាងជ្រាលជ្រៅចំពោះគណៈស្ថាបនិក និងថ្នាក់ដឹកនាំទាំងអស់
           </p>
@@ -142,7 +142,7 @@ window.Views.honors = function () {
         <!-- App Benefits Tab -->
         <div class="hero-banner indigo" style="text-align:center;">
           <span class="badge indigo mono">★ BOSTARGROUP DIGITAL ERP ★</span>
-          <h2 style="font-size:22px;font-weight:800;margin-top:8px;">អត្ថប្រយោជន៍ និងភាពងាយស្រួល របស់កម្មវិធី BostarGroup</h2>
+          <h2 style="font-size:1.25rem;font-weight:800;margin-top:8px;">អត្ថប្រយោជន៍ និងភាពងាយស្រួល របស់កម្មវិធី BostarGroup</h2>
           <p style="font-size:13px;color:var(--text-secondary);margin-top:4px;">
             ធ្វើរបាយការណ៍លក់ ចំណាយ តាមដានអតិថិជន និងវិភាគទិន្នន័យដោយស្វ័យប្រវត្តិ — ឯកជនភាព ១០០% លើ Google Sheet ផ្ទាល់ខ្លួន
           </p>

@@ -1,5 +1,5 @@
 {
-  "version": "68.89",
+  "version": "68.90",
   "released": "2026-12-13",
-  "notes": "v68.89: Mathematical 100% identical Title (14px) & Subtitle (11px) vertical gap across all 23 modal headers (fixing leading-tight / margin-block mismatch), removed font-mono from 3 modal subtitles, and unified all w-8 h-8 modal header button icons to 16x16px."
+  "notes": "v68.90: Unified Khmer modal subtitles across all 5 remaining English headers (COD, Bank, Attendance, Honors, Tutorial) + Desktop ERP standards (uniform 20px view h2 titles, 16px topbar icons, Khmer 3-tier vertical safety on topbar/sidebar labels, and Khmer ទាញទិន្នន័យ Sync label)."
 }

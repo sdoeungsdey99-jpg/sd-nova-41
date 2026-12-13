@@ -79,7 +79,7 @@ window.Views.settings = function () {
               <span class="badge indigo">DATA INTEGRATION</span>
               <span class="badge ${isMaster ? 'emerald' : 'orange'}">${isMaster ? 'Master Sheet Active' : 'Custom Sheet Active'}</span>
             </div>
-            <h2 style="font-size:19px;font-weight:800;">ភ្ជាប់ Google Sheet ផ្ទាល់ខ្លួន &amp; ការកំណត់ប្រព័ន្ធ</h2>
+            <h2 style="font-size:1.25rem;font-weight:800;">ភ្ជាប់ Google Sheet ផ្ទាល់ខ្លួន &amp; ការកំណត់ប្រព័ន្ធ</h2>
             <p style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">គ្រប់គ្រងការ Sync ទិន្នន័យការលក់ និងចំណាយដោយផ្ទាល់ពី Google Drive របស់អ្នក</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">

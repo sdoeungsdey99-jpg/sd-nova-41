@@ -121,7 +121,7 @@ window.Views.daily_report = function () {
               <span class="badge emerald">BOSTAR GROUP STANDARD FORM</span>
               <span class="badge neutral">${ERP.escapeHtml(periodLabel)}</span>
             </div>
-            <h2 style="font-size:21px;font-weight:800;color:var(--text-primary);">របាយការណ៍លក់ប្រចាំថ្ងៃ</h2>
+            <h2 style="font-size:1.25rem;font-weight:800;color:var(--text-primary);">របាយការណ៍លក់ប្រចាំថ្ងៃ</h2>
             <p style="font-size:12.5px;color:var(--text-secondary);margin-top:3px;">
               ផ្ទៀងផ្ទាត់ និងសង្ខេបចំនួនឆាត គោលដៅ ប៉ះដៃ ខលផ្ទាល់ ភ្ញៀវថ្មី ភ្ញៀវចាស់ Follow Up និងប្រអប់លក់សរុប
             </p>
