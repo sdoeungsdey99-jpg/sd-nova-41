@@ -1,5 +1,5 @@
 {
-  "version": "68.87",
+  "version": "68.88",
   "released": "2026-12-13",
-  "notes": "v68.87: Khmer 3-tier vertical clipping fix (padding-block: 4px; margin-block: -4px; line-height: 1.55) on Mobile & Desktop truncated text and picker labels so stacked glyphs like ធ្នូ never clip at 0px layout shift."
+  "notes": "v68.88: New pure-white 3D BostarGift iOS icon, Option A single trophy w-8 h-8 header button, unified single-hairline Leaderboard header, unified 14px/11px Title-Subtitle spacing across all 23 modal headers, Light Mode soft card shadows in BostarGift, and removed Quick Launch badge on AI Tools card."
 }

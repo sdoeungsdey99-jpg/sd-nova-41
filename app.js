@@ -8867,9 +8867,6 @@ function getDashboardViewHTML() {
             <p class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5 card-subtitle">AI & Translation Tools</p>
           </div>
         </div>
-        <span class="px-2.5 py-1 rounded-full bg-purple-500/15 border border-purple-500/30 text-[10px] text-purple-400 font-mono font-bold shadow-sm shrink-0">
-          Quick Launch
-        </span>
       </div>
 
       <!-- Pure iPhone Springboard Icon Grid (64px Icons for iPhone 16/17 Pro Standard) -->
@@ -8882,8 +8879,8 @@ function getDashboardViewHTML() {
                 class="flex flex-col items-center gap-1.5 active:scale-95 transition group text-center cursor-pointer relative"
                 title="${isGiftLive ? 'BostarGift យុទ្ធនាការបង្វិលយករង្វាន់' : 'BostarGift — យុទ្ធនាការបានបញ្ចប់'}">
           <div class="relative">
-            <img src="bostargift-ios.png" alt="BostarGift" 
-                 class="w-16 h-16 rounded-[16px] object-cover shadow-xl ${isGiftLive ? 'shadow-amber-500/20 border-amber-400/30' : 'shadow-black/50 border-white/10 opacity-90'} group-hover:scale-105 transition border quick-tool-icon">
+            <img src="bostargift-ios.png?v=68.88" alt="BostarGift" 
+                 class="w-16 h-16 rounded-[16px] object-cover bg-white shadow-xl ${isGiftLive ? 'shadow-amber-500/20 border-amber-400/30' : 'shadow-black/50 border-white/10'} group-hover:scale-105 transition border quick-tool-icon">
             ${isGiftLive ? `
             <!-- Subtle Live Gift Notification Pulse -->
             <span class="absolute -top-1 -right-1 flex h-3.5 w-3.5">
@@ -22334,7 +22331,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.87';
+const CURRENT_APP_VERSION = '68.88';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
