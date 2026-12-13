@@ -1,5 +1,5 @@
 {
-  "version": "68.94",
+  "version": "68.95",
   "released": "2026-12-13",
-  "notes": "v68.94: Fix #sd-network-banner ID CSS specificity overriding .hidden so Offline banner stays hidden while online and only appears when navigator.onLine === false."
+  "notes": "v68.95: Removed 4 verified unused legacy HTML modals (#edit-bank-modal, #shortcut-modal, #attendance-edit-modal, #expenses-modal-view-switcher), standardized New Expense currency toggle ($ | ៛) to 32px h-8 px-3, removed trailing emojis from expense save button, and fixed Light Mode white-on-rose/gradient solid buttons plus expense action/delete sheet backgrounds."
 }

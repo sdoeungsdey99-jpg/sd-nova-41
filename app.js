@@ -22404,7 +22404,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.94';
+const CURRENT_APP_VERSION = '68.95';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -37378,8 +37378,8 @@ function updateActiveCurrencyButtons() {
   const btnUsd = document.getElementById('exp-curr-btn-usd');
   const btnKhr = document.getElementById('exp-curr-btn-khr');
 
-  const activeCls = 'w-7 h-7 rounded-lg text-xs font-mono font-bold transition bg-rose-500 text-white shadow-sm flex items-center justify-center';
-  const inactiveCls = 'w-7 h-7 rounded-lg text-xs font-mono font-bold transition text-slate-400 hover:text-white flex items-center justify-center';
+  const activeCls = 'h-8 px-3 rounded-lg text-xs font-mono font-bold transition bg-rose-500 text-white shadow-sm flex items-center justify-center';
+  const inactiveCls = 'h-8 px-3 rounded-lg text-xs font-mono font-bold transition text-slate-400 hover:text-white flex items-center justify-center';
 
   if (btnUsd) btnUsd.className = (currentCurr === 'USD' ? activeCls : inactiveCls);
   if (btnKhr) btnKhr.className = (currentCurr === 'KHR' ? activeCls : inactiveCls);
@@ -37692,7 +37692,7 @@ function openNewExpenseModal() {
 
   if (titleEl) titleEl.textContent = 'កត់ត្រាចំណាយថ្មី';
   if (subEl) subEl.textContent = 'បញ្ចូលចំណាយប្រចាំថ្ងៃដោយផ្ទាល់';
-  if (submitBtnText) submitBtnText.textContent = 'រក្សាទុកចំណាយ 💸';
+  if (submitBtnText) submitBtnText.textContent = 'រក្សាទុកចំណាយ';
   if (editModeInput) editModeInput.value = 'false';
   if (rowIndexInput) rowIndexInput.value = '';
   if (origDescInput) origDescInput.value = '';
@@ -37767,7 +37767,7 @@ function openEditExpenseModal(expOrIdx) {
 
   if (titleEl) titleEl.textContent = 'កែប្រែចំណាយ';
   if (subEl) subEl.textContent = `កែប្រែទិន្នន័យចំណាយ #${exp.rowIndex || ''} • Sync ទៅ Sheet`;
-  if (submitBtnText) submitBtnText.textContent = 'កែប្រែ & រក្សាទុក ✏️';
+  if (submitBtnText) submitBtnText.textContent = 'កែប្រែ & រក្សាទុក';
 
   if (editModeInput) editModeInput.value = 'true';
   if (rowIndexInput) rowIndexInput.value = exp.rowIndex || '';
