@@ -1354,15 +1354,49 @@ a {
   transition: width 0.35s ease;
 }
 
-/* Empty State */
+/* Empty State & Loading Skeleton Standard (v68.93) */
 .empty-state {
-  padding: 40px 20px;
+  padding: 36px 20px;
   text-align: center;
   color: var(--text-muted);
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+td.empty-state {
+  display: table-cell;
+  padding: 36px 20px;
+}
+.erp-network-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 7px 16px;
+  font-size: 12.5px;
+  font-weight: 700;
+  background: var(--orange-soft);
+  border-bottom: 1px solid var(--orange-border);
+  color: var(--orange-text);
+}
+.erp-network-banner .erp-net-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--orange);
+  flex-shrink: 0;
+}
+.erp-network-banner.is-online {
+  background: rgba(16, 185, 129, 0.12);
+  border-bottom-color: rgba(16, 185, 129, 0.32);
+  color: #10b981;
+}
+.erp-network-banner.is-online .erp-net-dot {
+  background: #10b981;
 }
 
 /* Annual Dual-Pill Trend Chart (Matching Reference Video Design) */

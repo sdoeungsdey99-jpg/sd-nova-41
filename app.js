@@ -21,6 +21,70 @@ window.refreshAllLucideIcons = function() {
 };
 
 // ==========================================
+// v68.93: UNIFIED KHMER EMPTY STATE, SHIMMER LOADING SKELETON & OFFLINE INDICATOR
+// ==========================================
+window.sdRenderEmptyState = function(opts) {
+  const o = opts || {};
+  const icon = o.icon || 'inbox';
+  const title = o.title || 'មិនមានទិន្នន័យក្នុងបញ្ជីនេះទេ';
+  const subtitle = o.subtitle || '';
+  const actionHtml = o.actionHtml || '';
+  const compactCls = o.compact ? ' sd-empty-compact' : '';
+  const iconSize = o.compact ? 'w-4 h-4' : 'w-5 h-5';
+  return `
+    <div class="sd-empty-state${compactCls}">
+      <div class="sd-empty-icon">
+        <i data-lucide="${icon}" class="${iconSize}"></i>
+      </div>
+      <div class="sd-empty-title">${title}</div>
+      ${subtitle ? `<div class="sd-empty-sub">${subtitle}</div>` : ''}
+      ${actionHtml ? `<div class="pt-1">${actionHtml}</div>` : ''}
+    </div>
+  `;
+};
+
+window.sdRenderLoadingSkeleton = function(rows) {
+  const count = Math.max(1, Math.min(8, Number(rows) || 3));
+  let out = '<div class="space-y-2 py-1" aria-busy="true">';
+  for (let i = 0; i < count; i++) {
+    const w1 = i % 2 === 0 ? '58%' : '46%';
+    const w2 = i % 2 === 0 ? '38%' : '50%';
+    out += `
+      <div class="sd-skeleton-card">
+        <div class="flex-1 space-y-2 min-w-0">
+          <div class="sd-skeleton-line" style="width:${w1};"></div>
+          <div class="sd-skeleton-line" style="width:${w2};height:0.5rem;"></div>
+        </div>
+        <div class="sd-skeleton-line shrink-0" style="width:3.5rem;"></div>
+      </div>`;
+  }
+  out += '</div>';
+  return out;
+};
+
+let sdNetworkBannerTimer = null;
+window.sdSyncNetworkBanner = function(justReconnected) {
+  const banner = document.getElementById('sd-network-banner');
+  const dot = document.getElementById('sd-network-dot');
+  const txt = document.getElementById('sd-network-text');
+  if (!banner || !txt) return;
+  if (sdNetworkBannerTimer) { clearTimeout(sdNetworkBannerTimer); sdNetworkBannerTimer = null; }
+  if (!navigator.onLine) {
+    banner.classList.remove('hidden', 'is-online');
+    if (dot) { dot.classList.remove('bg-emerald-400'); dot.classList.add('bg-orange-400'); }
+    txt.textContent = 'គ្មានអ៊ីនធឺណិត · កំពុងបង្ហាញទិន្នន័យចុងក្រោយ';
+  } else if (justReconnected) {
+    banner.classList.remove('hidden');
+    banner.classList.add('is-online');
+    if (dot) { dot.classList.remove('bg-orange-400'); dot.classList.add('bg-emerald-400'); }
+    txt.textContent = 'ភ្ជាប់អ៊ីនធឺណិតឡើងវិញហើយ ✓';
+    sdNetworkBannerTimer = setTimeout(() => banner.classList.add('hidden'), 2400);
+  } else {
+    banner.classList.add('hidden');
+  }
+};
+
+// ==========================================
 // UNIVERSAL DEMO MODE HELPER
 // ==========================================
 function checkIsDemoMode() {
@@ -1077,6 +1141,7 @@ function initApp() {
 
   // Listen to Online & Offline connection state changes
   window.addEventListener('online', async () => {
+    if (typeof window.sdSyncNetworkBanner === 'function') window.sdSyncNetworkBanner(true);
     showToastNotification('📡 មានអ៊ីនធឺណិតឡើងវិញ! កំពុងទាញទិន្នន័យ...');
     if (typeof syncOfflineQueue === 'function') await syncOfflineQueue();
     if (window.DataService && typeof window.DataService.fetchData === 'function') {
@@ -1085,9 +1150,11 @@ function initApp() {
     checkOnlineOfflineStatus();
   });
   window.addEventListener('offline', () => {
+    if (typeof window.sdSyncNetworkBanner === 'function') window.sdSyncNetworkBanner(false);
     showToastNotification('⚠️ ដាច់អ៊ីនធឺណិត! ប្រព័ន្ធបានបើក Offline Mode');
     checkOnlineOfflineStatus();
   });
+  if (typeof window.sdSyncNetworkBanner === 'function') window.sdSyncNetworkBanner(false);
   setInterval(checkOnlineOfflineStatus, 2000);
 
   // Mobile Browser Visibility & Wakeup Auto-Sync (Safari & Chrome on Tab Switch / Screen Unlock)
@@ -1497,6 +1564,7 @@ function checkOnlineOfflineStatus() {
 
   const isOffline = !navigator.onLine;
   const hasError = Boolean(DataService.error);
+  if (isOffline && typeof window.sdSyncNetworkBanner === 'function') window.sdSyncNetworkBanner(false);
 
   if (isOffline || hasError) {
     if (reloadButtonHideTimer) clearTimeout(reloadButtonHideTimer);
@@ -9840,7 +9908,7 @@ function getAnalyticsViewHTML() {
               </div>
             ` : ''}
           </div>
-          ${firstDayIso ? renderDayAllItem(firstDayIso) : '<div class="py-6 text-center text-slate-400 text-xs">មិនមានទិន្នន័យ</div>'}
+          ${firstDayIso ? renderDayAllItem(firstDayIso) : sdRenderEmptyState({ icon: 'calendar-x', title: 'មិនមានទិន្នន័យក្នុងចន្លោះថ្ងៃនេះទេ', compact: true })}
           ${remainingDays.length > 0 ? `
             <div id="analytics-detail-list-content" class="${isDetailMinimized ? 'hidden' : 'space-y-2 mt-2'}">
               ${remainingDays.map(renderDayAllItem).join('')}
@@ -9870,7 +9938,7 @@ function getAnalyticsViewHTML() {
               </div>
             ` : ''}
           </div>
-          ${firstDayIso ? renderDayBizItem(firstDayIso) : '<div class="py-6 text-center text-slate-400 text-xs">មិនមានទិន្នន័យ</div>'}
+          ${firstDayIso ? renderDayBizItem(firstDayIso) : sdRenderEmptyState({ icon: 'calendar-x', title: 'មិនមានទិន្នន័យលក់ក្នុងចន្លោះថ្ងៃនេះទេ', compact: true })}
           ${remainingDays.length > 0 ? `
             <div id="analytics-detail-list-content" class="${isDetailMinimized ? 'hidden' : 'space-y-2 mt-2'}">
               ${remainingDays.map(renderDayBizItem).join('')}
@@ -10644,7 +10712,7 @@ function getAnalyticsViewHTML() {
             </div>
           ` : ''}
         </div>
-        ${firstMonthKey ? renderMonthAllRow(firstMonthKey) : '<div class="py-6 text-center text-slate-400 text-xs">មិនមានទិន្នន័យ</div>'}
+        ${firstMonthKey ? renderMonthAllRow(firstMonthKey) : sdRenderEmptyState({ icon: 'calendar-x', title: 'មិនមានទិន្នន័យប្រចាំខែក្នុងឆ្នាំនេះទេ', compact: true })}
         ${remainingMonthKeys.length > 0 ? `
           <div id="analytics-annual-table-content" class="${isTableMinimized ? 'hidden' : 'space-y-2 mt-2'}">
             ${remainingMonthKeys.map(renderMonthAllRow).join('')}
@@ -10672,7 +10740,7 @@ function getAnalyticsViewHTML() {
             </div>
           ` : ''}
         </div>
-        ${firstMonthKey ? renderMonthBizRow(firstMonthKey) : '<div class="py-6 text-center text-slate-400 text-xs">មិនមានទិន្នន័យ</div>'}
+        ${firstMonthKey ? renderMonthBizRow(firstMonthKey) : sdRenderEmptyState({ icon: 'calendar-x', title: 'មិនមានទិន្នន័យអាជីវកម្មក្នុងឆ្នាំនេះទេ', compact: true })}
         ${remainingMonthKeys.length > 0 ? `
           <div id="analytics-annual-table-content" class="${isTableMinimized ? 'hidden' : 'space-y-2 mt-2'}">
             ${remainingMonthKeys.map(renderMonthBizRow).join('')}
@@ -12429,7 +12497,9 @@ function renderSingleHealthCardHTML(item) {
         </ul>
       </div>
     `;
-  }).join('');
+  }).join('') || (DataService.isLoading
+    ? sdRenderLoadingSkeleton(4)
+    : sdRenderEmptyState({ icon: 'shopping-bag', title: 'មិនទាន់មានទិន្នន័យការលក់ទេ', subtitle: 'រាល់ការកុម្ម៉ង់ដែលបានកត់ត្រានឹងបង្ហាញនៅទីនេះ' }));
 
   return `
     <div id="health-lesson-card-${item.num}" class="ios-glass-card rounded-2xl border border-white/10 overflow-hidden transition-all duration-200 hover:border-pink-500/35">
@@ -15042,7 +15112,9 @@ function openPersonalSalesModal() {
         </div>
       </div>
     `;
-  }).join('');
+  }).join('') || (DataService.isLoading
+    ? sdRenderLoadingSkeleton(4)
+    : sdRenderEmptyState({ icon: 'shopping-bag', title: 'មិនទាន់មានទិន្នន័យការលក់ទេ', subtitle: 'រាល់ការកុម្ម៉ង់ដែលបានកត់ត្រានឹងបង្ហាញនៅទីនេះ' }));
 
   const footer = document.getElementById('sales-modal-footer');
   if (footer) {
@@ -16099,7 +16171,9 @@ function renderCodSummary() {
         </div>
       </div>
     `;
-  }).join('') || `<p class="text-xs text-slate-400 text-center py-10">${isEn ? 'No pending customer receivables' : 'មិនមានទិន្នន័យលុយភ្ញៀវមិនទាន់ទូទាត់ទេ'}</p>`;
+  }).join('') || (DataService.isLoading
+    ? sdRenderLoadingSkeleton(4)
+    : sdRenderEmptyState({ icon: 'wallet', title: isEn ? 'No pending customer receivables' : 'មិនមានទិន្នន័យលុយភ្ញៀវមិនទាន់ទូទាត់ទេ', subtitle: isEn ? 'Pending COD orders will appear here' : 'រាល់កញ្ចប់ COD មិនទាន់ទូទាត់នឹងបង្ហាញនៅទីនេះ' }));
 
   if (window.lucide) window.lucide.createIcons();
 
@@ -16734,14 +16808,14 @@ function openBankModal() {
         </div>
       </div>
     `;
-  }).join('') || `
-    <div class="p-6 text-center text-xs text-slate-400">
-      <p class="mb-2">គណនីទាំងអស់មានសមតុល្យ ០</p>
-      <button onclick="toggleBankZeroAccounts()" class="px-3 py-1.5 rounded-xl bg-blue-500/20 border border-blue-500/30 text-blue-300 font-semibold text-xs">
-        បង្ហាញគណនីទាំង ${allAccounts.length} ឡើងវិញ
-      </button>
-    </div>
-  `;
+  }).join('') || (DataService.isLoading
+    ? sdRenderLoadingSkeleton(4)
+    : sdRenderEmptyState({
+        icon: 'building-2',
+        title: allAccounts.length > 0 ? 'គណនីទាំងអស់មានសមតុល្យ ០' : 'មិនមានទិន្នន័យគណនីធនាគារទេ',
+        subtitle: allAccounts.length > 0 ? 'អ្នកអាចបើកបង្ហាញគណនីសមតុល្យ ០ ឡើងវិញនៅខាងក្រោម' : 'សមតុល្យធនាគារ និងសាច់ប្រាក់នឹងបង្ហាញនៅទីនេះ',
+        actionHtml: allAccounts.length > 0 ? `<button onclick="toggleBankZeroAccounts()" class="px-3.5 py-1.5 rounded-xl bg-blue-500/20 border border-blue-500/30 text-blue-300 font-semibold text-xs active:scale-95 transition">បង្ហាញគណនីទាំង ${allAccounts.length} ឡើងវិញ</button>` : ''
+      }));
 
   const netCash = (d.bank && d.bank.netCashPosition) || {};
   const livePendingCod = typeof getLivePendingCodTotal === 'function' ? getLivePendingCodTotal() : (netCash.pendingCodReceivables || 0);
@@ -19184,21 +19258,14 @@ function renderExpensesModalRows(items) {
   if (items.length === 0) {
     currentExpensesModalListItems = [];
     expensesModalRenderedCount = 0;
-    listEl.innerHTML = `
-      <div class="flex flex-col items-center justify-center py-16 text-center space-y-3">
-        <div class="w-16 h-16 rounded-3xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-500">
-          <i data-lucide="receipt" class="w-8 h-8 opacity-60"></i>
-        </div>
-        <div>
-          <p class="text-sm font-bold text-slate-300">មិនមានទិន្នន័យចំណាយទេ</p>
-          <p class="text-xs text-slate-500 mt-0.5">មិនមានប្រតិបត្តិការចំណាយក្នុងចន្លោះពេលនេះឡើយ</p>
-        </div>
-        <button onclick="openNewExpenseModal()" class="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-xs font-semibold flex items-center gap-2 active:scale-95 transition">
-          <i data-lucide="plus" class="w-4 h-4"></i>
-          <span>កត់ត្រាចំណាយថ្មី</span>
-        </button>
-      </div>
-    `;
+    listEl.innerHTML = DataService.isLoading
+      ? sdRenderLoadingSkeleton(4)
+      : sdRenderEmptyState({
+          icon: 'receipt',
+          title: 'មិនមានទិន្នន័យចំណាយទេ',
+          subtitle: 'មិនមានប្រតិបត្តិការចំណាយក្នុងចន្លោះពេលនេះឡើយ',
+          actionHtml: `<button onclick="openNewExpenseModal()" class="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-xs font-semibold inline-flex items-center gap-1.5 active:scale-95 transition"><i data-lucide="plus" class="w-4 h-4"></i><span>កត់ត្រាចំណាយថ្មី</span></button>`
+        });
     if (window.lucide) window.lucide.createIcons();
     return;
   }
@@ -22331,7 +22398,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.92';
+const CURRENT_APP_VERSION = '68.93';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -24388,11 +24455,7 @@ function renderManagerModalContent() {
 
     let cardsHTML = '';
     if (filtered.length === 0) {
-      cardsHTML = `
-        <div class="p-6 text-center text-slate-400 text-xs italic bg-white/[0.02] border border-white/5 rounded-2xl">
-          គ្មានទិន្នន័យពាក្យសុំច្បាប់នៅក្នុងបញ្ជីនេះទេ
-        </div>
-      `;
+      cardsHTML = sdRenderEmptyState({ icon: 'calendar-off', title: 'គ្មានទិន្នន័យពាក្យសុំច្បាប់នៅក្នុងបញ្ជីនេះទេ', compact: true });
     } else {
       cardsHTML = filtered.map(req => {
         const isPending = req.status === 'pending';
@@ -24797,7 +24860,9 @@ function renderAttendanceTop10Content() {
         </div>
       </div>
     `;
-  }).join('');
+  }).join('') || (DataService.isLoading
+    ? sdRenderLoadingSkeleton(4)
+    : sdRenderEmptyState({ icon: 'shopping-bag', title: 'មិនទាន់មានទិន្នន័យការលក់ទេ', subtitle: 'រាល់ការកុម្ម៉ង់ដែលបានកត់ត្រានឹងបង្ហាញនៅទីនេះ' }));
 
   container.innerHTML = `
     <!-- Month Banner -->
@@ -28010,21 +28075,28 @@ function renderAllCustomersBatch(isAppend = false, countOverride = null) {
   const batch = currentAllCustomersList.slice(startIdx, targetCount);
 
   if (batch.length === 0 && !isAppend) {
-    listEl.innerHTML = (allCustomersScopeMode === 'all'
-      ? `<div class="text-center py-12 px-4 space-y-2">
-           <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/25 flex items-center justify-center mx-auto text-amber-400">
-             <i data-lucide="database" class="w-5 h-5"></i>
-           </div>
-           <p class="text-xs font-semibold text-slate-300">មិនទាន់មានទិន្នន័យអតិថិជនចាស់ក្នុង Master Data នៅឡើយទេ</p>
-           <p class="text-[11px] text-slate-500">អ្នកអាចប្តូរទៅកាន់ "Sheet ផ្ទាល់ខ្លួន" ដើម្បីពិនិត្យមើលទិន្នន័យបច្ចុប្បន្ន</p>
-         </div>`
-      : `<div class="text-center py-12 px-4 space-y-2">
-           <div class="w-11 h-11 rounded-2xl bg-blue-500/15 border border-blue-500/25 flex items-center justify-center mx-auto text-blue-400">
-             <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
-           </div>
-           <p class="text-xs font-semibold text-slate-300">មិនទាន់មានទិន្នន័យអតិថិជនក្នុង Sheet ផ្ទាល់ខ្លួននៅឡើយទេ</p>
-           <p class="text-[11px] text-slate-500">រាល់ការកត់ត្រាការលក់ថ្មី អតិថិជននឹងបង្ហាញនៅទីនេះដោយស្វ័យប្រវត្តិ</p>
-         </div>`);
+    const qVal = (document.getElementById('all-customers-search-input')?.value || '').trim();
+    if (DataService.isLoading && !qVal) {
+      listEl.innerHTML = sdRenderLoadingSkeleton(5);
+    } else if (qVal) {
+      listEl.innerHTML = sdRenderEmptyState({
+        icon: 'search-x',
+        title: `រកមិនឃើញអតិថិជនត្រូវនឹង «${escapeHtml(qVal)}» ទេ`,
+        subtitle: 'សូមពិនិត្យឈ្មោះ លេខទូរស័ព្ទ ឬទីតាំងម្តងទៀត'
+      });
+    } else {
+      listEl.innerHTML = allCustomersScopeMode === 'all'
+        ? sdRenderEmptyState({
+            icon: 'database',
+            title: 'មិនទាន់មានទិន្នន័យអតិថិជនក្នុង Master Data នៅឡើយទេ',
+            subtitle: 'អ្នកអាចប្តូរទៅកាន់ «Sheet ផ្ទាល់ខ្លួន» ដើម្បីពិនិត្យទិន្នន័យបច្ចុប្បន្ន'
+          })
+        : sdRenderEmptyState({
+            icon: 'file-spreadsheet',
+            title: 'មិនទាន់មានទិន្នន័យអតិថិជនក្នុង Sheet ផ្ទាល់ខ្លួននៅឡើយទេ',
+            subtitle: 'រាល់ការកត់ត្រាការលក់ថ្មី អតិថិជននឹងបង្ហាញនៅទីនេះដោយស្វ័យប្រវត្តិ'
+          });
+    }
     allCustomersRenderedCount = 0;
     if (window.lucide) window.lucide.createIcons();
     return;
@@ -30441,7 +30513,9 @@ function renderTeamMembersList() {
         </div>
       </div>
     `;
-  }).join('');
+  }).join('') || (DataService.isLoading
+    ? sdRenderLoadingSkeleton(4)
+    : sdRenderEmptyState({ icon: 'shopping-bag', title: 'មិនទាន់មានទិន្នន័យការលក់ទេ', subtitle: 'រាល់ការកុម្ម៉ង់ដែលបានកត់ត្រានឹងបង្ហាញនៅទីនេះ' }));
 
   if (window.lucide) window.lucide.createIcons();
 }
@@ -32066,7 +32140,9 @@ function renderDailyReportPagePills() {
         ` : '<span class="pr-1.5"></span>'}
       </div>
     `;
-  }).join('');
+  }).join('') || (DataService.isLoading
+    ? sdRenderLoadingSkeleton(4)
+    : sdRenderEmptyState({ icon: 'shopping-bag', title: 'មិនទាន់មានទិន្នន័យការលក់ទេ', subtitle: 'រាល់ការកុម្ម៉ង់ដែលបានកត់ត្រានឹងបង្ហាញនៅទីនេះ' }));
 
   html += `
     <button type="button" onclick="addDailyReportPage()" 
@@ -34120,12 +34196,12 @@ function onPriceRawInput(isTyping = false) {
 // ==========================================
 // BOSTAR ACCOUNTING TELEGRAM & TEAM ARCHITECTURE
 // Default Group: BOSTAR GROUP CO.,LTD (https://t.me/+IhCzhEiGN80zMWY1)
-// Default Bot Token: Sddailystory_bot (8921566544:AAG1a5o46V9-SLe8JRYDlDCFWilIfOtzVVE)
+// Accounting Telegram Auto-Share (Paused; unused client-side token removed)
 // - ការកុម្ម៉ង់ថ្មី (Dock Mode): Form ក្រុមហ៊ុន = Bech_Nora តែមួយគត់
 // - ក្រុមគណនេយ្យ Telegram: Auto Mapping ទៅកាន់ Manager Latin ធំទាំង ៧ នាក់
 // ==========================================
 const DEFAULT_ACCOUNTING_TG_GROUP_URL = 'https://t.me/+IhCzhEiGN80zMWY1';
-const DEFAULT_ACCOUNTING_TG_BOT_TOKEN = '8921566544:AAG1a5o46V9-SLe8JRYDlDCFWilIfOtzVVE';
+const DEFAULT_ACCOUNTING_TG_BOT_TOKEN = '';
 const DEFAULT_ACCOUNTING_TG_CHAT_ID = '-1588825127';
 
 function getAccountingTelegramGroupUrl() {
@@ -37378,7 +37454,9 @@ function renderExpenseItemRows(highlightIdx = -1) {
         </button>
       </div>
     `;
-  }).join('');
+  }).join('') || (DataService.isLoading
+    ? sdRenderLoadingSkeleton(4)
+    : sdRenderEmptyState({ icon: 'shopping-bag', title: 'មិនទាន់មានទិន្នន័យការលក់ទេ', subtitle: 'រាល់ការកុម្ម៉ង់ដែលបានកត់ត្រានឹងបង្ហាញនៅទីនេះ' }));
 
   container.innerHTML = rowsHtml;
 
@@ -41930,11 +42008,13 @@ function renderStock2027Dashboard() {
   }
 
   if (rows.length === 0) {
-    listEl.innerHTML = `
-      <div class="stock-2027-card ios-glass-card rounded-2xl p-6 border border-white/10 text-center">
-        <p class="text-xs font-bold text-slate-300">មិនមានទិន្នន័យចេញស្តុកសម្រាប់ ${periodLabel} ទេ</p>
-        <p class="text-[10.5px] text-slate-400 mt-1">សូមជ្រើសរើសថ្ងៃ ខែ ឬវគ្គផ្សេងទៀតនៅខាងលើ</p>
-      </div>`;
+    listEl.innerHTML = DataService.isLoading
+      ? sdRenderLoadingSkeleton(3)
+      : sdRenderEmptyState({
+          icon: 'layers',
+          title: `មិនមានទិន្នន័យចេញស្តុកសម្រាប់ ${periodLabel} ទេ`,
+          subtitle: 'សូមជ្រើសរើសថ្ងៃ ខែ ឬវគ្គផ្សេងទៀតនៅខាងលើ'
+        });
     if (window.lucide) window.lucide.createIcons();
     return;
   }
@@ -42450,13 +42530,14 @@ function renderStock2027VerifyList() {
   const displayList = filtered.slice(0, 250);
   if (displayList.length === 0) {
     const memLabel = memberSel && memberSel.value ? `របស់ «${escapeHtml(memberSel.value)}» ` : '';
-    listEl.innerHTML = `
-      <div class="text-center py-10 px-4 text-slate-400 text-xs space-y-1.5">
-        <div class="text-lg">🔍</div>
-        <p class="font-bold text-white">មិនទាន់មានកុម្ម៉ង់ ${memLabel}ក្នុង BostarApps ទេ</p>
-        <p class="text-[11px] text-slate-400">${qRaw ? 'សូមពិនិត្យលេខកន្ទុយទូរស័ព្ទម្តងទៀត ឬប្តូរទៅ «ប្រចាំខែ» ដើម្បីឆែកថ្ងៃផ្សេង' : `មិនមានកុម្ម៉ង់ក្នុង ${periodDesc} សម្រាប់ក្រុមនេះឡើយ`}</p>
-      </div>
-    `;
+    listEl.innerHTML = DataService.isLoading
+      ? sdRenderLoadingSkeleton(4)
+      : sdRenderEmptyState({
+          icon: 'search-check',
+          title: `មិនទាន់មានកុម្ម៉ង់ ${memLabel}ក្នុង BostarApps ទេ`,
+          subtitle: qRaw ? 'សូមពិនិត្យលេខកន្ទុយទូរស័ព្ទម្តងទៀត ឬប្តូរទៅ «ប្រចាំខែ» ដើម្បីឆែកថ្ងៃផ្សេង' : `មិនមានកុម្ម៉ង់ក្នុង ${periodDesc} សម្រាប់ក្រុមនេះឡើយ`
+        });
+    if (window.lucide) window.lucide.createIcons();
     return;
   }
 

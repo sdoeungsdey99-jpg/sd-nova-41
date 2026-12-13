@@ -827,4 +827,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
   switchView('dashboard');
   DataService.fetchData(false, false);
+
+  // Desktop Offline / Online Status Indicator
+  let netHideTimer = null;
+  function syncErpNetworkBanner(reconnected) {
+    const bar = document.getElementById('erp-network-banner');
+    const txt = document.getElementById('erp-network-text');
+    if (!bar || !txt) return;
+    if (netHideTimer) { clearTimeout(netHideTimer); netHideTimer = null; }
+    if (!navigator.onLine) {
+      bar.classList.remove('hidden', 'is-online');
+      txt.textContent = 'គ្មានការភ្ជាប់អ៊ីនធឺណិត · កំពុងបង្ហាញទិន្នន័យចុងក្រោយ';
+    } else if (reconnected) {
+      bar.classList.remove('hidden');
+      bar.classList.add('is-online');
+      txt.textContent = 'ភ្ជាប់អ៊ីនធឺណិតឡើងវិញហើយ · កំពុងទាញទិន្នន័យថ្មី...';
+      netHideTimer = setTimeout(() => bar.classList.add('hidden'), 2400);
+    } else {
+      bar.classList.add('hidden');
+    }
+  }
+  window.addEventListener('offline', () => syncErpNetworkBanner(false));
+  window.addEventListener('online', () => {
+    syncErpNetworkBanner(true);
+    DataService.fetchData(false, false);
+  });
+  syncErpNetworkBanner(false);
 });

@@ -1,5 +1,5 @@
 {
-  "version": "68.92",
+  "version": "68.93",
   "released": "2026-12-13",
-  "notes": "v68.92: Performance Phases 2 & 3 on SD Nova 4.1 — Replaced cdn.tailwindcss.com (~400KB runtime JS) with pre-compiled minified styles.tailwind.css (~19.7KB gzip), capped ultra-heavy backdrop-blur-2xl/3xl radii for iPhone Safari GPU smoothness, converted layout-thrashing transition-all rules to GPU-safe properties, and added 200ms iOS modal entrance spring animation."
+  "notes": "v68.93: Unified Khmer Empty State & Shimmer Loading Skeleton across Mobile & Desktop, persistent iOS-style Khmer Offline/Reconnected indicator, removed unused client-side Accounting Telegram Bot Token, safe identifier-preserving JS minification (app.min.js), and automated cross-edition cycle verification script (scripts/verify-cycles.js)."
 }
