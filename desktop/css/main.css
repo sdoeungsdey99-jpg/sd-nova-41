@@ -1371,6 +1371,9 @@ td.empty-state {
   display: table-cell;
   padding: 36px 20px;
 }
+.erp-network-banner.hidden {
+  display: none !important;
+}
 .erp-network-banner {
   display: flex;
   align-items: center;

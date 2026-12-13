@@ -69,18 +69,24 @@ window.sdSyncNetworkBanner = function(justReconnected) {
   const txt = document.getElementById('sd-network-text');
   if (!banner || !txt) return;
   if (sdNetworkBannerTimer) { clearTimeout(sdNetworkBannerTimer); sdNetworkBannerTimer = null; }
-  if (!navigator.onLine) {
+  if (navigator.onLine === false) {
     banner.classList.remove('hidden', 'is-online');
+    banner.style.display = 'inline-flex';
     if (dot) { dot.classList.remove('bg-emerald-400'); dot.classList.add('bg-orange-400'); }
     txt.textContent = 'គ្មានអ៊ីនធឺណិត · កំពុងបង្ហាញទិន្នន័យចុងក្រោយ';
   } else if (justReconnected) {
     banner.classList.remove('hidden');
     banner.classList.add('is-online');
+    banner.style.display = 'inline-flex';
     if (dot) { dot.classList.remove('bg-orange-400'); dot.classList.add('bg-emerald-400'); }
     txt.textContent = 'ភ្ជាប់អ៊ីនធឺណិតឡើងវិញហើយ ✓';
-    sdNetworkBannerTimer = setTimeout(() => banner.classList.add('hidden'), 2400);
+    sdNetworkBannerTimer = setTimeout(() => {
+      banner.classList.add('hidden');
+      banner.style.display = 'none';
+    }, 2400);
   } else {
     banner.classList.add('hidden');
+    banner.style.display = 'none';
   }
 };
 
@@ -22398,7 +22404,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.93';
+const CURRENT_APP_VERSION = '68.94';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {

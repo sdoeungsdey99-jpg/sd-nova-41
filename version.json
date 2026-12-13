@@ -1,5 +1,5 @@
 {
-  "version": "68.93",
+  "version": "68.94",
   "released": "2026-12-13",
-  "notes": "v68.93: Unified Khmer Empty State & Shimmer Loading Skeleton across Mobile & Desktop, persistent iOS-style Khmer Offline/Reconnected indicator, removed unused client-side Accounting Telegram Bot Token, safe identifier-preserving JS minification (app.min.js), and automated cross-edition cycle verification script (scripts/verify-cycles.js)."
+  "notes": "v68.94: Fix #sd-network-banner ID CSS specificity overriding .hidden so Offline banner stays hidden while online and only appears when navigator.onLine === false."
 }

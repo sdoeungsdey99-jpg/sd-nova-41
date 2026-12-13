@@ -83,7 +83,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Bokor&family=Freehand&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@300;400;500;600;700&family=Koh+Santepheap:wght@400;700&family=Koulen&family=Noto+Sans+Khmer:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Siemreap&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=68.93">
+  <link rel="stylesheet" href="styles.tailwind.css?v=68.94">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -703,6 +703,9 @@
     .light-theme .sd-skeleton-line {
       background: linear-gradient(90deg, #F1F5F9 25%, #E2E8F0 50%, #F1F5F9 75%) !important;
       background-size: 200% 100% !important;
+    }
+    #sd-network-banner.hidden {
+      display: none !important;
     }
     #sd-network-banner {
       position: fixed;
@@ -6174,7 +6177,7 @@
   <!-- Ambient Glow Backdrops (Disabled to eliminate top-left blur smudge for a pristine, clean solid background) -->
 
   <!-- Global iOS Slim Network Status Pill (Offline / Reconnected) -->
-  <div id="sd-network-banner" class="hidden" role="status" aria-live="polite">
+  <div id="sd-network-banner" class="hidden" style="display:none;" role="status" aria-live="polite">
     <span id="sd-network-dot" class="w-2 h-2 rounded-full bg-orange-400 shrink-0"></span>
     <span id="sd-network-text" class="truncate">គ្មានអ៊ីនធឺណិត · បង្ហាញទិន្នន័យចុងក្រោយ</span>
   </div>
@@ -11034,6 +11037,6 @@
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.min.js?v=68.93"></script>
+  <script src="app.min.js?v=68.94"></script>
 </body>
 </html>

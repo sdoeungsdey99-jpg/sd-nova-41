@@ -835,16 +835,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const txt = document.getElementById('erp-network-text');
     if (!bar || !txt) return;
     if (netHideTimer) { clearTimeout(netHideTimer); netHideTimer = null; }
-    if (!navigator.onLine) {
+    if (navigator.onLine === false) {
       bar.classList.remove('hidden', 'is-online');
+      bar.style.display = 'flex';
       txt.textContent = 'គ្មានការភ្ជាប់អ៊ីនធឺណិត · កំពុងបង្ហាញទិន្នន័យចុងក្រោយ';
     } else if (reconnected) {
       bar.classList.remove('hidden');
       bar.classList.add('is-online');
+      bar.style.display = 'flex';
       txt.textContent = 'ភ្ជាប់អ៊ីនធឺណិតឡើងវិញហើយ · កំពុងទាញទិន្នន័យថ្មី...';
-      netHideTimer = setTimeout(() => bar.classList.add('hidden'), 2400);
+      netHideTimer = setTimeout(() => {
+        bar.classList.add('hidden');
+        bar.style.display = 'none';
+      }, 2400);
     } else {
       bar.classList.add('hidden');
+      bar.style.display = 'none';
     }
   }
   window.addEventListener('offline', () => syncErpNetworkBanner(false));
