@@ -1,5 +1,5 @@
 {
-  "version": "68.88",
+  "version": "68.89",
   "released": "2026-12-13",
-  "notes": "v68.88: New pure-white 3D BostarGift iOS icon, Option A single trophy w-8 h-8 header button, unified single-hairline Leaderboard header, unified 14px/11px Title-Subtitle spacing across all 23 modal headers, Light Mode soft card shadows in BostarGift, and removed Quick Launch badge on AI Tools card."
+  "notes": "v68.89: Mathematical 100% identical Title (14px) & Subtitle (11px) vertical gap across all 23 modal headers (fixing leading-tight / margin-block mismatch), removed font-mono from 3 modal subtitles, and unified all w-8 h-8 modal header button icons to 16x16px."
 }

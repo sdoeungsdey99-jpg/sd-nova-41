@@ -549,17 +549,28 @@
     [id$="-modal"] > div > div.border-b button.w-8.h-8 {
       box-shadow: none !important;
     }
-    /* v68.88: Unified Modal Header Title (14px), Subtitle (11px) & Tight Vertical Spacing across all 23 modals */
+    /* v68.89: Unified Modal Header Standard across all 23 modals — identical Title (14px), Subtitle (11px), tight 1-2px vertical gap (0px Khmer 3-tier clip), & uniform 16px button icons */
     .modal-header-safe h2,
     .modal-header-safe h3,
     .lb-header h3 {
       font-size: 0.875rem !important;
-      line-height: 1.5 !important;
+      line-height: 1.35 !important;
+      padding-block: 4px !important;
+      margin-top: -4px !important;
+      margin-bottom: -4px !important;
     }
     .modal-header-safe p,
     .lb-header p {
       font-size: 11px !important;
-      margin-top: -1px !important;
+      line-height: 1.35 !important;
+      padding-block: 4px !important;
+      margin-top: -3px !important;
+      margin-bottom: -4px !important;
+    }
+    .modal-header-safe button.w-8.h-8 svg,
+    .lb-header button.w-8.h-8 svg {
+      width: 16px !important;
+      height: 16px !important;
     }
     #app-container {
       overflow-x: hidden !important;
@@ -6628,7 +6639,7 @@
           </div>
           <div class="min-w-0 truncate">
             <h3 class="font-bold text-sm text-white leading-tight truncate">លុយនៅអតិថិជន / COD មិនទាន់ទូទាត់</h3>
-            <p class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5 truncate">Outstanding Customer Payment</p>
+            <p class="text-[11px] text-slate-400 leading-tight truncate">Outstanding Customer Payment</p>
           </div>
         </div>
         <div class="relative shrink-0 z-50">
@@ -6791,7 +6802,7 @@
           </div>
           <div class="min-w-0 truncate">
             <h3 class="font-bold text-sm text-white leading-tight truncate">ឈ្មោះគណនី / ធនាគារ និងសមតុល្យ</h3>
-            <p class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5 truncate">Bank Accounts & Cash Balance</p>
+            <p class="text-[11px] text-slate-400 leading-tight truncate">Bank Accounts & Cash Balance</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
@@ -6926,7 +6937,7 @@
             <h3 id="team-sets-modal-title" class="font-bold text-sm text-white leading-tight truncate flex items-center gap-1.5">
               ឈ្មោះអ្នកលក់
             </h3>
-            <p id="team-sets-modal-subtitle" class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5 truncate">
+            <p id="team-sets-modal-subtitle" class="text-[11px] text-slate-400 leading-tight truncate">
               តារាងលម្អិតឈុតប្រចាំថ្ងៃ
             </p>
           </div>
@@ -10849,6 +10860,6 @@
   <script src="shared/bostarCore.js?v=68.39"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.js?v=68.88"></script>
+  <script src="app.js?v=68.89"></script>
 </body>
 </html>
