@@ -22404,7 +22404,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.95';
+const CURRENT_APP_VERSION = '68.96';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -37378,8 +37378,8 @@ function updateActiveCurrencyButtons() {
   const btnUsd = document.getElementById('exp-curr-btn-usd');
   const btnKhr = document.getElementById('exp-curr-btn-khr');
 
-  const activeCls = 'h-8 px-3 rounded-lg text-xs font-mono font-bold transition bg-rose-500 text-white shadow-sm flex items-center justify-center';
-  const inactiveCls = 'h-8 px-3 rounded-lg text-xs font-mono font-bold transition text-slate-400 hover:text-white flex items-center justify-center';
+  const activeCls = 'h-7 min-w-[34px] px-2.5 rounded-lg text-xs font-mono font-bold transition bg-rose-500 text-white shadow-sm flex items-center justify-center';
+  const inactiveCls = 'h-7 min-w-[34px] px-2.5 rounded-lg text-xs font-mono font-bold transition text-slate-400 hover:text-white flex items-center justify-center';
 
   if (btnUsd) btnUsd.className = (currentCurr === 'USD' ? activeCls : inactiveCls);
   if (btnKhr) btnKhr.className = (currentCurr === 'KHR' ? activeCls : inactiveCls);
@@ -37427,7 +37427,7 @@ function renderExpenseItemRows(highlightIdx = -1) {
                  placeholder="ឧ. កាហ្វេ, បាយ, សាំង..." 
                  onfocus="activeExpenseRowFocusIdx = ${idx}; updateActiveCurrencyButtons(); if (typeof ensureExpenseInputAboveKeyboard === 'function') ensureExpenseInputAboveKeyboard(this);"
                  oninput="onExpenseItemRowChange(${idx}, 'desc', this.value)"
-                 class="expense-row-desc-input w-full h-11 bg-black/50 border border-white/10 rounded-xl px-3.5 text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 font-medium text-xs sm:text-sm transition">
+                 class="expense-row-desc-input w-full h-10 bg-black/50 border border-white/10 rounded-xl px-3 text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 font-medium text-xs sm:text-sm transition">
           <input type="hidden" class="expense-row-cat-input" value="${safeCat}">
         </div>
 
@@ -37448,21 +37448,19 @@ function renderExpenseItemRows(highlightIdx = -1) {
                  onfocus="showExpenseQuickAmount(${idx}); if (typeof ensureExpenseInputAboveKeyboard === 'function') ensureExpenseInputAboveKeyboard(this);"
                  onclick="showExpenseQuickAmount(${idx})"
                  oninput="onExpenseItemRowChange(${idx}, 'amount', this.value)"
-                 class="expense-row-amt-input w-full h-11 bg-black/50 border border-white/10 rounded-xl pl-9 pr-2 text-white font-mono font-bold text-sm sm:text-base focus:outline-none focus:border-rose-500 transition [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
+                 class="expense-row-amt-input w-full h-10 bg-black/50 border border-white/10 rounded-xl pl-9 pr-2 text-white font-mono font-bold text-sm focus:outline-none focus:border-rose-500 transition [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
         </div>
 
         <!-- Delete / Clear Button (X) -->
         <button type="button" 
                 onclick="removeExpenseItemRow(${idx})" 
-                class="w-8 h-11 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-white/10 hover:border-rose-500/30 flex items-center justify-center shrink-0 active:scale-95 transition" 
+                class="w-10 h-10 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-white/10 hover:border-rose-500/30 flex items-center justify-center shrink-0 active:scale-95 transition" 
                 title="${expenseItems.length > 1 ? 'លុបមុខនេះ' : 'សម្អាតទិន្នន័យ'}">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
     `;
-  }).join('') || (DataService.isLoading
-    ? sdRenderLoadingSkeleton(4)
-    : sdRenderEmptyState({ icon: 'shopping-bag', title: 'មិនទាន់មានទិន្នន័យការលក់ទេ', subtitle: 'រាល់ការកុម្ម៉ង់ដែលបានកត់ត្រានឹងបង្ហាញនៅទីនេះ' }));
+  }).join('');
 
   container.innerHTML = rowsHtml;
 

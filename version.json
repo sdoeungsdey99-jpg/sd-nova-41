@@ -1,5 +1,5 @@
 {
-  "version": "68.95",
+  "version": "68.96",
   "released": "2026-12-13",
-  "notes": "v68.95: Removed 4 verified unused legacy HTML modals (#edit-bank-modal, #shortcut-modal, #attendance-edit-modal, #expenses-modal-view-switcher), standardized New Expense currency toggle ($ | ៛) to 32px h-8 px-3, removed trailing emojis from expense save button, and fixed Light Mode white-on-rose/gradient solid buttons plus expense action/delete sheet backgrounds."
+  "notes": "v68.96: Standardized New Expense modal card/input spacing (uniform p-3 cards, h-10 inputs, pb-2.5 currency header divider, compact iOS segmented $ | ៛ pill) and moved រក្សាទុកចំណាយ capsule in-flow inside scroll container (pb-32 clearance matching #new-order-modal) so iOS Safari < > bottom bar never covers it."
 }
