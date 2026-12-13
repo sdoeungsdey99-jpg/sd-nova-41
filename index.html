@@ -83,7 +83,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Bokor&family=Freehand&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@300;400;500;600;700&family=Koh+Santepheap:wght@400;700&family=Koulen&family=Noto+Sans+Khmer:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Siemreap&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=68.96">
+  <link rel="stylesheet" href="styles.tailwind.css?v=68.97">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -7443,10 +7443,10 @@
       </div>
 
       <!-- Scrollable Form Body -->
-      <div id="edit-order-modal-body" class="flex-1 overflow-y-auto no-scrollbar p-3.5 space-y-3 pb-32">
-        <input type="hidden" id="edit-order-record-id">
-        <input type="hidden" id="edit-order-id">
-        <input type="hidden" id="edit-order-row-index">
+      <input type="hidden" id="edit-order-record-id">
+      <input type="hidden" id="edit-order-id">
+      <input type="hidden" id="edit-order-row-index">
+      <div id="edit-order-modal-body" class="flex-1 overflow-y-auto no-scrollbar p-3 space-y-3 pb-32">
 
         <!-- Card: Date & Customer Identity -->
         <div class="ios-glass-card rounded-2xl p-3 border border-white/10 space-y-2.5">
@@ -8820,7 +8820,7 @@
       </div>
 
       <!-- Scrollable Main Walkthrough Content -->
-      <div id="tutorial-modal-body" class="flex-1 overflow-y-auto no-scrollbar p-3.5 space-y-3.5 pb-28">
+      <div id="tutorial-modal-body" class="flex-1 overflow-y-auto no-scrollbar p-3 space-y-3 pb-28">
         <!-- Rendered dynamically -->
       </div>
 
@@ -9759,13 +9759,14 @@
         </div>
       </div>
 
+      <!-- Hidden edit-state inputs (kept outside space-y body so first card sits exactly 12px under header) -->
+      <input type="hidden" id="expense-edit-mode" value="false">
+      <input type="hidden" id="expense-edit-row-index" value="">
+      <input type="hidden" id="expense-edit-orig-desc" value="">
+      <input type="hidden" id="expense-edit-orig-amt" value="">
+
       <!-- Scrollable Modal Body -->
       <div class="p-3 pb-32 sm:pb-36 overflow-y-auto flex-1 no-scrollbar space-y-3" id="new-expense-modal-body" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;">
-        
-        <input type="hidden" id="expense-edit-mode" value="false">
-        <input type="hidden" id="expense-edit-row-index" value="">
-        <input type="hidden" id="expense-edit-orig-desc" value="">
-        <input type="hidden" id="expense-edit-orig-amt" value="">
 
         <!-- Quick Presets Carousel/Chips -->
         <div class="p-3 rounded-2xl bg-black/30 border border-white/10 space-y-2.5">
@@ -10018,7 +10019,7 @@
       </div>
 
       <!-- Scrollable Modal Body -->
-      <div class="p-3.5 overflow-y-auto flex-1 no-scrollbar space-y-3" id="seller-reward-modal-body" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));">
+      <div class="p-3 overflow-y-auto flex-1 no-scrollbar space-y-3" id="seller-reward-modal-body" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));">
 
         <!-- Info Card: Rows 1 to 3 -->
         <div class="p-3.5 rounded-2xl bg-black/30 border border-white/10 space-y-2.5 text-xs">
@@ -10571,7 +10572,7 @@
     </div>
 
     <!-- Scrollable Body -->
-    <div id="stock-2027-body" class="flex-1 overflow-y-auto no-scrollbar px-4 pt-3.5 pb-28 space-y-3 max-w-2xl w-full mx-auto" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain;">
+    <div id="stock-2027-body" class="flex-1 overflow-y-auto no-scrollbar px-3 pt-3 pb-28 space-y-3 max-w-2xl w-full mx-auto" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain;">
       <!-- Pull-to-Refresh Indicator -->
       <div id="stock-2027-ptr" class="overflow-hidden flex items-center justify-center text-xs font-bold text-slate-400" style="height:0px; opacity:0;">
         <span id="stock-2027-ptr-text">កំពុងទាញទិន្នន័យ...</span>
@@ -10895,6 +10896,6 @@
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.min.js?v=68.96"></script>
+  <script src="app.min.js?v=68.97"></script>
 </body>
 </html>

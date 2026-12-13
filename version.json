@@ -1,5 +1,5 @@
 {
-  "version": "68.96",
+  "version": "68.97",
   "released": "2026-12-13",
-  "notes": "v68.96: Standardized New Expense modal card/input spacing (uniform p-3 cards, h-10 inputs, pb-2.5 currency header divider, compact iOS segmented $ | ៛ pill) and moved រក្សាទុកចំណាយ capsule in-flow inside scroll container (pb-32 clearance matching #new-order-modal) so iOS Safari < > bottom bar never covers it."
+  "notes": "v68.97: Fixed doubled 24px header-to-first-card gap in New Expense & Edit Order (hidden inputs inside space-y body added extra margin) and unified header-to-first-card spacing to 12px (p-3) on Edit Order, Tutorial, Seller Reward and Stock 2027."
 }
