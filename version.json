@@ -1,5 +1,5 @@
 {
-  "version": "68.86",
-  "released": "2026-12-12",
-  "notes": "v68.86: Unified Dropdown/Date picker standard (Stock, Verify, Payables, Boost, Thai COD, forms, Desktop auto-upgrade) + Customer header scope shown as plain (Sheet ផ្ទាល់ខ្លួន) text."
+  "version": "68.87",
+  "released": "2026-12-13",
+  "notes": "v68.87: Khmer 3-tier vertical clipping fix (padding-block: 4px; margin-block: -4px; line-height: 1.55) on Mobile & Desktop truncated text and picker labels so stacked glyphs like ធ្នូ never clip at 0px layout shift."
 }

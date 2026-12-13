@@ -1622,6 +1622,16 @@
     }
     /* v68.86 Unified Picker Standard (select-style + date popovers) */
     .sd-unified-trigger { -webkit-tap-highlight-color: transparent; }
+    /* v68.87: Khmer 3-tier vertical safety (ធ្នូ, ស្ត្រី, គ្រូ) — 0px layout shift */
+    :where(.truncate:not([class*="py-"]):not([class*="p-"])),
+    .sd-unified-trigger > span:not([class*="py-"]):not([class*="p-"]),
+    [id$="-month-pill-label"],
+    [id$="-day-pill-label"],
+    [id$="-year-pill-label"] {
+      padding-block: 4px;
+      margin-block: -4px;
+      line-height: 1.55;
+    }
     .light-theme .sd-unified-trigger {
       background-color: #FFFFFF !important;
       border-color: #CBD5E1 !important;
@@ -10826,6 +10836,6 @@
   <script src="shared/bostarCore.js?v=68.39"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.js?v=68.86"></script>
+  <script src="app.js?v=68.87"></script>
 </body>
 </html>
