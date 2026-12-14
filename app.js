@@ -22458,7 +22458,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.00';
+const CURRENT_APP_VERSION = '69.01';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -26935,6 +26935,36 @@ function renderProfileDrawerContent() {
         </div>
         <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
       </div>
+
+      <!-- 3.5 គណនី Supabase (Login / Register / Online) -->
+      <button type="button" onclick="closeProfileDrawer(); openSupabaseAuthSafe();" 
+           class="settings-row w-full text-left p-3 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
+        <div class="settings-row-left flex items-center gap-2.5 min-w-0">
+          <div class="settings-icon-box w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+          </div>
+          <div class="min-w-0">
+            <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">គណនី Supabase (ID B*** & Gmail)</h4>
+            <p class="text-[9.5px] text-slate-400 mt-0.5 truncate settings-subtitle">ចូលប្រើ / ចុះឈ្មោះ / ពិនិត្យស្ថានភាព</p>
+          </div>
+        </div>
+        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+      </button>
+
+      ${(window.SDSupabase && window.SDSupabase.isAdminOrDirector()) ? `
+      <button type="button" onclick="closeProfileDrawer(); window.SDSupabase.openAdminModal();" 
+           class="settings-row w-full text-left p-3 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
+        <div class="settings-row-left flex items-center gap-2.5 min-w-0">
+          <div class="settings-icon-box w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="users" class="w-3.5 h-3.5 text-amber-400"></i>
+          </div>
+          <div class="min-w-0">
+            <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">អនុម័តគណនី & មើលអ្នក Online</h4>
+            <p class="text-[9.5px] text-slate-400 mt-0.5 truncate settings-subtitle">Admin / Director · Live Presence</p>
+          </div>
+        </div>
+        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+      </button>` : ''}
 
       <!-- 4. អំពីគម្រោង & កិត្តិយស និងការដឹងគុណ (Honors & Dedication) -->
       <div onclick="closeProfileDrawer(); openHonorsModal('honors', true);" 

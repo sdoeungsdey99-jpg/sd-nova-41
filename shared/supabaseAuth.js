@@ -251,13 +251,29 @@
   }
 
   function ensureModalsInjected() {
+    if (!document.getElementById('sd-supabase-modal-css')) {
+      const style = document.createElement('style');
+      style.id = 'sd-supabase-modal-css';
+      style.textContent = `
+        .sd-sb-overlay { position: fixed; inset: 0; z-index: 99998; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(2,6,23,0.72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font-family: 'Kantumruy Pro', 'Plus Jakarta Sans', system-ui, sans-serif; }
+        .sd-sb-overlay.hidden { display: none !important; }
+        #sd-supabase-admin-modal { z-index: 99999; }
+        .sd-sb-card { width: 100%; max-width: 28rem; border-radius: 24px; border: 1px solid rgba(148,163,184,0.2); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); overflow: hidden; max-height: 92vh; overflow-y: auto; }
+        .sd-sb-card-lg { max-width: 36rem; display: flex; flex-direction: column; max-height: 90vh; }
+        .sd-sb-card .hidden { display: none !important; }
+        .sd-sb-card input, .sd-sb-card select { width: 100%; box-sizing: border-box; padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(148,163,184,0.28); background: rgba(148,163,184,0.08); color: inherit; font-size: 13px; outline: none; }
+        .sd-sb-card input:focus, .sd-sb-card select:focus { border-color: #f97316; }
+        .sd-sb-card button { cursor: pointer; font-family: inherit; border: 0; }
+      `;
+      document.head.appendChild(style);
+    }
     if (document.getElementById('sd-supabase-auth-modal')) return;
 
     const wrap = document.createElement('div');
     wrap.innerHTML = `
       <!-- Auth Modal (Login / Register / Pending) -->
-      <div id="sd-supabase-auth-modal" class="hidden fixed inset-0 z-[9998] flex items-center justify-center p-4" style="background: rgba(2,6,23,0.72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);">
-        <div id="sd-auth-card" class="w-full max-w-md rounded-3xl border shadow-2xl overflow-hidden" style="max-height: 92vh; overflow-y: auto;">
+      <div id="sd-supabase-auth-modal" class="sd-sb-overlay hidden" style="display:none;">
+        <div id="sd-auth-card" class="sd-sb-card w-full max-w-md rounded-3xl border shadow-2xl overflow-hidden" style="max-height: 92vh; overflow-y: auto;">
           <div class="px-5 pt-5 pb-3 flex items-center justify-between border-b border-slate-500/15">
             <div class="flex items-center gap-2.5">
               <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center text-white font-bold shadow">B</div>
@@ -354,8 +370,8 @@
       </div>
 
       <!-- Admin Approval & Online Users Modal -->
-      <div id="sd-supabase-admin-modal" class="hidden fixed inset-0 z-[9999] flex items-center justify-center p-4" style="background: rgba(2,6,23,0.72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);">
-        <div id="sd-admin-card" class="w-full max-w-xl rounded-3xl border shadow-2xl overflow-hidden flex flex-col" style="max-height: 90vh;">
+      <div id="sd-supabase-admin-modal" class="sd-sb-overlay hidden" style="display:none;">
+        <div id="sd-admin-card" class="sd-sb-card sd-sb-card-lg w-full max-w-xl rounded-3xl border shadow-2xl overflow-hidden flex flex-col" style="max-height: 90vh;">
           <div class="px-5 py-4 flex items-center justify-between border-b border-slate-500/15 shrink-0">
             <div>
               <div class="text-[15px] font-bold">គ្រប់គ្រងគណនី & សមាជិក Online</div>
@@ -677,11 +693,15 @@
       switchAuthTab(initialTab || 'login');
     }
     modal.classList.remove('hidden');
+    modal.style.display = 'flex';
   }
 
   function closeAuthModal() {
     const modal = document.getElementById('sd-supabase-auth-modal');
-    if (modal) modal.classList.add('hidden');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
+    }
   }
 
   async function renderAdminModalContent() {
@@ -804,12 +824,16 @@
     }
     const modal = document.getElementById('sd-supabase-admin-modal');
     modal.classList.remove('hidden');
+    modal.style.display = 'flex';
     renderAdminModalContent();
   }
 
   function closeAdminModal() {
     const modal = document.getElementById('sd-supabase-admin-modal');
-    if (modal) modal.classList.add('hidden');
+    if (modal) {
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
+    }
   }
 
   async function decideMember(memberId, decision) {

@@ -437,8 +437,8 @@
     if (document.getElementById('sd-sb-expense-edit-modal')) return;
     const div = document.createElement('div');
     div.innerHTML = `
-      <div id="sd-sb-expense-edit-modal" class="hidden fixed inset-0 z-[9999] flex items-center justify-center p-4" style="background:rgba(2,6,23,0.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);">
-        <div id="sd-sb-exp-card" class="w-full max-w-md rounded-3xl border shadow-2xl overflow-hidden">
+      <div id="sd-sb-expense-edit-modal" class="sd-sb-overlay hidden" style="position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,0.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);">
+        <div id="sd-sb-exp-card" class="sd-sb-card w-full max-w-md rounded-3xl border shadow-2xl overflow-hidden">
           <div class="px-5 py-4 flex items-center justify-between border-b border-slate-500/15">
             <div>
               <div class="text-[15px] font-bold">កែប្រែចំណាយ</div>
@@ -487,7 +487,8 @@
     `;
     document.body.appendChild(div);
     document.getElementById('sd-sb-exp-close').onclick = () => {
-      document.getElementById('sd-sb-expense-edit-modal').classList.add('hidden');
+      const m = document.getElementById('sd-sb-expense-edit-modal');
+      if (m) { m.classList.add('hidden'); m.style.display = 'none'; }
     };
   }
 
@@ -531,6 +532,7 @@
 
     const modal = document.getElementById('sd-sb-expense-edit-modal');
     modal.classList.remove('hidden');
+    modal.style.display = 'flex';
 
     document.getElementById('sd-sb-exp-form').onsubmit = async (e) => {
       e.preventDefault();
@@ -549,6 +551,7 @@
         };
         await updateExpense(expObj._supabaseId, patch, { description: expObj.description, amount_usd: expObj.amount });
         modal.classList.add('hidden');
+        modal.style.display = 'none';
         toast('បានកែប្រែចំណាយជោគជ័យ!');
         if (typeof onSaved === 'function') onSaved('update');
       } catch (err) {
@@ -564,6 +567,7 @@
       try {
         await deleteExpense(expObj._supabaseId, { description: expObj.description, amount_usd: expObj.amount });
         modal.classList.add('hidden');
+        modal.style.display = 'none';
         toast('បានលុបចំណាយជោគជ័យ!');
         if (typeof onSaved === 'function') onSaved('delete');
       } catch (err) {

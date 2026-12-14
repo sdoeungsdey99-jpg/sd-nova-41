@@ -1,5 +1,5 @@
 {
-  "version": "69.00",
+  "version": "69.01",
   "released": "2026-12-14",
-  "notes": "v69.00: បន្ថែមប្រព័ន្ធគណនី Supabase (Login/Register/Admin/Presence), កែប្រែចំណាយ 2025-2026, និងបង្ហាញកំណែប្រព័ន្ធ (System Version) ច្បាស់លាស់លើ Mobile & Desktop។"
+  "notes": "v69.01: បន្ថែមប៊ូតុង គណនី Supabase ក្នុង Profile Drawer លើ Mobile និងកែ Modal CSS/z-index ឲ្យលោតច្បាស់លើទាំង Mobile & Desktop។"
 }
