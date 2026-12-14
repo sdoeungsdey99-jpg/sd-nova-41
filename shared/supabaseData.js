@@ -406,7 +406,7 @@
       const seller = (r[3] || '').trim();
       newRows.push({
         legacy_row_no: idx,
-        external_order_id: (r[25] || '').trim() || null,
+        external_order_id: (r[4] || r[25] || '').trim() || null,
         order_date: dt.iso,
         cycle_num: Math.min(8, Math.max(1, Math.floor((dt.day - 1) / 4) + 1)),
         seller_code: seller || 'Unknown',
@@ -453,70 +453,102 @@
     if (document.getElementById('sd-sb-expense-edit-modal')) return;
     const div = document.createElement('div');
     div.innerHTML = `
-      <div id="sd-sb-expense-edit-modal" class="sd-sb-overlay hidden" style="position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,0.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);">
-        <div id="sd-sb-exp-card" class="sd-sb-card">
-          <div class="sd-sb-header">
-            <div>
-              <div class="sd-sb-title">កែប្រែចំណាយ</div>
-              <div class="sd-sb-sub">ឯកជន ១០០% · រក្សាទុកក្នុង Supabase</div>
+      <div id="sd-sb-expense-edit-modal" class="hidden" style="position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,0.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-family:'Kantumruy Pro','Plus Jakarta Sans',sans-serif;">
+        <div id="sd-sb-exp-card" style="width:100%;max-width:360px;border-radius:24px;overflow:hidden;border:1px solid rgba(148,163,184,0.18);box-shadow:0 24px 50px -12px rgba(0,0,0,0.45);">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid rgba(148,163,184,0.16);">
+            <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+              <div style="width:32px;height:32px;border-radius:10px;background:rgba(244,63,94,0.16);color:#f43f5e;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">✎</div>
+              <div style="min-width:0;">
+                <div style="font-size:13.5px;font-weight:800;line-height:1.25;">កែប្រែចំណាយ</div>
+                <div style="font-size:10.5px;opacity:0.65;line-height:1.25;margin-top:1px;">កែសម្រួលរហ័ស & ឯកជន</div>
+              </div>
             </div>
-            <button type="button" id="sd-sb-exp-close" class="sd-sb-close" title="បិទ">✕</button>
+            <button type="button" id="sd-sb-exp-close" title="បិទ" style="width:30px;height:30px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);background:rgba(148,163,184,0.1);color:inherit;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;">✕</button>
           </div>
-          <form id="sd-sb-exp-form" class="sd-sb-body sd-sb-form">
+          <form id="sd-sb-exp-form" style="padding:14px;display:flex;flex-direction:column;gap:10px;">
             <input type="hidden" id="sd-sb-exp-id" />
-            <div class="sd-sb-grid2">
-              <div class="sd-sb-field">
-                <label>ថ្ងៃខែ</label>
-                <input id="sd-sb-exp-date" type="date" required />
+            <input type="hidden" id="sd-sb-exp-curr" value="USD" />
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div>
+                <label style="display:block;font-size:10.5px;font-weight:700;opacity:0.75;margin-bottom:4px;">ថ្ងៃខែ</label>
+                <input id="sd-sb-exp-date" type="date" required style="width:100%;padding:8px 10px;border-radius:11px;border:1px solid rgba(148,163,184,0.25);background:transparent;color:inherit;font-size:12px;font-family:inherit;outline:none;" />
               </div>
-              <div class="sd-sb-field">
-                <label>ទឹកប្រាក់ (USD $)</label>
-                <input id="sd-sb-exp-amount" type="number" step="0.01" min="0" required />
+              <div>
+                <label style="display:block;font-size:10.5px;font-weight:700;opacity:0.75;margin-bottom:4px;">ចំនួនទឹកប្រាក់</label>
+                <div style="position:relative;display:flex;align-items:center;">
+                  <input id="sd-sb-exp-amount" type="number" step="any" min="0" required style="width:100%;padding:8px 66px 8px 10px;border-radius:11px;border:1px solid rgba(148,163,184,0.25);background:transparent;color:inherit;font-size:12.5px;font-weight:700;font-family:monospace;outline:none;" />
+                  <div style="position:absolute;right:4px;display:flex;background:rgba(148,163,184,0.16);border-radius:8px;padding:2px;gap:2px;">
+                    <button type="button" id="sd-sb-curr-usd" style="padding:3px 7px;border-radius:6px;border:0;font-size:11px;font-weight:800;cursor:pointer;background:#f43f5e;color:#fff;">$</button>
+                    <button type="button" id="sd-sb-curr-khr" style="padding:3px 7px;border-radius:6px;border:0;font-size:11px;font-weight:800;cursor:pointer;background:transparent;color:inherit;">៛</button>
+                  </div>
+                </div>
               </div>
             </div>
-            <div class="sd-sb-field">
-              <label>បរិយាយចំណាយ</label>
-              <input id="sd-sb-exp-desc" type="text" required />
+            <div>
+              <label style="display:block;font-size:10.5px;font-weight:700;opacity:0.75;margin-bottom:4px;">បរិយាយចំណាយ</label>
+              <input id="sd-sb-exp-desc" type="text" required style="width:100%;padding:8px 11px;border-radius:11px;border:1px solid rgba(148,163,184,0.25);background:transparent;color:inherit;font-size:12.5px;font-family:inherit;outline:none;" />
             </div>
-            <div class="sd-sb-field">
-              <label>ប្រភេទ</label>
-              <select id="sd-sb-exp-cat">
-                <option value="ហូបចុក & ប្រចាំថ្ងៃ">ហូបចុក & ប្រចាំថ្ងៃ</option>
-                <option value="ចំណាយថេរ">ចំណាយថេរ</option>
-                <option value="កម្សាន្ត & ចំណង់">កម្សាន្ត & ចំណង់</option>
-                <option value="សុខភាព & ថែទាំ">សុខភាព & ថែទាំ</option>
-                <option value="សង្គ្រោះបន្ទាន់ & ធម៌ទាន">សង្គ្រោះបន្ទាន់ & ធម៌ទាន</option>
-                <option value="ផ្សេងៗ">ផ្សេងៗ</option>
-              </select>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div>
+                <label style="display:block;font-size:10.5px;font-weight:700;opacity:0.75;margin-bottom:4px;">ប្រភេទ</label>
+                <select id="sd-sb-exp-cat" style="width:100%;padding:8px 9px;border-radius:11px;border:1px solid rgba(148,163,184,0.25);background:transparent;color:inherit;font-size:11.5px;font-family:inherit;outline:none;">
+                  <option value="ហូបចុក & ប្រចាំថ្ងៃ">ហូបចុក & ប្រចាំថ្ងៃ</option>
+                  <option value="ចំណាយថេរ">ចំណាយថេរ</option>
+                  <option value="កម្សាន្ត & ចំណង់">កម្សាន្ត & ចំណង់</option>
+                  <option value="សុខភាព & ថែទាំ">សុខភាព & ថែទាំ</option>
+                  <option value="សង្គ្រោះបន្ទាន់ & ធម៌ទាន">សង្គ្រោះបន្ទាន់ & ធម៌ទាន</option>
+                  <option value="ផ្សេងៗ">ផ្សេងៗ</option>
+                </select>
+              </div>
+              <div>
+                <label style="display:block;font-size:10.5px;font-weight:700;opacity:0.75;margin-bottom:4px;">កំណត់សម្គាល់</label>
+                <input id="sd-sb-exp-note" type="text" placeholder="ស្រេចចិត្ត" style="width:100%;padding:8px 10px;border-radius:11px;border:1px solid rgba(148,163,184,0.25);background:transparent;color:inherit;font-size:12px;font-family:inherit;outline:none;" />
+              </div>
             </div>
-            <div class="sd-sb-field">
-              <label>កំណត់សម្គាល់ (Note)</label>
-              <input id="sd-sb-exp-note" type="text" />
-            </div>
-            <div class="sd-sb-grid2" style="padding-top:4px;">
-              <button type="button" id="sd-sb-exp-delete" class="sd-sb-btn-soft sd-sb-btn-rose">លុបចំណាយ</button>
-              <button type="submit" id="sd-sb-exp-save" class="sd-sb-submit sd-sb-submit-login" style="margin-top:0;">រក្សាទុកការកែប្រែ</button>
+            <div style="display:grid;grid-template-columns:96px 1fr;gap:8px;padding-top:4px;">
+              <button type="button" id="sd-sb-exp-delete" style="padding:9px 10px;border-radius:12px;border:1px solid rgba(244,63,94,0.3);background:rgba(244,63,94,0.12);color:#f43f5e;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;">លុប</button>
+              <button type="submit" id="sd-sb-exp-save" style="padding:9px 14px;border-radius:12px;border:0;background:linear-gradient(135deg,#f43f5e,#f97316);color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 6px 16px rgba(244,63,94,0.28);">រក្សាទុក</button>
             </div>
           </form>
         </div>
       </div>
     `;
     document.body.appendChild(div);
-    document.getElementById('sd-sb-exp-close').onclick = () => {
-      const m = document.getElementById('sd-sb-expense-edit-modal');
-      if (m) { m.classList.add('hidden'); m.style.display = 'none'; }
+    const modalEl = document.getElementById('sd-sb-expense-edit-modal');
+    modalEl.onclick = (e) => {
+      if (e.target === modalEl) { modalEl.classList.add('hidden'); modalEl.style.display = 'none'; }
     };
+    document.getElementById('sd-sb-exp-close').onclick = () => {
+      modalEl.classList.add('hidden'); modalEl.style.display = 'none';
+    };
+    const setExpCurr = (curr) => {
+      document.getElementById('sd-sb-exp-curr').value = curr;
+      const bUsd = document.getElementById('sd-sb-curr-usd');
+      const bKhr = document.getElementById('sd-sb-curr-khr');
+      if (curr === 'KHR') {
+        bKhr.style.background = '#f43f5e'; bKhr.style.color = '#fff';
+        bUsd.style.background = 'transparent'; bUsd.style.color = 'inherit';
+      } else {
+        bUsd.style.background = '#f43f5e'; bUsd.style.color = '#fff';
+        bKhr.style.background = 'transparent'; bKhr.style.color = 'inherit';
+      }
+    };
+    document.getElementById('sd-sb-curr-usd').onclick = () => setExpCurr('USD');
+    document.getElementById('sd-sb-curr-khr').onclick = () => setExpCurr('KHR');
   }
 
   function applyEditTheme() {
+    const modalEl = document.getElementById('sd-sb-expense-edit-modal');
     const card = document.getElementById('sd-sb-exp-card');
     if (!card) return;
     if (isLightMode()) {
+      if (modalEl) modalEl.style.background = 'rgba(241,245,249,0.72)';
       card.style.background = '#ffffff';
       card.style.color = '#0f172a';
-      card.style.borderColor = 'rgba(15,23,42,0.12)';
+      card.style.borderColor = '#e2e8f0';
     } else {
-      card.style.background = '#0f172a';
+      if (modalEl) modalEl.style.background = 'rgba(2,6,23,0.68)';
+      card.style.background = '#0b1528';
       card.style.color = '#f8fafc';
       card.style.borderColor = 'rgba(148,163,184,0.18)';
     }
@@ -524,7 +556,7 @@
 
   function openExpenseEditModal(expObj, onSaved) {
     if (!expObj || !expObj._supabaseId) {
-      toast('សូម Login គណនី Supabase ដើម្បីកែចំណាយ');
+      toast('សូមចូលគណនីជាមុនសិន ដើម្បីកែចំណាយ');
       return;
     }
     ensureEditModals();
@@ -534,6 +566,13 @@
     document.getElementById('sd-sb-exp-date').value = expObj.isoDate || '';
     document.getElementById('sd-sb-exp-amount').value = expObj.amount != null ? expObj.amount : 0;
     document.getElementById('sd-sb-exp-desc').value = expObj.description || '';
+    document.getElementById('sd-sb-exp-curr').value = 'USD';
+    const bUsd = document.getElementById('sd-sb-curr-usd');
+    const bKhr = document.getElementById('sd-sb-curr-khr');
+    if (bUsd && bKhr) {
+      bUsd.style.background = '#f43f5e'; bUsd.style.color = '#fff';
+      bKhr.style.background = 'transparent'; bKhr.style.color = 'inherit';
+    }
     const catSel = document.getElementById('sd-sb-exp-cat');
     if (catSel) {
       if (!Array.from(catSel.options).some((o) => o.value === expObj.category) && expObj.category) {
@@ -554,13 +593,16 @@
       e.preventDefault();
       const saveBtn = document.getElementById('sd-sb-exp-save');
       saveBtn.disabled = true;
-      saveBtn.textContent = 'កំពុងរក្សាទុក...';
+      saveBtn.textContent = '...';
       try {
-        const amt = parseFloat(document.getElementById('sd-sb-exp-amount').value) || 0;
+        const rawAmt = parseFloat(document.getElementById('sd-sb-exp-amount').value) || 0;
+        const curr = document.getElementById('sd-sb-exp-curr').value || 'USD';
+        const usdAmt = curr === 'KHR' ? Math.round((rawAmt / 4000) * 100) / 100 : rawAmt;
         const patch = {
           expense_date: document.getElementById('sd-sb-exp-date').value,
-          amount_original: amt,
-          amount_usd: amt,
+          currency: curr,
+          amount_original: rawAmt,
+          amount_usd: usdAmt,
           description: document.getElementById('sd-sb-exp-desc').value.trim(),
           category: document.getElementById('sd-sb-exp-cat').value,
           note: document.getElementById('sd-sb-exp-note').value.trim() || null
@@ -568,23 +610,23 @@
         await updateExpense(expObj._supabaseId, patch, { description: expObj.description, amount_usd: expObj.amount });
         modal.classList.add('hidden');
         modal.style.display = 'none';
-        toast('បានកែប្រែចំណាយជោគជ័យ!');
+        toast('រក្សាទុកជោគជ័យ ✓');
         if (typeof onSaved === 'function') onSaved('update');
       } catch (err) {
         toast('បរាជ័យ៖ ' + (err.message || err));
       } finally {
         saveBtn.disabled = false;
-        saveBtn.textContent = 'រក្សាទុកការកែប្រែ';
+        saveBtn.textContent = 'រក្សាទុក';
       }
     };
 
     document.getElementById('sd-sb-exp-delete').onclick = async () => {
-      if (!global.confirm(`តើអ្នកពិតជាចង់លុបចំណាយ "${expObj.description}" ($${Number(expObj.amount || 0).toFixed(2)}) មែនទេ?`)) return;
+      if (!global.confirm(`តើអ្នកពិតជាចង់លុបចំណាយ "${expObj.description}" មែនទេ?`)) return;
       try {
         await deleteExpense(expObj._supabaseId, { description: expObj.description, amount_usd: expObj.amount });
         modal.classList.add('hidden');
         modal.style.display = 'none';
-        toast('បានលុបចំណាយជោគជ័យ!');
+        toast('បានលុបរួចរាល់ ✓');
         if (typeof onSaved === 'function') onSaved('delete');
       } catch (err) {
         toast('បរាជ័យ៖ ' + (err.message || err));

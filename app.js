@@ -2889,7 +2889,7 @@ function handleGlobalSearch(query) {
         <div class="py-16 text-center text-slate-400">
           <i data-lucide="search" class="w-8 h-8 mx-auto mb-2 opacity-40 text-orange-400"></i>
           <p class="text-xs">វាយបញ្ចូលពាក្យដើម្បីស្វែងរកទិន្នន័យ...</p>
-          <p class="text-[10px] text-slate-500 mt-1">ស្វែងរកអតិថិជន, លេខទូរស័ព្ទ, ទីតាំង, Order, ឬការចំណាយពី Google Sheet</p>
+          <p class="text-[10px] text-slate-500 mt-1">ស្វែងរកអតិថិជន, លេខទូរស័ព្ទ, ទីតាំង, Order, ឬការចំណាយ</p>
         </div>
       `;
     }
@@ -3026,7 +3026,7 @@ function handleGlobalSearch(query) {
 
   const d = DataService.data;
   if (!d) {
-    container.innerHTML = '<p class="text-xs text-slate-400 text-center py-10">មិនទាន់មានទិន្នន័យពី Google Sheet...</p>';
+    container.innerHTML = '<p class="text-xs text-slate-400 text-center py-10">មិនទាន់មានទិន្នន័យ...</p>';
     return;
   }
 
@@ -3071,7 +3071,7 @@ function handleGlobalSearch(query) {
   let html = `
     <div class="text-[11px] text-slate-400 pb-1 border-b border-white/10 flex items-center justify-between">
       <span>លទ្ធផលស្វែងរក: <strong class="text-white">${totalMatches}</strong> ជួរ</span>
-      <span class="text-[10px] text-orange-400">Google Sheet Live</span>
+      <span class="text-[10px] text-orange-400">ផ្ទាល់</span>
     </div>
   `;
 
@@ -11489,18 +11489,12 @@ function getCustomerViewCardHTML(c, idx, isEn) {
               const statusOpts = ['បានដាក់ការកុម្ម៉ង់', 'កំពុងដឹកជញ្ជូន', 'បានទទួលរួច', 'បានទូទាត់រួច', 'Canceled'];
               if (!statusOpts.includes(currentStatus)) statusOpts.unshift(currentStatus);
 
-              const rowNum = o.sheetRow || o.no || '';
-              const rawOid = String(o.orderId || '').trim();
-              const showOid = rawOid && rawOid !== `#${rowNum}` && rawOid !== String(rowNum) && !/^#\d+$/.test(rawOid);
-
               return `
                 <div class="cust-expand-order-card p-2 px-2.5 rounded-xl bg-black/35 border border-white/5 flex flex-col gap-1.5 transition select-none">
-                  <!-- Line 1: Date, Dual Row (#**** & B***) & Products on Left | USD/THB + Edit Pencil on Right -->
+                  <!-- Line 1: Date & Products on Left | USD/THB + Edit Pencil on Right (No Row ID in Customers) -->
                   <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-1.5 min-w-0 pr-1 truncate">
                       <span class="font-mono text-white font-bold text-[11px] shrink-0">${o.date || '—'}</span>
-                      ${rowNum ? `<span class="font-mono text-[10px] font-bold text-amber-400 shrink-0">#${escapeHtml(rowNum)}</span>` : ''}
-                      ${showOid ? `<span class="font-mono text-[10px] font-semibold text-sky-400 shrink-0">${escapeHtml(rawOid)}</span>` : ''}
                       <span class="text-slate-300 font-medium text-[10.5px] truncate">(${getOrderProductSummary(o)})</span>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
@@ -16836,21 +16830,27 @@ function openBankModal() {
     const isZero = (acc.usd <= 0 && acc.khr <= 0);
     const safeName = typeof escapeHtml === 'function' ? escapeHtml(acc.name) : acc.name;
     const brand = getBankBrandInfo(acc.name);
+    const accNo = Number(acc.no || 0);
     return `
-      <div class="flex items-center justify-between p-3 rounded-2xl bg-black/25 border border-white/5 text-xs select-none shadow-sm cursor-default">
+      <div onclick="openEditBankAccountModal(${accNo})" class="flex items-center justify-between p-3 rounded-2xl bg-black/25 hover:bg-white/5 border border-white/5 hover:border-blue-500/30 text-xs select-none shadow-sm cursor-pointer active:scale-[0.99] transition">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-9 h-9 rounded-xl ${brand.iconBoxClass} border flex items-center justify-center shrink-0 transition shadow-sm">
             <i data-lucide="${brand.icon}" class="w-4 h-4"></i>
           </div>
           <div class="min-w-0">
             <div class="text-white font-bold text-xs sm:text-sm truncate">${safeName}</div>
-            <span class="text-[10.5px] text-slate-400 font-medium">${appState.language === 'en' ? 'Bank Account #' : 'គណនីធនាគារ #'}${acc.no || '—'}</span>
+            <span class="text-[10.5px] text-slate-400 font-medium">${appState.language === 'en' ? 'Account #' : 'គណនី #'}${acc.no || '—'}</span>
           </div>
         </div>
-        <div class="text-right font-mono shrink-0 ml-2">
-          ${acc.usd > 0 ? `<div class="text-white font-bold text-xs">${formatUSD(acc.usd)}</div>` : ''}
-          ${acc.khr > 0 ? `<div class="text-emerald-400 font-bold text-xs">${formatKHR(acc.khr)}</div>` : ''}
-          ${isZero ? `<span class="text-slate-500 text-xs">$0.00</span>` : ''}
+        <div class="flex items-center gap-2 shrink-0 ml-2">
+          <div class="text-right font-mono">
+            ${acc.usd > 0 ? `<div class="text-white font-bold text-xs">${formatUSD(acc.usd)}</div>` : ''}
+            ${acc.khr > 0 ? `<div class="text-emerald-400 font-bold text-xs">${formatKHR(acc.khr)}</div>` : ''}
+            ${isZero ? `<span class="text-slate-500 text-xs">$0.00</span>` : ''}
+          </div>
+          <button type="button" onclick="event.stopPropagation(); openEditBankAccountModal(${accNo});" class="w-7 h-7 rounded-xl bg-white/5 hover:bg-blue-500/20 border border-white/10 text-slate-300 hover:text-blue-400 flex items-center justify-center transition active:scale-90 shrink-0" title="កែប្រែសមតុល្យ">
+            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+          </button>
         </div>
       </div>
     `;
@@ -16982,7 +16982,7 @@ async function submitEditBankAccount() {
 
   if (btn) {
     btn.disabled = true;
-    btn.innerHTML = `<i data-lucide="loader" class="w-4 h-4 animate-spin"></i><span>កំពុង Sync ទៅ Sheet...</span>`;
+    btn.innerHTML = `<i data-lucide="loader" class="w-4 h-4 animate-spin"></i><span>កំពុងរក្សាទុក...</span>`;
     if (window.lucide) window.lucide.createIcons();
   }
 
@@ -17231,10 +17231,10 @@ function openQuickBoostEditModal(targetYear = null, targetMonth = null) {
 
   if (sourceInfo) {
     if (sheetVal > 0) {
-      sourceInfo.innerHTML = `<span>ទិន្នន័យ Google Sheet:</span> <strong class="text-rose-400 font-mono font-bold">$${sheetVal.toFixed(2)}</strong>`;
+      sourceInfo.innerHTML = `<span>ទិន្នន័យដើម (Backup):</span> <strong class="text-rose-400 font-mono font-bold">$${sheetVal.toFixed(2)}</strong>`;
       sourceInfo.classList.remove('hidden');
     } else {
-      sourceInfo.innerHTML = `<span>ប្រភព:</span> <span class="text-slate-400">កត់ត្រាផ្ទាល់ក្នុង App (Sheet គ្មានទិន្នន័យ)</span>`;
+      sourceInfo.innerHTML = `<span>ប្រភព:</span> <span class="text-slate-400">រក្សាទុកផ្ទាល់ក្នុង Supabase</span>`;
       sourceInfo.classList.remove('hidden');
     }
   }
@@ -17457,9 +17457,9 @@ function renderBoostModalList() {
 
     let sourceBadge = '';
     if (isOverridden) {
-      sourceBadge = '<span class="text-[9.5px] text-amber-400/80 font-mono">កែប្រែដោយដៃ</span>';
+      sourceBadge = '<span class="boost-manual-badge text-[9.5px] text-amber-400 font-semibold">កែប្រែដោយដៃ</span>';
     } else if (sheetVal > 0) {
-      sourceBadge = '<span class="text-[9.5px] text-slate-500 font-mono">Google Sheet</span>';
+      sourceBadge = '<span class="boost-source-badge text-[9.5px] text-slate-400 font-mono">Backup</span>';
     }
 
     const monthName = BOOST_KHMER_MONTHS[m];
@@ -17497,11 +17497,11 @@ function renderBoostModalList() {
 
         <!-- Inline Edit Panel (Revealed smoothly on touch) -->
         ${isEditing ? `
-          <div class="p-3.5 pt-0 border-t border-white/10 bg-black/30 animate-fade-in font-sans">
+          <div class="boost-inline-panel p-3.5 pt-0 border-t border-white/10 bg-black/30 animate-fade-in font-sans">
             <div class="pt-3">
               <div class="flex items-center justify-between mb-1.5 text-[11px] text-slate-400">
                 <span>កំណត់ចំនួនលុយ Boost ខែ${monthName} (${activeBoostYear}):</span>
-                ${sheetVal > 0 ? `<span class="font-mono">Sheet: $${sheetVal.toFixed(2)}</span>` : ''}
+                ${sheetVal > 0 ? `<span class="font-mono">Backup: $${sheetVal.toFixed(2)}</span>` : ''}
               </div>
 
               <div class="flex items-center gap-2 mb-2.5">
@@ -17526,7 +17526,7 @@ function renderBoostModalList() {
               ${(isOverridden && sheetVal > 0) ? `
                 <div class="pt-1 text-right">
                   <button onclick="resetInlineMonthBoost(${m})" class="text-[10px] text-slate-400 hover:text-rose-400 underline transition">
-                    ត្រឡប់ទៅប្រើទិន្នន័យ Google Sheet ($${sheetVal.toFixed(2)}) វិញ
+                    ត្រឡប់ទៅប្រើទិន្នន័យដើម ($${sheetVal.toFixed(2)}) វិញ
                   </button>
                 </div>
               ` : ''}
@@ -19258,22 +19258,55 @@ function openSupabaseExpenseByModalIndex(idx) {
 }
 window.openSupabaseExpenseByModalIndex = openSupabaseExpenseByModalIndex;
 
+window.expensesEditMode = false;
+
+function toggleExpensesEditMode() {
+  window.expensesEditMode = !window.expensesEditMode;
+  const btn = document.getElementById('btn-expenses-edit-mode');
+  if (btn) {
+    btn.classList.toggle('is-active', window.expensesEditMode);
+    btn.title = window.expensesEditMode ? 'បិទមុខងារកែប្រែ' : 'កែប្រែចំណាយ';
+  }
+  if (typeof showToastNotification === 'function') {
+    showToastNotification(window.expensesEditMode ? 'ប៉ះលើជួរចំណាយណាមួយដើម្បីកែប្រែ' : 'បានបិទមុខងារកែប្រែ');
+  }
+  const searchInput = document.getElementById('expenses-modal-search-input');
+  if (searchInput && searchInput.value.trim()) {
+    filterExpensesModalList();
+  } else {
+    renderExpensesModalRows(currentLoadedExpenses);
+  }
+}
+window.toggleExpensesEditMode = toggleExpensesEditMode;
+
+function onExpenseModalRowTap(idx) {
+  if (!window.expensesEditMode) return;
+  const item = currentExpensesModalListItems[idx];
+  if (!item) return;
+  if (item._supabaseId && window.SDSupabaseData) {
+    openSupabaseExpenseByModalIndex(idx);
+  } else if (typeof openExpenseEditModal === 'function') {
+    openExpenseEditModal(item);
+  } else {
+    showToastNotification('សូមចូលគណនីជាមុនសិន ដើម្បីកែចំណាយ');
+  }
+}
+window.onExpenseModalRowTap = onExpenseModalRowTap;
+
 function getExpenseModalRowHTML(item, idx) {
-  const editBtn = item._supabaseId
-    ? `<button type="button" onclick="event.stopPropagation(); openSupabaseExpenseByModalIndex(${idx})" class="w-7 h-7 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 flex items-center justify-center shrink-0 active:scale-95 transition" title="កែប្រែ ឬលុប"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>`
-    : '';
+  const isEditing = Boolean(window.expensesEditMode);
   return `
-      <div class="p-2.5 px-3 rounded-2xl ios-glass-card border border-white/10 hover:border-rose-500/30 flex flex-col gap-1.5 transition select-none shadow-sm">
+      <div onclick="onExpenseModalRowTap(${idx})" class="p-2.5 px-3 rounded-2xl ios-glass-card border ${isEditing ? 'border-orange-500/45 ring-1 ring-orange-500/20 cursor-pointer' : 'border-white/10 hover:border-rose-500/30'} flex flex-col gap-1.5 transition select-none shadow-sm ${isEditing ? 'active:scale-[0.99]' : ''}">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0 pr-2">
-            <span class="w-6 h-6 rounded-full bg-rose-500/20 text-rose-400 font-mono font-bold text-xs flex items-center justify-center shrink-0">
+            <span class="w-6 h-6 rounded-full ${isEditing ? 'bg-orange-500/20 text-orange-400' : 'bg-rose-500/20 text-rose-400'} font-mono font-bold text-xs flex items-center justify-center shrink-0">
               ${idx + 1}
             </span>
             <span class="font-bold text-xs text-white truncate">${item.description || item.category}</span>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
+          <div class="flex items-center gap-1.5 shrink-0">
             <span class="font-mono text-rose-400 font-bold text-xs whitespace-nowrap">${formatUSD(item.amount)}</span>
-            ${editBtn}
+            ${isEditing ? '<i data-lucide="chevron-right" class="w-3.5 h-3.5 text-orange-400 shrink-0"></i>' : ''}
           </div>
         </div>
         <div class="text-[10px] text-slate-400 flex items-center justify-between pt-1 border-t border-white/5">
@@ -19396,6 +19429,9 @@ function clearExpensesModalSearch() {
 
 function closeExpensesModal() {
   closeAllExpensesDropdowns();
+  window.expensesEditMode = false;
+  const editToggleBtn = document.getElementById('btn-expenses-edit-mode');
+  if (editToggleBtn) editToggleBtn.classList.remove('is-active');
   const searchContainer = document.getElementById('expenses-modal-search-container');
   const normalNav = document.getElementById('expenses-normal-nav');
   const clearBtn = document.getElementById('expenses-modal-clear-search');
@@ -19556,9 +19592,9 @@ function renderAppUpdateModalContent(serverInfo) {
   const hasNewer = remoteVer && isVersionNewer(remoteVer, CURRENT_APP_VERSION);
   const statusBadge = remoteVer
     ? (hasNewer
-      ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-mono">មានកំណែថ្មី v${remoteVer}</span>`
-      : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono">ទាន់សម័យបំផុត (v${remoteVer})</span>`)
-    : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/5 text-slate-400 border border-white/10 font-mono">កំពុងពិនិត្យ...</span>`;
+      ? `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">មានកំណែថ្មី v${remoteVer}</span>`
+      : `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">កំណែចុងក្រោយ</span>`)
+    : `<span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-white/5 text-slate-400 border border-white/10">កំពុងពិនិត្យ...</span>`;
 
   card.innerHTML = `
     <!-- Top Header -->
@@ -19568,8 +19604,8 @@ function renderAppUpdateModalContent(serverInfo) {
           <i data-lucide="sparkles" class="w-5 h-5"></i>
         </div>
         <div>
-          <h3 class="font-bold text-sm text-white leading-tight font-kantumruy">✨ កំណែប្រព័ន្ធ (v${CURRENT_APP_VERSION})</h3>
-          <p class="update-modal-subtitle text-[10px] text-cyan-400 font-mono mt-0.5 font-semibold">SD Nova 4.1 · កំណែប្រព័ន្ធផ្លូវការ</p>
+          <h3 class="font-bold text-sm text-white leading-tight font-kantumruy">កំណែប្រព័ន្ធ</h3>
+          <p class="update-modal-subtitle text-[11px] text-cyan-400 font-semibold mt-0.5 leading-tight">SD Nova 4.1</p>
         </div>
       </div>
       <button id="app-update-close-btn" onclick="closeAppUpdateModal(event)" 
@@ -22557,7 +22593,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.07';
+const CURRENT_APP_VERSION = '69.08';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -26523,6 +26559,7 @@ function closeProfileDrawer() {
 
   window._drawerCloseTimer = setTimeout(() => {
     modal.classList.add('hidden');
+    window._drawerMemberInfoExpanded = false;
     // Auto-restore bottom dock only if no full-screen dialog modal is open
     if (!isDialogModalOpen()) {
       setDockVisible(true);
@@ -26805,6 +26842,9 @@ function renderProfileDrawerContent() {
     }
   }
 
+  const formattedProfPhone = (typeof formatKhmerPhone === 'function' && p.phone)
+    ? formatKhmerPhone(p.phone)
+    : String(p.phone || '').replace(/\D/g, '').replace(/^(\d{3})(\d{3})(\d{3,4})$/, '$1 $2 $3');
   const infoItems = [
     { key: 'showGender', icon: 'user-check', color: 'text-amber-400', label: 'ភេទ', val: (p.gender === 'female' ? 'ស្រី' : 'ប្រុស') },
     { key: 'showWork', icon: 'briefcase', color: 'text-orange-400', label: 'ធ្វើការនៅ', val: p.work },
@@ -26813,8 +26853,9 @@ function renderProfileDrawerContent() {
     { key: 'showFrom', icon: 'map-pin', color: 'text-rose-400', label: 'មកពី', val: p.from },
     { key: 'showStatus', icon: 'heart', color: 'text-pink-400', label: 'ស្ថានភាព', val: p.status },
     { key: 'showBirth', icon: 'cake', color: 'text-purple-400', label: 'ថ្ងៃកំណើត', val: p.birthday },
-    { key: 'showPhone', icon: 'phone', color: 'text-amber-400', label: 'ទូរស័ព្ទ', val: p.phone }
+    { key: 'showPhone', icon: 'phone', color: 'text-amber-400', label: 'ទូរស័ព្ទ', val: formattedProfPhone }
   ].filter(item => item.val && String(item.val).trim() !== '');
+  const isMemberInfoOpen = Boolean(window._drawerMemberInfoExpanded);
 
   const container = document.getElementById('profile-drawer-content');
   if (!container) return;
@@ -26828,19 +26869,19 @@ function renderProfileDrawerContent() {
       </div>
 
       <div class="grid grid-cols-2 gap-2.5">
-        <!-- 1. រចនាសម្ព័ន្ធលក់ (Full-width card moved from Home Dashboard) -->
+        <!-- 1. រចនាសម្ព័ន្ធក្រុម (Full-width card matching outer card comfort) -->
         <div onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" 
-             class="col-span-2 ios-glass-card rounded-2xl p-3 border border-amber-500/30 cursor-pointer active:scale-[0.99] transition flex items-center justify-between hover:border-amber-500/50">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
-              <i data-lucide="crown" class="w-4.5 h-4.5"></i>
+             class="col-span-2 ios-glass-card rounded-2xl p-3.5 border border-amber-500/30 cursor-pointer active:scale-[0.99] transition flex items-center justify-between hover:border-amber-500/50">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
+              <i data-lucide="crown" class="w-5 h-5"></i>
             </div>
             <div class="min-w-0">
-              <h3 class="font-bold text-xs text-white leading-tight truncate">${isEn ? 'Sales Structure' : 'រចនាសម្ព័ន្ធលក់'}</h3>
-              <p class="text-[9.5px] text-slate-400 mt-0.5 card-subtitle truncate">${isEn ? 'Managers, Leaders & Members' : 'តារាងក្រុមការងារ · ស្វែងរកសមាជិក'}</p>
+              <h3 class="font-bold text-[13px] text-white leading-tight truncate">${isEn ? 'Team Structure' : 'រចនាសម្ព័ន្ធក្រុម'}</h3>
+              <p class="text-[10.5px] text-slate-400 mt-0.5 card-subtitle truncate leading-tight">${isEn ? 'Managers, Leaders & Members' : 'តារាងសមាជិក និងគោលដៅក្រុម'}</p>
             </div>
           </div>
-          <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 font-mono font-bold text-[10px] border border-amber-500/25 shrink-0">${membersCount} នាក់</span>
+          <span class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 font-mono font-bold text-[10.5px] border border-amber-500/25 shrink-0">${membersCount} នាក់</span>
         </div>
 
         <!-- 2. កត់ត្រាវត្តមាន (HR Attendance) -->
@@ -26898,14 +26939,14 @@ function renderProfileDrawerContent() {
           <div class="flex items-center gap-2 shrink-0">
             <button id="drawer-member-edit-btn" 
                     onclick="event.stopPropagation(); closeProfileDrawer(); openEditProfileModal(true);" 
-                    class="hidden text-[11px] font-bold text-orange-400 hover:underline flex items-center gap-1 px-2 py-0.5 rounded-lg bg-orange-500/10 border border-orange-500/20 active:scale-95 transition">
+                    class="${isMemberInfoOpen ? '' : 'hidden'} text-[11px] font-bold text-orange-400 hover:underline flex items-center gap-1 px-2 py-0.5 rounded-lg bg-orange-500/10 border border-orange-500/20 active:scale-95 transition">
               <i data-lucide="pencil" class="w-3 h-3"></i>
               <span>${isEn ? 'Edit' : 'កែប្រែ'}</span>
             </button>
-            <i id="drawer-member-info-chevron" data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-300"></i>
+            <i id="drawer-member-info-chevron" data-lucide="chevron-down" style="${isMemberInfoOpen ? 'transform:rotate(180deg);' : ''}" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-300"></i>
           </div>
         </div>
-        <div id="drawer-member-info-body" class="hidden px-3 pb-3 pt-1.5 space-y-1.5 border-t border-white/5 transition-all">
+        <div id="drawer-member-info-body" class="${isMemberInfoOpen ? '' : 'hidden'} px-3 pb-3 pt-1.5 space-y-1.5 border-t border-white/5 transition-all">
           ${infoItems.map(item => {
             const isShown = p.privacy[item.key] !== false;
             return `
@@ -27728,6 +27769,7 @@ function toggleDrawerMemberInfo() {
   if (!body) return;
   const isHidden = body.classList.contains('hidden');
   if (isHidden) {
+    window._drawerMemberInfoExpanded = true;
     body.classList.remove('hidden');
     if (chevron) chevron.style.transform = 'rotate(180deg)';
     if (editBtn) editBtn.classList.remove('hidden');
@@ -27735,6 +27777,7 @@ function toggleDrawerMemberInfo() {
       window.lucide.createIcons();
     }
   } else {
+    window._drawerMemberInfoExpanded = false;
     body.classList.add('hidden');
     if (chevron) chevron.style.transform = 'rotate(0deg)';
     if (editBtn) editBtn.classList.add('hidden');
@@ -42595,10 +42638,10 @@ function renderStock2027VerifyList() {
   }
 
   listEl.innerHTML = displayList.map(o => {
-    const rowNum = o.sheetRow || o.no || '';
-    const rowLabel = rowNum ? `#${rowNum}` : '—';
     const rawOid = String(o.orderId || '').trim();
-    const showOid = rawOid && rawOid !== `#${rowNum}` && rawOid !== String(rowNum) && !/^#\d+$/.test(rawOid);
+    const rowNum = o.sheetRow || o.no || '';
+    const primaryId = rawOid || (rowNum ? `#${rowNum}` : '—');
+    const secondaryRow = (rawOid && rowNum && rawOid !== `#${rowNum}` && rawOid !== String(rowNum)) ? `#${rowNum}` : '';
     const iso = String(o.isoDate || '').slice(0, 10);
     const ddmm = iso.length === 10 ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : (String(o.date || '—').slice(0, 5));
     const sellerDisplay = escapeHtml(cleanKhmerTitlePrefix(o.seller || '') || o.seller || '—');
@@ -42619,8 +42662,8 @@ function renderStock2027VerifyList() {
     return `
       <div class="grid grid-cols-[46px_50px_1fr_104px] gap-1 px-3 py-2 items-start hover:bg-white/[0.03] transition">
         <div class="min-w-0">
-          <div class="font-mono font-bold text-[0.6875rem] text-amber-400 truncate leading-tight">${escapeHtml(rowLabel)}</div>
-          ${showOid ? `<div class="font-mono text-[0.5625rem] text-slate-400 truncate mt-0.5 leading-tight">${escapeHtml(rawOid)}</div>` : ''}
+          <div class="font-mono font-bold text-[0.6875rem] text-amber-400 truncate leading-tight">${escapeHtml(primaryId)}</div>
+          ${secondaryRow ? `<div class="font-mono text-[0.5625rem] text-slate-400 truncate mt-0.5 leading-tight">${escapeHtml(secondaryRow)}</div>` : ''}
         </div>
         <div class="min-w-0">
           <div class="font-mono text-[0.6875rem] text-slate-300 font-semibold truncate leading-tight">${escapeHtml(ddmm)}</div>

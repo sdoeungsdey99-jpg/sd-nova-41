@@ -452,10 +452,29 @@
       }
       .sd-sb-tabs-3 { grid-template-columns: repeat(3, 1fr); margin-bottom: 12px; }
       .sd-sb-tab {
-        padding: 8px 8px; border-radius: 10px; font-size: 12px; font-weight: 700;
+        height: 36px; padding: 0 8px; border-radius: 10px; font-size: 12px; font-weight: 700;
         border: 0; cursor: pointer; background: transparent; color: var(--sb-muted);
-        transition: all 0.16s; font-family: inherit; white-space: nowrap;
+        transition: background 0.16s, color 0.16s, box-shadow 0.16s; font-family: inherit;
+        white-space: nowrap; display: flex; align-items: center; justify-content: center;
+        overflow: hidden; text-overflow: ellipsis;
       }
+      .sd-sb-gmail-wrap { position: relative; display: flex; align-items: center; }
+      .sd-sb-gmail-wrap input { padding-right: 92px; }
+      .sd-sb-send-code {
+        position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
+        height: 30px; padding: 0 10px; border-radius: 9px; border: 0;
+        background: linear-gradient(135deg, #f97316, #f59e0b); color: #ffffff;
+        font-size: 11px; font-weight: 700; cursor: pointer; font-family: inherit;
+        white-space: nowrap; transition: opacity 0.15s, transform 0.15s;
+      }
+      .sd-sb-send-code.is-sky { background: linear-gradient(135deg, #0ea5e9, #2563eb); }
+      .sd-sb-send-code:disabled { opacity: 0.6; cursor: wait; }
+      .sd-sb-send-code:active { transform: translateY(-50%) scale(0.96); }
+      .sd-sb-otp-hint {
+        margin-top: 5px; font-size: 11px; font-weight: 600; color: #10b981;
+        line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .sd-sb-otp-hint.is-error { color: #f43f5e; }
       .sd-sb-tab.active-orange {
         background: linear-gradient(135deg, #f97316, #f59e0b); color: #ffffff;
         box-shadow: 0 3px 10px rgba(249, 115, 22, 0.28);
@@ -547,8 +566,8 @@
     const eyeSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
     return `
       <div id="${prefix}-tabs" class="sd-sb-tabs">
-        <button type="button" id="${prefix}-tab-login" class="sd-sb-tab active-orange">ចូលប្រើ (Login)</button>
-        <button type="button" id="${prefix}-tab-register" class="sd-sb-tab">ចុះឈ្មោះថ្មី (Register)</button>
+        <button type="button" id="${prefix}-tab-login" class="sd-sb-tab active-orange">ចូលប្រើ</button>
+        <button type="button" id="${prefix}-tab-register" class="sd-sb-tab">ចុះឈ្មោះថ្មី</button>
       </div>
 
       <!-- Steady Login Form (Same field order as Register, zero jumping) -->
@@ -570,8 +589,12 @@
         </div>
 
         <div class="sd-sb-field">
-          <label for="${prefix}-claim-email">Gmail របស់អ្នក <span style="font-weight:500;color:var(--sb-muted);">(អាចប្រើចូលប្រើពេលក្រោយបាន)</span></label>
-          <input id="${prefix}-claim-email" type="email" autocomplete="email" placeholder="Gmail" />
+          <label for="${prefix}-claim-email">Gmail របស់អ្នក</label>
+          <div class="sd-sb-gmail-wrap">
+            <input id="${prefix}-claim-email" type="email" autocomplete="email" placeholder="Gmail" />
+            <button type="button" id="${prefix}-login-send-code" class="sd-sb-send-code">បញ្ជូនកូដ</button>
+          </div>
+          <div id="${prefix}-login-otp-hint" class="sd-sb-otp-hint hidden"></div>
         </div>
 
         <div class="sd-sb-field">
@@ -582,10 +605,10 @@
           </div>
         </div>
 
-        <!-- 6-Digit OTP Input (shown only if email confirmation code is sent) -->
+        <!-- 6-Digit OTP Input (shown when code is requested) -->
         <div id="${prefix}-login-otp-wrap" class="sd-sb-field hidden">
-          <label for="${prefix}-login-otp">លេខកូដបញ្ជាក់ ៦ ខ្ទង់ (ផ្ញើទៅ Gmail របស់អ្នក) <span class="sd-sb-req">*</span></label>
-          <input id="${prefix}-login-otp" type="text" inputmode="numeric" maxlength="6" placeholder="វាយលេខកូដ ៦ ខ្ទង់" style="text-align:center;letter-spacing:0.25em;font-weight:800;" />
+          <label for="${prefix}-login-otp">លេខកូដបញ្ជាក់ <span class="sd-sb-req">*</span></label>
+          <input id="${prefix}-login-otp" type="text" inputmode="numeric" maxlength="6" placeholder="*** ***" style="text-align:center;letter-spacing:0.25em;font-weight:800;" />
         </div>
 
         <div id="${prefix}-login-alert" class="sd-sb-alert hidden" style="margin-bottom:0;"></div>
@@ -618,8 +641,12 @@
         </div>
 
         <div class="sd-sb-field">
-          <label for="${prefix}-reg-email">Gmail របស់អ្នក <span style="font-weight:500;color:var(--sb-muted);">(បើមានកូដបញ្ជាក់ សូមវាយកូដពី Gmail)</span> <span class="sd-sb-req">*</span></label>
-          <input id="${prefix}-reg-email" type="email" autocomplete="email" placeholder="Gmail" required />
+          <label for="${prefix}-reg-email">Gmail របស់អ្នក <span class="sd-sb-req">*</span></label>
+          <div class="sd-sb-gmail-wrap">
+            <input id="${prefix}-reg-email" type="email" autocomplete="email" placeholder="Gmail" required />
+            <button type="button" id="${prefix}-reg-send-code" class="sd-sb-send-code is-sky">បញ្ជូនកូដ</button>
+          </div>
+          <div id="${prefix}-reg-otp-hint" class="sd-sb-otp-hint hidden"></div>
         </div>
 
         <div class="sd-sb-grid2">
@@ -641,8 +668,8 @@
 
         <!-- 6-Digit OTP Input for New Registration -->
         <div id="${prefix}-reg-otp-wrap" class="sd-sb-field hidden">
-          <label for="${prefix}-reg-otp">លេខកូដបញ្ជាក់ ៦ ខ្ទង់ (ផ្ញើទៅ Gmail របស់អ្នក) <span class="sd-sb-req">*</span></label>
-          <input id="${prefix}-reg-otp" type="text" inputmode="numeric" maxlength="6" placeholder="វាយលេខកូដ ៦ ខ្ទង់" style="text-align:center;letter-spacing:0.25em;font-weight:800;" />
+          <label for="${prefix}-reg-otp">លេខកូដបញ្ជាក់ <span class="sd-sb-req">*</span></label>
+          <input id="${prefix}-reg-otp" type="text" inputmode="numeric" maxlength="6" placeholder="*** ***" style="text-align:center;letter-spacing:0.25em;font-weight:800;" />
         </div>
 
         <div id="${prefix}-reg-alert" class="sd-sb-alert hidden" style="margin-bottom:0;"></div>
@@ -668,6 +695,117 @@
 
     let pendingClaimOtpEmail = null;
     let pendingRegOtpEmail = null;
+
+    const showOtpHint = (hintEl, msg, isErr) => {
+      if (!hintEl) return;
+      if (!msg) {
+        hintEl.className = 'sd-sb-otp-hint hidden';
+        hintEl.textContent = '';
+        return;
+      }
+      hintEl.className = 'sd-sb-otp-hint' + (isErr ? ' is-error' : '');
+      hintEl.textContent = msg;
+    };
+
+    const startSendCodeCooldown = (btn, sec = 60) => {
+      if (!btn) return;
+      let left = sec;
+      btn.disabled = true;
+      btn.textContent = `${left}s`;
+      const timer = setInterval(() => {
+        left -= 1;
+        if (left <= 0) {
+          clearInterval(timer);
+          btn.disabled = false;
+          btn.textContent = 'បញ្ជូនកូដ';
+        } else {
+          btn.textContent = `${left}s`;
+        }
+      }, 1000);
+    };
+
+    const loginSendCodeBtn = document.getElementById(`${prefix}-login-send-code`);
+    const loginOtpHint = document.getElementById(`${prefix}-login-otp-hint`);
+    if (loginSendCodeBtn) {
+      loginSendCodeBtn.onclick = async () => {
+        const emailVal = (document.getElementById(`${prefix}-claim-email`).value || '').trim().toLowerCase();
+        if (!emailVal || !emailVal.includes('@')) {
+          showOtpHint(loginOtpHint, 'សូមបញ្ចូល Gmail ត្រឹមត្រូវជាមុនសិន', true);
+          return;
+        }
+        const client = getClient();
+        if (!client) return;
+        loginSendCodeBtn.disabled = true;
+        loginSendCodeBtn.textContent = '...';
+        showOtpHint(loginOtpHint, '');
+        try {
+          const { error } = await client.auth.signInWithOtp({
+            email: emailVal,
+            options: { shouldCreateUser: false }
+          });
+          if (error) {
+            const { error: resendErr } = await client.auth.resend({ type: 'signup', email: emailVal });
+            if (resendErr) throw error;
+          }
+          pendingClaimOtpEmail = emailVal;
+          if (loginOtpWrap) loginOtpWrap.classList.remove('hidden');
+          showOtpHint(loginOtpHint, 'បានផ្ញើលេខកូដទៅ Gmail របស់អ្នកហើយ', false);
+          startSendCodeCooldown(loginSendCodeBtn, 60);
+        } catch (err) {
+          loginSendCodeBtn.disabled = false;
+          loginSendCodeBtn.textContent = 'បញ្ជូនកូដ';
+          showOtpHint(loginOtpHint, err.message || 'ផ្ញើកូដមិនបានទេ', true);
+        }
+      };
+    }
+
+    const regSendCodeBtn = document.getElementById(`${prefix}-reg-send-code`);
+    const regOtpHint = document.getElementById(`${prefix}-reg-otp-hint`);
+    if (regSendCodeBtn) {
+      regSendCodeBtn.onclick = async () => {
+        const emailVal = (document.getElementById(`${prefix}-reg-email`).value || '').trim().toLowerCase();
+        const pw1 = (document.getElementById(`${prefix}-reg-pw1`).value || '');
+        const km = (document.getElementById(`${prefix}-reg-km`).value || '').trim();
+        const en = (document.getElementById(`${prefix}-reg-en`).value || '').trim();
+        const leader = (document.getElementById(`${prefix}-reg-leader`).value || '');
+        if (!emailVal || !emailVal.includes('@')) {
+          showOtpHint(regOtpHint, 'សូមបញ្ចូល Gmail ត្រឹមត្រូវជាមុនសិន', true);
+          return;
+        }
+        const client = getClient();
+        if (!client) return;
+        regSendCodeBtn.disabled = true;
+        regSendCodeBtn.textContent = '...';
+        showOtpHint(regOtpHint, '');
+        try {
+          if (pendingRegOtpEmail === emailVal) {
+            const { error: rErr } = await client.auth.resend({ type: 'signup', email: emailVal });
+            if (rErr) throw rErr;
+          } else {
+            if (pw1.length < 6) {
+              throw new Error('សូមបំពេញពាក្យសម្ងាត់ (យ៉ាងតិច 6 ខ្ទង់) ជាមុនសិន');
+            }
+            const { error: upErr } = await client.auth.signUp({
+              email: emailVal,
+              password: pw1,
+              options: { data: { sd_reg_mode: 'new', sd_full_name_km: km, sd_full_name_en: en, sd_leader_code: leader } }
+            });
+            if (upErr) {
+              const { error: rErr } = await client.auth.resend({ type: 'signup', email: emailVal });
+              if (rErr) throw upErr;
+            }
+          }
+          pendingRegOtpEmail = emailVal;
+          if (regOtpWrap) regOtpWrap.classList.remove('hidden');
+          showOtpHint(regOtpHint, 'បានផ្ញើលេខកូដទៅ Gmail របស់អ្នកហើយ', false);
+          startSendCodeCooldown(regSendCodeBtn, 60);
+        } catch (err) {
+          regSendCodeBtn.disabled = false;
+          regSendCodeBtn.textContent = 'បញ្ជូនកូដ';
+          showOtpHint(regOtpHint, err.message || 'ផ្ញើកូដមិនបានទេ', true);
+        }
+      };
+    }
 
     const showBoxAlert = (box, msg, isErr, withTelegram) => {
       if (!box) return;
@@ -823,7 +961,7 @@
           if (!session) {
             pendingClaimOtpEmail = emailInput;
             if (loginOtpWrap) loginOtpWrap.classList.remove('hidden');
-            showBoxAlert(loginAlert, 'បានផ្ញើលេខកូដបញ្ជាក់ទៅ Gmail របស់អ្នកហើយ — សូមវាយលេខកូដ ៦ ខ្ទង់ខាងលើ', false, false);
+            showOtpHint(loginOtpHint, 'បានផ្ញើលេខកូដទៅ Gmail របស់អ្នកហើយ', false);
             return;
           }
 
@@ -989,7 +1127,7 @@
         } else {
           pendingRegOtpEmail = email;
           if (regOtpWrap) regOtpWrap.classList.remove('hidden');
-          showBoxAlert(regAlert, 'បានផ្ញើលេខកូដបញ្ជាក់ទៅ Gmail របស់អ្នកហើយ — សូមវាយលេខកូដ ៦ ខ្ទង់ខាងលើ', false, false);
+          showOtpHint(regOtpHint, 'បានផ្ញើលេខកូដទៅ Gmail របស់អ្នកហើយ', false);
         }
       } catch (err) {
         showBoxAlert(regAlert, err.message || 'ការចុះឈ្មោះបរាជ័យ', true, true);
