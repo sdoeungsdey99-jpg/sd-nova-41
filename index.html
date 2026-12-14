@@ -5977,96 +5977,19 @@
   <!-- ======================================================== -->
   <!-- 0.1 ONBOARDING / GOOGLE SHEET CONNECTION GATE             -->
   <!-- ======================================================== -->
-  <div id="onboarding-gate" class="hidden fixed inset-0 z-[80] bg-[#070D18] flex flex-col items-center justify-between p-5 overflow-y-auto no-scrollbar select-none">
+  <div id="onboarding-gate" class="hidden fixed inset-0 z-[80] bg-[#070D18] flex flex-col items-center justify-center p-5 overflow-y-auto no-scrollbar select-none">
 
-    <div class="w-full max-w-sm my-auto py-6 relative z-10 flex flex-col items-center">
+    <div class="w-full max-w-sm my-auto py-4 relative z-10 flex flex-col items-center">
       <!-- App Brand Logo & Title -->
-      <div class="w-20 h-20 rounded-2xl bg-gradient-to-tr from-amber-500/30 to-yellow-500/20 p-1 shadow-2xl shadow-amber-500/20 mb-3 flex items-center justify-center border border-amber-500/30">
-        <img src="bostar-logo.png" alt="BostarGroup" class="w-16 h-16 object-contain drop-shadow-md">
+      <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-500/25 to-yellow-500/15 p-1 shadow-2xl shadow-amber-500/15 mb-3 flex items-center justify-center border border-amber-500/30">
+        <img src="bostar-logo.png" alt="BostarGroup" class="w-13 h-13 object-contain drop-shadow-md">
       </div>
       
-      <h1 class="text-xl font-black text-white text-center brand-title tracking-wide mb-1">BostarGroup Dashboard</h1>
-      <p class="text-xs text-slate-400 text-center mb-6">ប្រព័ន្ធគ្រប់គ្រងការលក់ និងចំណាយ BostarGroup</p>
+      <h1 class="text-lg font-black text-white text-center brand-title tracking-wide mb-0.5">BostarGroup</h1>
+      <p class="text-[11px] text-slate-400 text-center mb-5">ប្រព័ន្ធគ្រប់គ្រងការលក់ និងហិរញ្ញវត្ថុ</p>
 
-      <!-- Card 1: ផ្ទាំងចូលប្រើប្រាស់ និងចុះឈ្មោះគណនី (BostarGroup Cloud Account) -->
-      <div class="w-full p-4 rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur-xl mb-3 shadow-lg space-y-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
-            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
-          </div>
-          <div class="min-w-0">
-            <h3 class="text-xs font-bold text-white leading-tight">គណនី BostarGroup</h3>
-            <p class="text-[10px] text-slate-400 mt-0.5 leading-tight">ចូលប្រើដោយ ID ឬ Gmail · សុវត្ថិភាព ១០០%</p>
-          </div>
-        </div>
-
-        <button type="button" onclick="openSupabaseAuthSafe('login')" 
-                class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 active:scale-95 text-white font-bold text-xs shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2 transition">
-          <i data-lucide="log-in" class="w-4 h-4"></i>
-          <span>ចូលប្រើប្រាស់គណនី (Login)</span>
-        </button>
-
-        <button type="button" onclick="openSupabaseAuthSafe('register')" 
-                class="w-full py-2.5 px-4 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 active:scale-95 border border-sky-500/30 text-sky-300 font-bold text-xs flex items-center justify-center gap-2 transition">
-          <i data-lucide="user-plus" class="w-4 h-4"></i>
-          <span>ចុះឈ្មោះសមាជិកថ្មី (Register)</span>
-        </button>
-
-        <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-[10.5px] leading-relaxed flex items-start gap-1.5">
-          <i data-lucide="lock" class="w-3.5 h-3.5 shrink-0 mt-0.5 text-emerald-400"></i>
-          <span>ទិន្នន័យលក់ ចំណាយ និងធនាគារ រក្សាទុកលើ Cloud ដោយឯកជនភាព ១០០% — កែប្រែបានភ្លាមៗក្នុងកម្មវិធី មិនចាំបាច់ភ្ជាប់ Google Sheet ទៀតទេ។</span>
-        </div>
-      </div>
-
-      <!-- Card 2: ផ្ទាំងសាកល្បង (ចូលមើល App សាកល្បង) -->
-      <div class="w-full p-4 rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur-xl mb-3 shadow-lg">
-        <div class="flex items-center gap-2 mb-1.5">
-          <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
-          <h3 class="text-xs font-bold text-white">សាកល្បងមើលកម្មវិធី (ទិន្នន័យគំរូ)</h3>
-        </div>
-        <p class="text-[11px] text-slate-400 mb-3 leading-relaxed">
-          បង្ហាញទិន្នន័យគំរូ ២ ទៅ ៣ ជួរ ដើម្បីស្វែងយល់ពីរបៀបដំណើរការផ្ទាំងព័ត៌មាន ក្រាហ្វិក និងតារាង (គ្មានទិន្នន័យពិតប្រាកដរបស់នរណាម្នាក់ឡើយ)។
-        </p>
-        <button onclick="enterTestMode()" 
-                class="w-full py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 hover:text-white text-xs font-semibold flex items-center justify-center gap-2 transition shadow-sm">
-          <i data-lucide="play" class="w-3.5 h-3.5 text-amber-400"></i>
-          <span>✨ ចូលសាកល្បងមើលកម្មវិធី (បង្ហាញ ២-៣ ជួរ)</span>
-        </button>
-      </div>
-
-      <!-- App Benefits Card (អត្ថប្រយោជន៍នៃកម្មវិធីសម្រាប់សមាជិក) -->
-      <button type="button" onclick="openHonorsModal('benefits')" class="w-full p-3.5 rounded-2xl bg-gradient-to-r from-blue-600/15 via-indigo-600/15 to-emerald-600/10 border border-blue-500/30 hover:border-blue-400/50 text-left active:scale-[0.98] transition mb-2.5 shadow-lg shadow-blue-500/10 group flex items-center justify-between">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-500/25 to-indigo-500/20 border border-blue-500/40 flex items-center justify-center shrink-0 shadow-inner">
-            <i data-lucide="sparkles" class="w-5 h-5 text-blue-400"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 mb-0.5">
-              <h4 class="text-xs font-bold text-white group-hover:text-blue-300 transition truncate">អត្ថប្រយោជន៍នៃកម្មវិធី</h4>
-              <span class="px-1.5 py-0.5 rounded-full bg-blue-500/25 border border-blue-500/40 text-[9px] font-bold text-blue-300 whitespace-nowrap">សម្រាប់សមាជិក</span>
-            </div>
-            <p class="text-[10px] text-slate-300 truncate">ងាយស្រួលប្រើ • គ្រប់គ្រងការលក់ • រហ័ស និងសុវត្ថិភាព</p>
-          </div>
-        </div>
-        <i data-lucide="chevron-right" class="w-4 h-4 text-blue-400/70 group-hover:translate-x-0.5 transition shrink-0"></i>
-      </button>
-
-      <!-- Honors & Dedication Quick Banner (កាតកិត្តិយស & ការដឹងគុណ) -->
-      <button type="button" onclick="openHonorsModal('honors')" class="w-full p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-yellow-500/10 border border-amber-500/30 hover:border-amber-400/45 text-left active:scale-[0.98] transition mb-3 shadow-md group flex items-center justify-between">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center shrink-0">
-            <i data-lucide="award" class="w-5 h-5 text-amber-400"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 mb-0.5">
-              <h4 class="text-xs font-bold text-amber-300 truncate">🌟 កាតកិត្តិយស & ការដឹងគុណ</h4>
-              <span class="px-1.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/35 text-[9px] font-bold text-amber-300 whitespace-nowrap">Bostar Leadership</span>
-            </div>
-            <p class="text-[10px] text-slate-300 truncate">ស្ថាបនិក • គណៈគ្រប់គ្រង • អ្នករៀបចំប្រព័ន្ធ</p>
-          </div>
-        </div>
-        <i data-lucide="chevron-right" class="w-4 h-4 text-amber-400/70 group-hover:translate-x-0.5 transition shrink-0"></i>
-      </button>
+      <!-- Clean Inline Login / Register Form (Zero extra clutter) -->
+      <div id="sd-onboarding-auth-mount" class="w-full"></div>
     </div>
   </div>
 
@@ -6201,16 +6124,8 @@
       </div>
     </header>
 
-    <!-- Demo Mode Notice Capsule Bar (Placed cleanly below Top Header to eliminate iOS Status Bar color bleeding) -->
-    <div id="demo-mode-indicator-bar" class="hidden w-full px-3.5 py-1.5 flex items-center justify-between text-[11px] z-20 shrink-0 select-none">
-      <div class="flex items-center gap-1.5 min-w-0">
-        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
-        <span class="truncate font-semibold">របៀបសាកល្បង (ទិន្នន័យគំរូ ២-៣ ជួរ)</span>
-      </div>
-      <button type="button" onclick="disconnectCustomSheet()" class="px-2.5 py-0.5 rounded-full bg-amber-500/25 hover:bg-amber-500/35 border border-amber-500/40 text-amber-200 font-bold text-[10px] active:scale-95 transition shrink-0 ml-2">
-        ភ្ជាប់ Sheet ផ្ទាល់ខ្លួន ➔
-      </button>
-    </div>
+    <!-- Demo Mode Notice Capsule Bar removed for pure Cloud Account flow -->
+    <div id="demo-mode-indicator-bar" class="hidden"></div>
 
     <!-- ======================================================== -->
     <!-- iOS Settings Style Search Modal (Profile Dashboard & Settings) -->
@@ -10805,9 +10720,9 @@
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="shared/supabaseAuth.js?v=69.03"></script>
-  <script src="shared/supabaseData.js?v=69.03"></script>
-  <script src="dataService.js?v=69.03"></script>
-  <script src="app.min.js?v=69.03"></script>
+  <script src="shared/supabaseAuth.js?v=69.04"></script>
+  <script src="shared/supabaseData.js?v=69.04"></script>
+  <script src="dataService.js?v=69.04"></script>
+  <script src="app.min.js?v=69.04"></script>
 </body>
 </html>

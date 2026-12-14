@@ -6728,6 +6728,17 @@ function renderExecutiveLeaderTeamTargetCard(selectedL, d, targetMonth = null) {
 
 function editMemberPersonalTarget(memberName, monthOverride = null) {
   const normName = normalizeSellerName(memberName);
+  const sbMember = (window.SDSupabase && window.SDSupabase.getMember && window.SDSupabase.getMember()) || null;
+  const isAdmin = Boolean(window.SDSupabase && window.SDSupabase.isAdminOrDirector && window.SDSupabase.isAdminOrDirector());
+  if (sbMember && !isAdmin) {
+    const myNorm = normalizeSellerName(sbMember.full_name || '');
+    if (myNorm && normName && myNorm !== normName) {
+      if (typeof showToastNotification === 'function') {
+        showToastNotification('អាចកែបានតែគោលដៅផ្ទាល់ខ្លួនប៉ុណ្ណោះ');
+      }
+      return;
+    }
+  }
   let targetMonth = monthOverride || window.currentMemberBreakdownMonth || (typeof execHierarchyFilterState !== 'undefined' && execHierarchyFilterState.selectedMonth);
   if (!targetMonth || targetMonth === 'all') {
     const now = new Date();
@@ -6747,8 +6758,18 @@ function editMemberPersonalTarget(memberName, monthOverride = null) {
     if (!isNaN(cleaned) && cleaned > 0) {
       localStorage.setItem(targetKey, cleaned);
       localStorage.setItem(`sd_target_${normName}`, cleaned);
+      if (window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
+        const [ymY, ymM] = String(targetMonth).split('-').map((x) => parseInt(x, 10));
+        if (!sbMember || normalizeSellerName(sbMember.full_name || '') === normName) {
+          window.SDSupabaseData.upsertMyMonthlyTarget({
+            year: ymY || new Date().getFullYear(),
+            month: ymM || (new Date().getMonth() + 1),
+            targetBoxes: cleaned
+          }).catch((e) => console.warn('[Targets] Supabase upsert warning:', e));
+        }
+      }
       if (typeof showToastNotification === 'function') {
-        showToastNotification('បានកែប្រែគោលដៅជោគជ័យ! 🎯✨');
+        showToastNotification('រក្សាទុកជោគជ័យ ✓');
       }
     } else if (input.trim() === '') {
       localStorage.removeItem(targetKey);
@@ -22485,7 +22506,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.03';
+const CURRENT_APP_VERSION = '69.04';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -26705,7 +26726,11 @@ function renderProfileDrawerContent() {
   const drawerBadge = document.getElementById('drawer-prof-badge');
   if (drawerAvatar) drawerAvatar.src = p.avatar || 'profile.png';
   if (drawerName) drawerName.textContent = p.name || 'ស្តី ស្តើង';
-  if (drawerId) drawerId.textContent = 'ID: ' + String(p.memberId || 'BG-001').replace(/^(ID:\s*)+/i, '').trim();
+  if (drawerId) {
+    const cleanId = String(p.memberId || 'BG-001').replace(/^(ID:\s*)+/i, '').trim();
+    const latinSub = String(p.subtitle || '').trim();
+    drawerId.textContent = latinSub ? `${latinSub} • ${cleanId}` : `ID: ${cleanId}`;
+  }
 
   if (drawerBadge) {
     const profName = String(p.name || '').trim();
@@ -26915,7 +26940,7 @@ function renderProfileDrawerContent() {
         <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
       </div>
 
-      <!-- 2. គណនី & Admin/Online (នៅជាមួយគ្នា ២ របារ) -->
+      <!-- 2. គណនី (បង្រួមតែមួយ — រួមបញ្ចូលទាំងការគ្រប់គ្រងគណនី) -->
       <button type="button" onclick="closeProfileDrawer(); openSupabaseAuthSafe();" 
            class="settings-row w-full text-left p-3 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
         <div class="settings-row-left flex items-center gap-2.5 min-w-0">
@@ -26927,26 +26952,11 @@ function renderProfileDrawerContent() {
               <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">${isEn ? 'Account' : 'គណនី'}</h4>
               ${(window.SDSupabase && window.SDSupabase.getMember && window.SDSupabase.getMember()) ? '<span class="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ភ្ជាប់រួច</span>' : ''}
             </div>
-            <p class="text-[9.5px] text-slate-400 mt-0.5 truncate settings-subtitle">${isEn ? 'Sign in / Register · Personal Data' : 'ចូលប្រើ / ចុះឈ្មោះ · ទិន្នន័យផ្ទាល់ខ្លួន'}</p>
+            <p class="text-[9.5px] text-slate-400 mt-0.5 truncate settings-subtitle">${(window.SDSupabase && window.SDSupabase.isAdminOrDirector && window.SDSupabase.isAdminOrDirector()) ? 'គណនី · Online · អនុម័តសមាជិក' : (isEn ? 'Account & Status' : 'ព័ត៌មានគណនី & ស្ថានភាព')}</p>
           </div>
         </div>
         <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
       </button>
-
-      ${(window.SDSupabase && window.SDSupabase.isAdminOrDirector()) ? `
-      <button type="button" onclick="closeProfileDrawer(); window.SDSupabase.openAdminModal();" 
-           class="settings-row w-full text-left p-3 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
-        <div class="settings-row-left flex items-center gap-2.5 min-w-0">
-          <div class="settings-icon-box w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-500/30 flex items-center justify-center shrink-0">
-            <i data-lucide="users" class="w-3.5 h-3.5 text-amber-400"></i>
-          </div>
-          <div class="min-w-0">
-            <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">អនុម័តគណនី & មើលអ្នក Online</h4>
-            <p class="text-[9.5px] text-slate-400 mt-0.5 truncate settings-subtitle">Admin / Director · Live Presence</p>
-          </div>
-        </div>
-        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-      </button>` : ''}
 
       <!-- 3. ការកំណត់ (Settings) -->
       <div onclick="closeProfileDrawer(); switchView('settings');" 
@@ -27272,36 +27282,20 @@ function getProfileViewHTML() {
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
         </div>
 
-        <!-- 3. គណនី Supabase (Login / Register / Online) -->
+        <!-- 3. គណនី (បង្រួមតែមួយ) -->
         <button type="button" onclick="openSupabaseAuthSafe()" 
              class="settings-row w-full text-left p-3.5 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
           <div class="settings-row-left flex items-center gap-3 min-w-0">
             <div class="settings-icon-box w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0">
-              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+              <i data-lucide="user-check" class="w-4 h-4 text-emerald-400"></i>
             </div>
             <div class="min-w-0">
               <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">គណនី</h4>
-              <p id="sd-profile-auth-sub" class="text-[10px] text-slate-400 mt-0.5 truncate settings-subtitle">ចូលប្រើ / ចុះឈ្មោះ · ទិន្នន័យផ្ទាល់ខ្លួន</p>
+              <p id="sd-profile-auth-sub" class="text-[10px] text-slate-400 mt-0.5 truncate settings-subtitle">ព័ត៌មានគណនី & គ្រប់គ្រងសមាជិក</p>
             </div>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
         </button>
-
-        ${(window.SDSupabase && window.SDSupabase.isAdminOrDirector()) ? `
-        <!-- 4. គ្រប់គ្រងគណនី & Online (Admin / Director) -->
-        <div onclick="window.SDSupabase && window.SDSupabase.openAdminModal()" 
-             class="settings-row p-3.5 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
-          <div class="settings-row-left flex items-center gap-3 min-w-0">
-            <div class="settings-icon-box w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center shrink-0">
-              <i data-lucide="users" class="w-4 h-4 text-amber-400"></i>
-            </div>
-            <div class="min-w-0">
-              <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">អនុម័តគណនី & មើលអ្នក Online</h4>
-              <p class="text-[10px] text-slate-400 mt-0.5 truncate settings-subtitle">Admin / Director · Live Presence</p>
-            </div>
-          </div>
-          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
-        </div>` : ''}
 
       </div>
 
@@ -27381,6 +27375,17 @@ function openEditProfileModal(fromDrawer = false) {
   setVal('edit-prof-name', p.name);
   setVal('edit-prof-id', p.memberId);
   setVal('edit-prof-sub', p.subtitle);
+
+  // Strictly lock Name (Khmer), Subtitle (Latin), and Member ID — immutable for all members
+  ['edit-prof-name', 'edit-prof-id', 'edit-prof-sub'].forEach((fid) => {
+    const inp = document.getElementById(fid);
+    if (inp) {
+      inp.readOnly = true;
+      inp.disabled = true;
+      inp.style.opacity = '0.68';
+      inp.style.cursor = 'not-allowed';
+    }
+  });
 
   // Set Gender / Honorific
   const currentGender = p.gender || (p.name && (p.name.includes('ស្រី') || p.name.includes('នារី') || p.name.includes('ធីតា')) ? 'female' : 'male');
@@ -27569,13 +27574,18 @@ function saveProfileData() {
   }
 
   const isMaster = (window.DataService && typeof window.DataService.isMasterSheet === 'function' && window.DataService.isMasterSheet());
+  const sbMem = (window.SDSupabase && window.SDSupabase.getMember && window.SDSupabase.getMember()) || null;
+  const lockedName = sbMem ? sbMem.full_name : (current.name || (isMaster ? 'ស្តី ស្តើង' : 'សមាជិក Bostar'));
+  const lockedId = sbMem ? sbMem.member_code : ((current.memberId || (isMaster ? 'B3338' : 'BG-001')).replace(/^(ID:\s*)+/i, '').trim());
+  const lockedSub = sbMem ? String(sbMem.full_name_en || sbMem.role || 'BOSTARGROUP').toUpperCase() : (current.subtitle || (isMaster ? 'SDEY SDOEUNG' : 'BOSTARGROUP'));
+
   const updated = {
     ...current,
     avatar: tempAvatarDataUrl || current.avatar || (isMaster ? 'profile.png' : 'bostar-logo.png'),
-    name: getVal('edit-prof-name') || (isMaster ? 'ស្តី ស្តើង' : 'សមាជិក Bostar'),
-    memberId: (getVal('edit-prof-id') || (isMaster ? 'SD-0001' : 'BG-001')).replace(/^(ID:\s*)+/i, '').trim(),
+    name: lockedName,
+    memberId: lockedId,
     gender: getVal('edit-prof-gender') || 'male',
-    subtitle: getVal('edit-prof-sub') || (isMaster ? 'SDEY SDOEUNG' : 'BostarGroup Member'),
+    subtitle: lockedSub,
     work: getVal('edit-prof-work') || (isMaster ? current.work : 'សមាជិកក្រុម BostarGroup'),
     study: getVal('edit-prof-study') || (isMaster ? current.study : 'BostarGroup'),
     live: getVal('edit-prof-live'),
@@ -31904,6 +31914,30 @@ async function syncDailyReportToGoogleSheet(options = {}) {
       });
 
       console.log('[DailyReport] Sync request successfully dispatched!');
+    }
+
+    // Also persist own 9PM Daily Report directly to Supabase (editable by every member for their own rows)
+    if (window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
+      try {
+        const parts = String(report.date || '').split('/');
+        const isoDate = (parts.length === 3 && parts[2].length === 4)
+          ? `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`
+          : new Date().toISOString().slice(0, 10);
+        await window.SDSupabaseData.upsertMyDailyReport({
+          reportDate: isoDate,
+          totalBoxes: Number(report.totalBoxes || 0),
+          totalOrders: Number(report.totalOrders || report.totalBoxes || 0),
+          totalRevenue: Number(report.totalRevenue || 0),
+          boostSpend: Number(report.boostSpend || 0),
+          pagesJson: [report],
+          note: report.challenges || null
+        });
+      } catch (sbRepErr) {
+        console.warn('[DailyReport] Supabase upsert warning:', sbRepErr);
+      }
+    }
+
+    if (true) {
 
       // Save locally into history cache
       try {

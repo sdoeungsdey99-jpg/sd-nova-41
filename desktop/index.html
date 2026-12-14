@@ -109,17 +109,11 @@
     </nav>
 
     <div class="sidebar-footer" style="display:flex; flex-direction:column; gap:0.5rem;">
-      <!-- Account Group (គណនី + Admin/Online together) -->
-      <div style="display:flex; flex-direction:column; gap:0.35rem; padding:0.45rem; border-radius:14px; background:rgba(148,163,184,0.07); border:1px solid rgba(148,163,184,0.14);">
-        <button class="erp-btn" onclick="window.SDSupabase && window.SDSupabase.openAuthModal()" style="width:100%; justify-content:center; font-size:0.78rem;" title="គណនី">
-          <i data-lucide="user-check"></i>
-          <span data-sd-auth-pill>គណនី</span>
-        </button>
-        <button class="erp-btn" id="desktop-admin-btn" onclick="window.SDSupabase && window.SDSupabase.openAdminModal()" style="width:100%; justify-content:center; font-size:0.75rem; opacity:0.9;" title="អនុម័តគណនី & មើលអ្នក Online">
-          <i data-lucide="users"></i>
-          <span>អនុម័ត & Online</span>
-        </button>
-      </div>
+      <!-- Unified Account Row (គណនី — includes Account Management inside) -->
+      <button class="erp-btn" onclick="window.SDSupabase && window.SDSupabase.openAuthModal()" style="width:100%; justify-content:center; font-size:0.78rem;" title="គណនី">
+        <i data-lucide="user-check"></i>
+        <span data-sd-auth-pill>គណនី</span>
+      </button>
       <button class="erp-btn" onclick="try{sessionStorage.setItem('sd_prefer_mobile','1');}catch(_){} window.location.href='../?view=mobile';" style="width:100%; justify-content:center; font-size:0.78rem;" title="ប្តូរទៅទម្រង់ទូរស័ព្ទ (Mobile)">
         <i data-lucide="smartphone"></i>
         <span id="sidebar-mobile-label">ទម្រង់ទូរស័ព្ទ (Mobile)</span>
@@ -321,8 +315,8 @@
 <script src="../shared/bostarCore.js?v=68.91"></script>
 <script src="../shared/gynecologyBook.js?v=68.69"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="../shared/supabaseAuth.js?v=69.03"></script>
-<script src="../shared/supabaseData.js?v=69.03"></script>
+<script src="../shared/supabaseAuth.js?v=69.04"></script>
+<script src="../shared/supabaseData.js?v=69.04"></script>
 <script src="js/views/customers.js?v=69.03"></script>
 <script src="js/views/stock2027.js?v=68.67"></script>
 <script src="js/views/hierarchy.js?v=68.57"></script>

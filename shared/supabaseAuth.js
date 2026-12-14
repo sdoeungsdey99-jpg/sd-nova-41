@@ -1,5 +1,6 @@
 /**
- * SD Nova 4.1 — Shared Supabase Auth, Registration, Admin Approval & Online Presence
+ * SD Nova 4.1 — Unified BostarGroup Cloud Account, 3-Factor Existing Member Claim,
+ * New Member Registration (12 Leaders), Admin Management & Live Online Presence
  * Shared across Mobile (index.html) and Desktop (desktop/index.html)
  */
 (function (global) {
@@ -18,6 +19,8 @@
   let heartbeatTimer = null;
   let onlineUsersMap = {};
   let directoryCache = null;
+  let leaderNamesCache = null;
+  let activeAdminTab = 'online';
 
   function getClient() {
     if (sbClient) return sbClient;
@@ -46,16 +49,21 @@
   }
 
   function isLightMode() {
-    return document.body.classList.contains('light-theme') ||
-      document.documentElement.classList.contains('light-theme') ||
-      document.body.classList.contains('light-mode') ||
-      document.documentElement.classList.contains('light-mode') ||
-      localStorage.getItem('sd_theme') === 'light';
+    const html = document.documentElement;
+    const body = document.body;
+    return Boolean(
+      (html && (html.classList.contains('light-mode') || html.classList.contains('light-theme'))) ||
+      (body && (body.classList.contains('light-mode') || body.classList.contains('light-theme')))
+    );
   }
 
-  function toast(msg, type) {
+  function toast(msg) {
     if (typeof global.showToastNotification === 'function') {
-      global.showToastNotification(msg, type);
+      global.showToastNotification(msg);
+      return;
+    }
+    if (typeof global.showToast === 'function') {
+      global.showToast(msg, 'info');
       return;
     }
     console.log('[SDSupabase]', msg);
@@ -68,10 +76,28 @@
     return (isDesktopPath ? 'Desktop' : 'Mobile') + ' · ' + os;
   }
 
-  let leaderNamesCache = null;
+  function getLogoSrc() {
+    const isDesktopPath = global.location && global.location.pathname.indexOf('/desktop') !== -1;
+    return isDesktopPath ? 'assets/bostar-gold-crest.png' : 'bostar-gold-crest.png';
+  }
+
+  function formatShortDateTime(iso) {
+    if (!iso) return '—';
+    try {
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '—';
+      const dd = String(d.getDate()).padStart(2, '0');
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mi = String(d.getMinutes()).padStart(2, '0');
+      return `${dd}/${mm} · ${hh}:${mi}`;
+    } catch (_) {
+      return '—';
+    }
+  }
 
   async function fetchLeaderNames() {
-    if (leaderNamesCache) return leaderNamesCache;
+    if (leaderNamesCache && leaderNamesCache.length > 0) return leaderNamesCache;
     const client = getClient();
     if (!client) return [];
     const { data, error } = await client.rpc('get_leader_names');
@@ -88,10 +114,7 @@
     const client = getClient();
     if (!client) return [];
     const { data, error } = await client.rpc('get_registration_directory');
-    if (error) {
-      console.warn('[SDSupabase] directory error:', error.message);
-      return [];
-    }
+    if (error) return [];
     directoryCache = Array.isArray(data) ? data : [];
     return directoryCache;
   }
@@ -99,14 +122,14 @@
   async function fetchCurrentMemberRow() {
     const client = getClient();
     if (!client) return null;
-    const { data: userData } = await client.auth.getUser();
-    const uid = userData && userData.user ? userData.user.id : null;
-    if (!uid) return null;
+    const { data: userRes } = await client.auth.getUser();
+    const user = userRes && userRes.user;
+    if (!user) return null;
 
     const { data, error } = await client
       .from('members')
-      .select('id, auth_user_id, member_code, full_name, email, role, leader_code, is_active, approval_status, last_seen_at')
-      .eq('auth_user_id', uid)
+      .select('*')
+      .eq('auth_user_id', user.id)
       .maybeSingle();
 
     if (error) {
@@ -117,50 +140,100 @@
   }
 
   async function completePendingMetadataRegistration(user) {
-    if (!user || !user.user_metadata || !user.user_metadata.sd_reg_mode) return null;
-    const meta = user.user_metadata;
     const client = getClient();
-    if (!client) return null;
+    if (!client || !user || !user.user_metadata) return null;
+    const meta = user.user_metadata;
     try {
-      await client.rpc('submit_member_registration', {
-        p_mode: meta.sd_reg_mode,
-        p_member_code: meta.sd_member_code || null,
-        p_full_name: meta.sd_full_name || null,
-        p_leader_code: meta.sd_leader_code || null,
-        p_email: user.email || ''
-      });
-      return await fetchCurrentMemberRow();
+      if (meta.sd_reg_mode === 'claim' && meta.sd_member_code) {
+        await client.rpc('claim_existing_member_account', {
+          p_member_code: meta.sd_member_code,
+          p_full_name_km: meta.sd_full_name_km || '',
+          p_full_name_en: meta.sd_full_name_en || '',
+          p_email: user.email || ''
+        });
+      } else if (meta.sd_reg_mode === 'new' && meta.sd_full_name_km) {
+        await client.rpc('register_new_member', {
+          p_full_name_km: meta.sd_full_name_km,
+          p_full_name_en: meta.sd_full_name_en || '',
+          p_leader_name: meta.sd_leader_code || '',
+          p_email: user.email || ''
+        });
+      }
     } catch (e) {
       console.warn('[SDSupabase] auto-complete registration:', e.message);
-      return null;
     }
+    return await fetchCurrentMemberRow();
   }
 
   function syncLegacyIdentity(member) {
     if (!member) return;
     try {
+      localStorage.removeItem('sd_demo_mode');
       localStorage.setItem('sd_supabase_member_code', member.member_code || '');
       localStorage.setItem('sd_supabase_full_name', member.full_name || '');
+      localStorage.setItem('sd_supabase_full_name_en', member.full_name_en || '');
       localStorage.setItem('sd_supabase_role', member.role || 'Member');
       localStorage.setItem('sd_last_seller', member.full_name || '');
       localStorage.setItem('sd_onboarding_completed', 'true');
       if (ADMIN_ROLES.has(member.role)) {
         localStorage.setItem('sd_master_admin_authenticated', 'true');
+      } else {
+        localStorage.removeItem('sd_master_admin_authenticated');
       }
+
+      // Strictly lock & sync Profile Data: Khmer Name on top, Latin Name below, Official ID & Role
+      let existingProf = {};
+      try {
+        const raw = localStorage.getItem('sd_profile_data');
+        if (raw) existingProf = JSON.parse(raw) || {};
+      } catch (_) {}
+      if (existingProf.memberId === 'DEMO-001' || existingProf.name === 'អ្នកសាកល្បង (Demo)') {
+        existingProf = {};
+      }
+      const isSdey = member.member_code === 'B3338' || String(member.full_name || '').includes('ស្ដី');
+      const latinUpper = String(member.full_name_en || member.role || 'BOSTARGROUP').trim().toUpperCase();
+      const updatedProf = {
+        ...existingProf,
+        name: member.full_name,
+        subtitle: latinUpper,
+        memberId: member.member_code,
+        role: member.role,
+        avatar: existingProf.avatar && existingProf.avatar !== 'bostar-logo.png'
+          ? existingProf.avatar
+          : (isSdey ? 'profile.png' : 'bostar-logo.png'),
+        work: (existingProf.work && existingProf.work !== 'សមាជិកសាកល្បង')
+          ? existingProf.work
+          : (isSdey ? 'CEO & Founder BostarGroup' : `${member.role || 'Member'} • BostarGroup`)
+      };
+      localStorage.setItem('sd_profile_data', JSON.stringify(updatedProf));
+
+      if (typeof global.syncHeaderProfileUI === 'function') global.syncHeaderProfileUI();
+      if (typeof global.renderProfileDrawerContent === 'function') global.renderProfileDrawerContent();
+
+      const deskName = document.getElementById('sidebar-user-name');
+      const deskRole = document.getElementById('sidebar-user-role');
+      if (deskName) deskName.textContent = member.full_name;
+      if (deskRole) deskRole.textContent = `${latinUpper} · ${member.member_code}`;
+
       const gate = document.getElementById('onboarding-gate');
       if (gate && !gate.classList.contains('hidden')) {
         gate.classList.add('hidden');
+        const dock = document.getElementById('bottom-dock');
+        if (dock) dock.classList.remove('hidden');
         if (typeof global.setDockVisible === 'function') global.setDockVisible(true);
         if (typeof global.manualReload === 'function') global.manualReload(false);
+      } else if (typeof global.renderCurrentView === 'function') {
+        global.renderCurrentView();
       }
-    } catch (_) {}
+    } catch (e) {
+      console.warn('[SDSupabase] syncLegacyIdentity warning:', e);
+    }
   }
 
   async function startSessionAndPresence(member) {
     const client = getClient();
     if (!client || !member || member.approval_status !== 'approved' || !member.is_active) return;
 
-    // 1. Record user_session + audit_log (once per page load)
     if (!currentSessionId) {
       try {
         const { data: sess } = await client
@@ -170,58 +243,53 @@
             auth_user_id: member.auth_user_id,
             member_code: member.member_code,
             login_method: 'email_password',
+            user_agent: navigator.userAgent.slice(0, 250),
             device_label: getDeviceLabel(),
-            is_active: true
+            is_online: true
           })
           .select('id')
           .single();
         if (sess && sess.id) currentSessionId = sess.id;
 
-        await client
-          .from('members')
-          .update({ last_login_at: new Date().toISOString(), last_seen_at: new Date().toISOString() })
-          .eq('id', member.id);
+        await client.from('members').update({
+          last_login_at: new Date().toISOString(),
+          last_seen_at: new Date().toISOString()
+        }).eq('id', member.id);
 
         await client.from('audit_logs').insert({
           actor_code: member.member_code,
           action: 'LOGIN',
-          table_name: 'user_sessions',
-          record_id: sess ? sess.id : null,
-          new_data: {
-            full_name: member.full_name,
-            role: member.role,
-            device: getDeviceLabel()
-          }
+          table_name: 'members',
+          record_id: member.id,
+          new_data: { device: getDeviceLabel(), full_name: member.full_name }
         });
       } catch (e) {
         console.warn('[SDSupabase] session log warning:', e.message);
       }
     }
 
-    // 2. Heartbeat every 60s
     if (heartbeatTimer) clearInterval(heartbeatTimer);
     heartbeatTimer = setInterval(async () => {
-      if (!currentMember || document.hidden) return;
-      const nowIso = new Date().toISOString();
+      if (!currentMember) return;
       try {
-        if (currentSessionId) {
-          await client.from('user_sessions').update({ last_seen_at: nowIso }).eq('id', currentSessionId);
-        }
+        const nowIso = new Date().toISOString();
         await client.from('members').update({ last_seen_at: nowIso }).eq('id', currentMember.id);
+        if (currentSessionId) {
+          await client.from('user_sessions').update({ last_seen_at: nowIso, is_online: true }).eq('id', currentSessionId);
+        }
       } catch (_) {}
     }, 60000);
 
-    // 3. Realtime Presence
     if (presenceChannel) {
       try { await client.removeChannel(presenceChannel); } catch (_) {}
     }
-    presenceChannel = client.channel('bostar_online_users', {
+    presenceChannel = client.channel('sd_nova_online_presence', {
       config: { presence: { key: member.member_code } }
     });
 
     presenceChannel
       .on('presence', { event: 'sync' }, () => {
-        const state = presenceChannel.presenceState();
+        const state = presenceChannel.presenceState() || {};
         const nextMap = {};
         Object.keys(state).forEach((k) => {
           const entries = state[k];
@@ -231,13 +299,17 @@
         });
         onlineUsersMap = nextMap;
         updateStatusBadges();
-        renderAdminModalIfOpen();
+        const modal = document.getElementById('sd-supabase-auth-modal');
+        if (modal && !modal.classList.contains('hidden') && currentMember && ADMIN_ROLES.has(currentMember.role) && activeAdminTab === 'online') {
+          renderAccountManagementSection();
+        }
       })
       .subscribe(async (status) => {
         if (status === 'SUBSCRIBED') {
           await presenceChannel.track({
             member_code: member.member_code,
             full_name: member.full_name,
+            full_name_en: member.full_name_en || '',
             role: member.role,
             device: getDeviceLabel(),
             online_at: new Date().toISOString()
@@ -251,440 +323,498 @@
     const pills = document.querySelectorAll('[data-sd-auth-pill]');
     pills.forEach((el) => {
       if (!currentMember) {
-        el.innerHTML = '<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span><span>ចូលគណនី</span></span>';
+        el.innerHTML = '<span>គណនី</span>';
       } else if (currentMember.approval_status === 'pending') {
-        el.innerHTML = `<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span><span>រង់ចាំអនុម័ត (${esc(currentMember.member_code)})</span></span>`;
+        el.innerHTML = `<span>គណនី (${esc(currentMember.member_code)})</span>`;
       } else {
         const isAdm = ADMIN_ROLES.has(currentMember.role);
-        el.innerHTML = `<span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>${esc(currentMember.full_name)}</span>${isAdm ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400">${count || 1} Online</span>` : ''}</span>`;
+        el.innerHTML = `<span>គណនី${isAdm ? ` · ${count || 1} Online` : ''}</span>`;
       }
     });
-
-    const deskAdminBtn = document.getElementById('desktop-admin-btn');
-    if (deskAdminBtn) {
-      deskAdminBtn.style.display = (currentMember && ADMIN_ROLES.has(currentMember.role)) ? 'flex' : 'none';
-    }
 
     const profileSub = document.getElementById('sd-profile-auth-sub');
     if (profileSub) {
       if (!currentMember) {
-        profileSub.textContent = 'ចូលប្រើ / ចុះឈ្មោះ · ទិន្នន័យផ្ទាល់ខ្លួន';
+        profileSub.textContent = 'ចូលប្រើ / ចុះឈ្មោះ';
       } else if (currentMember.approval_status === 'pending') {
-        profileSub.textContent = `${currentMember.member_code} · រង់ចាំ Admin អនុម័ត`;
+        profileSub.textContent = `${currentMember.member_code} · រង់ចាំអនុម័ត`;
       } else {
-        profileSub.textContent = `${currentMember.member_code} · ${currentMember.role} · ${currentMember.email || ''}`;
+        profileSub.textContent = `${currentMember.member_code} · ${currentMember.role}`;
       }
     }
   }
 
-  function getLogoSrc() {
-    const isDesktopPath = global.location && global.location.pathname.indexOf('/desktop') !== -1;
-    return isDesktopPath ? 'assets/bostar-gold-crest.png' : 'bostar-gold-crest.png';
-  }
-
-  function ensureModalsInjected() {
-    if (!document.getElementById('sd-supabase-modal-css')) {
-      const style = document.createElement('style');
-      style.id = 'sd-supabase-modal-css';
-      style.textContent = `
-        .sd-sb-overlay {
-          position: fixed; inset: 0; z-index: 99998;
-          display: flex; align-items: center; justify-content: center; padding: 16px;
-          background: rgba(2, 6, 23, 0.72);
-          backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-          font-family: 'Kantumruy Pro', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-          box-sizing: border-box;
-        }
-        .sd-sb-overlay.hidden { display: none !important; }
-        #sd-supabase-admin-modal { z-index: 99999; }
-        .sd-sb-card {
-          width: 100%; max-width: 430px; border-radius: 26px;
-          border: 1px solid rgba(148, 163, 184, 0.22);
-          box-shadow: 0 28px 60px -12px rgba(0, 0, 0, 0.55);
-          overflow: hidden; max-height: 92vh; overflow-y: auto;
-          box-sizing: border-box;
-        }
-        .sd-sb-card-lg { max-width: 580px; display: flex; flex-direction: column; max-height: 90vh; }
-        .sd-sb-card *, .sd-sb-card *::before, .sd-sb-card *::after { box-sizing: border-box; }
-        .sd-sb-card .hidden { display: none !important; }
-        .sd-sb-header {
-          padding: 18px 20px 14px; display: flex; align-items: center; justify-content: space-between;
-          gap: 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-        }
-        .sd-sb-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-        .sd-sb-logo-wrap {
-          width: 42px; height: 42px; border-radius: 14px; flex-shrink: 0;
-          background: linear-gradient(135deg, rgba(249,115,22,0.16), rgba(245,158,11,0.12));
-          border: 1px solid rgba(249,115,22,0.32);
-          display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 4px;
-        }
-        .sd-sb-logo-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
-        .sd-sb-title { font-size: 15.5px; font-weight: 800; line-height: 1.25; margin: 0; }
-        .sd-sb-sub { font-size: 11px; opacity: 0.68; margin-top: 2px; line-height: 1.3; }
-        .sd-sb-close {
-          width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
-          display: flex; align-items: center; justify-content: center;
-          background: rgba(148, 163, 184, 0.14); color: inherit; border: 0;
-          cursor: pointer; transition: background 0.15s, transform 0.15s;
-        }
-        .sd-sb-close:hover { background: rgba(148, 163, 184, 0.26); }
-        .sd-sb-close:active { transform: scale(0.94); }
-        .sd-sb-body { padding: 18px 20px 22px; }
-        .sd-sb-tabs {
-          display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-          padding: 4px; border-radius: 16px; background: rgba(148, 163, 184, 0.12);
-          margin-bottom: 16px;
-        }
-        .sd-sb-tab {
-          padding: 9px 10px; border-radius: 12px; font-size: 12.5px; font-weight: 700;
-          border: 0; cursor: pointer; background: transparent; color: inherit; opacity: 0.72;
-          transition: all 0.18s; font-family: inherit;
-        }
-        .sd-sb-tab.active-login {
-          background: linear-gradient(135deg, #f97316, #f59e0b); color: #ffffff; opacity: 1;
-          box-shadow: 0 4px 12px rgba(249, 115, 22, 0.32);
-        }
-        .sd-sb-tab.active-register {
-          background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #ffffff; opacity: 1;
-          box-shadow: 0 4px 12px rgba(14, 165, 233, 0.32);
-        }
-        .sd-sb-alert {
-          margin-bottom: 14px; padding: 10px 14px; border-radius: 14px;
-          font-size: 12px; font-weight: 600; line-height: 1.45;
-        }
-        .sd-sb-alert.is-error { background: rgba(244, 63, 94, 0.14); color: #f43f5e; border: 1px solid rgba(244, 63, 94, 0.28); }
-        .sd-sb-alert.is-ok { background: rgba(16, 185, 129, 0.14); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.28); }
-        .sd-sb-form { display: flex; flex-direction: column; gap: 13px; }
-        .sd-sb-field label {
-          display: block; font-size: 11.5px; font-weight: 700; opacity: 0.8; margin-bottom: 6px;
-        }
-        .sd-sb-input-wrap { position: relative; display: flex; align-items: center; }
-        .sd-sb-card input, .sd-sb-card select {
-          width: 100%; padding: 11px 14px; border-radius: 14px;
-          border: 1px solid rgba(148, 163, 184, 0.28);
-          background: rgba(148, 163, 184, 0.08);
-          color: inherit; font-size: 13.5px; outline: none; font-family: inherit;
-          transition: border-color 0.15s, box-shadow 0.15s;
-        }
-        .sd-sb-input-wrap input { padding-right: 42px; }
-        .sd-sb-card input:focus, .sd-sb-card select:focus {
-          border-color: #f97316; box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
-        }
-        .sd-sb-eye {
-          position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
-          width: 28px; height: 28px; border-radius: 8px; border: 0; background: transparent;
-          color: inherit; opacity: 0.6; cursor: pointer; display: flex; align-items: center; justify-content: center;
-        }
-        .sd-sb-eye:hover { opacity: 1; background: rgba(148, 163, 184, 0.14); }
-        .sd-sb-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .sd-sb-submit {
-          width: 100%; padding: 12px 16px; border-radius: 14px; border: 0;
-          color: #ffffff; font-size: 13.5px; font-weight: 800; cursor: pointer;
-          font-family: inherit; transition: transform 0.15s, opacity 0.15s;
-          margin-top: 2px;
-        }
-        .sd-sb-submit:active { transform: scale(0.99); }
-        .sd-sb-submit:disabled { opacity: 0.65; cursor: wait; }
-        .sd-sb-submit-login { background: linear-gradient(135deg, #f97316, #f59e0b); box-shadow: 0 8px 20px rgba(249, 115, 22, 0.28); }
-        .sd-sb-submit-reg { background: linear-gradient(135deg, #0ea5e9, #2563eb); box-shadow: 0 8px 20px rgba(14, 165, 233, 0.28); }
-        .sd-sb-footer-row {
-          display: flex; align-items: center; justify-content: space-between; gap: 8px;
-          padding-top: 4px; font-size: 11.5px;
-        }
-        .sd-sb-link {
-          background: transparent; border: 0; padding: 0; color: #f97316;
-          font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: inherit;
-        }
-        .sd-sb-link:hover { text-decoration: underline; }
-        .sd-sb-muted { opacity: 0.6; font-size: 11px; }
-        .sd-sb-status { text-align: center; padding: 10px 4px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-        .sd-sb-status-icon {
-          width: 52px; height: 52px; border-radius: 16px;
-          display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800;
-        }
-        .sd-sb-status-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; padding-top: 6px; }
-        .sd-sb-btn-soft {
-          padding: 10px 12px; border-radius: 14px; border: 0; font-size: 12px; font-weight: 700;
-          cursor: pointer; font-family: inherit;
-        }
-        .sd-sb-btn-sky { background: rgba(14, 165, 233, 0.15); color: #0ea5e9; }
-        .sd-sb-btn-rose { background: rgba(244, 63, 94, 0.15); color: #f43f5e; }
-        .sd-sb-admin-body { padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; font-size: 12.5px; }
-        .sd-sb-hint { font-size: 10.5px; opacity: 0.62; margin-top: 4px; line-height: 1.35; }
-      `;
-      document.head.appendChild(style);
-    }
-    if (document.getElementById('sd-supabase-auth-modal')) return;
-
-    const eyeSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
-    const closeSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
-
-    const wrap = document.createElement('div');
-    wrap.innerHTML = `
-      <!-- Auth Modal (Login / Register / Status) -->
-      <div id="sd-supabase-auth-modal" class="sd-sb-overlay hidden" style="display:none;">
-        <div id="sd-auth-card" class="sd-sb-card">
-          <div class="sd-sb-header">
-            <div class="sd-sb-brand">
-              <div class="sd-sb-logo-wrap">
-                <img src="${getLogoSrc()}" alt="BostarGroup" onerror="this.style.display='none'">
-              </div>
-              <div>
-                <div class="sd-sb-title">គណនី BostarGroup</div>
-                <div class="sd-sb-sub">ចូលប្រើដោយសុវត្ថិភាព · ID & Gmail</div>
-              </div>
-            </div>
-            <button type="button" id="sd-auth-close-btn" class="sd-sb-close" title="បិទ" aria-label="បិទ">${closeSvg}</button>
-          </div>
-
-          <div class="sd-sb-body">
-            <!-- Tabs -->
-            <div id="sd-auth-tabs" class="sd-sb-tabs">
-              <button type="button" id="sd-tab-login" class="sd-sb-tab active-login">ចូលប្រើ (Login)</button>
-              <button type="button" id="sd-tab-register" class="sd-sb-tab">ចុះឈ្មោះថ្មី (Register)</button>
-            </div>
-
-            <div id="sd-auth-alert" class="sd-sb-alert hidden"></div>
-
-            <!-- Login Form -->
-            <form id="sd-login-form" class="sd-sb-form">
-              <div class="sd-sb-field">
-                <label for="sd-login-identifier">Gmail ឬ លេខសម្គាល់ ID របស់អ្នក</label>
-                <input id="sd-login-identifier" type="text" autocomplete="username" placeholder="ឧ. name@gmail.com ឬ B0000" required />
-              </div>
-              <div class="sd-sb-field">
-                <label for="sd-login-password">ពាក្យសម្ងាត់ (Password)</label>
-                <div class="sd-sb-input-wrap">
-                  <input id="sd-login-password" type="password" autocomplete="current-password" placeholder="វាយពាក្យសម្ងាត់របស់អ្នក" required />
-                  <button type="button" class="sd-sb-eye" data-toggle-pw="sd-login-password" title="បង្ហាញ/លាក់ពាក្យសម្ងាត់">${eyeSvg}</button>
-                </div>
-              </div>
-              <button type="submit" id="sd-login-submit" class="sd-sb-submit sd-sb-submit-login">ចូលប្រើប្រាស់</button>
-              <div class="sd-sb-footer-row">
-                <button type="button" id="sd-forgot-pw-btn" class="sd-sb-link">ភ្លេចពាក្យសម្ងាត់?</button>
-                <span class="sd-sb-muted">ចងចាំការចូលប្រើលើឧបករណ៍នេះ</span>
-              </div>
-            </form>
-
-            <!-- Register Form (Single clean & secure form — ZERO public ID list) -->
-            <form id="sd-register-form" class="sd-sb-form hidden">
-              <div class="sd-sb-field">
-                <label for="sd-reg-fullname">ឈ្មោះពេញរបស់អ្នក (ភាសាខ្មែរ ឬ ឡាតាំង)</label>
-                <input id="sd-reg-fullname" type="text" placeholder="ឧ. សុខ ដារ៉ា" required />
-              </div>
-
-              <div class="sd-sb-grid2">
-                <div class="sd-sb-field">
-                  <label for="sd-reg-member-code">លេខសម្គាល់ ID (បើមាន)</label>
-                  <input id="sd-reg-member-code" type="text" placeholder="ឧ. B0000 ឬទុកទទេ" style="text-transform:uppercase;" />
-                </div>
-                <div class="sd-sb-field">
-                  <label for="sd-reg-leader-select">ថ្នាក់ដឹកនាំ (Leader)</label>
-                  <select id="sd-reg-leader-select">
-                    <option value="">-- ជ្រើសរើស Leader --</option>
-                  </select>
-                </div>
-              </div>
-              <div class="sd-sb-hint">បើជាសមាជិកថ្មីមិនទាន់មាន ID សូមទុកប្រអប់ ID ទទេ — ប្រព័ន្ធនឹងបង្កើត ID ថ្មីជូនពេល Admin អនុម័ត។</div>
-
-              <div class="sd-sb-field">
-                <label for="sd-reg-email">Gmail របស់អ្នក</label>
-                <input id="sd-reg-email" type="email" autocomplete="email" placeholder="name@gmail.com" required />
-              </div>
-              <div class="sd-sb-grid2">
-                <div class="sd-sb-field">
-                  <label for="sd-reg-password">ពាក្យសម្ងាត់ (≥ 6 ខ្ទង់)</label>
-                  <div class="sd-sb-input-wrap">
-                    <input id="sd-reg-password" type="password" minlength="6" autocomplete="new-password" placeholder="••••••" required />
-                    <button type="button" class="sd-sb-eye" data-toggle-pw="sd-reg-password" title="បង្ហាញ/លាក់">${eyeSvg}</button>
-                  </div>
-                </div>
-                <div class="sd-sb-field">
-                  <label for="sd-reg-password2">បញ្ជាក់ពាក្យសម្ងាត់</label>
-                  <div class="sd-sb-input-wrap">
-                    <input id="sd-reg-password2" type="password" minlength="6" autocomplete="new-password" placeholder="••••••" required />
-                    <button type="button" class="sd-sb-eye" data-toggle-pw="sd-reg-password2" title="បង្ហាញ/លាក់">${eyeSvg}</button>
-                  </div>
-                </div>
-              </div>
-              <button type="submit" id="sd-reg-submit" class="sd-sb-submit sd-sb-submit-reg">ផ្ញើសំណើចុះឈ្មោះ (រង់ចាំ Admin Approve)</button>
-            </form>
-
-            <!-- Pending / Logged-in View -->
-            <div id="sd-auth-status-view" class="sd-sb-status hidden">
-              <div id="sd-status-icon" class="sd-sb-status-icon">⏳</div>
-              <div id="sd-status-title" class="sd-sb-title">កំពុងរង់ចាំ Admin អនុម័ត</div>
-              <div id="sd-status-desc" class="sd-sb-sub" style="font-size:12px;"></div>
-              <div class="sd-sb-status-actions">
-                <button type="button" id="sd-status-refresh-btn" class="sd-sb-btn-soft sd-sb-btn-sky">ពិនិត្យម្តងទៀត</button>
-                <button type="button" id="sd-status-logout-btn" class="sd-sb-btn-soft sd-sb-btn-rose">ចាកចេញ (Logout)</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Admin Approval & Online Users Modal -->
-      <div id="sd-supabase-admin-modal" class="sd-sb-overlay hidden" style="display:none;">
-        <div id="sd-admin-card" class="sd-sb-card sd-sb-card-lg">
-          <div class="sd-sb-header">
-            <div class="sd-sb-brand">
-              <div class="sd-sb-logo-wrap">
-                <img src="${getLogoSrc()}" alt="BostarGroup" onerror="this.style.display='none'">
-              </div>
-              <div>
-                <div class="sd-sb-title">គ្រប់គ្រងគណនី & សមាជិក Online</div>
-                <div class="sd-sb-sub">Admin / Director · Live Presence & Approval</div>
-              </div>
-            </div>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <button type="button" id="sd-admin-refresh-btn" class="sd-sb-btn-soft sd-sb-btn-sky" style="padding:7px 12px;">Refresh</button>
-              <button type="button" id="sd-admin-close-btn" class="sd-sb-close" title="បិទ" aria-label="បិទ">${closeSvg}</button>
-            </div>
-          </div>
-          <div id="sd-admin-body" class="sd-sb-admin-body"></div>
-        </div>
-      </div>
+  function ensureStylesInjected() {
+    if (document.getElementById('sd-supabase-modal-css')) return;
+    const style = document.createElement('style');
+    style.id = 'sd-supabase-modal-css';
+    style.textContent = `
+      .sd-sb-overlay {
+        position: fixed; inset: 0; z-index: 99998;
+        display: flex; align-items: center; justify-content: center; padding: 14px;
+        background: rgba(2, 6, 23, 0.72);
+        backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+        font-family: 'Kantumruy Pro', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        box-sizing: border-box;
+      }
+      .sd-sb-overlay.hidden { display: none !important; }
+      .sd-sb-card {
+        width: 100%; max-width: 440px; border-radius: 24px;
+        overflow: hidden; max-height: 92vh; display: flex; flex-direction: column;
+        box-sizing: border-box; transition: background 0.2s, color 0.2s;
+      }
+      .sd-sb-card.is-admin-open { max-width: 520px; }
+      .sd-sb-card.sd-theme-dark {
+        background: #0F172A; color: #F8FAFC;
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        box-shadow: 0 28px 60px -12px rgba(0, 0, 0, 0.65);
+        --sb-surface: rgba(255, 255, 255, 0.045);
+        --sb-surface-2: rgba(255, 255, 255, 0.08);
+        --sb-border: rgba(148, 163, 184, 0.16);
+        --sb-muted: #94A3B8;
+        --sb-input-bg: rgba(15, 23, 42, 0.65);
+      }
+      .sd-sb-card.sd-theme-light {
+        background: #FFFFFF; color: #0F172A;
+        border: 1px solid rgba(15, 23, 42, 0.1);
+        box-shadow: 0 24px 50px -12px rgba(15, 23, 42, 0.18);
+        --sb-surface: #F8FAFC;
+        --sb-surface-2: #F1F5F9;
+        --sb-border: rgba(15, 23, 42, 0.1);
+        --sb-muted: #64748B;
+        --sb-input-bg: #F8FAFC;
+      }
+      .sd-sb-inline-card {
+        width: 100%; max-width: 390px; border-radius: 24px;
+        background: rgba(15, 23, 42, 0.72); color: #F8FAFC;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+        box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.55);
+        --sb-surface: rgba(255, 255, 255, 0.045);
+        --sb-surface-2: rgba(255, 255, 255, 0.08);
+        --sb-border: rgba(148, 163, 184, 0.18);
+        --sb-muted: #94A3B8;
+        --sb-input-bg: rgba(7, 13, 24, 0.55);
+      }
+      .sd-sb-card *, .sd-sb-inline-card * { box-sizing: border-box; }
+      .sd-sb-card .hidden, .sd-sb-inline-card .hidden { display: none !important; }
+      .sd-sb-header {
+        padding: 15px 18px; display: flex; align-items: center; justify-content: space-between;
+        gap: 12px; border-bottom: 1px solid var(--sb-border); flex-shrink: 0;
+      }
+      .sd-sb-brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+      .sd-sb-logo-wrap {
+        width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0;
+        background: linear-gradient(135deg, rgba(249,115,22,0.16), rgba(245,158,11,0.1));
+        border: 1px solid rgba(249,115,22,0.28);
+        display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 4px;
+      }
+      .sd-sb-logo-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
+      .sd-sb-title { font-size: 15px; font-weight: 800; line-height: 1.25; margin: 0; }
+      .sd-sb-sub { font-size: 11px; color: var(--sb-muted); margin-top: 2px; line-height: 1.3; }
+      .sd-sb-close {
+        width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
+        display: flex; align-items: center; justify-content: center;
+        background: var(--sb-surface-2); color: inherit; border: 1px solid var(--sb-border);
+        cursor: pointer; transition: opacity 0.15s, transform 0.15s;
+      }
+      .sd-sb-close:active { transform: scale(0.94); }
+      .sd-sb-body { padding: 16px 18px 18px; overflow-y: auto; flex: 1; }
+      .sd-sb-tabs {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+        padding: 4px; border-radius: 14px; background: var(--sb-surface-2);
+        border: 1px solid var(--sb-border); margin-bottom: 14px;
+      }
+      .sd-sb-tabs-3 { grid-template-columns: repeat(3, 1fr); margin-bottom: 12px; }
+      .sd-sb-tab {
+        padding: 8px 8px; border-radius: 10px; font-size: 12px; font-weight: 700;
+        border: 0; cursor: pointer; background: transparent; color: var(--sb-muted);
+        transition: all 0.16s; font-family: inherit; white-space: nowrap;
+      }
+      .sd-sb-tab.active-orange {
+        background: linear-gradient(135deg, #f97316, #f59e0b); color: #ffffff;
+        box-shadow: 0 3px 10px rgba(249, 115, 22, 0.28);
+      }
+      .sd-sb-tab.active-sky {
+        background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #ffffff;
+        box-shadow: 0 3px 10px rgba(14, 165, 233, 0.28);
+      }
+      .sd-sb-alert {
+        margin-bottom: 12px; padding: 9px 12px; border-radius: 12px;
+        font-size: 11.5px; font-weight: 600; line-height: 1.45;
+      }
+      .sd-sb-alert.is-error { background: rgba(244, 63, 94, 0.12); color: #e11d48; border: 1px solid rgba(244, 63, 94, 0.28); }
+      .sd-theme-dark .sd-sb-alert.is-error, .sd-sb-inline-card .sd-sb-alert.is-error { color: #fb7185; }
+      .sd-sb-alert.is-ok { background: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid rgba(16, 185, 129, 0.28); }
+      .sd-theme-dark .sd-sb-alert.is-ok, .sd-sb-inline-card .sd-sb-alert.is-ok { color: #34d399; }
+      .sd-sb-form { display: flex; flex-direction: column; gap: 12px; }
+      .sd-sb-field label {
+        display: block; font-size: 11.5px; font-weight: 700; margin-bottom: 5px;
+      }
+      .sd-sb-req { color: #f43f5e; }
+      .sd-sb-input-wrap { position: relative; display: flex; align-items: center; }
+      .sd-sb-card input, .sd-sb-card select, .sd-sb-inline-card input, .sd-sb-inline-card select {
+        width: 100%; padding: 10px 13px; border-radius: 12px;
+        border: 1px solid var(--sb-border);
+        background: var(--sb-input-bg);
+        color: inherit; font-size: 13px; outline: none; font-family: inherit;
+        transition: border-color 0.15s, box-shadow 0.15s;
+      }
+      .sd-sb-input-wrap input { padding-right: 40px; }
+      .sd-sb-card input:focus, .sd-sb-card select:focus, .sd-sb-inline-card input:focus, .sd-sb-inline-card select:focus {
+        border-color: #f97316; box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.14);
+      }
+      .sd-sb-eye {
+        position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+        width: 28px; height: 28px; border-radius: 8px; border: 0; background: transparent;
+        color: var(--sb-muted); cursor: pointer; display: flex; align-items: center; justify-content: center;
+      }
+      .sd-sb-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .sd-sb-submit {
+        width: 100%; padding: 11.5px 16px; border-radius: 12px; border: 0;
+        color: #ffffff; font-size: 13px; font-weight: 800; cursor: pointer;
+        font-family: inherit; transition: transform 0.15s, opacity 0.15s; margin-top: 2px;
+      }
+      .sd-sb-submit:active { transform: scale(0.99); }
+      .sd-sb-submit:disabled { opacity: 0.65; cursor: wait; }
+      .sd-sb-submit-login { background: linear-gradient(135deg, #f97316, #f59e0b); box-shadow: 0 6px 16px rgba(249, 115, 22, 0.25); }
+      .sd-sb-submit-reg { background: linear-gradient(135deg, #0ea5e9, #2563eb); box-shadow: 0 6px 16px rgba(14, 165, 233, 0.25); }
+      .sd-sb-footer-row { display: flex; align-items: center; justify-content: space-between; padding-top: 2px; font-size: 11px; }
+      .sd-sb-link { background: transparent; border: 0; padding: 0; color: #f97316; font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+      .sd-sb-box {
+        padding: 12px 14px; border-radius: 16px;
+        background: var(--sb-surface); border: 1px solid var(--sb-border);
+      }
+      .sd-sb-row-item {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        padding: 9px 12px; border-radius: 13px;
+        background: var(--sb-surface); border: 1px solid var(--sb-border);
+      }
+      .sd-sb-pill {
+        display: inline-flex; align-items: center; gap: 4px;
+        padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; white-space: nowrap;
+      }
+      .sd-pill-emerald { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+      .sd-pill-sky { background: rgba(14, 165, 233, 0.15); color: #0ea5e9; }
+      .sd-pill-amber { background: rgba(245, 158, 11, 0.16); color: #f59e0b; }
+      .sd-pill-rose { background: rgba(244, 63, 94, 0.15); color: #f43f5e; }
+      .sd-pill-slate { background: var(--sb-surface-2); color: var(--sb-muted); }
+      .sd-sb-btn-soft {
+        padding: 8px 12px; border-radius: 11px; border: 1px solid var(--sb-border);
+        font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: inherit;
+        background: var(--sb-surface-2); color: inherit;
+      }
+      .sd-sb-btn-sky { background: rgba(14, 165, 233, 0.14); color: #0ea5e9; border-color: rgba(14, 165, 233, 0.25); }
+      .sd-sb-btn-emerald { background: #10b981; color: #ffffff; border-color: #10b981; }
+      .sd-sb-btn-rose { background: rgba(244, 63, 94, 0.14); color: #f43f5e; border-color: rgba(244, 63, 94, 0.25); }
+      .sd-sb-claim-banner {
+        padding: 9px 11px; border-radius: 12px; font-size: 11px; font-weight: 600;
+        background: rgba(14, 165, 233, 0.12); color: #38bdf8; border: 1px solid rgba(14, 165, 233, 0.26);
+      }
+      .sd-theme-light .sd-sb-claim-banner { color: #0284c7; }
     `;
-    document.body.appendChild(wrap);
-    bindModalEvents();
-    applyModalTheme();
+    document.head.appendChild(style);
   }
 
-  function applyModalTheme() {
-    const light = isLightMode();
-    ['sd-auth-card', 'sd-admin-card'].forEach((id) => {
-      const card = document.getElementById(id);
-      if (!card) return;
-      if (light) {
-        card.style.background = '#ffffff';
-        card.style.color = '#0f172a';
-        card.style.borderColor = 'rgba(15,23,42,0.12)';
-      } else {
-        card.style.background = '#0f172a';
-        card.style.color = '#f8fafc';
-        card.style.borderColor = 'rgba(148,163,184,0.18)';
+  function buildAuthFormsHTML(prefix) {
+    const eyeSvg = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+    return `
+      <div id="${prefix}-tabs" class="sd-sb-tabs">
+        <button type="button" id="${prefix}-tab-login" class="sd-sb-tab active-orange">ចូលប្រើ (Login)</button>
+        <button type="button" id="${prefix}-tab-register" class="sd-sb-tab">ចុះឈ្មោះថ្មី (Register)</button>
+      </div>
+
+      <div id="${prefix}-alert" class="sd-sb-alert hidden"></div>
+
+      <!-- Login & First-Time Existing Member Claim Form -->
+      <form id="${prefix}-login-form" class="sd-sb-form">
+        <div class="sd-sb-field">
+          <label for="${prefix}-login-ident">អត្តលេខ (ID) ឬ Gmail <span class="sd-sb-req">*</span></label>
+          <input id="${prefix}-login-ident" type="text" autocomplete="username" placeholder="B0000 ឬ Gmail" required />
+        </div>
+
+        <!-- Auto-shown ONLY when an existing member enters their unclaimed ID for the 1st time -->
+        <div id="${prefix}-claim-extra" class="sd-sb-form hidden">
+          <div class="sd-sb-claim-banner">ភ្ជាប់គណនីសមាជិកចាស់លើកដំបូង — សូមបញ្ជាក់ឈ្មោះដើម្បីចូលប្រើភ្លាម</div>
+          <div class="sd-sb-grid2">
+            <div class="sd-sb-field">
+              <label for="${prefix}-claim-km">ឈ្មោះភាសាខ្មែរ <span class="sd-sb-req">*</span></label>
+              <input id="${prefix}-claim-km" type="text" placeholder="ឈ្មោះខ្មែរ" />
+            </div>
+            <div class="sd-sb-field">
+              <label for="${prefix}-claim-en">ឈ្មោះអក្សរឡាតាំង <span class="sd-sb-req">*</span></label>
+              <input id="${prefix}-claim-en" type="text" placeholder="ឈ្មោះឡាតាំង" />
+            </div>
+          </div>
+          <div class="sd-sb-field">
+            <label for="${prefix}-claim-email">Gmail របស់អ្នក <span class="sd-sb-req">*</span></label>
+            <input id="${prefix}-claim-email" type="email" autocomplete="email" placeholder="Gmail" />
+          </div>
+        </div>
+
+        <div class="sd-sb-field">
+          <label for="${prefix}-login-pw" id="${prefix}-login-pw-label">ពាក្យសម្ងាត់ <span class="sd-sb-req">*</span></label>
+          <div class="sd-sb-input-wrap">
+            <input id="${prefix}-login-pw" type="password" autocomplete="current-password" placeholder="ពាក្យសម្ងាត់" required />
+            <button type="button" class="sd-sb-eye" data-toggle-pw="${prefix}-login-pw" title="បង្ហាញ/លាក់">${eyeSvg}</button>
+          </div>
+        </div>
+
+        <button type="submit" id="${prefix}-login-submit" class="sd-sb-submit sd-sb-submit-login">ចូលប្រើប្រាស់</button>
+        <div class="sd-sb-footer-row">
+          <button type="button" id="${prefix}-forgot-btn" class="sd-sb-link">ភ្លេចពាក្យសម្ងាត់?</button>
+          <span style="color:var(--sb-muted);">ចងចាំការចូលប្រើ</span>
+        </div>
+      </form>
+
+      <!-- Register Form (Strictly for New Members — NO ID input, short placeholders, 12 Leaders) -->
+      <form id="${prefix}-reg-form" class="sd-sb-form hidden">
+        <div class="sd-sb-grid2">
+          <div class="sd-sb-field">
+            <label for="${prefix}-reg-km">ឈ្មោះភាសាខ្មែរ <span class="sd-sb-req">*</span></label>
+            <input id="${prefix}-reg-km" type="text" placeholder="ឈ្មោះខ្មែរ" required />
+          </div>
+          <div class="sd-sb-field">
+            <label for="${prefix}-reg-en">ឈ្មោះអក្សរឡាតាំង <span class="sd-sb-req">*</span></label>
+            <input id="${prefix}-reg-en" type="text" placeholder="ឈ្មោះឡាតាំង" required />
+          </div>
+        </div>
+
+        <div class="sd-sb-field">
+          <label for="${prefix}-reg-leader">ថ្នាក់ដឹកនាំ (Leader) <span class="sd-sb-req">*</span></label>
+          <select id="${prefix}-reg-leader" required>
+            <option value="">ជ្រើសរើស Leader</option>
+          </select>
+        </div>
+
+        <div class="sd-sb-field">
+          <label for="${prefix}-reg-email">Gmail <span class="sd-sb-req">*</span></label>
+          <input id="${prefix}-reg-email" type="email" autocomplete="email" placeholder="Gmail" required />
+        </div>
+
+        <div class="sd-sb-grid2">
+          <div class="sd-sb-field">
+            <label for="${prefix}-reg-pw1">ពាក្យសម្ងាត់ <span class="sd-sb-req">*</span></label>
+            <div class="sd-sb-input-wrap">
+              <input id="${prefix}-reg-pw1" type="password" minlength="6" autocomplete="new-password" placeholder="••••••" required />
+              <button type="button" class="sd-sb-eye" data-toggle-pw="${prefix}-reg-pw1">${eyeSvg}</button>
+            </div>
+          </div>
+          <div class="sd-sb-field">
+            <label for="${prefix}-reg-pw2">បញ្ជាក់ពាក្យសម្ងាត់ <span class="sd-sb-req">*</span></label>
+            <div class="sd-sb-input-wrap">
+              <input id="${prefix}-reg-pw2" type="password" minlength="6" autocomplete="new-password" placeholder="••••••" required />
+              <button type="button" class="sd-sb-eye" data-toggle-pw="${prefix}-reg-pw2">${eyeSvg}</button>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" id="${prefix}-reg-submit" class="sd-sb-submit sd-sb-submit-reg">បង្កើតគណនីថ្មី</button>
+      </form>
+    `;
+  }
+
+  function wireAuthFormInstance(prefix) {
+    const tabLogin = document.getElementById(`${prefix}-tab-login`);
+    const tabReg = document.getElementById(`${prefix}-tab-register`);
+    const loginForm = document.getElementById(`${prefix}-login-form`);
+    const regForm = document.getElementById(`${prefix}-reg-form`);
+    const alertBox = document.getElementById(`${prefix}-alert`);
+    const identInp = document.getElementById(`${prefix}-login-ident`);
+    const claimWrap = document.getElementById(`${prefix}-claim-extra`);
+    const pwLabel = document.getElementById(`${prefix}-login-pw-label`);
+    const loginBtn = document.getElementById(`${prefix}-login-submit`);
+    if (!tabLogin || !loginForm) return;
+
+    let isClaimMode = false;
+
+    const setAlert = (msg, isErr) => {
+      if (!alertBox) return;
+      if (!msg) {
+        alertBox.className = 'sd-sb-alert hidden';
+        alertBox.textContent = '';
+        return;
       }
-    });
-  }
+      alertBox.className = 'sd-sb-alert ' + (isErr ? 'is-error' : 'is-ok');
+      alertBox.textContent = msg;
+    };
 
-  function showAuthAlert(msg, isError) {
-    const box = document.getElementById('sd-auth-alert');
-    if (!box) return;
-    if (!msg) {
-      box.className = 'sd-sb-alert hidden';
-      box.textContent = '';
-      return;
-    }
-    box.className = 'sd-sb-alert ' + (isError ? 'is-error' : 'is-ok');
-    box.textContent = msg;
-  }
+    const setClaimUI = (enable) => {
+      isClaimMode = Boolean(enable);
+      if (claimWrap) claimWrap.classList.toggle('hidden', !isClaimMode);
+      if (pwLabel) pwLabel.innerHTML = isClaimMode ? 'កំណត់ពាក្យសម្ងាត់ថ្មី <span class="sd-sb-req">*</span>' : 'ពាក្យសម្ងាត់ <span class="sd-sb-req">*</span>';
+      if (loginBtn) loginBtn.textContent = isClaimMode ? 'ភ្ជាប់គណនី & ចូលប្រើភ្លាម' : 'ចូលប្រើប្រាស់';
+    };
 
-  async function populateRegisterDropdowns() {
-    const leaders = await fetchLeaderNames();
-    const leaderSel = document.getElementById('sd-reg-leader-select');
-    if (leaderSel) {
-      leaderSel.innerHTML = '<option value="">-- ជ្រើសរើស Leader --</option>' +
-        leaders.map((name) => `<option value="${esc(name)}">${esc(name)}</option>`).join('');
-    }
-  }
+    const populateLeaders = async () => {
+      const sel = document.getElementById(`${prefix}-reg-leader`);
+      if (!sel) return;
+      const leaders = await fetchLeaderNames();
+      sel.innerHTML = '<option value="">ជ្រើសរើស Leader</option>' +
+        leaders.map((nm) => `<option value="${esc(nm)}">${esc(nm)}</option>`).join('');
+    };
 
-  function switchAuthTab(tab) {
-    const tabLogin = document.getElementById('sd-tab-login');
-    const tabReg = document.getElementById('sd-tab-register');
-    const loginForm = document.getElementById('sd-login-form');
-    const regForm = document.getElementById('sd-register-form');
-    const statusView = document.getElementById('sd-auth-status-view');
-    const tabsWrap = document.getElementById('sd-auth-tabs');
-
-    showAuthAlert('');
-    if (statusView) statusView.classList.add('hidden');
-    if (tabsWrap) tabsWrap.classList.remove('hidden');
-
-    if (tab === 'register') {
-      tabReg.className = 'sd-sb-tab active-register';
-      tabLogin.className = 'sd-sb-tab';
-      loginForm.classList.add('hidden');
-      regForm.classList.remove('hidden');
-      populateRegisterDropdowns();
-    } else {
-      tabLogin.className = 'sd-sb-tab active-login';
+    tabLogin.onclick = () => {
+      setAlert('');
+      tabLogin.className = 'sd-sb-tab active-orange';
       tabReg.className = 'sd-sb-tab';
       regForm.classList.add('hidden');
       loginForm.classList.remove('hidden');
-    }
-  }
+    };
 
-  function showMemberStatusInModal(member) {
-    const loginForm = document.getElementById('sd-login-form');
-    const regForm = document.getElementById('sd-register-form');
-    const statusView = document.getElementById('sd-auth-status-view');
-    const tabsWrap = document.getElementById('sd-auth-tabs');
-    const iconEl = document.getElementById('sd-status-icon');
-    const titleEl = document.getElementById('sd-status-title');
-    const descEl = document.getElementById('sd-status-desc');
+    tabReg.onclick = () => {
+      setAlert('');
+      tabReg.className = 'sd-sb-tab active-sky';
+      tabLogin.className = 'sd-sb-tab';
+      loginForm.classList.add('hidden');
+      regForm.classList.remove('hidden');
+      populateLeaders();
+    };
 
-    loginForm.classList.add('hidden');
-    regForm.classList.add('hidden');
-    tabsWrap.classList.add('hidden');
-    statusView.classList.remove('hidden');
-
-    if (member.approval_status === 'approved' && member.is_active) {
-      iconEl.textContent = '✅';
-      iconEl.className = 'w-12 h-12 mx-auto rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xl font-bold';
-      titleEl.textContent = `${member.full_name} (${member.member_code})`;
-      descEl.textContent = `តួនាទី៖ ${member.role} · Gmail៖ ${member.email || ''} · បានភ្ជាប់គណនីរួចរាល់`;
-    } else if (member.approval_status === 'rejected') {
-      iconEl.textContent = '⛔';
-      iconEl.className = 'w-12 h-12 mx-auto rounded-2xl bg-rose-500/15 text-rose-400 flex items-center justify-center text-xl font-bold';
-      titleEl.textContent = 'គណនីត្រូវបានបដិសេធ ឬផ្អាក';
-      descEl.textContent = 'សូមទាក់ទង Admin / Director ដើម្បីពិនិត្យឡើងវិញ។';
-    } else {
-      iconEl.textContent = '⏳';
-      iconEl.className = 'w-12 h-12 mx-auto rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-xl font-bold';
-      titleEl.textContent = 'កំពុងរង់ចាំ Admin អនុម័ត (Pending)';
-      descEl.textContent = `ID៖ ${member.member_code} · ឈ្មោះ៖ ${member.full_name} · សូមជូនដំណឹងទៅ Admin ដើម្បីចុច Approve។`;
-    }
-  }
-
-  function bindModalEvents() {
-    document.getElementById('sd-auth-close-btn').onclick = closeAuthModal;
-    document.getElementById('sd-tab-login').onclick = () => switchAuthTab('login');
-    document.getElementById('sd-tab-register').onclick = () => switchAuthTab('register');
-
-    document.querySelectorAll('[data-toggle-pw]').forEach((eyeBtn) => {
-      eyeBtn.onclick = () => {
-        const inp = document.getElementById(eyeBtn.getAttribute('data-toggle-pw'));
-        if (!inp) return;
-        inp.type = inp.type === 'password' ? 'text' : 'password';
+    const root = loginForm.parentElement;
+    root.querySelectorAll('[data-toggle-pw]').forEach((btn) => {
+      btn.onclick = () => {
+        const inp = document.getElementById(btn.getAttribute('data-toggle-pw'));
+        if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
       };
     });
 
-    document.getElementById('sd-login-form').onsubmit = async (e) => {
+    // Auto-check whether an entered B*** ID needs first-time claim
+    let lastCheckedIdent = '';
+    const checkIdentStatus = async () => {
+      const val = identInp.value.trim();
+      if (!val || val.includes('@')) {
+        setClaimUI(false);
+        return 'has_account';
+      }
+      if (val.toUpperCase() === lastCheckedIdent) {
+        return isClaimMode ? 'needs_first_claim' : 'has_account';
+      }
+      const client = getClient();
+      if (!client) return 'has_account';
+      const { data: st } = await client.rpc('check_member_login_status', { p_identifier: val.toUpperCase() });
+      lastCheckedIdent = val.toUpperCase();
+      if (st === 'needs_first_claim') {
+        setClaimUI(true);
+        return 'needs_first_claim';
+      }
+      setClaimUI(false);
+      return st || 'not_found';
+    };
+
+    identInp.addEventListener('blur', () => { checkIdentStatus(); });
+    identInp.addEventListener('input', () => {
+      if (identInp.value.includes('@') && isClaimMode) setClaimUI(false);
+    });
+
+    loginForm.onsubmit = async (e) => {
       e.preventDefault();
-      showAuthAlert('');
+      setAlert('');
       const client = getClient();
       if (!client) return;
 
-      const ident = document.getElementById('sd-login-identifier').value.trim();
-      const password = document.getElementById('sd-login-password').value;
-      const btn = document.getElementById('sd-login-submit');
-      btn.disabled = true;
-      btn.textContent = 'កំពុងផ្ទៀងផ្ទាត់...';
+      const ident = identInp.value.trim();
+      const password = document.getElementById(`${prefix}-login-pw`).value;
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'កំពុងផ្ទៀងផ្ទាត់...';
 
       try {
+        if (!ident.includes('@') && !isClaimMode) {
+          const st = await checkIdentStatus();
+          if (st === 'needs_first_claim') {
+            setAlert('សូមបំពេញឈ្មោះខ្មែរ ឈ្មោះឡាតាំង និង Gmail សម្រាប់ការចូលប្រើលើកដំបូង', false);
+            return;
+          }
+          if (st === 'not_found') {
+            throw new Error('រកមិនឃើញលេខសម្គាល់ ID នេះក្នុងប្រព័ន្ធទេ');
+          }
+        }
+
+        if (isClaimMode) {
+          const code = ident.toUpperCase();
+          const km = document.getElementById(`${prefix}-claim-km`).value.trim();
+          const en = document.getElementById(`${prefix}-claim-en`).value.trim();
+          const email = document.getElementById(`${prefix}-claim-email`).value.trim().toLowerCase();
+
+          if (!km || !en || !email) {
+            throw new Error('សូមបំពេញ ឈ្មោះខ្មែរ, ឈ្មោះឡាតាំង និង Gmail ឲ្យគ្រប់');
+          }
+          if (password.length < 6) {
+            throw new Error('ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច 6 ខ្ទង់');
+          }
+
+          // Step 1: Verify 3-factor match BEFORE creating auth account
+          const { data: verRes, error: verErr } = await client.rpc('verify_existing_member_identity', {
+            p_member_code: code,
+            p_full_name_km: km,
+            p_full_name_en: en
+          });
+          if (verErr) throw verErr;
+          if (!verRes || !verRes.ok) {
+            throw new Error((verRes && verRes.error) || 'ឈ្មោះមិនត្រូវគ្នានឹងទិន្នន័យដើមទេ');
+          }
+
+          // Step 2: Sign up (or sign in if auth user existed)
+          let session = null;
+          const { data: upData, error: upErr } = await client.auth.signUp({
+            email,
+            password,
+            options: {
+              data: { sd_reg_mode: 'claim', sd_member_code: code, sd_full_name_km: km, sd_full_name_en: en }
+            }
+          });
+          if (upErr && /already registered/i.test(upErr.message || '')) {
+            const { data: inData, error: inErr } = await client.auth.signInWithPassword({ email, password });
+            if (inErr) throw new Error('Gmail នេះធ្លាប់ប្រើរួចហើយ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ');
+            session = inData.session;
+          } else if (upErr) {
+            throw upErr;
+          } else {
+            session = upData.session;
+          }
+
+          if (!session) {
+            setAlert('សូមបើក Gmail ដើម្បីចុចបញ្ជាក់ Email រួចចូលប្រើម្តងទៀត', false);
+            return;
+          }
+
+          // Step 3: Bind & auto-approve immediately!
+          const { data: claimRes, error: claimErr } = await client.rpc('claim_existing_member_account', {
+            p_member_code: code,
+            p_full_name_km: km,
+            p_full_name_en: en,
+            p_email: email
+          });
+          if (claimErr) throw claimErr;
+          if (!claimRes || !claimRes.ok) {
+            throw new Error((claimRes && claimRes.error) || 'ការភ្ជាប់គណនីបរាជ័យ');
+          }
+
+          currentMember = await fetchCurrentMemberRow();
+          if (currentMember) {
+            syncLegacyIdentity(currentMember);
+            await startSessionAndPresence(currentMember);
+            updateStatusBadges();
+            closeAuthModal();
+            toast('ចូលប្រើជោគជ័យ ✓');
+          }
+          return;
+        }
+
+        // Standard Login for already-linked members
         let email = ident;
         if (!ident.includes('@')) {
           const { data: resolved, error: resErr } = await client.rpc('resolve_login_email', { p_identifier: ident.toUpperCase() });
           if (resErr || !resolved) {
-            throw new Error('រកមិនឃើញគណនីដែលភ្ជាប់ជាមួយ ID នេះទេ (ឬមិនទាន់បានចុះឈ្មោះ)');
+            throw new Error('រកមិនឃើញគណនីសម្រាប់ ID នេះទេ');
           }
           email = resolved;
         }
+
         const { data, error } = await client.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
         if (error) {
           if (/invalid login credentials/i.test(error.message || '')) {
-            throw new Error('អ៊ីមែល/ID ឬ ពាក្យសម្ងាត់មិនត្រឹមត្រូវ! សូមចុចរូបភ្នែកដើម្បីពិនិត្យពាក្យសម្ងាត់ ឬចុច "ភ្លេចពាក្យសម្ងាត់?"');
+            throw new Error('ID/Gmail ឬ ពាក្យសម្ងាត់មិនត្រឹមត្រូវ');
           }
           throw error;
         }
@@ -695,10 +825,10 @@
         }
         currentMember = member;
         if (!member) {
-          throw new Error('គណនីនេះមិនទាន់បានភ្ជាប់ជាមួយ Team Hierarchy ទេ');
+          throw new Error('គណនីនេះមិនទាន់បានភ្ជាប់ក្នុងប្រព័ន្ធទេ');
         }
         if (member.approval_status !== 'approved' || !member.is_active) {
-          showMemberStatusInModal(member);
+          openAuthModal();
           updateStatusBadges();
           return;
         }
@@ -706,128 +836,364 @@
         await startSessionAndPresence(member);
         updateStatusBadges();
         closeAuthModal();
-        toast(`សូមស្វាគមន៍ ${member.full_name} (${member.member_code})!`);
+        toast('ចូលប្រើជោគជ័យ ✓');
       } catch (err) {
-        showAuthAlert(err.message || 'ការចូលប្រើបរាជ័យ', true);
+        setAlert(err.message || 'ការចូលប្រើបរាជ័យ', true);
       } finally {
-        btn.disabled = false;
-        btn.textContent = 'ចូលប្រើប្រាស់';
+        loginBtn.disabled = false;
+        loginBtn.textContent = isClaimMode ? 'ភ្ជាប់គណនី & ចូលប្រើភ្លាម' : 'ចូលប្រើប្រាស់';
       }
     };
 
-    document.getElementById('sd-forgot-pw-btn').onclick = async () => {
-      let ident = document.getElementById('sd-login-identifier').value.trim();
+    document.getElementById(`${prefix}-forgot-btn`).onclick = async () => {
+      let ident = identInp.value.trim();
       const client = getClient();
       if (!ident) {
-        showAuthAlert('សូមវាយ Gmail ឬ ID របស់អ្នកក្នុងប្រអប់ខាងលើជាមុនសិន រួចចុចភ្លេចពាក្យសម្ងាត់', true);
+        setAlert('សូមវាយ ID ឬ Gmail ជាមុនសិន', true);
         return;
       }
       if (!ident.includes('@')) {
         const { data: resolved } = await client.rpc('resolve_login_email', { p_identifier: ident.toUpperCase() });
         if (!resolved) {
-          showAuthAlert('រកមិនឃើញ Gmail សម្រាប់ ID នេះទេ សូមវាយ Gmail ដោយផ្ទាល់', true);
+          setAlert('ID នេះមិនទាន់មាន Gmail ភ្ជាប់ទេ', true);
           return;
         }
         ident = resolved;
       }
       const { error } = await client.auth.resetPasswordForEmail(ident);
-      if (error) {
-        showAuthAlert(error.message, true);
-      } else {
-        showAuthAlert('បានផ្ញើ Link កំណត់ពាក្យសម្ងាត់ថ្មីទៅកាន់ Gmail របស់អ្នកហើយ!', false);
-      }
+      if (error) setAlert(error.message, true);
+      else setAlert('បានផ្ញើតំណកំណត់ពាក្យសម្ងាត់ថ្មីទៅកាន់ Gmail ហើយ', false);
     };
 
-    document.getElementById('sd-register-form').onsubmit = async (e) => {
+    regForm.onsubmit = async (e) => {
       e.preventDefault();
-      showAuthAlert('');
+      setAlert('');
       const client = getClient();
       if (!client) return;
 
-      const email = document.getElementById('sd-reg-email').value.trim().toLowerCase();
-      const pw1 = document.getElementById('sd-reg-password').value;
-      const pw2 = document.getElementById('sd-reg-password2').value;
-      const memberCode = document.getElementById('sd-reg-member-code').value.trim().toUpperCase();
-      const fullName = document.getElementById('sd-reg-fullname').value.trim();
-      const leaderName = document.getElementById('sd-reg-leader-select').value;
-      const regMode = memberCode ? 'existing' : 'new';
+      const km = document.getElementById(`${prefix}-reg-km`).value.trim();
+      const en = document.getElementById(`${prefix}-reg-en`).value.trim();
+      const leader = document.getElementById(`${prefix}-reg-leader`).value;
+      const email = document.getElementById(`${prefix}-reg-email`).value.trim().toLowerCase();
+      const pw1 = document.getElementById(`${prefix}-reg-pw1`).value;
+      const pw2 = document.getElementById(`${prefix}-reg-pw2`).value;
 
       if (pw1 !== pw2) {
-        showAuthAlert('ពាក្យសម្ងាត់ទាំងពីរមិនដូចគ្នាទេ!', true);
+        setAlert('ពាក្យសម្ងាត់ទាំងពីរមិនដូចគ្នាទេ', true);
         return;
       }
-      if (!fullName) {
-        showAuthAlert('សូមបញ្ចូលឈ្មោះពេញរបស់អ្នក!', true);
-        return;
-      }
-      if (regMode === 'new' && !leaderName) {
-        showAuthAlert('សូមជ្រើសរើសថ្នាក់ដឹកនាំ (Leader) របស់អ្នក!', true);
+      if (!km || !en || !leader) {
+        setAlert('សូមបំពេញឈ្មោះខ្មែរ ឈ្មោះឡាតាំង និងជ្រើសរើស Leader', true);
         return;
       }
 
-      const btn = document.getElementById('sd-reg-submit');
-      btn.disabled = true;
-      btn.textContent = 'កំពុងបង្កើតគណនី...';
+      const regBtn = document.getElementById(`${prefix}-reg-submit`);
+      regBtn.disabled = true;
+      regBtn.textContent = 'កំពុងបង្កើត...';
 
       try {
         const { data, error } = await client.auth.signUp({
           email,
           password: pw1,
           options: {
-            data: {
-              sd_reg_mode: regMode,
-              sd_member_code: memberCode || null,
-              sd_full_name: fullName || null,
-              sd_leader_code: leaderName || null
-            }
+            data: { sd_reg_mode: 'new', sd_full_name_km: km, sd_full_name_en: en, sd_leader_code: leader }
           }
         });
         if (error) throw error;
 
         if (data.session) {
-          const { error: rpcErr } = await client.rpc('submit_member_registration', {
-            p_mode: regMode,
-            p_member_code: memberCode || null,
-            p_full_name: fullName || null,
-            p_leader_code: leaderName || null,
+          const { error: rpcErr } = await client.rpc('register_new_member', {
+            p_full_name_km: km,
+            p_full_name_en: en,
+            p_leader_name: leader,
             p_email: email
           });
           if (rpcErr) throw rpcErr;
           currentMember = await fetchCurrentMemberRow();
           directoryCache = null;
-          if (currentMember) {
-            showMemberStatusInModal(currentMember);
-          } else {
-            showAuthAlert('បានផ្ញើសំណើរួចរាល់! សូមរង់ចាំ Admin អនុម័ត។', false);
-          }
+          updateStatusBadges();
+          openAuthModal();
         } else {
-          showAuthAlert('សូមបើក Gmail របស់អ្នកដើម្បីចុចបញ្ជាក់ Email រួចត្រឡប់មក Login ចូលម្តងទៀត!', false);
+          setAlert('សូមបើក Gmail ចុចបញ្ជាក់ Email រួចចូលប្រើម្តងទៀត', false);
         }
-        updateStatusBadges();
       } catch (err) {
-        showAuthAlert(err.message || 'ការចុះឈ្មោះបរាជ័យ', true);
+        setAlert(err.message || 'ការចុះឈ្មោះបរាជ័យ', true);
       } finally {
-        btn.disabled = false;
-        btn.textContent = 'ផ្ញើសំណើចុះឈ្មោះ (រង់ចាំ Admin Approve)';
+        regBtn.disabled = false;
+        regBtn.textContent = 'បង្កើតគណនីថ្មី';
       }
     };
+  }
 
-    document.getElementById('sd-status-refresh-btn').onclick = async () => {
-      currentMember = await fetchCurrentMemberRow();
-      updateStatusBadges();
-      if (currentMember && currentMember.approval_status === 'approved' && currentMember.is_active) {
-        syncLegacyIdentity(currentMember);
-        await startSessionAndPresence(currentMember);
-        closeAuthModal();
-        toast(`គណនី ${currentMember.full_name} ត្រូវបានអនុម័តហើយ!`);
-      } else if (currentMember) {
-        showMemberStatusInModal(currentMember);
-      }
-    };
+  function mountOnboardingInlineForm() {
+    ensureStylesInjected();
+    const mount = document.getElementById('sd-onboarding-auth-mount');
+    if (!mount || mount.getAttribute('data-mounted') === '1') return;
+    mount.setAttribute('data-mounted', '1');
+    mount.innerHTML = `
+      <div class="sd-sb-inline-card" style="margin:0 auto;">
+        <div class="sd-sb-body">
+          ${buildAuthFormsHTML('sd-gate')}
+        </div>
+      </div>
+    `;
+    wireAuthFormInstance('sd-gate');
+  }
 
-    document.getElementById('sd-status-logout-btn').onclick = () => logout(true);
-    document.getElementById('sd-admin-close-btn').onclick = closeAdminModal;
-    document.getElementById('sd-admin-refresh-btn').onclick = () => renderAdminModalContent();
+  function ensureModalsInjected() {
+    ensureStylesInjected();
+    if (document.getElementById('sd-supabase-auth-modal')) return;
+
+    const closeSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+    const wrap = document.createElement('div');
+    wrap.innerHTML = `
+      <div id="sd-supabase-auth-modal" class="sd-sb-overlay hidden" style="display:none;">
+        <div id="sd-auth-card" class="sd-sb-card sd-theme-dark">
+          <div class="sd-sb-header">
+            <div class="sd-sb-brand">
+              <div class="sd-sb-logo-wrap">
+                <img src="${getLogoSrc()}" alt="BostarGroup" onerror="this.style.display='none'">
+              </div>
+              <div>
+                <div class="sd-sb-title">គណនី</div>
+                <div id="sd-modal-header-sub" class="sd-sb-sub">BostarGroup</div>
+              </div>
+            </div>
+            <button type="button" id="sd-auth-close-btn" class="sd-sb-close" title="បិទ" aria-label="បិទ">${closeSvg}</button>
+          </div>
+
+          <div class="sd-sb-body">
+            <!-- Guest Auth Forms -->
+            <div id="sd-modal-guest-wrap">
+              ${buildAuthFormsHTML('sd-mod')}
+            </div>
+
+            <!-- Logged-in / Pending Unified Account View -->
+            <div id="sd-modal-account-wrap" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+              <div id="sd-account-summary-box"></div>
+              <div id="sd-account-admin-section" class="hidden" style="display:flex;flex-direction:column;gap:10px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(wrap);
+
+    document.getElementById('sd-auth-close-btn').onclick = closeAuthModal;
+    document.getElementById('sd-supabase-auth-modal').addEventListener('click', (e) => {
+      if (e.target && e.target.id === 'sd-supabase-auth-modal') closeAuthModal();
+    });
+    wireAuthFormInstance('sd-mod');
+    applyModalTheme();
+  }
+
+  function applyModalTheme() {
+    const card = document.getElementById('sd-auth-card');
+    if (!card) return;
+    const light = isLightMode();
+    card.classList.toggle('sd-theme-light', light);
+    card.classList.toggle('sd-theme-dark', !light);
+  }
+
+  function actionBadgeHTML(action) {
+    switch (action) {
+      case 'LOGIN': return '<span class="sd-sb-pill sd-pill-emerald">ចូលប្រើ</span>';
+      case 'CLAIM_ACCOUNT': return '<span class="sd-sb-pill sd-pill-sky">ភ្ជាប់ ID</span>';
+      case 'REGISTER': return '<span class="sd-sb-pill sd-pill-amber">ចុះឈ្មោះថ្មី</span>';
+      case 'APPROVE': return '<span class="sd-sb-pill sd-pill-emerald">អនុម័ត</span>';
+      case 'LOGOUT': return '<span class="sd-sb-pill sd-pill-slate">ចាកចេញ</span>';
+      case 'CLAIM_FAILED': return '<span class="sd-sb-pill sd-pill-rose">វាយឈ្មោះខុស</span>';
+      case 'RESET_BINDING': return '<span class="sd-sb-pill sd-pill-amber">កំណត់ឡើងវិញ</span>';
+      default: return `<span class="sd-sb-pill sd-pill-slate">${esc(action)}</span>`;
+    }
+  }
+
+  async function renderAccountManagementSection() {
+    const sec = document.getElementById('sd-account-admin-section');
+    const client = getClient();
+    if (!sec || !client || !currentMember || !ADMIN_ROLES.has(currentMember.role)) {
+      if (sec) sec.classList.add('hidden');
+      return;
+    }
+    sec.classList.remove('hidden');
+
+    const [{ data: pending }, { data: logs }, leaders] = await Promise.all([
+      client.from('members').select('id, member_code, full_name, full_name_en, email, role, leader_code, requested_at').eq('approval_status', 'pending').order('requested_at', { ascending: false }),
+      client.from('audit_logs').select('actor_code, action, new_data, created_at').in('action', ['LOGIN', 'LOGOUT', 'REGISTER', 'CLAIM_ACCOUNT', 'CLAIM_FAILED', 'APPROVE', 'RESET_BINDING']).order('created_at', { ascending: false }).limit(25),
+      fetchLeaderNames()
+    ]);
+
+    const onlineArr = Object.values(onlineUsersMap);
+    const pendingList = Array.isArray(pending) ? pending : [];
+    const logList = Array.isArray(logs) ? logs : [];
+
+    let tabBody = '';
+    if (activeAdminTab === 'online') {
+      tabBody = onlineArr.length
+        ? `<div style="display:flex;flex-direction:column;gap:7px;">` + onlineArr.map((u) => `
+            <div class="sd-sb-row-item">
+              <div style="min-width:0;">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span style="width:7px;height:7px;border-radius:50%;background:#10b981;flex-shrink:0;"></span>
+                  <span style="font-size:12.5px;font-weight:700;">${esc(u.full_name)}</span>
+                  <span class="sd-sb-pill sd-pill-slate">${esc(u.member_code)}</span>
+                </div>
+                <div style="font-size:10.5px;color:var(--sb-muted);margin-top:2px;">${esc((u.full_name_en || '').toUpperCase())}${u.device ? ' · ' + esc(u.device) : ''}</div>
+              </div>
+              <span class="sd-sb-pill sd-pill-emerald">${esc(u.role)}</span>
+            </div>
+          `).join('') + `</div>`
+        : `<div class="sd-sb-box" style="text-align:center;font-size:12px;color:var(--sb-muted);">មិនទាន់មានសមាជិកផ្សេង Online ទេ</div>`;
+    } else if (activeAdminTab === 'pending') {
+      tabBody = pendingList.length
+        ? `<div style="display:flex;flex-direction:column;gap:9px;">` + pendingList.map((p) => `
+            <div class="sd-sb-box" style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+                <div>
+                  <div style="font-size:13px;font-weight:800;">${esc(p.full_name)} <span class="sd-sb-pill sd-pill-amber">${esc(p.member_code)}</span></div>
+                  <div style="font-size:11px;color:var(--sb-muted);margin-top:2px;">${esc((p.full_name_en || '').toUpperCase())} · ${esc(p.email || '')}</div>
+                </div>
+                <span style="font-size:10.5px;color:var(--sb-muted);">${formatShortDateTime(p.requested_at)}</span>
+              </div>
+              <div class="sd-sb-grid2">
+                <select data-approve-role="${esc(p.id)}" style="padding:7px 10px;font-size:11.5px;">
+                  ${['Member', 'Leader', 'Manager', 'Director', 'Admin'].map((r) => `<option value="${r}" ${p.role === r ? 'selected' : ''}>${r}</option>`).join('')}
+                </select>
+                <select data-approve-leader="${esc(p.id)}" style="padding:7px 10px;font-size:11.5px;">
+                  ${leaders.map((nm) => `<option value="${esc(nm)}" ${p.leader_code === nm ? 'selected' : ''}>${esc(nm)}</option>`).join('')}
+                </select>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" onclick="window.SDSupabase._decide('${esc(p.id)}','approved')" class="sd-sb-btn-soft sd-sb-btn-emerald" style="flex:1;">អនុម័ត</button>
+                <button type="button" onclick="window.SDSupabase._decide('${esc(p.id)}','rejected')" class="sd-sb-btn-soft sd-sb-btn-rose">បដិសេធ</button>
+              </div>
+            </div>
+          `).join('') + `</div>`
+        : `<div class="sd-sb-box" style="text-align:center;font-size:12px;color:var(--sb-muted);">គ្មានសំណើរង់ចាំអនុម័តទេ</div>`;
+    } else {
+      tabBody = logList.length
+        ? `<div style="display:flex;flex-direction:column;gap:6px;max-height:280px;overflow-y:auto;">` + logList.map((l) => {
+            const nd = (l && typeof l.new_data === 'object' && l.new_data) ? l.new_data : {};
+            const nameStr = nd.full_name ? `${nd.full_name} (${l.actor_code || '—'})` : (l.actor_code || '—');
+            const subStr = nd.email || nd.device || (nd.input_km ? `${nd.input_km} / ${nd.input_en || ''}` : '');
+            return `
+              <div class="sd-sb-row-item" style="padding:8px 11px;">
+                <div style="min-width:0;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <span style="font-size:12px;font-weight:700;">${esc(nameStr)}</span>
+                    ${actionBadgeHTML(l.action)}
+                  </div>
+                  ${subStr ? `<div style="font-size:10.5px;color:var(--sb-muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(subStr)}</div>` : ''}
+                </div>
+                <span style="font-size:10.5px;color:var(--sb-muted);white-space:nowrap;flex-shrink:0;">${formatShortDateTime(l.created_at)}</span>
+              </div>
+            `;
+          }).join('') + `</div>`
+        : `<div class="sd-sb-box" style="text-align:center;font-size:12px;color:var(--sb-muted);">មិនទាន់មានប្រវត្តិចូលប្រើទេ</div>`;
+    }
+
+    sec.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-top:4px;">
+        <span style="font-size:11.5px;font-weight:800;color:var(--sb-muted);text-transform:uppercase;letter-spacing:0.03em;">គ្រប់គ្រងគណនី</span>
+        <button type="button" id="sd-acc-refresh-btn" class="sd-sb-btn-soft" style="padding:4px 10px;font-size:11px;">ផ្ទុកឡើងវិញ</button>
+      </div>
+      <div class="sd-sb-tabs sd-sb-tabs-3" style="margin-bottom:4px;">
+        <button type="button" data-adm-tab="online" class="sd-sb-tab ${activeAdminTab === 'online' ? 'active-orange' : ''}">Online (${onlineArr.length || 1})</button>
+        <button type="button" data-adm-tab="pending" class="sd-sb-tab ${activeAdminTab === 'pending' ? 'active-orange' : ''}">អនុម័ត (${pendingList.length})</button>
+        <button type="button" data-adm-tab="history" class="sd-sb-tab ${activeAdminTab === 'history' ? 'active-orange' : ''}">ប្រវត្តិ</button>
+      </div>
+      ${tabBody}
+    `;
+
+    sec.querySelectorAll('[data-adm-tab]').forEach((b) => {
+      b.onclick = () => {
+        activeAdminTab = b.getAttribute('data-adm-tab');
+        renderAccountManagementSection();
+      };
+    });
+    const rBtn = document.getElementById('sd-acc-refresh-btn');
+    if (rBtn) rBtn.onclick = () => renderAccountManagementSection();
+  }
+
+  function renderUnifiedAccountView() {
+    const guestWrap = document.getElementById('sd-modal-guest-wrap');
+    const accWrap = document.getElementById('sd-modal-account-wrap');
+    const summaryBox = document.getElementById('sd-account-summary-box');
+    const card = document.getElementById('sd-auth-card');
+    const headerSub = document.getElementById('sd-modal-header-sub');
+    if (!guestWrap || !accWrap || !summaryBox) return;
+
+    if (!currentMember) {
+      card.classList.remove('is-admin-open');
+      accWrap.classList.add('hidden');
+      guestWrap.classList.remove('hidden');
+      if (headerSub) headerSub.textContent = 'ចូលប្រើ ឬ ចុះឈ្មោះសមាជិក';
+      return;
+    }
+
+    guestWrap.classList.add('hidden');
+    accWrap.classList.remove('hidden');
+
+    const isAdm = ADMIN_ROLES.has(currentMember.role);
+    card.classList.toggle('is-admin-open', isAdm);
+    const latin = String(currentMember.full_name_en || '').toUpperCase();
+    if (headerSub) headerSub.textContent = `${currentMember.member_code} · ${currentMember.role}`;
+
+    if (currentMember.approval_status !== 'approved' || !currentMember.is_active) {
+      const isRej = currentMember.approval_status === 'rejected';
+      summaryBox.innerHTML = `
+        <div class="sd-sb-box" style="text-align:center;display:flex;flex-direction:column;gap:8px;padding:16px;">
+          <div style="font-size:14px;font-weight:800;">${esc(currentMember.full_name)}</div>
+          ${latin ? `<div style="font-size:11.5px;color:var(--sb-muted);font-weight:700;">${esc(latin)}</div>` : ''}
+          <div><span class="sd-sb-pill ${isRej ? 'sd-pill-rose' : 'sd-pill-amber'}">${isRej ? 'គណនីត្រូវបានផ្អាក' : 'កំពុងរង់ចាំ Admin អនុម័ត'} · ${esc(currentMember.member_code)}</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:6px;">
+            <button type="button" id="sd-acc-recheck-btn" class="sd-sb-btn-soft sd-sb-btn-sky">ពិនិត្យម្តងទៀត</button>
+            <button type="button" id="sd-acc-logout-btn" class="sd-sb-btn-soft sd-sb-btn-rose">ចាកចេញ</button>
+          </div>
+        </div>
+      `;
+    } else {
+      summaryBox.innerHTML = `
+        <div class="sd-sb-box" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <div style="min-width:0;">
+            <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+              <span style="font-size:14.5px;font-weight:800;">${esc(currentMember.full_name)}</span>
+              <span class="sd-sb-pill sd-pill-emerald">${esc(currentMember.role)}</span>
+            </div>
+            <div style="font-size:11.5px;font-weight:700;color:var(--sb-muted);margin-top:2px;">
+              ${latin ? esc(latin) + ' · ' : ''}${esc(currentMember.member_code)}
+            </div>
+            ${currentMember.email ? `<div style="font-size:11px;color:var(--sb-muted);margin-top:2px;">${esc(currentMember.email)}</div>` : ''}
+          </div>
+          <button type="button" id="sd-acc-logout-btn" class="sd-sb-btn-soft sd-sb-btn-rose" style="flex-shrink:0;">ចាកចេញ</button>
+        </div>
+      `;
+    }
+
+    const loBtn = document.getElementById('sd-acc-logout-btn');
+    if (loBtn) loBtn.onclick = () => logout(true);
+    const rcBtn = document.getElementById('sd-acc-recheck-btn');
+    if (rcBtn) {
+      rcBtn.onclick = async () => {
+        currentMember = await fetchCurrentMemberRow();
+        updateStatusBadges();
+        if (currentMember && currentMember.approval_status === 'approved' && currentMember.is_active) {
+          syncLegacyIdentity(currentMember);
+          await startSessionAndPresence(currentMember);
+          closeAuthModal();
+          toast('គណនីត្រូវបានអនុម័ត ✓');
+        } else {
+          renderUnifiedAccountView();
+        }
+      };
+    }
+
+    if (isAdm && currentMember.approval_status === 'approved') {
+      renderAccountManagementSection();
+    } else {
+      const sec = document.getElementById('sd-account-admin-section');
+      if (sec) sec.classList.add('hidden');
+    }
   }
 
   function openAuthModal(initialTab) {
@@ -835,12 +1201,10 @@
     applyModalTheme();
     const modal = document.getElementById('sd-supabase-auth-modal');
     if (!modal) return;
-    if (currentMember && currentMember.approval_status !== 'approved') {
-      showMemberStatusInModal(currentMember);
-    } else if (currentMember && !initialTab) {
-      showMemberStatusInModal(currentMember);
-    } else {
-      switchAuthTab(initialTab || 'login');
+    renderUnifiedAccountView();
+    if (!currentMember && initialTab) {
+      const tabBtn = document.getElementById(initialTab === 'register' ? 'sd-mod-tab-register' : 'sd-mod-tab-login');
+      if (tabBtn) tabBtn.click();
     }
     modal.classList.remove('hidden');
     modal.style.display = 'flex';
@@ -854,136 +1218,9 @@
     }
   }
 
-  async function renderAdminModalContent() {
-    const body = document.getElementById('sd-admin-body');
-    const client = getClient();
-    if (!body || !client) return;
-
-    body.innerHTML = '<div class="text-center py-6 opacity-70">កំពុងទាញទិន្នន័យ...</div>';
-
-    const [{ data: pending }, { data: logs }, dir] = await Promise.all([
-      client.from('members').select('id, member_code, full_name, email, role, leader_code, requested_at').eq('approval_status', 'pending').order('requested_at', { ascending: false }),
-      client.from('audit_logs').select('actor_code, action, new_data, created_at').in('action', ['LOGIN', 'LOGOUT', 'REGISTER', 'APPROVE']).order('created_at', { ascending: false }).limit(20),
-      fetchDirectory(true)
-    ]);
-
-    const leaders = dir.filter((m) => LEADER_ROLES.has(m.role));
-    const onlineArr = Object.values(onlineUsersMap);
-
-    const onlineHtml = onlineArr.length
-      ? onlineArr.map((u) => `
-          <div class="flex items-center justify-between px-3 py-2 rounded-2xl bg-emerald-500/10 border border-emerald-500/20">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span class="font-bold">${esc(u.full_name)}</span>
-              <span class="opacity-65">(${esc(u.member_code)})</span>
-            </div>
-            <div class="opacity-75 text-[11px]">${esc(u.role)} · ${esc(u.device || '')}</div>
-          </div>`).join('')
-      : '<div class="opacity-60 px-3 py-2">មិនទាន់មានសមាជិក Online ផ្សេងទៀតទេ</div>';
-
-    const pendingList = Array.isArray(pending) ? pending : [];
-    const pendingHtml = pendingList.length
-      ? pendingList.map((p) => `
-          <div class="p-3 rounded-2xl border border-amber-500/30 bg-amber-500/5 space-y-2">
-            <div class="flex items-center justify-between">
-              <div><span class="font-bold text-amber-400">${esc(p.member_code)}</span> · <span class="font-bold">${esc(p.full_name)}</span></div>
-              <span class="text-[10px] opacity-65">${p.requested_at ? new Date(p.requested_at).toLocaleString() : ''}</span>
-            </div>
-            <div class="text-[11px] opacity-80">Gmail: ${esc(p.email || '—')} · Leader: ${esc(p.leader_code || '—')}</div>
-            <div class="grid grid-cols-2 gap-2 pt-1">
-              <select data-approve-role="${esc(p.id)}" class="px-2 py-1.5 rounded-xl border border-slate-500/25 bg-slate-500/10 text-[11px]">
-                ${['Member', 'Leader', 'Manager', 'Director', 'Admin'].map((r) => `<option value="${r}" ${p.role === r ? 'selected' : ''}>${r}</option>`).join('')}
-              </select>
-              <select data-approve-leader="${esc(p.id)}" class="px-2 py-1.5 rounded-xl border border-slate-500/25 bg-slate-500/10 text-[11px]">
-                <option value="">-- Leader --</option>
-                ${leaders.map((l) => `<option value="${esc(l.full_name)}" ${p.leader_code === l.full_name ? 'selected' : ''}>${esc(l.full_name)}</option>`).join('')}
-              </select>
-            </div>
-            <div class="flex gap-2 pt-1">
-              <button type="button" onclick="window.SDSupabase._decide('${esc(p.id)}','approved')" class="flex-1 py-1.5 rounded-xl bg-emerald-500 text-white font-bold">✅ Approve</button>
-              <button type="button" onclick="window.SDSupabase._decide('${esc(p.id)}','rejected')" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-400 font-bold">❌ Reject</button>
-            </div>
-          </div>`).join('')
-      : '<div class="opacity-60 px-3 py-2">មិនមានសំណើរង់ចាំអនុម័តទេ</div>';
-
-    const logList = Array.isArray(logs) ? logs : [];
-    const logsHtml = logList.length
-      ? logList.map((l) => `
-          <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-slate-500/5">
-            <div><span class="font-bold">${esc(l.action)}</span> · ${esc(l.actor_code)} ${l.new_data && l.new_data.full_name ? '(' + esc(l.new_data.full_name) + ')' : ''}</div>
-            <div class="text-[10px] opacity-60">${new Date(l.created_at).toLocaleString()}</div>
-          </div>`).join('')
-      : '<div class="opacity-60 px-3 py-2">មិនទាន់មានប្រវត្តិ</div>';
-
-    body.innerHTML = `
-      <div class="p-3.5 rounded-2xl bg-sky-500/10 border border-sky-500/25 flex items-center justify-between gap-3">
-        <div>
-          <div class="font-bold text-xs">🔄 Sync ទិន្នន័យថ្មីពី Google Sheet (Master Data)</div>
-          <div class="text-[11px] opacity-75">ទាញតែជួរថ្មីៗក្រោយលេខចុងក្រោយចូល Supabase ដោយមិនស្ទួន</div>
-        </div>
-        <button type="button" id="sd-admin-sync-sheet-btn" class="px-3.5 py-2 rounded-xl bg-sky-500 text-white font-bold text-xs shrink-0 shadow">Sync ឥឡូវ</button>
-      </div>
-      <div>
-        <div class="font-bold text-sm mb-2">🟢 កំពុង Online (${onlineArr.length} នាក់)</div>
-        <div class="space-y-1.5">${onlineHtml}</div>
-      </div>
-      <div>
-        <div class="font-bold text-sm mb-2">⏳ សំណើសុំបើកគណនី (${pendingList.length})</div>
-        <div class="space-y-2">${pendingHtml}</div>
-      </div>
-      <div>
-        <div class="font-bold text-sm mb-2">📜 ប្រវត្តិ Login / Register ថ្មីៗ</div>
-        <div class="space-y-1">${logsHtml}</div>
-      </div>
-    `;
-
-    const syncBtn = document.getElementById('sd-admin-sync-sheet-btn');
-    if (syncBtn) {
-      syncBtn.onclick = async () => {
-        if (!global.SDSupabaseData) return;
-        syncBtn.disabled = true;
-        syncBtn.textContent = 'កំពុង Sync...';
-        try {
-          const res = await global.SDSupabaseData.syncNewOrdersFromMasterSheet();
-          toast(res.synced > 0 ? `Sync ជោគជ័យ ${res.synced} ជួរថ្មី!` : 'ទិន្នន័យទាន់សម័យរួចហើយ (0 ជួរថ្មី)');
-          renderAdminModalContent();
-        } catch (err) {
-          toast('Sync បរាជ័យ៖ ' + (err.message || err));
-        } finally {
-          syncBtn.disabled = false;
-          syncBtn.textContent = 'Sync ឥឡូវ';
-        }
-      };
-    }
-  }
-
-  function renderAdminModalIfOpen() {
-    const modal = document.getElementById('sd-supabase-admin-modal');
-    if (modal && !modal.classList.contains('hidden')) {
-      renderAdminModalContent();
-    }
-  }
-
   function openAdminModal() {
-    ensureModalsInjected();
-    applyModalTheme();
-    if (!currentMember || !ADMIN_ROLES.has(currentMember.role)) {
-      toast('មុខងារនេះសម្រាប់ Admin / Director ប៉ុណ្ណោះ!');
-      return;
-    }
-    const modal = document.getElementById('sd-supabase-admin-modal');
-    modal.classList.remove('hidden');
-    modal.style.display = 'flex';
-    renderAdminModalContent();
-  }
-
-  function closeAdminModal() {
-    const modal = document.getElementById('sd-supabase-admin-modal');
-    if (modal) {
-      modal.classList.add('hidden');
-      modal.style.display = 'none';
-    }
+    activeAdminTab = 'online';
+    openAuthModal();
   }
 
   async function decideMember(memberId, decision) {
@@ -994,58 +1231,75 @@
     const { error } = await client.rpc('admin_decide_member', {
       p_member_id: memberId,
       p_decision: decision,
-      p_role: roleEl ? roleEl.value : null,
+      p_role: roleEl ? roleEl.value : 'Member',
       p_leader_code: leaderEl ? leaderEl.value : null
     });
     if (error) {
-      toast('Error: ' + error.message);
+      toast('បរាជ័យ៖ ' + error.message);
       return;
     }
-    toast(decision === 'approved' ? 'បានអនុម័តគណនីជោគជ័យ!' : 'បានបដិសេធគណនី!');
-    renderAdminModalContent();
+    directoryCache = null;
+    toast(decision === 'approved' ? 'បានអនុម័តគណនី ✓' : 'បានបដិសេធគណនី ✓');
+    renderAccountManagementSection();
   }
 
-  async function logout(skipConfirm) {
-    if (!skipConfirm) {
-      const ok = global.confirm('តើអ្នកពិតជាចង់ចាកចេញ (Log Out) មែនទេ?');
-      if (!ok) return;
+  async function logout(confirmPrompt) {
+    if (confirmPrompt && !global.confirm('តើអ្នកពិតជាចង់ចាកចេញពីគណនីមែនទេ?')) {
+      return;
     }
     const client = getClient();
-    if (heartbeatTimer) clearInterval(heartbeatTimer);
-    if (client) {
+    if (heartbeatTimer) {
+      clearInterval(heartbeatTimer);
+      heartbeatTimer = null;
+    }
+    if (client && currentMember) {
       try {
+        const nowIso = new Date().toISOString();
+        if (currentSessionId) {
+          await client.from('user_sessions').update({ logout_at: nowIso, is_online: false }).eq('id', currentSessionId);
+        }
+        await client.from('members').update({ last_logout_at: nowIso }).eq('id', currentMember.id);
+        await client.from('audit_logs').insert({
+          actor_code: currentMember.member_code,
+          action: 'LOGOUT',
+          table_name: 'members',
+          record_id: currentMember.id,
+          new_data: { device: getDeviceLabel(), full_name: currentMember.full_name }
+        });
         if (presenceChannel) {
           await presenceChannel.untrack();
           await client.removeChannel(presenceChannel);
+          presenceChannel = null;
         }
-        if (currentSessionId) {
-          await client.from('user_sessions').update({ is_active: false, logout_at: new Date().toISOString() }).eq('id', currentSessionId);
-        }
-        if (currentMember) {
-          await client.from('audit_logs').insert({
-            actor_code: currentMember.member_code,
-            action: 'LOGOUT',
-            table_name: 'user_sessions',
-            record_id: currentSessionId
-          });
-        }
-        await client.auth.signOut();
       } catch (e) {
         console.warn('[SDSupabase] logout cleanup:', e.message);
       }
+    }
+    if (client) {
+      try { await client.auth.signOut(); } catch (_) {}
     }
     currentMember = null;
     currentSessionId = null;
     onlineUsersMap = {};
     try {
-      localStorage.clear();
-      sessionStorage.clear();
+      localStorage.removeItem('sd_supabase_member_code');
+      localStorage.removeItem('sd_supabase_full_name');
+      localStorage.removeItem('sd_supabase_full_name_en');
+      localStorage.removeItem('sd_supabase_role');
+      localStorage.removeItem('sd_master_admin_authenticated');
+      localStorage.removeItem('sd_onboarding_completed');
+      localStorage.removeItem('sd_profile_data');
+      localStorage.removeItem('sd_demo_mode');
     } catch (_) {}
+    updateStatusBadges();
+    closeAuthModal();
+    toast('បានចាកចេញរួចរាល់ ✓');
     global.location.reload();
   }
 
   async function init() {
     ensureModalsInjected();
+    mountOnboardingInlineForm();
     const client = getClient();
     if (!client) return;
 
@@ -1091,7 +1345,8 @@
     openAuthModal,
     closeAuthModal,
     openAdminModal,
-    closeAdminModal,
+    closeAdminModal: closeAuthModal,
+    mountOnboardingInlineForm,
     logout,
     _decide: decideMember
   };

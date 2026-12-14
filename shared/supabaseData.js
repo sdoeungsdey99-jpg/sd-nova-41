@@ -99,6 +99,8 @@
       _supabaseId: row.id,
       _saleType: row.sale_type || 'company',
       _legacyRowNo: row.legacy_row_no,
+      sheetRow: row.legacy_row_no || '',
+      no: row.legacy_row_no || '',
       recordId: row.external_order_id || ('REC-' + (row.legacy_row_no || '')),
       orderId: row.external_order_id || '',
       date: isoToDDMMYYYY(row.order_date),
@@ -119,6 +121,7 @@
       qtySGP: Number(row.qty_sgp || 0),
       freeQty: Number(row.free_qty || 0),
       totalBoxes: Number(row.total_boxes || 0),
+      totalBoxQty: Number(row.total_boxes || 0),
       totalAmount: Number(row.total_amount || 0),
       stockCost: Number(row.stock_cost || 0),
       shippingFee: Number(row.shipping_fee || 0),
@@ -903,7 +906,7 @@
         });
         modal.classList.add('hidden');
         modal.style.display = 'none';
-        toast('បានរក្សាទុកសមតុល្យធនាគារជោគជ័យ!');
+        toast('រក្សាទុកជោគជ័យ ✓');
         if (typeof onSaved === 'function') onSaved(res);
       } catch (err) {
         toast('បរាជ័យ៖ ' + (err.message || err));
@@ -914,6 +917,101 @@
     };
   }
 
+  // ==========================================
+  // 7. MONTHLY TARGETS & 9PM DAILY REPORTS (OWN-ROW EDITABLE BY ALL MEMBERS)
+  // ==========================================
+  async function fetchMonthlyTargets(year) {
+    const client = getClient();
+    if (!client || !isApprovedUser()) return [];
+    let q = client.from('monthly_targets').select('*').order('target_month', { ascending: true });
+    if (year) q = q.eq('target_year', Number(year));
+    const { data, error } = await q;
+    if (error) {
+      console.warn('[SDSupabaseData] fetchMonthlyTargets error:', error.message);
+      return [];
+    }
+    return data || [];
+  }
+
+  async function upsertMyMonthlyTarget({ year, month, targetBoxes, targetRevenue, note }) {
+    const client = getClient();
+    const member = getMember();
+    if (!client || !member || !isApprovedUser()) throw new Error('សូមចូលគណនីជាមុនសិន!');
+    const payload = {
+      member_id: member.id,
+      member_code: member.member_code,
+      full_name: member.full_name,
+      target_year: Number(year || new Date().getFullYear()),
+      target_month: Number(month || (new Date().getMonth() + 1)),
+      target_boxes: Math.max(0, Math.round(Number(targetBoxes || 0))),
+      target_revenue: Math.max(0, Number(targetRevenue || 0)),
+      note: note ? String(note).trim() : null,
+      updated_at: new Date().toISOString()
+    };
+    const { data, error } = await client
+      .from('monthly_targets')
+      .upsert(payload, { onConflict: 'member_id,target_year,target_month' })
+      .select()
+      .single();
+    if (error) throw error;
+    await logAudit('UPDATE', 'monthly_targets', data.id, null, {
+      year: payload.target_year,
+      month: payload.target_month,
+      target_boxes: payload.target_boxes
+    });
+    return data;
+  }
+
+  async function fetchDailyReports(opts = {}) {
+    const client = getClient();
+    if (!client || !isApprovedUser()) return [];
+    let q = client.from('daily_reports').select('*').order('report_date', { ascending: false }).limit(opts.limit || 200);
+    if (opts.reportDate) q = q.eq('report_date', opts.reportDate);
+    if (opts.onlyMine) {
+      const m = getMember();
+      if (m) q = q.eq('member_id', m.id);
+    }
+    const { data, error } = await q;
+    if (error) {
+      console.warn('[SDSupabaseData] fetchDailyReports error:', error.message);
+      return [];
+    }
+    return data || [];
+  }
+
+  async function upsertMyDailyReport({ reportDate, totalBoxes, totalOrders, totalRevenue, boostSpend, pagesJson, note }) {
+    const client = getClient();
+    const member = getMember();
+    if (!client || !member || !isApprovedUser()) throw new Error('សូមចូលគណនីជាមុនសិន!');
+    const iso = reportDate || new Date().toISOString().slice(0, 10);
+    const payload = {
+      member_id: member.id,
+      member_code: member.member_code,
+      full_name: member.full_name,
+      leader_name: member.leader_code || null,
+      report_date: iso,
+      total_boxes: Math.max(0, Math.round(Number(totalBoxes || 0))),
+      total_orders: Math.max(0, Math.round(Number(totalOrders || 0))),
+      total_revenue: Math.max(0, Number(totalRevenue || 0)),
+      boost_spend: Math.max(0, Number(boostSpend || 0)),
+      pages_json: Array.isArray(pagesJson) ? pagesJson : [],
+      note: note ? String(note).trim() : null,
+      updated_at: new Date().toISOString()
+    };
+    const { data, error } = await client
+      .from('daily_reports')
+      .upsert(payload, { onConflict: 'member_id,report_date' })
+      .select()
+      .single();
+    if (error) throw error;
+    await logAudit('UPDATE', 'daily_reports', data.id, null, {
+      report_date: iso,
+      total_boxes: payload.total_boxes,
+      total_orders: payload.total_orders
+    });
+    return data;
+  }
+
   global.SDSupabaseData = {
     isApprovedUser,
     isAdminOrDirector,
@@ -922,6 +1020,10 @@
     fetchMembers,
     fetchBankAccounts,
     upsertBankAccount,
+    fetchMonthlyTargets,
+    upsertMyMonthlyTarget,
+    fetchDailyReports,
+    upsertMyDailyReport,
     createOrder,
     updateOrder,
     deleteOrder,
