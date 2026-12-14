@@ -827,8 +827,9 @@ window.DataService = {
       return this.data;
     }
 
+    const hasSupabase = Boolean(typeof window !== 'undefined' && window.SDSupabaseData && window.SDSupabaseData.isApprovedUser());
     const sheetId = getActiveSheetId();
-    if (!sheetId) {
+    if (!sheetId && !hasSupabase) {
       this.isLoading = false;
       this.data = getEmptyCustomData();
       this.error = null;
@@ -1844,6 +1845,23 @@ window.DataService = {
         }
       }
 
+      if (typeof window !== 'undefined' && window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
+        try {
+          const [sbExpenses, sbPersonal] = await Promise.all([
+            window.SDSupabaseData.fetchExpenses(),
+            window.SDSupabaseData.fetchOrders({ saleType: 'personal' })
+          ]);
+          if (Array.isArray(sbExpenses) && sbExpenses.length > 0) {
+            expenses = sbExpenses;
+          }
+          if (Array.isArray(sbPersonal) && sbPersonal.length > 0) {
+            personalSales = sbPersonal;
+          }
+        } catch (sbErr) {
+          console.warn('[DataService] Supabase fetch warning:', sbErr);
+        }
+      }
+
       this.data = {
         personalSales,
         bostarTrackSales,
@@ -2136,6 +2154,17 @@ window.DataService = {
   async getMasterDataSales(forceRefresh = false) {
     if (!forceRefresh && this.masterDataSalesCache && Array.isArray(this.masterDataSalesCache) && this.masterDataSalesCache.length > 0) {
       return this.masterDataSalesCache;
+    }
+    if (typeof window !== 'undefined' && window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
+      try {
+        const sbOrders = await window.SDSupabaseData.fetchOrders({ saleType: 'company' });
+        if (Array.isArray(sbOrders) && sbOrders.length > 0) {
+          this.masterDataSalesCache = sbOrders;
+          return sbOrders;
+        }
+      } catch (sbErr) {
+        console.warn('[DataService] Supabase Master orders fallback:', sbErr);
+      }
     }
     const rows = await fetchMasterDataSalesCSV();
     const sales = [];

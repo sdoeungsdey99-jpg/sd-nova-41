@@ -19193,17 +19193,34 @@ async function executeDeleteExpense() {
   }
 }
 
+function openSupabaseExpenseByModalIndex(idx) {
+  const item = currentExpensesModalListItems[idx];
+  if (!item || !window.SDSupabaseData) return;
+  window.SDSupabaseData.openExpenseEditModal(item, async () => {
+    await DataService.fetchData(false, true);
+    if (typeof filterExpensesModalList === 'function') filterExpensesModalList();
+    if (typeof renderCurrentView === 'function') renderCurrentView();
+  });
+}
+window.openSupabaseExpenseByModalIndex = openSupabaseExpenseByModalIndex;
+
 function getExpenseModalRowHTML(item, idx) {
+  const editBtn = item._supabaseId
+    ? `<button type="button" onclick="event.stopPropagation(); openSupabaseExpenseByModalIndex(${idx})" class="w-7 h-7 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 flex items-center justify-center shrink-0 active:scale-95 transition" title="កែប្រែ ឬលុប"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>`
+    : '';
   return `
       <div class="p-2.5 px-3 rounded-2xl ios-glass-card border border-white/10 hover:border-rose-500/30 flex flex-col gap-1.5 transition select-none shadow-sm">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0 pr-2">
             <span class="w-6 h-6 rounded-full bg-rose-500/20 text-rose-400 font-mono font-bold text-xs flex items-center justify-center shrink-0">
               ${idx + 1}
             </span>
             <span class="font-bold text-xs text-white truncate">${item.description || item.category}</span>
           </div>
-          <span class="font-mono text-rose-400 font-bold text-xs shrink-0 whitespace-nowrap">${formatUSD(item.amount)}</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="font-mono text-rose-400 font-bold text-xs whitespace-nowrap">${formatUSD(item.amount)}</span>
+            ${editBtn}
+          </div>
         </div>
         <div class="text-[10px] text-slate-400 flex items-center justify-between pt-1 border-t border-white/5">
           <div class="flex items-center gap-2">
@@ -27176,6 +27193,37 @@ function getProfileViewHTML() {
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
         </div>
 
+        <!-- 3. គណនី Supabase (Login / Register / Online) -->
+        <div onclick="window.SDSupabase && window.SDSupabase.openAuthModal()" 
+             class="settings-row p-3.5 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
+          <div class="settings-row-left flex items-center gap-3 min-w-0">
+            <div class="settings-icon-box w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0">
+              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+            </div>
+            <div class="min-w-0">
+              <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">គណនី Supabase (ID B*** & Gmail)</h4>
+              <p id="sd-profile-auth-sub" class="text-[10px] text-slate-400 mt-0.5 truncate settings-subtitle">ចូលប្រើ / ចុះឈ្មោះ / ពិនិត្យស្ថានភាព</p>
+            </div>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+        </div>
+
+        ${(window.SDSupabase && window.SDSupabase.isAdminOrDirector()) ? `
+        <!-- 4. គ្រប់គ្រងគណនី & Online (Admin / Director) -->
+        <div onclick="window.SDSupabase && window.SDSupabase.openAdminModal()" 
+             class="settings-row p-3.5 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
+          <div class="settings-row-left flex items-center gap-3 min-w-0">
+            <div class="settings-icon-box w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center shrink-0">
+              <i data-lucide="users" class="w-4 h-4 text-amber-400"></i>
+            </div>
+            <div class="min-w-0">
+              <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">អនុម័តគណនី & មើលអ្នក Online</h4>
+              <p class="text-[10px] text-slate-400 mt-0.5 truncate settings-subtitle">Admin / Director · Live Presence</p>
+            </div>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+        </div>` : ''}
+
       </div>
 
       <!-- ======================================================== -->
@@ -30818,6 +30866,11 @@ function openMemberDetailCard(sellerKmName) {
 function performCleanLogout() {
   const confirmed = confirm('⚠️ តើអ្នកពិតជាចង់ចាកចេញ (Log Out) និងជម្រះទិន្នន័យទាំងអស់មែនទេ?\n\nរាល់ Google Sheet ID, ទិន្នន័យ Offline, និង Profile នឹងត្រូវលុបសម្អាតដើម្បីឱ្យសមាជិកផ្សេងអាចចូលប្រើបាន។');
   if (!confirmed) return;
+  if (window.SDSupabase && typeof window.SDSupabase.logout === 'function') {
+    showToastNotification('កំពុងចាកចេញ និងជម្រះទិន្នន័យ... 👋');
+    window.SDSupabase.logout(true);
+    return;
+  }
   try {
     localStorage.clear();
     sessionStorage.clear();

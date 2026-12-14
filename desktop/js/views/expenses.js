@@ -21,6 +21,16 @@ window.handleExpensesCategory = function (val) {
   renderCurrentView();
 };
 
+window.handleEditDesktopExpense = function (supaId) {
+  const list = (DataService.data || {}).expenses || [];
+  const item = list.find(e => e._supabaseId === supaId);
+  if (!item || !window.SDSupabaseData) return;
+  window.SDSupabaseData.openExpenseEditModal(item, async () => {
+    await DataService.fetchAllData(true);
+    if (typeof renderCurrentView === 'function') renderCurrentView();
+  });
+};
+
 window.Views.expenses = function () {
   const rawExpenses = (DataService.data || {}).expenses || [];
   const periodFiltered = ERP.sortZA(rawExpenses.filter(e => ERP.matchesPeriod(e.isoDate)));
@@ -109,6 +119,7 @@ window.Views.expenses = function () {
                 <th>ប្រភេទ</th>
                 <th class="text-right">ទឹកប្រាក់ ($)</th>
                 <th>សម្គាល់</th>
+                <th style="width:64px;text-align:center;">កែប្រែ</th>
               </tr>
             </thead>
             <tbody>
@@ -120,10 +131,13 @@ window.Views.expenses = function () {
                   <td><span class="badge neutral">${ERP.escapeHtml(e.category)}</span></td>
                   <td class="text-right mono" style="font-weight:800;color:var(--rose-text);">${ERP.fmtUSD(e.amount)}</td>
                   <td style="color:var(--text-muted);">${ERP.escapeHtml(e.note || '—')}</td>
+                  <td style="text-align:center;">
+                    ${e._supabaseId ? `<button type="button" class="erp-btn" style="padding:4px 8px;font-size:11px;" onclick="handleEditDesktopExpense('${ERP.escapeHtml(e._supabaseId)}')" title="កែប្រែ ឬលុប"><i data-lucide="pencil" style="width:13px;height:13px;"></i></button>` : '—'}
+                  </td>
                 </tr>
               `).join('') || `
                 <tr>
-                  <td colspan="6" class="empty-state">
+                  <td colspan="7" class="empty-state">
                     មិនមានប្រតិបត្តិការចំណាយសម្រាប់ ${ERP.escapeHtml(periodLabel)} ឡើយ
                   </td>
                 </tr>

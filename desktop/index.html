@@ -109,6 +109,13 @@
     </nav>
 
     <div class="sidebar-footer" style="display:flex; flex-direction:column; gap:0.5rem;">
+      <button class="erp-btn" onclick="window.SDSupabase && window.SDSupabase.openAuthModal()" style="width:100%; justify-content:center; font-size:0.78rem;" title="គណនី Supabase (Login / Register)">
+        <span data-sd-auth-pill>ចូលគណនី</span>
+      </button>
+      <button class="erp-btn" onclick="window.SDSupabase && (window.SDSupabase.isAdminOrDirector() ? window.SDSupabase.openAdminModal() : window.SDSupabase.logout())" style="width:100%; justify-content:center; font-size:0.75rem; opacity:0.85;" title="Admin / Logout">
+        <i data-lucide="shield"></i>
+        <span>Admin / ចាកចេញ</span>
+      </button>
       <button class="erp-btn" onclick="try{sessionStorage.setItem('sd_prefer_mobile','1');}catch(_){} window.location.href='../?view=mobile';" style="width:100%; justify-content:center; font-size:0.78rem;" title="ប្តូរទៅទម្រង់ទូរស័ព្ទ (Mobile)">
         <i data-lucide="smartphone"></i>
         <span id="sidebar-mobile-label">ទម្រង់ទូរស័ព្ទ (Mobile)</span>
@@ -305,6 +312,9 @@
 <script src="js/views/analytics.js?v=68.57"></script>
 <script src="../shared/bostarCore.js?v=68.91"></script>
 <script src="../shared/gynecologyBook.js?v=68.69"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../shared/supabaseAuth.js?v=69.00"></script>
+<script src="../shared/supabaseData.js?v=69.00"></script>
 <script src="js/views/customers.js?v=68.38"></script>
 <script src="js/views/stock2027.js?v=68.67"></script>
 <script src="js/views/hierarchy.js?v=68.57"></script>

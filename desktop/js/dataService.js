@@ -725,8 +725,20 @@ window.DataService = {
         });
       }
 
-      const finalSales = personalSales.length > 0 ? personalSales : (this.data.personalSales || []);
-      const finalExpenses = expenses.length > 0 ? expenses : (this.data.expenses || []);
+      let finalSales = personalSales.length > 0 ? personalSales : (this.data.personalSales || []);
+      let finalExpenses = expenses.length > 0 ? expenses : (this.data.expenses || []);
+      if (typeof window !== 'undefined' && window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
+        try {
+          const [sbExpenses, sbPersonal] = await Promise.all([
+            window.SDSupabaseData.fetchExpenses(),
+            window.SDSupabaseData.fetchOrders({ saleType: 'personal' })
+          ]);
+          if (Array.isArray(sbExpenses) && sbExpenses.length > 0) finalExpenses = sbExpenses;
+          if (Array.isArray(sbPersonal) && sbPersonal.length > 0) finalSales = sbPersonal;
+        } catch (sbErr) {
+          console.warn('[Desktop DataService] Supabase fetch warning:', sbErr);
+        }
+      }
       if (!netCashPosition.totalAccountsPayable && payables.length > 0) {
         netCashPosition.totalAccountsPayable = payables.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
       }
@@ -775,6 +787,17 @@ window.DataService = {
   async getMasterDataSales(forceRefresh = false) {
     if (!forceRefresh && this.masterDataSalesCache && Array.isArray(this.masterDataSalesCache) && this.masterDataSalesCache.length > 0) {
       return this.masterDataSalesCache;
+    }
+    if (typeof window !== 'undefined' && window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
+      try {
+        const sbOrders = await window.SDSupabaseData.fetchOrders({ saleType: 'company' });
+        if (Array.isArray(sbOrders) && sbOrders.length > 0) {
+          this.masterDataSalesCache = sbOrders;
+          return sbOrders;
+        }
+      } catch (sbErr) {
+        console.warn('[Desktop DataService] Supabase Master orders fallback:', sbErr);
+      }
     }
     const rows = await fetchGVizCsv('0', 'Master Data', TEAM_HIERARCHY_SHEET_ID, forceRefresh);
     const sales = [];

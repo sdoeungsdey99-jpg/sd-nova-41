@@ -1,0 +1,590 @@
+/**
+ * SD Nova 4.1 — Shared Supabase Data, CRUD, Edit/Delete Modals & Sheet Sync
+ * Shared across Mobile (index.html) and Desktop (desktop/index.html)
+ */
+(function (global) {
+  'use strict';
+
+  const MASTER_DATA_SHEET_ID = '1yTLq_EepGZfxv_lR8cmTeWWVULgP6ADUkB6uZX2eNA4';
+
+  function getClient() {
+    return global.SDSupabase ? global.SDSupabase.getClient() : null;
+  }
+
+  function getMember() {
+    return global.SDSupabase ? global.SDSupabase.getMember() : null;
+  }
+
+  function isAdminOrDirector() {
+    return global.SDSupabase ? global.SDSupabase.isAdminOrDirector() : false;
+  }
+
+  function isApprovedUser() {
+    const m = getMember();
+    return Boolean(m && m.approval_status === 'approved' && m.is_active);
+  }
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function isLightMode() {
+    return document.body.classList.contains('light-theme') ||
+      document.documentElement.classList.contains('light-theme') ||
+      document.body.classList.contains('light-mode') ||
+      document.documentElement.classList.contains('light-mode') ||
+      localStorage.getItem('sd_theme') === 'light';
+  }
+
+  function toast(msg, type) {
+    if (typeof global.showToastNotification === 'function') {
+      global.showToastNotification(msg, type);
+      return;
+    }
+    console.log('[SDSupabaseData]', msg);
+  }
+
+  function isoToDDMMYYYY(iso) {
+    if (!iso) return '';
+    const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return iso;
+    return `${m[3]}/${m[2]}/${m[1]}`;
+  }
+
+  async function logAudit(action, tableName, recordId, oldData, newData) {
+    const client = getClient();
+    const m = getMember();
+    if (!client || !m) return;
+    try {
+      await client.from('audit_logs').insert({
+        actor_code: m.member_code,
+        action,
+        table_name: tableName,
+        record_id: recordId || null,
+        old_data: oldData || null,
+        new_data: newData || null
+      });
+    } catch (_) {}
+  }
+
+  // ==========================================
+  // 1. READ (Paginated fast JSON from Supabase)
+  // ==========================================
+  async function fetchAllPaginated(table, buildQueryFn, pageSize = 1000) {
+    const client = getClient();
+    if (!client) return [];
+    let all = [];
+    let offset = 0;
+    while (true) {
+      let q = client.from(table).select('*');
+      if (typeof buildQueryFn === 'function') q = buildQueryFn(q);
+      const { data, error } = await q.range(offset, offset + pageSize - 1);
+      if (error) throw error;
+      if (!data || data.length === 0) break;
+      all = all.concat(data);
+      if (data.length < pageSize) break;
+      offset += pageSize;
+    }
+    return all;
+  }
+
+  function mapDbOrderToApp(row) {
+    return {
+      id: row.id,
+      _supabaseId: row.id,
+      _saleType: row.sale_type || 'company',
+      _legacyRowNo: row.legacy_row_no,
+      recordId: row.external_order_id || ('REC-' + (row.legacy_row_no || '')),
+      orderId: row.external_order_id || '',
+      date: isoToDDMMYYYY(row.order_date),
+      isoDate: row.order_date,
+      cycleNum: row.cycle_num,
+      seller: row.seller_code || '',
+      sellerCode: row.seller_code || '',
+      leaderCode: row.leader_code || '',
+      customer: row.customer_name || '',
+      phone: row.phone || '',
+      location: row.location || '',
+      qtyYL: Number(row.qty_yl || 0),
+      qtyYLP: Number(row.qty_ylp || 0),
+      qtyKN: Number(row.qty_kn || 0),
+      qtyPDO: Number(row.qty_pdo || 0),
+      qtyEmmi: Number(row.qty_emmi || 0),
+      qtySG: Number(row.qty_sgp || 0),
+      qtySGP: Number(row.qty_sgp || 0),
+      freeQty: Number(row.free_qty || 0),
+      totalBoxes: Number(row.total_boxes || 0),
+      totalAmount: Number(row.total_amount || 0),
+      stockCost: Number(row.stock_cost || 0),
+      shippingFee: Number(row.shipping_fee || 0),
+      profit: Number(row.profit || 0),
+      codStatus: row.cod_status || 'បានដាក់ការកុម្ម៉ង់',
+      note: row.note || '',
+      source: row.source || 'app'
+    };
+  }
+
+  function mapDbExpenseToApp(row) {
+    return {
+      id: row.id,
+      _supabaseId: row.id,
+      _legacyRowNo: row.legacy_row_no,
+      date: isoToDDMMYYYY(row.expense_date),
+      isoDate: row.expense_date,
+      time: row.expense_time || '',
+      memberCode: row.member_code,
+      description: row.description || '',
+      category: row.category || 'ផ្សេងៗ',
+      currency: row.currency || 'USD',
+      amountOriginal: Number(row.amount_original || row.amount_usd || 0),
+      amount: Number(row.amount_usd || 0),
+      note: row.note || ''
+    };
+  }
+
+  async function fetchOrders(opts = {}) {
+    const rows = await fetchAllPaginated('orders', (q) => {
+      if (opts.saleType) q = q.eq('sale_type', opts.saleType);
+      if (opts.fromDate) q = q.gte('order_date', opts.fromDate);
+      if (opts.toDate) q = q.lte('order_date', opts.toDate);
+      return q.order('order_date', { ascending: false }).order('legacy_row_no', { ascending: false, nullsFirst: false });
+    });
+    return rows.map(mapDbOrderToApp);
+  }
+
+  async function fetchExpenses(opts = {}) {
+    const rows = await fetchAllPaginated('expenses', (q) => {
+      if (opts.year) {
+        q = q.gte('expense_date', `${opts.year}-01-01`).lte('expense_date', `${opts.year}-12-31`);
+      }
+      return q.order('expense_date', { ascending: false }).order('legacy_row_no', { ascending: false, nullsFirst: false });
+    });
+    return rows.map(mapDbExpenseToApp);
+  }
+
+  async function fetchMembers() {
+    const client = getClient();
+    if (!client) return [];
+    const { data, error } = await client
+      .from('members')
+      .select('id, member_code, full_name, email, role, leader_code, is_active, approval_status, last_seen_at')
+      .order('full_name', { ascending: true });
+    if (error) throw error;
+    return data || [];
+  }
+
+  // ==========================================
+  // 2. CRUD (Orders, Expenses, Members)
+  // ==========================================
+  async function createOrder(payload) {
+    const client = getClient();
+    const m = getMember();
+    if (!client || !m) throw new Error('សូម Login គណនី Supabase ជាមុនសិន');
+
+    const isoDate = payload.order_date || new Date().toISOString().slice(0, 10);
+    const day = parseInt(isoDate.split('-')[2] || '1', 10);
+    const cycleNum = Math.min(8, Math.max(1, Math.floor((day - 1) / 4) + 1));
+
+    const row = {
+      order_date: isoDate,
+      cycle_num: payload.cycle_num || cycleNum,
+      seller_code: payload.seller_code || m.full_name,
+      leader_code: payload.leader_code || m.leader_code || null,
+      customer_name: payload.customer_name || null,
+      phone: payload.phone || null,
+      location: payload.location || null,
+      qty_yl: Number(payload.qty_yl || 0),
+      qty_ylp: Number(payload.qty_ylp || 0),
+      qty_kn: Number(payload.qty_kn || 0),
+      qty_pdo: Number(payload.qty_pdo || 0),
+      qty_emmi: Number(payload.qty_emmi || 0),
+      qty_sgp: Number(payload.qty_sgp || 0),
+      free_qty: Number(payload.free_qty || 0),
+      total_amount: Number(payload.total_amount || 0),
+      stock_cost: Number(payload.stock_cost || 0),
+      shipping_fee: Number(payload.shipping_fee || 0),
+      profit: Number(payload.profit || 0),
+      cod_status: payload.cod_status || 'បានដាក់ការកុម្ម៉ង់',
+      note: payload.note || null,
+      sale_type: payload.sale_type || 'personal',
+      source: 'app',
+      updated_by: m.member_code
+    };
+
+    const { data, error } = await client.from('orders').insert(row).select('*').single();
+    if (error) throw error;
+    await logAudit('INSERT', 'orders', data.id, null, row);
+    return mapDbOrderToApp(data);
+  }
+
+  async function updateOrder(orderId, patch, oldSnapshot) {
+    const client = getClient();
+    const m = getMember();
+    if (!client || !m) throw new Error('សូម Login គណនី Supabase ជាមុនសិន');
+
+    const cleanPatch = Object.assign({}, patch, { updated_by: m.member_code });
+    const { data, error } = await client.from('orders').update(cleanPatch).eq('id', orderId).select('*').single();
+    if (error) throw error;
+    await logAudit('UPDATE', 'orders', orderId, oldSnapshot || null, cleanPatch);
+    return mapDbOrderToApp(data);
+  }
+
+  async function deleteOrder(orderId, oldSnapshot) {
+    const client = getClient();
+    const m = getMember();
+    if (!client || !m) throw new Error('សូម Login គណនី Supabase ជាមុនសិន');
+
+    const { error } = await client.from('orders').delete().eq('id', orderId);
+    if (error) throw error;
+    await logAudit('DELETE', 'orders', orderId, oldSnapshot || null, null);
+    return true;
+  }
+
+  async function createExpense(payload) {
+    const client = getClient();
+    const m = getMember();
+    if (!client || !m) throw new Error('សូម Login គណនី Supabase ជាមុនសិន');
+
+    const row = {
+      expense_date: payload.expense_date || new Date().toISOString().slice(0, 10),
+      expense_time: payload.expense_time || new Date().toTimeString().slice(0, 5),
+      member_code: m.member_code,
+      description: (payload.description || '').trim() || '-',
+      category: (payload.category || '').trim() || 'ហូបចុក & ប្រចាំថ្ងៃ',
+      currency: payload.currency || 'USD',
+      amount_original: Number(payload.amount_original || payload.amount_usd || 0),
+      amount_usd: Number(payload.amount_usd || 0),
+      note: payload.note || null
+    };
+
+    const { data, error } = await client.from('expenses').insert(row).select('*').single();
+    if (error) throw error;
+    await logAudit('INSERT', 'expenses', data.id, null, { description: row.description, amount_usd: row.amount_usd });
+    return mapDbExpenseToApp(data);
+  }
+
+  async function updateExpense(expenseId, patch, oldSnapshot) {
+    const client = getClient();
+    const m = getMember();
+    if (!client || !m) throw new Error('សូម Login គណនី Supabase ជាមុនសិន');
+
+    const { data, error } = await client.from('expenses').update(patch).eq('id', expenseId).select('*').single();
+    if (error) throw error;
+    await logAudit('UPDATE', 'expenses', expenseId, oldSnapshot || null, patch);
+    return mapDbExpenseToApp(data);
+  }
+
+  async function deleteExpense(expenseId, oldSnapshot) {
+    const client = getClient();
+    const m = getMember();
+    if (!client || !m) throw new Error('សូម Login គណនី Supabase ជាមុនសិន');
+
+    const { error } = await client.from('expenses').delete().eq('id', expenseId);
+    if (error) throw error;
+    await logAudit('DELETE', 'expenses', expenseId, oldSnapshot || null, null);
+    return true;
+  }
+
+  // ==========================================
+  // 3. ADMIN SHEET SYNC (Button, No Apps Script!)
+  // ==========================================
+  function parseCSVLineSafe(text) {
+    const rows = [];
+    let row = [];
+    let cur = '';
+    let inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inQuotes) {
+        if (ch === '"' && text[i + 1] === '"') {
+          cur += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = false;
+        } else {
+          cur += ch;
+        }
+      } else {
+        if (ch === '"') inQuotes = true;
+        else if (ch === ',') { row.push(cur); cur = ''; }
+        else if (ch === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+        else if (ch !== '\r') cur += ch;
+      }
+    }
+    if (cur.length > 0 || row.length > 0) {
+      row.push(cur);
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  function parseSheetNum(val) {
+    if (val == null) return 0;
+    let t = String(val).replace(/[$\s]/g, '').trim();
+    if (!t || t.startsWith('#')) return 0;
+    if (t.includes(',') && t.includes('.')) t = t.replace(/,/g, '');
+    else if (t.includes(',')) {
+      const p = t.split(',');
+      t = p[p.length - 1].length === 2 ? t.replace(',', '.') : t.replace(/,/g, '');
+    }
+    const n = parseFloat(t);
+    return isNaN(n) ? 0 : Math.round(n * 100) / 100;
+  }
+
+  function parseSheetDate(val) {
+    const s = String(val || '').trim();
+    const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if (!m) return null;
+    const d = parseInt(m[1], 10);
+    const mo = parseInt(m[2], 10);
+    const y = parseInt(m[3], 10);
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+    return {
+      iso: `${String(y).padStart(4, '0')}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`,
+      day: d
+    };
+  }
+
+  async function syncNewOrdersFromMasterSheet() {
+    if (!isAdminOrDirector()) throw new Error('មុខងារនេះសម្រាប់ Admin / Director ប៉ុណ្ណោះ');
+    const client = getClient();
+    if (!client) throw new Error('Supabase មិនទាន់ភ្ជាប់');
+
+    // 1. Get current max legacy_row_no
+    const { data: maxData, error: maxErr } = await client
+      .from('orders')
+      .select('legacy_row_no')
+      .not('legacy_row_no', 'is', null)
+      .order('legacy_row_no', { ascending: false })
+      .limit(1);
+    if (maxErr) throw maxErr;
+    const maxRow = (maxData && maxData[0] && maxData[0].legacy_row_no) ? Number(maxData[0].legacy_row_no) : 0;
+
+    // 2. Fetch Master Data CSV with headers=0
+    const url = `https://docs.google.com/spreadsheets/d/${MASTER_DATA_SHEET_ID}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent('Master Data')}&_t=${Date.now()}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('មិនអាចទាញ Google Sheet បានទេ');
+    const csvText = await res.text();
+    const rows = parseCSVLineSafe(csvText);
+
+    // Build leader lookup from members
+    const members = await fetchMembers();
+    const leaderBySeller = {};
+    members.forEach((m) => {
+      if (m.full_name) leaderBySeller[m.full_name.trim()] = m.leader_code || null;
+      if (m.member_code) leaderBySeller[m.member_code.trim()] = m.leader_code || null;
+    });
+
+    const newRows = [];
+    for (let idx = 1; idx < rows.length; idx++) {
+      if (idx <= maxRow) continue;
+      const r = rows[idx];
+      if (!r || r.length < 16) continue;
+      const dt = parseSheetDate(r[0]);
+      if (!dt || !dt.iso.startsWith('2026-')) continue;
+      const seller = (r[3] || '').trim();
+      newRows.push({
+        legacy_row_no: idx,
+        external_order_id: (r[25] || '').trim() || null,
+        order_date: dt.iso,
+        cycle_num: Math.min(8, Math.max(1, Math.floor((dt.day - 1) / 4) + 1)),
+        seller_code: seller || 'Unknown',
+        leader_code: leaderBySeller[seller] || null,
+        customer_name: (r[2] || '').trim() || null,
+        phone: (r[6] || '').trim() || null,
+        location: (r[5] || '').trim() || null,
+        qty_yl: Math.max(0, parseInt(r[7] || '0', 10) || 0),
+        qty_ylp: Math.max(0, parseInt(r[8] || '0', 10) || 0),
+        qty_kn: Math.max(0, parseInt(r[9] || '0', 10) || 0),
+        qty_pdo: Math.max(0, parseInt(r[10] || '0', 10) || 0),
+        qty_emmi: Math.max(0, parseInt(r[11] || '0', 10) || 0),
+        qty_sgp: Math.max(0, parseInt(r[12] || '0', 10) || 0),
+        free_qty: Math.max(0, parseInt(r[13] || '0', 10) || 0),
+        total_amount: parseSheetNum(r[15]),
+        shipping_fee: parseSheetNum(r[16]),
+        cod_status: (r[18] || '').trim() || 'បានដាក់ការកុម្ម៉ង់',
+        stock_cost: parseSheetNum(r[19]),
+        profit: parseSheetNum(r[21]),
+        note: (r[22] || '').trim() || null,
+        sale_type: 'company',
+        source: 'google_sheet_sync'
+      });
+    }
+
+    if (newRows.length === 0) {
+      return { synced: 0, maxRow };
+    }
+
+    for (let i = 0; i < newRows.length; i += 200) {
+      const chunk = newRows.slice(i, i + 200);
+      const { error: upErr } = await client.from('orders').upsert(chunk, { onConflict: 'legacy_row_no' });
+      if (upErr) throw upErr;
+    }
+
+    await logAudit('INSERT', 'orders', null, null, { action: 'sheet_sync', synced_count: newRows.length, from_row: maxRow + 1 });
+    return { synced: newRows.length, maxRow: maxRow + newRows.length };
+  }
+
+  // ==========================================
+  // 4. UNIVERSAL iOS EDIT / DELETE MODALS
+  // ==========================================
+  function ensureEditModals() {
+    if (document.getElementById('sd-sb-expense-edit-modal')) return;
+    const div = document.createElement('div');
+    div.innerHTML = `
+      <div id="sd-sb-expense-edit-modal" class="hidden fixed inset-0 z-[9999] flex items-center justify-center p-4" style="background:rgba(2,6,23,0.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);">
+        <div id="sd-sb-exp-card" class="w-full max-w-md rounded-3xl border shadow-2xl overflow-hidden">
+          <div class="px-5 py-4 flex items-center justify-between border-b border-slate-500/15">
+            <div>
+              <div class="text-[15px] font-bold">កែប្រែចំណាយ</div>
+              <div class="text-[11px] opacity-65">ឯកជន ១០០% · រក្សាទុកក្នុង Supabase</div>
+            </div>
+            <button type="button" id="sd-sb-exp-close" class="w-8 h-8 rounded-full bg-slate-500/15 text-sm font-bold">✕</button>
+          </div>
+          <form id="sd-sb-exp-form" class="p-5 space-y-3 text-xs">
+            <input type="hidden" id="sd-sb-exp-id" />
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block font-semibold opacity-75 mb-1">ថ្ងៃខែ</label>
+                <input id="sd-sb-exp-date" type="date" class="w-full px-3 py-2.5 rounded-2xl border border-slate-500/25 bg-slate-500/5 outline-none" required />
+              </div>
+              <div>
+                <label class="block font-semibold opacity-75 mb-1">ទឹកប្រាក់ (USD $)</label>
+                <input id="sd-sb-exp-amount" type="number" step="0.01" min="0" class="w-full px-3 py-2.5 rounded-2xl border border-slate-500/25 bg-slate-500/5 outline-none" required />
+              </div>
+            </div>
+            <div>
+              <label class="block font-semibold opacity-75 mb-1">បរិយាយចំណាយ</label>
+              <input id="sd-sb-exp-desc" type="text" class="w-full px-3 py-2.5 rounded-2xl border border-slate-500/25 bg-slate-500/5 outline-none" required />
+            </div>
+            <div>
+              <label class="block font-semibold opacity-75 mb-1">ប្រភេទ</label>
+              <select id="sd-sb-exp-cat" class="w-full px-3 py-2.5 rounded-2xl border border-slate-500/25 bg-slate-500/5 outline-none">
+                <option value="ហូបចុក & ប្រចាំថ្ងៃ">ហូបចុក & ប្រចាំថ្ងៃ</option>
+                <option value="ចំណាយថេរ">ចំណាយថេរ</option>
+                <option value="កម្សាន្ត & ចំណង់">កម្សាន្ត & ចំណង់</option>
+                <option value="សុខភាព & ថែទាំ">សុខភាព & ថែទាំ</option>
+                <option value="សង្គ្រោះបន្ទាន់ & ធម៌ទាន">សង្គ្រោះបន្ទាន់ & ធម៌ទាន</option>
+                <option value="ផ្សេងៗ">ផ្សេងៗ</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold opacity-75 mb-1">កំណត់សម្គាល់ (Note)</label>
+              <input id="sd-sb-exp-note" type="text" class="w-full px-3 py-2.5 rounded-2xl border border-slate-500/25 bg-slate-500/5 outline-none" />
+            </div>
+            <div class="flex gap-2 pt-2">
+              <button type="button" id="sd-sb-exp-delete" class="px-4 py-2.5 rounded-2xl bg-rose-500/15 text-rose-400 font-bold">លុប</button>
+              <button type="submit" id="sd-sb-exp-save" class="flex-1 py-2.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold shadow">រក្សាទុកការកែប្រែ</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(div);
+    document.getElementById('sd-sb-exp-close').onclick = () => {
+      document.getElementById('sd-sb-expense-edit-modal').classList.add('hidden');
+    };
+  }
+
+  function applyEditTheme() {
+    const card = document.getElementById('sd-sb-exp-card');
+    if (!card) return;
+    if (isLightMode()) {
+      card.style.background = '#ffffff';
+      card.style.color = '#0f172a';
+      card.style.borderColor = 'rgba(15,23,42,0.12)';
+    } else {
+      card.style.background = '#0f172a';
+      card.style.color = '#f8fafc';
+      card.style.borderColor = 'rgba(148,163,184,0.18)';
+    }
+  }
+
+  function openExpenseEditModal(expObj, onSaved) {
+    if (!expObj || !expObj._supabaseId) {
+      toast('សូម Login គណនី Supabase ដើម្បីកែចំណាយ');
+      return;
+    }
+    ensureEditModals();
+    applyEditTheme();
+
+    document.getElementById('sd-sb-exp-id').value = expObj._supabaseId;
+    document.getElementById('sd-sb-exp-date').value = expObj.isoDate || '';
+    document.getElementById('sd-sb-exp-amount').value = expObj.amount != null ? expObj.amount : 0;
+    document.getElementById('sd-sb-exp-desc').value = expObj.description || '';
+    const catSel = document.getElementById('sd-sb-exp-cat');
+    if (catSel) {
+      if (!Array.from(catSel.options).some((o) => o.value === expObj.category) && expObj.category) {
+        const opt = document.createElement('option');
+        opt.value = expObj.category;
+        opt.textContent = expObj.category;
+        catSel.appendChild(opt);
+      }
+      catSel.value = expObj.category || 'ផ្សេងៗ';
+    }
+    document.getElementById('sd-sb-exp-note').value = expObj.note || '';
+
+    const modal = document.getElementById('sd-sb-expense-edit-modal');
+    modal.classList.remove('hidden');
+
+    document.getElementById('sd-sb-exp-form').onsubmit = async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById('sd-sb-exp-save');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'កំពុងរក្សាទុក...';
+      try {
+        const amt = parseFloat(document.getElementById('sd-sb-exp-amount').value) || 0;
+        const patch = {
+          expense_date: document.getElementById('sd-sb-exp-date').value,
+          amount_original: amt,
+          amount_usd: amt,
+          description: document.getElementById('sd-sb-exp-desc').value.trim(),
+          category: document.getElementById('sd-sb-exp-cat').value,
+          note: document.getElementById('sd-sb-exp-note').value.trim() || null
+        };
+        await updateExpense(expObj._supabaseId, patch, { description: expObj.description, amount_usd: expObj.amount });
+        modal.classList.add('hidden');
+        toast('បានកែប្រែចំណាយជោគជ័យ!');
+        if (typeof onSaved === 'function') onSaved('update');
+      } catch (err) {
+        toast('បរាជ័យ៖ ' + (err.message || err));
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'រក្សាទុកការកែប្រែ';
+      }
+    };
+
+    document.getElementById('sd-sb-exp-delete').onclick = async () => {
+      if (!global.confirm(`តើអ្នកពិតជាចង់លុបចំណាយ "${expObj.description}" ($${Number(expObj.amount || 0).toFixed(2)}) មែនទេ?`)) return;
+      try {
+        await deleteExpense(expObj._supabaseId, { description: expObj.description, amount_usd: expObj.amount });
+        modal.classList.add('hidden');
+        toast('បានលុបចំណាយជោគជ័យ!');
+        if (typeof onSaved === 'function') onSaved('delete');
+      } catch (err) {
+        toast('បរាជ័យ៖ ' + (err.message || err));
+      }
+    };
+  }
+
+  global.SDSupabaseData = {
+    isApprovedUser,
+    isAdminOrDirector,
+    fetchOrders,
+    fetchExpenses,
+    fetchMembers,
+    createOrder,
+    updateOrder,
+    deleteOrder,
+    createExpense,
+    updateExpense,
+    deleteExpense,
+    syncNewOrdersFromMasterSheet,
+    openExpenseEditModal
+  };
+})(window);
