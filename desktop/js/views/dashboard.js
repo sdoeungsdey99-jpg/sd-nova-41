@@ -239,11 +239,14 @@ window.Views.dashboard = function () {
 
           <div style="display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto;">
             ${accounts.length ? accounts.map(a => `
-              <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:10px;background:var(--bg-surface-2);border:1px solid var(--border-subtle);font-size:12.5px;">
-                <span style="font-weight:600;">${ERP.escapeHtml(a.name)}</span>
-                <span class="mono" style="font-weight:700;color:${a.name.includes('(KHR)') ? 'var(--blue-text)' : 'var(--emerald-text)'};">
-                  ${a.name.includes('(KHR)') ? ERP.fmtKHR(a.khr) : ERP.fmtUSD(a.usd)}
-                </span>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:10px;background:var(--bg-surface-2);border:1px solid var(--border-subtle);font-size:12.5px;">
+                <span style="font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${ERP.escapeHtml(a.name)}</span>
+                <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                  <span class="mono" style="font-weight:700;color:${a.name.includes('(KHR)') ? 'var(--blue-text)' : 'var(--emerald-text)'};">
+                    ${a.name.includes('(KHR)') ? ERP.fmtKHR(a.khr) : ERP.fmtUSD(a.usd)}
+                  </span>
+                  ${(window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) ? `<button type="button" onclick="window._editDesktopBankAccount(${Number(a.no || 0)})" class="erp-btn" style="padding:3px 7px;font-size:11px;" title="កែប្រែសមតុល្យ">✏️</button>` : ''}
+                </div>
               </div>
             `).join('') : '<div class="empty-state" style="padding:20px;">មិនទាន់មានទិន្នន័យគណនីធនាគារ</div>'}
           </div>
@@ -346,4 +349,14 @@ window.Views.dashboard = function () {
       </div>
     </div>
   `;
+};
+
+window._editDesktopBankAccount = function (accountNo) {
+  const accounts = (DataService.data && DataService.data.bank && DataService.data.bank.accounts) || [];
+  const acc = accounts.find((a) => Number(a.no) === Number(accountNo));
+  if (!acc || !window.SDSupabaseData) return;
+  window.SDSupabaseData.openBankEditModal(acc, async () => {
+    if (typeof DataService.fetchAllData === 'function') await DataService.fetchAllData(true);
+    if (window.ERP && typeof ERP.renderCurrentView === 'function') ERP.renderCurrentView();
+  });
 };

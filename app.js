@@ -15093,7 +15093,10 @@ function openPersonalSalesModal() {
             <span class="font-bold text-xs text-white truncate min-w-0" title="${escapeHtml(item.customer || '')}">${escapeHtml(item.customer || 'អតិថិជន')}</span>
             ${item.note && item.note.includes('[SG Pro]') ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-purple-500/25 text-purple-300 font-bold border border-purple-500/40 shrink-0">SG Pro</span>' : ''}
           </div>
-          <span class="font-mono text-emerald-400 font-bold text-xs sm:text-sm whitespace-nowrap shrink-0">${formatUSD(item.totalAmount)}</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="font-mono text-emerald-400 font-bold text-xs sm:text-sm whitespace-nowrap">${formatUSD(item.totalAmount)}</span>
+            ${item._supabaseId ? `<button type="button" onclick="event.stopPropagation(); window._editMobilePersonalOrder('${escapeHtml(item._supabaseId)}');" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-orange-500/20 border border-white/10 text-slate-300 hover:text-orange-400 flex items-center justify-center transition active:scale-95" title="កែប្រែ / លុប"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>` : ''}
+          </div>
         </div>
 
         <!-- Row 2: Left: Location | Right: COD Status Badge (replacing phone) -->
@@ -16972,7 +16975,21 @@ async function submitEditBankAccount() {
     openBankModal();
   }
 
-  // 2. Dispatch to Google Apps Script Webhook
+  // 2. Save directly to Supabase bank_accounts when logged in
+  if (window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
+    try {
+      await window.SDSupabaseData.upsertBankAccount({
+        account_no: no,
+        account_name: newName,
+        balance_usd: usdRaw,
+        balance_khr: khrRaw
+      });
+    } catch (sbErr) {
+      console.warn('[Bank] Supabase upsert warning:', sbErr);
+    }
+  }
+
+  // 3. Dispatch to Google Apps Script Webhook
   const webhookUrl = (typeof getAppsScriptWebhookUrl === 'function' ? getAppsScriptWebhookUrl() : null) || (typeof DEFAULT_APPS_SCRIPT_URL !== 'undefined' ? DEFAULT_APPS_SCRIPT_URL : '');
   const safeSheetId = (typeof getSafeWebhookSheetId === 'function') ? getSafeWebhookSheetId() : '';
 
@@ -19596,9 +19613,9 @@ function renderAppUpdateModalContent(serverInfo) {
   if (window.lucide) window.lucide.createIcons();
 }
 
-function openSupabaseAuthSafe() {
+function openSupabaseAuthSafe(initialTab) {
   if (window.SDSupabase && typeof window.SDSupabase.openAuthModal === 'function') {
-    window.SDSupabase.openAuthModal();
+    window.SDSupabase.openAuthModal(initialTab);
     return;
   }
   const msg = 'ប្រព័ន្ធគណនីកំពុងទាញយកថ្មី — សូមចុច "កំណែប្រព័ន្ធ" ដើម្បីអាប់ដេត និងចាប់ផ្តើមកម្មវិធីឡើងវិញ!';
@@ -19608,6 +19625,16 @@ function openSupabaseAuthSafe() {
     alert(msg);
   }
 }
+
+window._editMobilePersonalOrder = function (supabaseId) {
+  const list = (DataService.data && DataService.data.personalSales) || [];
+  const item = list.find((o) => o._supabaseId === supabaseId);
+  if (!item || !window.SDSupabaseData) return;
+  window.SDSupabaseData.openOrderEditModal(item, async () => {
+    if (typeof manualReload === 'function') await manualReload(false);
+    if (typeof openPersonalSalesModal === 'function') openPersonalSalesModal();
+  });
+};
 
 function openAppUpdateModal() {
   const modal = document.getElementById('app-update-modal');
@@ -22458,7 +22485,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.02';
+const CURRENT_APP_VERSION = '69.03';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -26873,22 +26900,7 @@ function renderProfileDrawerContent() {
         </div>
       </div>
 
-      <!-- 1. ការកំណត់ (Settings) -->
-      <div onclick="closeProfileDrawer(); switchView('settings');" 
-           class="settings-row p-3 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
-        <div class="settings-row-left flex items-center gap-2.5 min-w-0">
-          <div class="settings-icon-box w-7 h-7 rounded-lg bg-orange-500/20 border border-orange-500/30 flex items-center justify-center shrink-0">
-            <i data-lucide="settings" class="w-3.5 h-3.5 text-orange-400"></i>
-          </div>
-          <div class="min-w-0">
-            <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">${isEn ? 'Settings' : 'ការកំណត់'}</h4>
-            <p class="text-[9.5px] text-slate-400 mt-0.5 truncate settings-subtitle">${isEn ? 'Language, theme, fonts & display' : 'ភាសា ពន្លឺ ពណ៌ និងពុម្ពអក្សរ'}</p>
-          </div>
-        </div>
-        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-      </div>
-
-      <!-- 2. ឯកជនភាព (Privacy) -->
+      <!-- 1. ឯកជនភាព (Privacy - នៅជាប់ ព័ត៌មានផ្ទាល់ខ្លួន) -->
       <div onclick="closeProfileDrawer(); openProfileSubModal('privacy', true);" 
            class="settings-row p-3 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
         <div class="settings-row-left flex items-center gap-2.5 min-w-0">
@@ -26903,7 +26915,7 @@ function renderProfileDrawerContent() {
         <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
       </div>
 
-      <!-- 1.5. គណនី BostarGroup (ជំនួស Google Sheet ផ្ទាល់ខ្លួន) -->
+      <!-- 2. គណនី & Admin/Online (នៅជាមួយគ្នា ២ របារ) -->
       <button type="button" onclick="closeProfileDrawer(); openSupabaseAuthSafe();" 
            class="settings-row w-full text-left p-3 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
         <div class="settings-row-left flex items-center gap-2.5 min-w-0">
@@ -26912,7 +26924,7 @@ function renderProfileDrawerContent() {
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
-              <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">${isEn ? 'BostarGroup Account' : 'គណនី BostarGroup'}</h4>
+              <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">${isEn ? 'Account' : 'គណនី'}</h4>
               ${(window.SDSupabase && window.SDSupabase.getMember && window.SDSupabase.getMember()) ? '<span class="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ភ្ជាប់រួច</span>' : ''}
             </div>
             <p class="text-[9.5px] text-slate-400 mt-0.5 truncate settings-subtitle">${isEn ? 'Sign in / Register · Personal Data' : 'ចូលប្រើ / ចុះឈ្មោះ · ទិន្នន័យផ្ទាល់ខ្លួន'}</p>
@@ -26935,6 +26947,21 @@ function renderProfileDrawerContent() {
         </div>
         <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
       </button>` : ''}
+
+      <!-- 3. ការកំណត់ (Settings) -->
+      <div onclick="closeProfileDrawer(); switchView('settings');" 
+           class="settings-row p-3 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
+        <div class="settings-row-left flex items-center gap-2.5 min-w-0">
+          <div class="settings-icon-box w-7 h-7 rounded-lg bg-orange-500/20 border border-orange-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="settings" class="w-3.5 h-3.5 text-orange-400"></i>
+          </div>
+          <div class="min-w-0">
+            <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">${isEn ? 'Settings' : 'ការកំណត់'}</h4>
+            <p class="text-[9.5px] text-slate-400 mt-0.5 truncate settings-subtitle">${isEn ? 'Language, theme, fonts & display' : 'ភាសា ពន្លឺ ពណ៌ និងពុម្ពអក្សរ'}</p>
+          </div>
+        </div>
+        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+      </div>
 
       <!-- 3. ជំនួយ & មតិកែលម្អ (Help & Feedback) -->
       <div onclick="closeProfileDrawer(); openProfileSubModal('feedback_support', true);" 
@@ -27253,7 +27280,7 @@ function getProfileViewHTML() {
               <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
             </div>
             <div class="min-w-0">
-              <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">គណនី BostarGroup</h4>
+              <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">គណនី</h4>
               <p id="sd-profile-auth-sub" class="text-[10px] text-slate-400 mt-0.5 truncate settings-subtitle">ចូលប្រើ / ចុះឈ្មោះ · ទិន្នន័យផ្ទាល់ខ្លួន</p>
             </div>
           </div>

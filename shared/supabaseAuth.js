@@ -143,8 +143,15 @@
       localStorage.setItem('sd_supabase_full_name', member.full_name || '');
       localStorage.setItem('sd_supabase_role', member.role || 'Member');
       localStorage.setItem('sd_last_seller', member.full_name || '');
+      localStorage.setItem('sd_onboarding_completed', 'true');
       if (ADMIN_ROLES.has(member.role)) {
         localStorage.setItem('sd_master_admin_authenticated', 'true');
+      }
+      const gate = document.getElementById('onboarding-gate');
+      if (gate && !gate.classList.contains('hidden')) {
+        gate.classList.add('hidden');
+        if (typeof global.setDockVisible === 'function') global.setDockVisible(true);
+        if (typeof global.manualReload === 'function') global.manualReload(false);
       }
     } catch (_) {}
   }
@@ -253,10 +260,15 @@
       }
     });
 
+    const deskAdminBtn = document.getElementById('desktop-admin-btn');
+    if (deskAdminBtn) {
+      deskAdminBtn.style.display = (currentMember && ADMIN_ROLES.has(currentMember.role)) ? 'flex' : 'none';
+    }
+
     const profileSub = document.getElementById('sd-profile-auth-sub');
     if (profileSub) {
       if (!currentMember) {
-        profileSub.textContent = 'មិនទាន់ភ្ជាប់គណនី Supabase · ចុចដើម្បី Login / Register';
+        profileSub.textContent = 'ចូលប្រើ / ចុះឈ្មោះ · ទិន្នន័យផ្ទាល់ខ្លួន';
       } else if (currentMember.approval_status === 'pending') {
         profileSub.textContent = `${currentMember.member_code} · រង់ចាំ Admin អនុម័ត`;
       } else {

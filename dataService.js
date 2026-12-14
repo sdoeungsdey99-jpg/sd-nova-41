@@ -1847,15 +1847,35 @@ window.DataService = {
 
       if (typeof window !== 'undefined' && window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
         try {
-          const [sbExpenses, sbPersonal] = await Promise.all([
+          const [sbExpenses, sbPersonal, sbBanks] = await Promise.all([
             window.SDSupabaseData.fetchExpenses(),
-            window.SDSupabaseData.fetchOrders({ saleType: 'personal' })
+            window.SDSupabaseData.fetchOrders({ saleType: 'personal' }),
+            window.SDSupabaseData.fetchBankAccounts ? window.SDSupabaseData.fetchBankAccounts() : Promise.resolve([])
           ]);
           if (Array.isArray(sbExpenses) && sbExpenses.length > 0) {
             expenses = sbExpenses;
           }
           if (Array.isArray(sbPersonal) && sbPersonal.length > 0) {
             personalSales = sbPersonal;
+          }
+          if (Array.isArray(sbBanks) && sbBanks.length > 0) {
+            sbBanks.forEach(sb => {
+              const existing = accounts.find(a => a.no === sb.no);
+              if (existing) {
+                existing.name = sb.name || existing.name;
+                existing.usd = sb.usd;
+                existing.khr = sb.khr;
+                existing._supabaseId = sb._supabaseId;
+              } else {
+                accounts.push(sb);
+              }
+            });
+            accounts.sort((a, b) => (a.no || 0) - (b.no || 0));
+            pureUsdTotal = accounts.reduce((s, a) => s + (!String(a.name || '').includes('(KHR)') ? (Number(a.usd) || 0) : 0), 0);
+            pureKhrTotal = accounts.reduce((s, a) => s + (String(a.name || '').includes('(KHR)') ? (Number(a.khr) || 0) : 0), 0);
+            if (netCashPosition) {
+              netCashPosition.totalActualCash = pureUsdTotal + Math.round((pureKhrTotal / 4100) * 100) / 100;
+            }
           }
         } catch (sbErr) {
           console.warn('[DataService] Supabase fetch warning:', sbErr);

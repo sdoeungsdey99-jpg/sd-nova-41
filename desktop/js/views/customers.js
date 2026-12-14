@@ -84,6 +84,7 @@ window.openCustomerHistoryModal = function (encodedKey) {
               <th class="text-center">ប្រអប់</th>
               <th class="text-right">តម្លៃសរុប</th>
               <th>ស្ថានភាព COD</th>
+              <th style="width:48px;"></th>
             </tr>
           </thead>
           <tbody>
@@ -95,6 +96,7 @@ window.openCustomerHistoryModal = function (encodedKey) {
                 <td class="text-center mono" style="font-weight:700;">${ERP.fmtInt(o.totalBoxQty)}</td>
                 <td class="text-right mono" style="font-weight:700;color:var(--emerald-text);">${ERP.fmtUSD(o.totalAmount)}</td>
                 <td><span class="badge ${String(o.codStatus).includes('ទូទាត់រួច') || String(o.codStatus).includes('បានទូទាត់') ? 'emerald' : 'gold'}">${ERP.escapeHtml(o.codStatus)}</span></td>
+                <td>${o._supabaseId ? `<button type="button" onclick="window._editDesktopPersonalOrder('${ERP.escapeHtml(o._supabaseId)}')" class="erp-btn" style="padding:3px 7px;font-size:11px;" title="កែប្រែ / លុប">✏️</button>` : ''}</td>
               </tr>
             `).join('')}
           </tbody>
@@ -239,6 +241,7 @@ window.Views.customers = function () {
                   <th class="text-right">តម្លៃសរុប ($)</th>
                   <th class="text-right">ចំណេញ ($)</th>
                   <th>ស្ថានភាព COD</th>
+                  <th style="width:48px;"></th>
                 </tr>
               </thead>
               <tbody>
@@ -257,9 +260,10 @@ window.Views.customers = function () {
                       <td class="text-right mono" style="font-weight:800;color:var(--emerald-text);">${ERP.fmtUSD(s.totalAmount)}</td>
                       <td class="text-right mono" style="font-weight:700;color:var(--gold-text);">${ERP.fmtUSD(s.profit)}</td>
                       <td><span class="badge ${isPaid ? 'emerald' : 'gold'}">${ERP.escapeHtml(s.codStatus)}</span></td>
+                      <td>${s._supabaseId ? `<button type="button" onclick="window._editDesktopPersonalOrder('${ERP.escapeHtml(s._supabaseId)}')" class="erp-btn" style="padding:3px 7px;font-size:11px;" title="កែប្រែ / លុប">✏️</button>` : ''}</td>
                     </tr>
                   `;
-                }).join('') || '<tr><td colspan="11" class="empty-state">មិនមានទិន្នន័យការលក់ឡើយ</td></tr>'}
+                }).join('') || '<tr><td colspan="12" class="empty-state">មិនមានទិន្នន័យការលក់ឡើយ</td></tr>'}
               </tbody>
             </table>
           `}
@@ -267,4 +271,14 @@ window.Views.customers = function () {
       </div>
     </div>
   `;
+};
+
+window._editDesktopPersonalOrder = function (supabaseId) {
+  const list = (DataService.data && DataService.data.personalSales) || [];
+  const item = list.find((o) => o._supabaseId === supabaseId);
+  if (!item || !window.SDSupabaseData) return;
+  window.SDSupabaseData.openOrderEditModal(item, async () => {
+    if (typeof DataService.fetchAllData === 'function') await DataService.fetchAllData(true);
+    if (window.ERP && typeof ERP.renderCurrentView === 'function') ERP.renderCurrentView();
+  });
 };

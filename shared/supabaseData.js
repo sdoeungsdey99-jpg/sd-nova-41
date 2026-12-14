@@ -576,12 +576,352 @@
     };
   }
 
+  // ==========================================
+  // 5. BANK ACCOUNTS (PRIVATE 100% PER OWNER)
+  // ==========================================
+  async function fetchBankAccounts() {
+    const client = getClient();
+    const member = getMember();
+    if (!client || !member || !isApprovedUser()) return [];
+    const { data, error } = await client
+      .from('bank_accounts')
+      .select('*')
+      .eq('owner_member_id', member.id)
+      .order('account_no', { ascending: true });
+    if (error) {
+      console.warn('[SDSupabaseData] fetchBankAccounts error:', error.message);
+      return [];
+    }
+    return (data || []).map((r) => ({
+      _supabaseId: r.id,
+      no: Number(r.account_no),
+      name: r.account_name,
+      currency: r.currency || ((r.account_name || '').includes('(KHR)') ? 'KHR' : 'USD'),
+      usd: Number(r.balance_usd || 0),
+      khr: Number(r.balance_khr || 0),
+      updated_at: r.updated_at
+    }));
+  }
+
+  async function upsertBankAccount({ account_no, account_name, balance_usd, balance_khr }) {
+    const client = getClient();
+    const member = getMember();
+    if (!client || !member || !isApprovedUser()) {
+      throw new Error('សូមចូលគណនីជាមុនសិន!');
+    }
+    const isKhr = String(account_name || '').includes('(KHR)') || (Number(balance_khr || 0) > 0 && Number(balance_usd || 0) === 0);
+    const payload = {
+      owner_member_id: member.id,
+      account_no: Number(account_no),
+      account_name: String(account_name || `គណនីធនាគារ #${account_no}`).trim(),
+      currency: isKhr ? 'KHR' : 'USD',
+      balance_usd: Number(balance_usd || 0),
+      balance_khr: Math.round(Number(balance_khr || 0)),
+      updated_at: new Date().toISOString()
+    };
+    const { data, error } = await client
+      .from('bank_accounts')
+      .upsert(payload, { onConflict: 'owner_member_id,account_no' })
+      .select()
+      .single();
+    if (error) throw error;
+    await logAudit('UPDATE', 'bank_accounts', data.id, null, {
+      account_no: payload.account_no,
+      account_name: payload.account_name,
+      balance_usd: payload.balance_usd,
+      balance_khr: payload.balance_khr
+    });
+    return data;
+  }
+
+  // ==========================================
+  // 6. UNIVERSAL ORDER & BANK EDIT MODALS
+  // ==========================================
+  function ensureOrderAndBankModals() {
+    if (!document.getElementById('sd-sb-order-edit-modal')) {
+      const div = document.createElement('div');
+      div.innerHTML = `
+        <div id="sd-sb-order-edit-modal" class="sd-sb-overlay hidden" style="position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,0.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);">
+          <div id="sd-sb-ord-card" class="sd-sb-card">
+            <div class="sd-sb-header">
+              <div>
+                <div id="sd-sb-ord-title" class="sd-sb-title">កែប្រែការលក់ & អតិថិជន</div>
+                <div id="sd-sb-ord-sub" class="sd-sb-sub">ទិន្នន័យតែមួយ · អាប់ដេតទាំងការលក់ និងបញ្ជីអតិថិជន</div>
+              </div>
+              <button type="button" id="sd-sb-ord-close" class="sd-sb-close" title="បិទ">✕</button>
+            </div>
+            <form id="sd-sb-ord-form" class="sd-sb-body sd-sb-form">
+              <input type="hidden" id="sd-sb-ord-id" />
+              <div class="sd-sb-grid2">
+                <div class="sd-sb-field">
+                  <label>ឈ្មោះអតិថិជន</label>
+                  <input id="sd-sb-ord-customer" type="text" required />
+                </div>
+                <div class="sd-sb-field">
+                  <label>លេខទូរស័ព្ទ</label>
+                  <input id="sd-sb-ord-phone" type="text" />
+                </div>
+              </div>
+              <div class="sd-sb-field">
+                <label>ទីតាំង / អាសយដ្ឋាន</label>
+                <input id="sd-sb-ord-location" type="text" />
+              </div>
+              <div class="sd-sb-grid2">
+                <div class="sd-sb-field">
+                  <label>ផលិតផល</label>
+                  <input id="sd-sb-ord-product" type="text" />
+                </div>
+                <div class="sd-sb-field">
+                  <label>ចំនួន (Qty)</label>
+                  <input id="sd-sb-ord-qty" type="number" step="1" min="0" />
+                </div>
+              </div>
+              <div class="sd-sb-grid2">
+                <div class="sd-sb-field">
+                  <label>ទឹកប្រាក់ (USD $)</label>
+                  <input id="sd-sb-ord-amount" type="number" step="0.01" min="0" />
+                </div>
+                <div class="sd-sb-field">
+                  <label>ស្ថានភាព COD</label>
+                  <select id="sd-sb-ord-status">
+                    <option value="បានដាក់ការកុម្ម៉ង់">បានដាក់ការកុម្ម៉ង់</option>
+                    <option value="កំពុងដឹកជញ្ជូន">កំពុងដឹកជញ្ជូន</option>
+                    <option value="បានទទួលរួច">បានទទួលរួច</option>
+                    <option value="Canceled">Canceled</option>
+                  </select>
+                </div>
+              </div>
+              <div class="sd-sb-field">
+                <label>កំណត់សម្គាល់ (Note)</label>
+                <input id="sd-sb-ord-note" type="text" />
+              </div>
+              <div id="sd-sb-ord-actions" class="sd-sb-grid2" style="padding-top:4px;">
+                <button type="button" id="sd-sb-ord-delete" class="sd-sb-btn-soft sd-sb-btn-rose">🗑️ លុបជួរនេះ</button>
+                <button type="submit" id="sd-sb-ord-save" class="sd-sb-submit sd-sb-submit-login" style="margin-top:0;">រក្សាទុកការកែប្រែ</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(div);
+      document.getElementById('sd-sb-ord-close').onclick = () => {
+        const m = document.getElementById('sd-sb-order-edit-modal');
+        if (m) { m.classList.add('hidden'); m.style.display = 'none'; }
+      };
+    }
+
+    if (!document.getElementById('sd-sb-bank-edit-modal')) {
+      const div2 = document.createElement('div');
+      div2.innerHTML = `
+        <div id="sd-sb-bank-edit-modal" class="sd-sb-overlay hidden" style="position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,0.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);">
+          <div id="sd-sb-bank-card" class="sd-sb-card">
+            <div class="sd-sb-header">
+              <div>
+                <div id="sd-sb-bank-title" class="sd-sb-title">កែប្រែសមតុល្យធនាគារ</div>
+                <div class="sd-sb-sub">Business Owner Data · ឯកជន ១០០%</div>
+              </div>
+              <button type="button" id="sd-sb-bank-close" class="sd-sb-close" title="បិទ">✕</button>
+            </div>
+            <form id="sd-sb-bank-form" class="sd-sb-body sd-sb-form">
+              <input type="hidden" id="sd-sb-bank-no" />
+              <div class="sd-sb-field">
+                <label>ឈ្មោះគណនីធនាគារ / កាបូប</label>
+                <input id="sd-sb-bank-name" type="text" required />
+              </div>
+              <div class="sd-sb-grid2">
+                <div class="sd-sb-field">
+                  <label>សមតុល្យ USD ($)</label>
+                  <input id="sd-sb-bank-usd" type="number" step="0.01" min="0" />
+                </div>
+                <div class="sd-sb-field">
+                  <label>សមតុល្យ KHR (៛)</label>
+                  <input id="sd-sb-bank-khr" type="number" step="100" min="0" />
+                </div>
+              </div>
+              <button type="submit" id="sd-sb-bank-save" class="sd-sb-submit sd-sb-submit-login">រក្សាទុកសមតុល្យថ្មី</button>
+            </form>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(div2);
+      document.getElementById('sd-sb-bank-close').onclick = () => {
+        const m = document.getElementById('sd-sb-bank-edit-modal');
+        if (m) { m.classList.add('hidden'); m.style.display = 'none'; }
+      };
+    }
+  }
+
+  function applyCardTheme(cardId) {
+    const card = document.getElementById(cardId);
+    if (!card) return;
+    if (isLightMode()) {
+      card.style.background = '#ffffff';
+      card.style.color = '#0f172a';
+      card.style.borderColor = 'rgba(15,23,42,0.12)';
+    } else {
+      card.style.background = '#0f172a';
+      card.style.color = '#f8fafc';
+      card.style.borderColor = 'rgba(148,163,184,0.18)';
+    }
+  }
+
+  function openOrderEditModal(orderObj, onSaved) {
+    if (!orderObj || !orderObj._supabaseId) {
+      toast('សូមចូលគណនីជាមុនសិន ដើម្បីកែប្រែ ឬលុបទិន្នន័យ!');
+      return;
+    }
+    const isCompany = orderObj._saleType === 'company';
+    if (isCompany && !isAdminOrDirector()) {
+      toast('ការកុម្ម៉ង់ក្រុមហ៊ុន (BostarApp) អាចលុប Canceled បានតែ Admin / Director ប៉ុណ្ណោះ!');
+      return;
+    }
+    ensureOrderAndBankModals();
+    applyCardTheme('sd-sb-ord-card');
+
+    document.getElementById('sd-sb-ord-title').textContent = isCompany
+      ? 'លុបជួរកុម្ម៉ង់ Canceled (BostarApp)'
+      : 'កែប្រែការលក់ & អតិថិជនផ្ទាល់ខ្លួន';
+    document.getElementById('sd-sb-ord-sub').textContent = isCompany
+      ? 'Admin / Director · កត់ត្រាទុកក្នុង Audit Log ដោយស្វ័យប្រវត្តិ'
+      : 'ទិន្នន័យតែមួយ · អាប់ដេតទាំងការលក់ និងបញ្ជីអតិថិជន';
+
+    document.getElementById('sd-sb-ord-id').value = orderObj._supabaseId;
+    const fields = {
+      'sd-sb-ord-customer': orderObj.customer || orderObj.customer_name || '',
+      'sd-sb-ord-phone': orderObj.phone || '',
+      'sd-sb-ord-location': orderObj.location || '',
+      'sd-sb-ord-product': orderObj.product || orderObj.product_name || '',
+      'sd-sb-ord-qty': orderObj.qty != null ? orderObj.qty : (orderObj.quantity != null ? orderObj.quantity : 1),
+      'sd-sb-ord-amount': orderObj.total != null ? orderObj.total : (orderObj.amount != null ? orderObj.amount : 0),
+      'sd-sb-ord-note': orderObj.note || ''
+    };
+    Object.keys(fields).forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.value = fields[id];
+        el.disabled = isCompany;
+      }
+    });
+    const statusSel = document.getElementById('sd-sb-ord-status');
+    if (statusSel) {
+      const st = orderObj.codStatus || orderObj.cod_status || 'បានដាក់ការកុម្ម៉ង់';
+      if (!Array.from(statusSel.options).some((o) => o.value === st)) {
+        const opt = document.createElement('option');
+        opt.value = st;
+        opt.textContent = st;
+        statusSel.appendChild(opt);
+      }
+      statusSel.value = st;
+      statusSel.disabled = isCompany;
+    }
+
+    const saveBtn = document.getElementById('sd-sb-ord-save');
+    const delBtn = document.getElementById('sd-sb-ord-delete');
+    if (saveBtn) saveBtn.style.display = isCompany ? 'none' : '';
+    if (delBtn) delBtn.textContent = isCompany ? '🗑️ លុបជួរនេះ (Canceled)' : '🗑️ លុបជួរនេះ';
+
+    const modal = document.getElementById('sd-sb-order-edit-modal');
+    modal.classList.remove('hidden');
+    modal.style.display = 'flex';
+
+    document.getElementById('sd-sb-ord-form').onsubmit = async (e) => {
+      e.preventDefault();
+      if (isCompany) return;
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'កំពុងរក្សាទុក...';
+      try {
+        const patch = {
+          customer_name: document.getElementById('sd-sb-ord-customer').value.trim(),
+          phone: document.getElementById('sd-sb-ord-phone').value.trim(),
+          location: document.getElementById('sd-sb-ord-location').value.trim(),
+          product_name: document.getElementById('sd-sb-ord-product').value.trim(),
+          quantity: parseFloat(document.getElementById('sd-sb-ord-qty').value) || 0,
+          total_amount: parseFloat(document.getElementById('sd-sb-ord-amount').value) || 0,
+          cod_status: document.getElementById('sd-sb-ord-status').value,
+          note: document.getElementById('sd-sb-ord-note').value.trim() || null
+        };
+        await updateOrder(orderObj._supabaseId, patch, { customer: orderObj.customer, total: orderObj.total });
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+        toast('បានកែប្រែជោគជ័យ!');
+        if (typeof onSaved === 'function') onSaved('update', patch);
+      } catch (err) {
+        toast('បរាជ័យ៖ ' + (err.message || err));
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'រក្សាទុកការកែប្រែ';
+      }
+    };
+
+    delBtn.onclick = async () => {
+      const label = orderObj.customer || orderObj.customer_name || 'អតិថិជន';
+      const promptMsg = isCompany
+        ? `តើលោកគ្រូពិតជាចង់លុបជួរកុម្ម៉ង់ Canceled របស់ "${label}" ចេញពី BostarApp មែនទេ?`
+        : `តើអ្នកពិតជាចង់លុបការលក់របស់ "${label}" មែនទេ?`;
+      if (!global.confirm(promptMsg)) return;
+      try {
+        await deleteOrder(orderObj._supabaseId, { customer: label, sale_type: orderObj._saleType, total: orderObj.total || orderObj.amount });
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+        toast('បានលុបជួរជោគជ័យ!');
+        if (typeof onSaved === 'function') onSaved('delete');
+      } catch (err) {
+        toast('បរាជ័យ៖ ' + (err.message || err));
+      }
+    };
+  }
+
+  function openBankEditModal(accObj, onSaved) {
+    if (!isApprovedUser()) {
+      toast('សូមចូលគណនីជាមុនសិន ដើម្បីកែប្រែសមតុល្យធនាគារ!');
+      return;
+    }
+    ensureOrderAndBankModals();
+    applyCardTheme('sd-sb-bank-card');
+
+    document.getElementById('sd-sb-bank-no').value = accObj.no || 1;
+    document.getElementById('sd-sb-bank-title').textContent = accObj.name || 'កែប្រែសមតុល្យធនាគារ';
+    document.getElementById('sd-sb-bank-name').value = accObj.name || '';
+    document.getElementById('sd-sb-bank-usd').value = Number(accObj.usd || 0);
+    document.getElementById('sd-sb-bank-khr').value = Number(accObj.khr || 0);
+
+    const modal = document.getElementById('sd-sb-bank-edit-modal');
+    modal.classList.remove('hidden');
+    modal.style.display = 'flex';
+
+    document.getElementById('sd-sb-bank-form').onsubmit = async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById('sd-sb-bank-save');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'កំពុងរក្សាទុក...';
+      try {
+        const res = await upsertBankAccount({
+          account_no: parseInt(document.getElementById('sd-sb-bank-no').value, 10) || 1,
+          account_name: document.getElementById('sd-sb-bank-name').value.trim(),
+          balance_usd: parseFloat(document.getElementById('sd-sb-bank-usd').value) || 0,
+          balance_khr: parseFloat(document.getElementById('sd-sb-bank-khr').value) || 0
+        });
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+        toast('បានរក្សាទុកសមតុល្យធនាគារជោគជ័យ!');
+        if (typeof onSaved === 'function') onSaved(res);
+      } catch (err) {
+        toast('បរាជ័យ៖ ' + (err.message || err));
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'រក្សាទុកសមតុល្យថ្មី';
+      }
+    };
+  }
+
   global.SDSupabaseData = {
     isApprovedUser,
     isAdminOrDirector,
     fetchOrders,
     fetchExpenses,
     fetchMembers,
+    fetchBankAccounts,
+    upsertBankAccount,
     createOrder,
     updateOrder,
     deleteOrder,
@@ -589,6 +929,8 @@
     updateExpense,
     deleteExpense,
     syncNewOrdersFromMasterSheet,
-    openExpenseEditModal
+    openExpenseEditModal,
+    openOrderEditModal,
+    openBankEditModal
   };
 })(window);
