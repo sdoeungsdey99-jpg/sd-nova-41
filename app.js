@@ -11528,7 +11528,8 @@ function getCustomerViewCardHTML(c, idx, isEn) {
                     </div>
                     <select onchange="event.stopPropagation(); window._updateMobileCustomerOrderStatus('${escapeHtml(o._supabaseId || '')}', this.value);"
                             onclick="event.stopPropagation();"
-                            class="text-[10px] font-semibold py-0.5 px-1.5 rounded-lg border border-white/15 bg-white/5 text-white outline-none cursor-pointer shrink-0">
+                            style="font-size:10px;line-height:1.1;height:24px;padding:0 6px;max-width:128px;"
+                            class="font-semibold rounded-lg border border-white/15 bg-white/5 text-white outline-none cursor-pointer shrink-0">
                       ${statusOpts.map(st => `<option value="${escapeHtml(st)}" ${st === currentStatus ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}
                     </select>
                   </div>
@@ -15152,12 +15153,13 @@ function openPersonalSalesModal() {
           </div>
         </div>
 
-        <!-- Row 2: Left: Location | Right: Full COD Status Dropdown matching Sheet -->
+        <!-- Row 2: Left: Location | Right: Compact COD Status Dropdown matching card scale -->
         <div class="text-[11px] text-slate-400 flex items-center justify-between gap-2">
-          <span class="truncate max-w-[160px] sm:max-w-[240px]">📍 ${escapeHtml(item.location || '—')}</span>
+          <span class="truncate min-w-0">📍 ${escapeHtml(item.location || '—')}</span>
           <select onchange="event.stopPropagation(); window._updateMobileCustomerOrderStatus('${escapeHtml(item._supabaseId || '')}', this.value);"
                   onclick="event.stopPropagation();"
-                  class="text-[10px] font-semibold py-0.5 px-1.5 rounded-lg border shrink-0 outline-none cursor-pointer ${getCodStatusBadgeClass(currentStatus)}">
+                  style="font-size:10px;line-height:1.1;height:24px;padding:0 6px;max-width:128px;"
+                  class="font-semibold rounded-lg border shrink-0 outline-none cursor-pointer ${getCodStatusBadgeClass(currentStatus)}">
             ${statusOpts.map(st => `<option value="${escapeHtml(st)}" ${st === currentStatus ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}
           </select>
         </div>
@@ -22617,7 +22619,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.09';
+const CURRENT_APP_VERSION = '69.10';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -26893,11 +26895,11 @@ function renderProfileDrawerContent() {
       </div>
 
       <div class="grid grid-cols-2 gap-2.5">
-        <!-- 1. រចនាសម្ព័ន្ធក្រុម (Rich full card matching Image 2) -->
-        <div class="col-span-2 ios-glass-card rounded-3xl p-3.5 border border-white/10 space-y-3">
-          <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-white/10">
+        <!-- 1. រចនាសម្ព័ន្ធក្រុម (Exact App Standard matching សង្ខេបការលក់ & ស្ថានភាពហិរញ្ញវត្ថុ) -->
+        <div class="col-span-2 ios-glass-card rounded-2xl p-3 border border-white/10 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
             <div onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="flex items-center gap-2.5 min-w-0 cursor-pointer">
-              <div class="w-9 h-9 rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
+              <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
                 <i data-lucide="crown" class="w-4 h-4"></i>
               </div>
               <div class="min-w-0">
@@ -26905,8 +26907,8 @@ function renderProfileDrawerContent() {
                 <p class="text-[10.5px] text-slate-400 mt-0.5 font-mono truncate leading-tight">BOSTAR GROUP • ${isEn ? 'Today' : 'ថ្ងៃនេះ'} (${new Date().toLocaleDateString('en-GB')})</p>
               </div>
             </div>
-            <button type="button" onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="w-8 h-8 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0 active:scale-95 transition" title="បើកពេញអេក្រង់">
-              <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+            <button type="button" onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0 active:scale-95 transition" title="បើកពេញអេក្រង់">
+              <i data-lucide="maximize-2" class="w-4 h-4"></i>
             </button>
           </div>
           <div class="grid grid-cols-3 gap-1.5">
@@ -26914,9 +26916,9 @@ function renderProfileDrawerContent() {
             <button type="button" onclick="sessionStorage.setItem('sd_exec_role','leader'); window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="py-1.5 px-2 rounded-xl bg-white/5 border border-white/10 text-slate-300 font-semibold text-[11px] flex items-center justify-center gap-1 active:scale-95 transition">🌟 <span>Leaders</span></button>
             <button type="button" onclick="sessionStorage.setItem('sd_exec_role','member'); window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="py-1.5 px-2 rounded-xl bg-white/5 border border-white/10 text-slate-300 font-semibold text-[11px] flex items-center justify-center gap-1 active:scale-95 transition">🤝 <span>Members</span></button>
           </div>
-          <div onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="p-3 rounded-2xl bg-gradient-to-r from-amber-500/20 via-amber-500/10 to-transparent border border-amber-500/30 flex items-center justify-between gap-2.5 cursor-pointer active:scale-[0.99] transition">
+          <div onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="p-2.5 rounded-xl bg-gradient-to-r from-amber-500/15 via-amber-500/10 to-transparent border border-amber-500/25 flex items-center justify-between gap-2.5 cursor-pointer active:scale-[0.99] transition">
             <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 p-1 flex items-center justify-center shrink-0">
+              <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/30 p-1 flex items-center justify-center shrink-0">
                 <img src="bostar-gold-crest.png" alt="BOSTAR GROUP" class="w-full h-full object-contain">
               </div>
               <div class="min-w-0">
@@ -26926,7 +26928,7 @@ function renderProfileDrawerContent() {
             </div>
             <span class="font-mono font-bold text-xs text-amber-400 shrink-0">${membersCount} នាក់</span>
           </div>
-          <div onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="flex items-center justify-between px-0.5 pt-0.5 cursor-pointer text-[11px]">
+          <div onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="flex items-center justify-between px-0.5 cursor-pointer text-[11px]">
             <span class="font-bold text-slate-300 flex items-center gap-1.5"><span>🏆</span><span>តារាង MANAGERS (៦ ក្រុម)</span></span>
             <span class="text-amber-400 font-semibold text-[10.5px]">ចុចមើល ❯</span>
           </div>

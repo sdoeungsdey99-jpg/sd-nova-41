@@ -468,18 +468,18 @@
           <form id="sd-sb-exp-form" style="padding:14px;display:flex;flex-direction:column;gap:10px;">
             <input type="hidden" id="sd-sb-exp-id" />
             <input type="hidden" id="sd-sb-exp-curr" value="USD" />
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div style="display:flex;flex-direction:column;gap:10px;">
               <div>
                 <label style="display:block;font-size:10.5px;font-weight:700;opacity:0.75;margin-bottom:4px;">ថ្ងៃខែ</label>
-                <input id="sd-sb-exp-date" type="date" required style="width:100%;padding:8px 10px;border-radius:11px;border:1px solid rgba(148,163,184,0.25);background:transparent;color:inherit;font-size:12px;font-family:inherit;outline:none;" />
+                <input id="sd-sb-exp-date" type="date" required style="width:100%;height:38px;padding:0 10px;border-radius:11px;border:1px solid rgba(148,163,184,0.25);background:transparent;color:inherit;font-size:12.5px;font-family:inherit;outline:none;box-sizing:border-box;" />
               </div>
               <div>
                 <label style="display:block;font-size:10.5px;font-weight:700;opacity:0.75;margin-bottom:4px;">ចំនួនទឹកប្រាក់</label>
                 <div style="position:relative;display:flex;align-items:center;">
-                  <input id="sd-sb-exp-amount" type="number" step="any" min="0" required style="width:100%;padding:8px 66px 8px 10px;border-radius:11px;border:1px solid rgba(148,163,184,0.25);background:transparent;color:inherit;font-size:12.5px;font-weight:700;font-family:monospace;outline:none;" />
+                  <input id="sd-sb-exp-amount" type="number" step="any" min="0" required style="width:100%;height:38px;padding:0 68px 0 11px;border-radius:11px;border:1px solid rgba(148,163,184,0.25);background:transparent;color:inherit;font-size:13px;font-weight:700;font-family:monospace;outline:none;box-sizing:border-box;" />
                   <div style="position:absolute;right:4px;display:flex;background:rgba(148,163,184,0.16);border-radius:8px;padding:2px;gap:2px;">
-                    <button type="button" id="sd-sb-curr-usd" style="padding:3px 7px;border-radius:6px;border:0;font-size:11px;font-weight:800;cursor:pointer;background:#f43f5e;color:#fff;">$</button>
-                    <button type="button" id="sd-sb-curr-khr" style="padding:3px 7px;border-radius:6px;border:0;font-size:11px;font-weight:800;cursor:pointer;background:transparent;color:inherit;">៛</button>
+                    <button type="button" id="sd-sb-curr-usd" style="padding:3px 8px;border-radius:6px;border:0;font-size:11px;font-weight:800;cursor:pointer;background:#f43f5e;color:#fff;">$</button>
+                    <button type="button" id="sd-sb-curr-khr" style="padding:3px 8px;border-radius:6px;border:0;font-size:11px;font-weight:800;cursor:pointer;background:transparent;color:inherit;">៛</button>
                   </div>
                 </div>
               </div>

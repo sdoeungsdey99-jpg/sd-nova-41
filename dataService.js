@@ -2230,7 +2230,8 @@ window.DataService = {
     if (typeof window !== 'undefined' && window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
       try {
         const sbOrders = await window.SDSupabaseData.fetchOrders({ saleType: 'company' });
-        if (Array.isArray(sbOrders) && sbOrders.length > 0) {
+        const hasRealOrderIds = Array.isArray(sbOrders) && sbOrders.some(o => /^#?B\d+/i.test(String(o.orderId || '')));
+        if (hasRealOrderIds) {
           this.masterDataSalesCache = sbOrders;
           return sbOrders;
         }
