@@ -406,7 +406,7 @@
       const seller = (r[3] || '').trim();
       newRows.push({
         legacy_row_no: idx,
-        external_order_id: (r[4] || r[25] || '').trim() || null,
+        external_order_id: (r[25] || '').trim() || null,
         order_date: dt.iso,
         cycle_num: Math.min(8, Math.max(1, Math.floor((dt.day - 1) / 4) + 1)),
         seller_code: seller || 'Unknown',
@@ -555,14 +555,13 @@
   }
 
   function openExpenseEditModal(expObj, onSaved) {
-    if (!expObj || !expObj._supabaseId) {
-      toast('សូមចូលគណនីជាមុនសិន ដើម្បីកែចំណាយ');
-      return;
-    }
+    if (!expObj) return;
+    const isSbAuth = isApprovedUser();
+    const hasSbId = Boolean(expObj._supabaseId);
     ensureEditModals();
     applyEditTheme();
 
-    document.getElementById('sd-sb-exp-id').value = expObj._supabaseId;
+    document.getElementById('sd-sb-exp-id').value = expObj._supabaseId || '';
     document.getElementById('sd-sb-exp-date').value = expObj.isoDate || '';
     document.getElementById('sd-sb-exp-amount').value = expObj.amount != null ? expObj.amount : 0;
     document.getElementById('sd-sb-exp-desc').value = expObj.description || '';
@@ -607,7 +606,18 @@
           category: document.getElementById('sd-sb-exp-cat').value,
           note: document.getElementById('sd-sb-exp-note').value.trim() || null
         };
-        await updateExpense(expObj._supabaseId, patch, { description: expObj.description, amount_usd: expObj.amount });
+        if (hasSbId && isSbAuth) {
+          await updateExpense(expObj._supabaseId, patch, { description: expObj.description, amount_usd: expObj.amount });
+        } else if (isSbAuth) {
+          const created = await createExpense(patch);
+          if (created && created._supabaseId) expObj._supabaseId = created._supabaseId;
+        }
+        expObj.isoDate = patch.expense_date;
+        expObj.date = isoToDDMMYYYY(patch.expense_date);
+        expObj.description = patch.description;
+        expObj.category = patch.category;
+        expObj.amount = usdAmt;
+        expObj.note = patch.note || '';
         modal.classList.add('hidden');
         modal.style.display = 'none';
         toast('រក្សាទុកជោគជ័យ ✓');
@@ -623,7 +633,13 @@
     document.getElementById('sd-sb-exp-delete').onclick = async () => {
       if (!global.confirm(`តើអ្នកពិតជាចង់លុបចំណាយ "${expObj.description}" មែនទេ?`)) return;
       try {
-        await deleteExpense(expObj._supabaseId, { description: expObj.description, amount_usd: expObj.amount });
+        if (hasSbId && isSbAuth) {
+          await deleteExpense(expObj._supabaseId, { description: expObj.description, amount_usd: expObj.amount });
+        }
+        if (global.DataService && global.DataService.data && Array.isArray(global.DataService.data.expenses)) {
+          const idx = global.DataService.data.expenses.indexOf(expObj);
+          if (idx >= 0) global.DataService.data.expenses.splice(idx, 1);
+        }
         modal.classList.add('hidden');
         modal.style.display = 'none';
         toast('បានលុបរួចរាល់ ✓');

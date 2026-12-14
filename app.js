@@ -11486,7 +11486,17 @@ function getCustomerViewCardHTML(c, idx, isEn) {
           <div class="space-y-1.5 max-h-56 overflow-y-auto no-scrollbar">
             ${sortedOrders.map(o => {
               const currentStatus = String(o.codStatus || 'បានដាក់ការកុម្ម៉ង់').trim();
-              const statusOpts = ['បានដាក់ការកុម្ម៉ង់', 'កំពុងដឹកជញ្ជូន', 'បានទទួលរួច', 'បានទូទាត់រួច', 'Canceled'];
+              const statusOpts = [
+                'បានដាក់ការកុម្ម៉ង់',
+                'បានរៀបចំ',
+                'ដល់អតិថិជន 1st',
+                'ដល់អតិថិជន 2nd',
+                'ដល់អតិថិជន 3rd',
+                'បានទូទាត់',
+                'មិនទាន់ទូទាត់',
+                'សុំ Canceled',
+                'ហ្វ្រី (Free)'
+              ];
               if (!statusOpts.includes(currentStatus)) statusOpts.unshift(currentStatus);
 
               return `
@@ -15111,6 +15121,18 @@ function openPersonalSalesModal() {
 
   listEl.innerHTML = sortedSales.slice(0, 80).map(item => {
     const currentStatus = String(item.codStatus || 'បានដាក់ការកុម្ម៉ង់').trim();
+    const statusOpts = [
+      'បានដាក់ការកុម្ម៉ង់',
+      'បានរៀបចំ',
+      'ដល់អតិថិជន 1st',
+      'ដល់អតិថិជន 2nd',
+      'ដល់អតិថិជន 3rd',
+      'បានទូទាត់',
+      'មិនទាន់ទូទាត់',
+      'សុំ Canceled',
+      'ហ្វ្រី (Free)'
+    ];
+    if (!statusOpts.includes(currentStatus)) statusOpts.unshift(currentStatus);
     const formattedPhone = (typeof formatTab1PlainPhone === 'function') 
       ? formatTab1PlainPhone(item.phone) 
       : String(item.phone || '').trim();
@@ -15130,12 +15152,14 @@ function openPersonalSalesModal() {
           </div>
         </div>
 
-        <!-- Row 2: Left: Location | Right: COD Status Badge (replacing phone) -->
+        <!-- Row 2: Left: Location | Right: Full COD Status Dropdown matching Sheet -->
         <div class="text-[11px] text-slate-400 flex items-center justify-between gap-2">
-          <span class="truncate max-w-[180px] sm:max-w-[260px]">📍 ${escapeHtml(item.location || '—')}</span>
-          <span class="text-[10px] font-semibold py-0.5 px-2 rounded-lg border shrink-0 ${getCodStatusBadgeClass(currentStatus)}">
-            ${currentStatus}
-          </span>
+          <span class="truncate max-w-[160px] sm:max-w-[240px]">📍 ${escapeHtml(item.location || '—')}</span>
+          <select onchange="event.stopPropagation(); window._updateMobileCustomerOrderStatus('${escapeHtml(item._supabaseId || '')}', this.value);"
+                  onclick="event.stopPropagation();"
+                  class="text-[10px] font-semibold py-0.5 px-1.5 rounded-lg border shrink-0 outline-none cursor-pointer ${getCodStatusBadgeClass(currentStatus)}">
+            ${statusOpts.map(st => `<option value="${escapeHtml(st)}" ${st === currentStatus ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}
+          </select>
         </div>
 
         <!-- Note Row (if any) -->
@@ -17501,10 +17525,9 @@ function renderBoostModalList() {
             <div class="pt-3">
               <div class="flex items-center justify-between mb-1.5 text-[11px] text-slate-400">
                 <span>កំណត់ចំនួនលុយ Boost ខែ${monthName} (${activeBoostYear}):</span>
-                ${sheetVal > 0 ? `<span class="font-mono">Backup: $${sheetVal.toFixed(2)}</span>` : ''}
               </div>
 
-              <div class="flex items-center gap-2 mb-2.5">
+              <div class="flex items-center gap-2 mb-1">
                 <div class="relative flex-1">
                   <span class="absolute left-3 top-1/2 -translate-y-1/2 text-rose-400 font-mono font-bold text-sm">$</span>
                   <input type="number" id="inline-boost-input-${m}" step="any" min="0" 
@@ -17522,14 +17545,6 @@ function renderBoostModalList() {
                   បោះបង់
                 </button>
               </div>
-
-              ${(isOverridden && sheetVal > 0) ? `
-                <div class="pt-1 text-right">
-                  <button onclick="resetInlineMonthBoost(${m})" class="text-[10px] text-slate-400 hover:text-rose-400 underline transition">
-                    ត្រឡប់ទៅប្រើទិន្នន័យដើម ($${sheetVal.toFixed(2)}) វិញ
-                  </button>
-                </div>
-              ` : ''}
             </div>
           </div>
         ` : ''}
@@ -19265,10 +19280,11 @@ function toggleExpensesEditMode() {
   const btn = document.getElementById('btn-expenses-edit-mode');
   if (btn) {
     btn.classList.toggle('is-active', window.expensesEditMode);
-    btn.title = window.expensesEditMode ? 'បិទមុខងារកែប្រែ' : 'កែប្រែចំណាយ';
-  }
-  if (typeof showToastNotification === 'function') {
-    showToastNotification(window.expensesEditMode ? 'ប៉ះលើជួរចំណាយណាមួយដើម្បីកែប្រែ' : 'បានបិទមុខងារកែប្រែ');
+    btn.title = window.expensesEditMode ? 'ចាកចេញ (Exit)' : 'កែប្រែ (Edit)';
+    btn.innerHTML = window.expensesEditMode
+      ? '<i data-lucide="x" class="w-4 h-4"></i>'
+      : '<i data-lucide="pencil" class="w-4 h-4"></i>';
+    if (window.lucide) window.lucide.createIcons();
   }
   const searchInput = document.getElementById('expenses-modal-search-input');
   if (searchInput && searchInput.value.trim()) {
@@ -19283,12 +19299,16 @@ function onExpenseModalRowTap(idx) {
   if (!window.expensesEditMode) return;
   const item = currentExpensesModalListItems[idx];
   if (!item) return;
-  if (item._supabaseId && window.SDSupabaseData) {
-    openSupabaseExpenseByModalIndex(idx);
-  } else if (typeof openExpenseEditModal === 'function') {
-    openExpenseEditModal(item);
-  } else {
-    showToastNotification('សូមចូលគណនីជាមុនសិន ដើម្បីកែចំណាយ');
+  if (window.SDSupabaseData && typeof window.SDSupabaseData.openExpenseEditModal === 'function') {
+    window.SDSupabaseData.openExpenseEditModal(item, async () => {
+      if (window.SDSupabaseData.isApprovedUser()) {
+        await DataService.fetchData(true, false);
+      }
+      const searchInput = document.getElementById('expenses-modal-search-input');
+      if (searchInput && searchInput.value.trim()) filterExpensesModalList();
+      else renderExpensesModalRows(currentLoadedExpenses);
+      if (typeof renderCurrentView === 'function') renderCurrentView();
+    });
   }
 }
 window.onExpenseModalRowTap = onExpenseModalRowTap;
@@ -19431,7 +19451,11 @@ function closeExpensesModal() {
   closeAllExpensesDropdowns();
   window.expensesEditMode = false;
   const editToggleBtn = document.getElementById('btn-expenses-edit-mode');
-  if (editToggleBtn) editToggleBtn.classList.remove('is-active');
+  if (editToggleBtn) {
+    editToggleBtn.classList.remove('is-active');
+    editToggleBtn.title = 'កែប្រែ (Edit)';
+    editToggleBtn.innerHTML = '<i data-lucide="pencil" class="w-4 h-4"></i>';
+  }
   const searchContainer = document.getElementById('expenses-modal-search-container');
   const normalNav = document.getElementById('expenses-normal-nav');
   const clearBtn = document.getElementById('expenses-modal-clear-search');
@@ -22593,7 +22617,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.08';
+const CURRENT_APP_VERSION = '69.09';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -26869,19 +26893,43 @@ function renderProfileDrawerContent() {
       </div>
 
       <div class="grid grid-cols-2 gap-2.5">
-        <!-- 1. រចនាសម្ព័ន្ធក្រុម (Full-width card matching outer card comfort) -->
-        <div onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" 
-             class="col-span-2 ios-glass-card rounded-2xl p-3.5 border border-amber-500/30 cursor-pointer active:scale-[0.99] transition flex items-center justify-between hover:border-amber-500/50">
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
-              <i data-lucide="crown" class="w-5 h-5"></i>
+        <!-- 1. រចនាសម្ព័ន្ធក្រុម (Rich full card matching Image 2) -->
+        <div class="col-span-2 ios-glass-card rounded-3xl p-3.5 border border-white/10 space-y-3">
+          <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-white/10">
+            <div onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="flex items-center gap-2.5 min-w-0 cursor-pointer">
+              <div class="w-9 h-9 rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
+                <i data-lucide="crown" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <h3 class="font-bold text-sm text-white leading-tight truncate">${isEn ? 'Team Structure' : 'រចនាសម្ព័ន្ធក្រុម'}</h3>
+                <p class="text-[10.5px] text-slate-400 mt-0.5 font-mono truncate leading-tight">BOSTAR GROUP • ${isEn ? 'Today' : 'ថ្ងៃនេះ'} (${new Date().toLocaleDateString('en-GB')})</p>
+              </div>
             </div>
-            <div class="min-w-0">
-              <h3 class="font-bold text-[13px] text-white leading-tight truncate">${isEn ? 'Team Structure' : 'រចនាសម្ព័ន្ធក្រុម'}</h3>
-              <p class="text-[10.5px] text-slate-400 mt-0.5 card-subtitle truncate leading-tight">${isEn ? 'Managers, Leaders & Members' : 'តារាងសមាជិក និងគោលដៅក្រុម'}</p>
-            </div>
+            <button type="button" onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="w-8 h-8 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0 active:scale-95 transition" title="បើកពេញអេក្រង់">
+              <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+            </button>
           </div>
-          <span class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 font-mono font-bold text-[10.5px] border border-amber-500/25 shrink-0">${membersCount} នាក់</span>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="sessionStorage.setItem('sd_exec_role','manager'); window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="py-1.5 px-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold text-[11px] flex items-center justify-center gap-1 active:scale-95 transition">🎖️ <span>Managers</span></button>
+            <button type="button" onclick="sessionStorage.setItem('sd_exec_role','leader'); window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="py-1.5 px-2 rounded-xl bg-white/5 border border-white/10 text-slate-300 font-semibold text-[11px] flex items-center justify-center gap-1 active:scale-95 transition">🌟 <span>Leaders</span></button>
+            <button type="button" onclick="sessionStorage.setItem('sd_exec_role','member'); window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="py-1.5 px-2 rounded-xl bg-white/5 border border-white/10 text-slate-300 font-semibold text-[11px] flex items-center justify-center gap-1 active:scale-95 transition">🤝 <span>Members</span></button>
+          </div>
+          <div onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="p-3 rounded-2xl bg-gradient-to-r from-amber-500/20 via-amber-500/10 to-transparent border border-amber-500/30 flex items-center justify-between gap-2.5 cursor-pointer active:scale-[0.99] transition">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 p-1 flex items-center justify-center shrink-0">
+                <img src="bostar-gold-crest.png" alt="BOSTAR GROUP" class="w-full h-full object-contain">
+              </div>
+              <div class="min-w-0">
+                <div class="font-black text-xs text-white tracking-wide truncate">BOSTAR GROUP</div>
+                <div class="text-[10px] text-slate-400 truncate mt-0.5">Bostar Group រីកចម្រើនជាមួយគ្នា</div>
+              </div>
+            </div>
+            <span class="font-mono font-bold text-xs text-amber-400 shrink-0">${membersCount} នាក់</span>
+          </div>
+          <div onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="flex items-center justify-between px-0.5 pt-0.5 cursor-pointer text-[11px]">
+            <span class="font-bold text-slate-300 flex items-center gap-1.5"><span>🏆</span><span>តារាង MANAGERS (៦ ក្រុម)</span></span>
+            <span class="text-amber-400 font-semibold text-[10.5px]">ចុចមើល ❯</span>
+          </div>
         </div>
 
         <!-- 2. កត់ត្រាវត្តមាន (HR Attendance) -->
@@ -42638,10 +42686,10 @@ function renderStock2027VerifyList() {
   }
 
   listEl.innerHTML = displayList.map(o => {
-    const rawOid = String(o.orderId || '').trim();
     const rowNum = o.sheetRow || o.no || '';
-    const primaryId = rawOid || (rowNum ? `#${rowNum}` : '—');
-    const secondaryRow = (rawOid && rowNum && rawOid !== `#${rowNum}` && rawOid !== String(rowNum)) ? `#${rowNum}` : '';
+    const rowLabel = rowNum ? `#${rowNum}` : '—';
+    const rawOid = String(o.orderId || '').trim();
+    const showOid = rawOid && rawOid !== `#${rowNum}` && rawOid !== String(rowNum) && !/^#\d+$/.test(rawOid);
     const iso = String(o.isoDate || '').slice(0, 10);
     const ddmm = iso.length === 10 ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : (String(o.date || '—').slice(0, 5));
     const sellerDisplay = escapeHtml(cleanKhmerTitlePrefix(o.seller || '') || o.seller || '—');
@@ -42662,8 +42710,8 @@ function renderStock2027VerifyList() {
     return `
       <div class="grid grid-cols-[46px_50px_1fr_104px] gap-1 px-3 py-2 items-start hover:bg-white/[0.03] transition">
         <div class="min-w-0">
-          <div class="font-mono font-bold text-[0.6875rem] text-amber-400 truncate leading-tight">${escapeHtml(primaryId)}</div>
-          ${secondaryRow ? `<div class="font-mono text-[0.5625rem] text-slate-400 truncate mt-0.5 leading-tight">${escapeHtml(secondaryRow)}</div>` : ''}
+          <div class="font-mono font-bold text-[0.6875rem] text-amber-400 truncate leading-tight">${escapeHtml(rowLabel)}</div>
+          ${showOid ? `<div class="font-mono text-[0.5625rem] text-slate-400 truncate mt-0.5 leading-tight">${escapeHtml(rawOid)}</div>` : ''}
         </div>
         <div class="min-w-0">
           <div class="font-mono text-[0.6875rem] text-slate-300 font-semibold truncate leading-tight">${escapeHtml(ddmm)}</div>

@@ -505,11 +505,21 @@
       .sd-sb-req { color: #f43f5e; }
       .sd-sb-input-wrap { position: relative; display: flex; align-items: center; }
       .sd-sb-card input, .sd-sb-card select, .sd-sb-inline-card input, .sd-sb-inline-card select {
-        width: 100%; padding: 10px 13px; border-radius: 12px;
+        width: 100%; height: 42px; padding: 0 13px; border-radius: 12px;
         border: 1px solid var(--sb-border);
         background: var(--sb-input-bg);
         color: inherit; font-size: 13px; outline: none; font-family: inherit;
         transition: border-color 0.15s, box-shadow 0.15s;
+        line-height: 40px;
+      }
+      .sd-sb-card select, .sd-sb-inline-card select {
+        padding-right: 30px;
+        -webkit-appearance: none;
+        appearance: none;
+        background-image: linear-gradient(45deg, transparent 50%, var(--sb-muted) 50%), linear-gradient(135deg, var(--sb-muted) 50%, transparent 50%);
+        background-position: calc(100% - 16px) calc(50% + 1px), calc(100% - 11px) calc(50% + 1px);
+        background-size: 5px 5px, 5px 5px;
+        background-repeat: no-repeat;
       }
       .sd-sb-input-wrap input { padding-right: 40px; }
       .sd-sb-card input:focus, .sd-sb-card select:focus, .sd-sb-inline-card input:focus, .sd-sb-inline-card select:focus {
