@@ -1,5 +1,5 @@
 {
-  "version": "68.97",
-  "released": "2026-12-13",
-  "notes": "v68.97: Fixed doubled 24px header-to-first-card gap in New Expense & Edit Order (hidden inputs inside space-y body added extra margin) and unified header-to-first-card spacing to 12px (p-3) on Edit Order, Tutorial, Seller Reward and Stock 2027."
+  "version": "69.00",
+  "released": "2026-12-14",
+  "notes": "v69.00: បន្ថែមប្រព័ន្ធគណនី Supabase (Login/Register/Admin/Presence), កែប្រែចំណាយ 2025-2026, និងបង្ហាញកំណែប្រព័ន្ធ (System Version) ច្បាស់លាស់លើ Mobile & Desktop។"
 }

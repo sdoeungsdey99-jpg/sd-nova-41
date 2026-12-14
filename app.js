@@ -14675,7 +14675,7 @@ function getSettingsViewHTML() {
             </div>
           </div>
 
-          <!-- 3. ធ្វើបច្ចុប្បន្នភាព (Update App & Changelog) -->
+          <!-- 3. កំណែប្រព័ន្ធ (System Version & Changelog) -->
           <div onclick="triggerAppUpdateWithChangelog()" 
                class="settings-row p-3.5 flex items-center justify-between cursor-pointer hover:bg-white/5 active:scale-[0.99] transition-all duration-150 select-none">
             <div class="settings-row-left flex items-center gap-3 min-w-0">
@@ -14683,14 +14683,14 @@ function getSettingsViewHTML() {
                 <i data-lucide="sparkles" class="w-4 h-4 text-cyan-400"></i>
               </div>
               <div class="min-w-0">
-                <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">${isKm ? 'ធ្វើបច្ចុប្បន្នភាព' : 'Update App'}</h4>
-                <p class="text-[10px] text-slate-400 mt-0.5 truncate settings-subtitle">${isKm ? 'ទាញទិន្នន័យស្រស់ & មើលកំណែថ្មី' : 'Pull fresh data & view changelog'}</p>
+                <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">${isKm ? 'កំណែប្រព័ន្ធ' : 'System Version'}</h4>
+                <p class="text-[10px] text-slate-400 mt-0.5 truncate settings-subtitle">${isKm ? `ជំនាន់បច្ចុប្បន្ន v${CURRENT_APP_VERSION} · ពិនិត្យកំណែថ្មី` : `Current v${CURRENT_APP_VERSION} · Check updates`}</p>
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <span class="text-[10px] text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 font-bold px-2 py-0.5 rounded-full flex items-center gap-1 font-mono">
                 <i data-lucide="rotate-cw" class="w-2.5 h-2.5"></i>
-                <span>${isKm ? 'Update ឥឡូវ' : 'Update'}</span>
+                <span>v${CURRENT_APP_VERSION}</span>
               </span>
               <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
             </div>
@@ -19494,9 +19494,17 @@ function closeAboutModal(e) {
 // ========================================================
 // APP UPDATE & WHAT'S NEW CHANGELOG MODAL
 // ========================================================
-function renderAppUpdateModalContent() {
+function renderAppUpdateModalContent(serverInfo) {
   const card = document.getElementById('app-update-modal-card');
   if (!card) return;
+
+  const remoteVer = serverInfo && serverInfo.version ? String(serverInfo.version) : null;
+  const hasNewer = remoteVer && isVersionNewer(remoteVer, CURRENT_APP_VERSION);
+  const statusBadge = remoteVer
+    ? (hasNewer
+      ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-mono">មានកំណែថ្មី v${remoteVer}</span>`
+      : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono">ទាន់សម័យបំផុត (v${remoteVer})</span>`)
+    : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/5 text-slate-400 border border-white/10 font-mono">កំពុងពិនិត្យ...</span>`;
 
   card.innerHTML = `
     <!-- Top Header -->
@@ -19506,14 +19514,22 @@ function renderAppUpdateModalContent() {
           <i data-lucide="sparkles" class="w-5 h-5"></i>
         </div>
         <div>
-          <h3 class="font-bold text-sm text-white leading-tight font-kantumruy">✨ ធ្វើបច្ចុប្បន្នភាពរួចរាល់ (v65.7)</h3>
-          <p class="update-modal-subtitle text-[10px] text-cyan-400 font-mono mt-0.5 font-semibold">កំណែប្រព័ន្ធផ្លូវការ</p>
+          <h3 class="font-bold text-sm text-white leading-tight font-kantumruy">✨ កំណែប្រព័ន្ធ (v${CURRENT_APP_VERSION})</h3>
+          <p class="update-modal-subtitle text-[10px] text-cyan-400 font-mono mt-0.5 font-semibold">SD Nova 4.1 · កំណែប្រព័ន្ធផ្លូវការ</p>
         </div>
       </div>
       <button id="app-update-close-btn" onclick="closeAppUpdateModal(event)" 
               class="update-close-btn w-7 h-7 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 hover:text-white flex items-center justify-center transition active:scale-95">
         <i data-lucide="x" class="w-4 h-4"></i>
       </button>
+    </div>
+
+    <!-- Live Version Status Banner -->
+    <div id="app-update-version-status" class="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-white/[0.04] border border-white/10 font-kantumruy">
+      <div class="text-[11px] text-slate-300">
+        ឧបករណ៍អ្នក: <span class="font-mono font-bold text-cyan-400">v${CURRENT_APP_VERSION}</span>
+      </div>
+      ${statusBadge}
     </div>
 
     <!-- Content Sections (Pure Khmer / UI Identity) -->
@@ -19580,13 +19596,34 @@ function renderAppUpdateModalContent() {
   if (window.lucide) window.lucide.createIcons();
 }
 
+function openSupabaseAuthSafe() {
+  if (window.SDSupabase && typeof window.SDSupabase.openAuthModal === 'function') {
+    window.SDSupabase.openAuthModal();
+    return;
+  }
+  const msg = 'ប្រព័ន្ធគណនីកំពុងទាញយកថ្មី — សូមចុច "កំណែប្រព័ន្ធ" ដើម្បីអាប់ដេត និងចាប់ផ្តើមកម្មវិធីឡើងវិញ!';
+  if (typeof showToast === 'function') {
+    showToast(msg, 'info');
+  } else {
+    alert(msg);
+  }
+}
+
 function openAppUpdateModal() {
   const modal = document.getElementById('app-update-modal');
   if (modal) {
-    renderAppUpdateModalContent();
+    renderAppUpdateModalContent(null);
     modal.classList.remove('hidden');
     setDockVisible(false);
     if (navigator.vibrate) navigator.vibrate(15);
+    fetch('version.json?_t=' + Date.now(), { cache: 'no-store' })
+      .then(r => r.ok ? r.json() : null)
+      .then(info => {
+        if (info && !modal.classList.contains('hidden')) {
+          renderAppUpdateModalContent(info);
+        }
+      })
+      .catch(() => {});
   }
 }
 
@@ -22421,7 +22458,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '68.97';
+const CURRENT_APP_VERSION = '69.00';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -27194,8 +27231,8 @@ function getProfileViewHTML() {
         </div>
 
         <!-- 3. គណនី Supabase (Login / Register / Online) -->
-        <div onclick="window.SDSupabase && window.SDSupabase.openAuthModal()" 
-             class="settings-row p-3.5 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
+        <button type="button" onclick="openSupabaseAuthSafe()" 
+             class="settings-row w-full text-left p-3.5 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
           <div class="settings-row-left flex items-center gap-3 min-w-0">
             <div class="settings-icon-box w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0">
               <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
@@ -27206,7 +27243,7 @@ function getProfileViewHTML() {
             </div>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
-        </div>
+        </button>
 
         ${(window.SDSupabase && window.SDSupabase.isAdminOrDirector()) ? `
         <!-- 4. គ្រប់គ្រងគណនី & Online (Admin / Director) -->
