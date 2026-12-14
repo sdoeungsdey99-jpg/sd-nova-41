@@ -4395,11 +4395,34 @@
       border-color: #E2E8F0 !important;
     }
     .light-theme #expenses-modal-search-container {
-      background-color: rgba(255, 255, 255, 0.98) !important;
-      border-color: #E2E8F0 !important;
+      background-color: transparent !important;
+      border-color: transparent !important;
     }
     .light-theme #expenses-modal-search-container .bg-white\/10 {
+      background-color: #FFFFFF !important;
+      border-color: #CBD5E1 !important;
+      color: #0F172A !important;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06) !important;
+    }
+    .light-theme #expenses-modal-search-container input {
+      color: #0F172A !important;
+    }
+    .light-theme #expenses-modal-search-container input::placeholder {
+      color: #94A3B8 !important;
+    }
+    .light-theme #expenses-modal-search-container .ios-search-close-btn,
+    .light-theme #expenses-modal-search-container .ios-search-clear-btn {
       background-color: #F1F5F9 !important;
+      border-color: #CBD5E1 !important;
+      color: #334155 !important;
+    }
+    .light-theme .cust-expand-order-card {
+      background-color: #F8FAFC !important;
+      border-color: #E2E8F0 !important;
+      color: #0F172A !important;
+    }
+    .light-theme .cust-expand-order-card select {
+      background-color: #FFFFFF !important;
       border-color: #CBD5E1 !important;
       color: #0F172A !important;
     }
@@ -7484,7 +7507,7 @@
       <!-- Top Sticky Bar -->
       <div onclick="handleHeaderScrollToTop(event, 'executive-hierarchy-scroll-body')" 
            class="relative z-30 px-3 pt-3 pb-2.5 border-b border-white/10 bg-[#0B1528]/95 backdrop-blur-xl shrink-0 space-y-2 cursor-pointer select-none">
-        <div class="flex items-center justify-between gap-2">
+        <div id="exec-hierarchy-normal-nav" class="flex items-center justify-between gap-2">
           <!-- Minimalist Back Button -->
           <button onclick="closeExecutiveHierarchyModal()" 
                   class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition"
@@ -7502,12 +7525,24 @@
             </h3>
           </div>
 
-          <!-- Consolidated Icon-only Security / Lock Button -->
-          <button type="button" onclick="openExecutiveSecurityModal(event)" 
-                  class="w-8 h-8 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 active:scale-90 border border-rose-500/30 text-rose-400 flex items-center justify-center transition shrink-0" 
-                  title="សុវត្ថិភាព និងចាក់សោរ">
-            <i data-lucide="lock" class="w-4 h-4"></i>
+          <!-- Search Button (Replaces Lock Icon) -->
+          <button type="button" onclick="toggleExecutiveHierarchySearch()" 
+                  class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-90 border border-white/10 text-orange-400 flex items-center justify-center transition shrink-0" 
+                  title="ស្វែងរកសមាជិក ឬក្រុម">
+            <i data-lucide="search" class="w-4 h-4"></i>
           </button>
+        </div>
+
+        <!-- Capsule Search Bar for Executive Hierarchy -->
+        <div id="exec-hierarchy-search-bar" class="hidden w-full flex items-center gap-2 min-w-0 animate-fade-in" onclick="event.stopPropagation();">
+          <div class="flex-1 min-w-0 flex items-center gap-2 px-3.5 h-[34px] rounded-full bg-white/10 border border-white/15 text-white focus-within:border-orange-500/60 transition-all">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-orange-400 shrink-0"></i>
+            <input type="search" id="exec-hierarchy-search-input" oninput="filterExecutiveHierarchyList()"
+                   placeholder="ស្វែងរកឈ្មោះសមាជិក ឬក្រុម..."
+                   class="w-full bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none min-w-0 font-medium [&::-webkit-search-cancel-button]:hidden">
+          </div>
+          <button type="button" onclick="toggleExecutiveHierarchySearch()"
+                  class="ios-search-close-btn w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center shrink-0 border border-white/15 transition-all" title="បិទ">✕</button>
         </div>
 
         <!-- Role Switcher Segmented Bar (Dynamic) -->
@@ -8771,23 +8806,19 @@
             </div>
 
             <span id="label-step-1" class="stepper-label-text text-[11px] font-semibold mt-1.5 leading-tight transition-colors">
-              Sheet ផ្ទាល់ខ្លួន
+              ទិន្នន័យផ្ទាល់ខ្លួន
             </span>
           </div>
 
-          <!-- ─── ARROW 1 ───> ─── -->
+          <!-- ─── CONNECTOR 1 (---) ─── -->
           <div class="flex-1 pt-4 px-1 flex items-center justify-center relative">
             <svg class="w-full h-3.5 overflow-visible" viewBox="0 0 50 14" preserveAspectRatio="none">
-              <line class="arrow-base-line" x1="2" y1="7" x2="44" y2="7" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
-              <path class="arrow-base-head" d="M38 3L45 7L38 11" stroke="#334155" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-              
-              <!-- Active laser flow line -->
-              <line id="laser-line-1" class="laser-beam-transition" x1="2" y1="7" x2="44" y2="7" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="50" stroke-dashoffset="50"/>
-              <path id="laser-head-1" class="hidden" d="M38 3L45 7L38 11" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <line class="arrow-base-line" x1="2" y1="7" x2="48" y2="7" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4"/>
+              <line id="laser-line-1" class="laser-beam-transition" x1="2" y1="7" x2="48" y2="7" stroke="#0284C7" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="50" stroke-dashoffset="50"/>
             </svg>
           </div>
 
-          <!-- ─── 2. DATABASE (Sheet ក្រុមហ៊ុន: 2.0s ➔ 4.0s) ─── -->
+          <!-- ─── 2. DATABASE (ទិន្នន័យក្រុមហ៊ុន: 2.0s ➔ 4.0s) ─── -->
           <div class="flex flex-col items-center text-center w-20 sm:w-22 shrink-0 transition-opacity duration-300 opacity-50" id="step-col-2">
             <div id="step-box-2" class="relative w-10 h-10 flex items-center justify-center transition-all duration-300">
               
@@ -8812,19 +8843,15 @@
             </div>
 
             <span id="label-step-2" class="stepper-label-text text-[11px] font-semibold mt-1.5 leading-tight transition-colors">
-              Sheet ក្រុមហ៊ុន
+              ទិន្នន័យក្រុមហ៊ុន
             </span>
           </div>
 
-          <!-- ─── ARROW 2 ───> ─── -->
+          <!-- ─── CONNECTOR 2 (---) ─── -->
           <div class="flex-1 pt-4 px-1 flex items-center justify-center relative">
             <svg class="w-full h-3.5 overflow-visible" viewBox="0 0 50 14" preserveAspectRatio="none">
-              <line class="arrow-base-line" x1="2" y1="7" x2="44" y2="7" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
-              <path class="arrow-base-head" d="M38 3L45 7L38 11" stroke="#334155" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-
-              <!-- Active laser flow line -->
-              <line id="laser-line-2" class="laser-beam-transition" x1="2" y1="7" x2="44" y2="7" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="50" stroke-dashoffset="50"/>
-              <path id="laser-head-2" class="hidden" d="M38 3L45 7L38 11" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <line class="arrow-base-line" x1="2" y1="7" x2="48" y2="7" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4"/>
+              <line id="laser-line-2" class="laser-beam-transition" x1="2" y1="7" x2="48" y2="7" stroke="#0284C7" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="50" stroke-dashoffset="50"/>
             </svg>
           </div>
 
@@ -8861,7 +8888,7 @@
             </div>
 
             <span id="telegram-label-text" class="stepper-label-text text-[11px] font-semibold mt-1.5 leading-tight transition-colors">
-              ពិនិត្យ Telegram
+              ពិនិត្យតេលេក្រាម
             </span>
           </div>
 
@@ -10720,9 +10747,9 @@
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="shared/supabaseAuth.js?v=69.04"></script>
-  <script src="shared/supabaseData.js?v=69.04"></script>
-  <script src="dataService.js?v=69.04"></script>
-  <script src="app.min.js?v=69.04"></script>
+  <script src="shared/supabaseAuth.js?v=69.05"></script>
+  <script src="shared/supabaseData.js?v=69.05"></script>
+  <script src="dataService.js?v=69.05"></script>
+  <script src="app.min.js?v=69.05"></script>
 </body>
 </html>

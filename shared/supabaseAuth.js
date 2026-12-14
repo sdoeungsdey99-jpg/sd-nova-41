@@ -1,6 +1,6 @@
 /**
  * SD Nova 4.1 — Unified BostarGroup Cloud Account, 3-Factor Existing Member Claim,
- * New Member Registration (12 Leaders), Admin Management & Live Online Presence
+ * New Member Registration (12 Leaders), 6-Digit Email OTP, Full-Screen Account Management & Live Online Presence
  * Shared across Mobile (index.html) and Desktop (desktop/index.html)
  */
 (function (global) {
@@ -8,9 +8,9 @@
 
   const SUPABASE_URL = 'https://mcwgbhfqxpgpbpenfqyf.supabase.co';
   const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1jd2diaGZxeHBncGJwZW5mcXlmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMTMxMjIsImV4cCI6MjExMjc4OTEyMn0.EwP8Ye9SYmkb9Y8RyHkN5ycuTrJRS2nZ2WcKy-X2cWU';
+  const ADMIN_TELEGRAM_URL = 'https://t.me/sdoeung_sd';
 
   const ADMIN_ROLES = new Set(['Admin', 'Director', 'CEO', 'CO']);
-  const LEADER_ROLES = new Set(['Admin', 'Director', 'CEO', 'CO', 'Manager', 'Leader']);
 
   let sbClient = null;
   let currentMember = null;
@@ -181,7 +181,6 @@
         localStorage.removeItem('sd_master_admin_authenticated');
       }
 
-      // Strictly lock & sync Profile Data: Khmer Name on top, Latin Name below, Official ID & Role
       let existingProf = {};
       try {
         const raw = localStorage.getItem('sd_profile_data');
@@ -351,7 +350,7 @@
     style.textContent = `
       .sd-sb-overlay {
         position: fixed; inset: 0; z-index: 99998;
-        display: flex; align-items: center; justify-content: center; padding: 14px;
+        display: flex; align-items: center; justify-content: center; padding: 0;
         background: rgba(2, 6, 23, 0.72);
         backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
         font-family: 'Kantumruy Pro', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -359,34 +358,37 @@
       }
       .sd-sb-overlay.hidden { display: none !important; }
       .sd-sb-card {
-        width: 100%; max-width: 440px; border-radius: 24px;
-        overflow: hidden; max-height: 92vh; display: flex; flex-direction: column;
+        width: 100%; height: 100%; max-width: 100%; max-height: 100%;
+        border-radius: 0; overflow: hidden; display: flex; flex-direction: column;
         box-sizing: border-box; transition: background 0.2s, color 0.2s;
       }
-      .sd-sb-card.is-admin-open { max-width: 520px; }
+      @media (min-width: 640px) {
+        .sd-sb-overlay { padding: 16px; }
+        .sd-sb-card {
+          max-width: 560px; height: auto; max-height: 92vh; border-radius: 26px;
+        }
+      }
       .sd-sb-card.sd-theme-dark {
-        background: #0F172A; color: #F8FAFC;
-        border: 1px solid rgba(148, 163, 184, 0.18);
-        box-shadow: 0 28px 60px -12px rgba(0, 0, 0, 0.65);
-        --sb-surface: rgba(255, 255, 255, 0.045);
+        background: #070D18; color: #F8FAFC;
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        --sb-surface: #0F1B2E;
         --sb-surface-2: rgba(255, 255, 255, 0.08);
         --sb-border: rgba(148, 163, 184, 0.16);
         --sb-muted: #94A3B8;
-        --sb-input-bg: rgba(15, 23, 42, 0.65);
+        --sb-input-bg: rgba(15, 27, 46, 0.85);
       }
       .sd-sb-card.sd-theme-light {
-        background: #FFFFFF; color: #0F172A;
+        background: #F8FAFC; color: #0F172A;
         border: 1px solid rgba(15, 23, 42, 0.1);
-        box-shadow: 0 24px 50px -12px rgba(15, 23, 42, 0.18);
-        --sb-surface: #F8FAFC;
+        --sb-surface: #FFFFFF;
         --sb-surface-2: #F1F5F9;
         --sb-border: rgba(15, 23, 42, 0.1);
         --sb-muted: #64748B;
-        --sb-input-bg: #F8FAFC;
+        --sb-input-bg: #FFFFFF;
       }
       .sd-sb-inline-card {
-        width: 100%; max-width: 390px; border-radius: 24px;
-        background: rgba(15, 23, 42, 0.72); color: #F8FAFC;
+        width: 100%; max-width: 400px; border-radius: 24px;
+        background: rgba(15, 27, 46, 0.78); color: #F8FAFC;
         border: 1px solid rgba(255, 255, 255, 0.1);
         backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
         box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.55);
@@ -399,8 +401,10 @@
       .sd-sb-card *, .sd-sb-inline-card * { box-sizing: border-box; }
       .sd-sb-card .hidden, .sd-sb-inline-card .hidden { display: none !important; }
       .sd-sb-header {
-        padding: 15px 18px; display: flex; align-items: center; justify-content: space-between;
+        padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 14px;
+        display: flex; align-items: center; justify-content: space-between;
         gap: 12px; border-bottom: 1px solid var(--sb-border); flex-shrink: 0;
+        background: var(--sb-surface);
       }
       .sd-sb-brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
       .sd-sb-logo-wrap {
@@ -413,13 +417,13 @@
       .sd-sb-title { font-size: 15px; font-weight: 800; line-height: 1.25; margin: 0; }
       .sd-sb-sub { font-size: 11px; color: var(--sb-muted); margin-top: 2px; line-height: 1.3; }
       .sd-sb-close {
-        width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
+        width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
         display: flex; align-items: center; justify-content: center;
         background: var(--sb-surface-2); color: inherit; border: 1px solid var(--sb-border);
         cursor: pointer; transition: opacity 0.15s, transform 0.15s;
       }
       .sd-sb-close:active { transform: scale(0.94); }
-      .sd-sb-body { padding: 16px 18px 18px; overflow-y: auto; flex: 1; }
+      .sd-sb-body { padding: 16px 16px calc(22px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; flex: 1; }
       .sd-sb-tabs {
         display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
         padding: 4px; border-radius: 14px; background: var(--sb-surface-2);
@@ -440,14 +444,21 @@
         box-shadow: 0 3px 10px rgba(14, 165, 233, 0.28);
       }
       .sd-sb-alert {
-        margin-bottom: 12px; padding: 9px 12px; border-radius: 12px;
+        margin-bottom: 12px; padding: 10px 12px; border-radius: 12px;
         font-size: 11.5px; font-weight: 600; line-height: 1.45;
       }
       .sd-sb-alert.is-error { background: rgba(244, 63, 94, 0.12); color: #e11d48; border: 1px solid rgba(244, 63, 94, 0.28); }
       .sd-theme-dark .sd-sb-alert.is-error, .sd-sb-inline-card .sd-sb-alert.is-error { color: #fb7185; }
       .sd-sb-alert.is-ok { background: rgba(16, 185, 129, 0.12); color: #059669; border: 1px solid rgba(16, 185, 129, 0.28); }
       .sd-theme-dark .sd-sb-alert.is-ok, .sd-sb-inline-card .sd-sb-alert.is-ok { color: #34d399; }
-      .sd-sb-form { display: flex; flex-direction: column; gap: 12px; }
+      .sd-sb-tg-support {
+        display: inline-flex; align-items: center; gap: 6px; margin-top: 8px;
+        padding: 6px 11px; border-radius: 10px; text-decoration: none;
+        background: rgba(14, 165, 233, 0.16); color: #38bdf8;
+        border: 1px solid rgba(14, 165, 233, 0.3); font-size: 11px; font-weight: 700;
+      }
+      .sd-theme-light .sd-sb-tg-support { color: #0284c7; }
+      .sd-sb-form { display: flex; flex-direction: column; gap: 11px; }
       .sd-sb-field label {
         display: block; font-size: 11.5px; font-weight: 700; margin-bottom: 5px;
       }
@@ -482,12 +493,12 @@
       .sd-sb-footer-row { display: flex; align-items: center; justify-content: space-between; padding-top: 2px; font-size: 11px; }
       .sd-sb-link { background: transparent; border: 0; padding: 0; color: #f97316; font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
       .sd-sb-box {
-        padding: 12px 14px; border-radius: 16px;
+        padding: 13px 14px; border-radius: 16px;
         background: var(--sb-surface); border: 1px solid var(--sb-border);
       }
       .sd-sb-row-item {
         display: flex; align-items: center; justify-content: space-between; gap: 10px;
-        padding: 9px 12px; border-radius: 13px;
+        padding: 10px 12px; border-radius: 13px;
         background: var(--sb-surface); border: 1px solid var(--sb-border);
       }
       .sd-sb-pill {
@@ -507,11 +518,6 @@
       .sd-sb-btn-sky { background: rgba(14, 165, 233, 0.14); color: #0ea5e9; border-color: rgba(14, 165, 233, 0.25); }
       .sd-sb-btn-emerald { background: #10b981; color: #ffffff; border-color: #10b981; }
       .sd-sb-btn-rose { background: rgba(244, 63, 94, 0.14); color: #f43f5e; border-color: rgba(244, 63, 94, 0.25); }
-      .sd-sb-claim-banner {
-        padding: 9px 11px; border-radius: 12px; font-size: 11px; font-weight: 600;
-        background: rgba(14, 165, 233, 0.12); color: #38bdf8; border: 1px solid rgba(14, 165, 233, 0.26);
-      }
-      .sd-theme-light .sd-sb-claim-banner { color: #0284c7; }
     `;
     document.head.appendChild(style);
   }
@@ -524,41 +530,44 @@
         <button type="button" id="${prefix}-tab-register" class="sd-sb-tab">ចុះឈ្មោះថ្មី (Register)</button>
       </div>
 
-      <div id="${prefix}-alert" class="sd-sb-alert hidden"></div>
-
-      <!-- Login & First-Time Existing Member Claim Form -->
+      <!-- Steady Login Form (Same field order as Register, zero jumping) -->
       <form id="${prefix}-login-form" class="sd-sb-form">
-        <div class="sd-sb-field">
-          <label for="${prefix}-login-ident">អត្តលេខ (ID) ឬ Gmail <span class="sd-sb-req">*</span></label>
-          <input id="${prefix}-login-ident" type="text" autocomplete="username" placeholder="B0000 ឬ Gmail" required />
-        </div>
-
-        <!-- Auto-shown ONLY when an existing member enters their unclaimed ID for the 1st time -->
-        <div id="${prefix}-claim-extra" class="sd-sb-form hidden">
-          <div class="sd-sb-claim-banner">ភ្ជាប់គណនីសមាជិកចាស់លើកដំបូង — សូមបញ្ជាក់ឈ្មោះដើម្បីចូលប្រើភ្លាម</div>
-          <div class="sd-sb-grid2">
-            <div class="sd-sb-field">
-              <label for="${prefix}-claim-km">ឈ្មោះភាសាខ្មែរ <span class="sd-sb-req">*</span></label>
-              <input id="${prefix}-claim-km" type="text" placeholder="ឈ្មោះខ្មែរ" />
-            </div>
-            <div class="sd-sb-field">
-              <label for="${prefix}-claim-en">ឈ្មោះអក្សរឡាតាំង <span class="sd-sb-req">*</span></label>
-              <input id="${prefix}-claim-en" type="text" placeholder="ឈ្មោះឡាតាំង" />
-            </div>
+        <div class="sd-sb-grid2">
+          <div class="sd-sb-field">
+            <label for="${prefix}-claim-km">ឈ្មោះភាសាខ្មែរ</label>
+            <input id="${prefix}-claim-km" type="text" placeholder="ឈ្មោះខ្មែរ" />
           </div>
           <div class="sd-sb-field">
-            <label for="${prefix}-claim-email">Gmail របស់អ្នក <span class="sd-sb-req">*</span></label>
-            <input id="${prefix}-claim-email" type="email" autocomplete="email" placeholder="Gmail" />
+            <label for="${prefix}-claim-en">ឈ្មោះអក្សរឡាតាំង</label>
+            <input id="${prefix}-claim-en" type="text" placeholder="ឈ្មោះឡាតាំង" />
           </div>
         </div>
 
         <div class="sd-sb-field">
-          <label for="${prefix}-login-pw" id="${prefix}-login-pw-label">ពាក្យសម្ងាត់ <span class="sd-sb-req">*</span></label>
+          <label for="${prefix}-login-ident">អត្តលេខ (ID) <span class="sd-sb-req">*</span></label>
+          <input id="${prefix}-login-ident" type="text" autocomplete="username" placeholder="B0000" style="text-transform:uppercase;" required />
+        </div>
+
+        <div class="sd-sb-field">
+          <label for="${prefix}-claim-email">Gmail របស់អ្នក <span style="font-weight:500;color:var(--sb-muted);">(អាចប្រើចូលប្រើពេលក្រោយបាន)</span></label>
+          <input id="${prefix}-claim-email" type="email" autocomplete="email" placeholder="Gmail" />
+        </div>
+
+        <div class="sd-sb-field">
+          <label for="${prefix}-login-pw">ពាក្យសម្ងាត់ <span class="sd-sb-req">*</span></label>
           <div class="sd-sb-input-wrap">
             <input id="${prefix}-login-pw" type="password" autocomplete="current-password" placeholder="ពាក្យសម្ងាត់" required />
             <button type="button" class="sd-sb-eye" data-toggle-pw="${prefix}-login-pw" title="បង្ហាញ/លាក់">${eyeSvg}</button>
           </div>
         </div>
+
+        <!-- 6-Digit OTP Input (shown only if email confirmation code is sent) -->
+        <div id="${prefix}-login-otp-wrap" class="sd-sb-field hidden">
+          <label for="${prefix}-login-otp">លេខកូដបញ្ជាក់ ៦ ខ្ទង់ (ផ្ញើទៅ Gmail របស់អ្នក) <span class="sd-sb-req">*</span></label>
+          <input id="${prefix}-login-otp" type="text" inputmode="numeric" maxlength="6" placeholder="វាយលេខកូដ ៦ ខ្ទង់" style="text-align:center;letter-spacing:0.25em;font-weight:800;" />
+        </div>
+
+        <div id="${prefix}-login-alert" class="sd-sb-alert hidden" style="margin-bottom:0;"></div>
 
         <button type="submit" id="${prefix}-login-submit" class="sd-sb-submit sd-sb-submit-login">ចូលប្រើប្រាស់</button>
         <div class="sd-sb-footer-row">
@@ -567,7 +576,7 @@
         </div>
       </form>
 
-      <!-- Register Form (Strictly for New Members — NO ID input, short placeholders, 12 Leaders) -->
+      <!-- Register Form (Strictly for New Members — matching field order) -->
       <form id="${prefix}-reg-form" class="sd-sb-form hidden">
         <div class="sd-sb-grid2">
           <div class="sd-sb-field">
@@ -588,7 +597,7 @@
         </div>
 
         <div class="sd-sb-field">
-          <label for="${prefix}-reg-email">Gmail <span class="sd-sb-req">*</span></label>
+          <label for="${prefix}-reg-email">Gmail របស់អ្នក <span style="font-weight:500;color:var(--sb-muted);">(បើមានកូដបញ្ជាក់ សូមវាយកូដពី Gmail)</span> <span class="sd-sb-req">*</span></label>
           <input id="${prefix}-reg-email" type="email" autocomplete="email" placeholder="Gmail" required />
         </div>
 
@@ -609,6 +618,14 @@
           </div>
         </div>
 
+        <!-- 6-Digit OTP Input for New Registration -->
+        <div id="${prefix}-reg-otp-wrap" class="sd-sb-field hidden">
+          <label for="${prefix}-reg-otp">លេខកូដបញ្ជាក់ ៦ ខ្ទង់ (ផ្ញើទៅ Gmail របស់អ្នក) <span class="sd-sb-req">*</span></label>
+          <input id="${prefix}-reg-otp" type="text" inputmode="numeric" maxlength="6" placeholder="វាយលេខកូដ ៦ ខ្ទង់" style="text-align:center;letter-spacing:0.25em;font-weight:800;" />
+        </div>
+
+        <div id="${prefix}-reg-alert" class="sd-sb-alert hidden" style="margin-bottom:0;"></div>
+
         <button type="submit" id="${prefix}-reg-submit" class="sd-sb-submit sd-sb-submit-reg">បង្កើតគណនីថ្មី</button>
       </form>
     `;
@@ -619,31 +636,30 @@
     const tabReg = document.getElementById(`${prefix}-tab-register`);
     const loginForm = document.getElementById(`${prefix}-login-form`);
     const regForm = document.getElementById(`${prefix}-reg-form`);
-    const alertBox = document.getElementById(`${prefix}-alert`);
+    const loginAlert = document.getElementById(`${prefix}-login-alert`);
+    const regAlert = document.getElementById(`${prefix}-reg-alert`);
     const identInp = document.getElementById(`${prefix}-login-ident`);
-    const claimWrap = document.getElementById(`${prefix}-claim-extra`);
-    const pwLabel = document.getElementById(`${prefix}-login-pw-label`);
     const loginBtn = document.getElementById(`${prefix}-login-submit`);
+    const regBtn = document.getElementById(`${prefix}-reg-submit`);
+    const loginOtpWrap = document.getElementById(`${prefix}-login-otp-wrap`);
+    const regOtpWrap = document.getElementById(`${prefix}-reg-otp-wrap`);
     if (!tabLogin || !loginForm) return;
 
-    let isClaimMode = false;
+    let pendingClaimOtpEmail = null;
+    let pendingRegOtpEmail = null;
 
-    const setAlert = (msg, isErr) => {
-      if (!alertBox) return;
+    const showBoxAlert = (box, msg, isErr, withTelegram) => {
+      if (!box) return;
       if (!msg) {
-        alertBox.className = 'sd-sb-alert hidden';
-        alertBox.textContent = '';
+        box.className = 'sd-sb-alert hidden';
+        box.innerHTML = '';
         return;
       }
-      alertBox.className = 'sd-sb-alert ' + (isErr ? 'is-error' : 'is-ok');
-      alertBox.textContent = msg;
-    };
-
-    const setClaimUI = (enable) => {
-      isClaimMode = Boolean(enable);
-      if (claimWrap) claimWrap.classList.toggle('hidden', !isClaimMode);
-      if (pwLabel) pwLabel.innerHTML = isClaimMode ? 'កំណត់ពាក្យសម្ងាត់ថ្មី <span class="sd-sb-req">*</span>' : 'ពាក្យសម្ងាត់ <span class="sd-sb-req">*</span>';
-      if (loginBtn) loginBtn.textContent = isClaimMode ? 'ភ្ជាប់គណនី & ចូលប្រើភ្លាម' : 'ចូលប្រើប្រាស់';
+      box.className = 'sd-sb-alert ' + (isErr ? 'is-error' : 'is-ok');
+      const tgHtml = (isErr && withTelegram)
+        ? `<div><a href="${ADMIN_TELEGRAM_URL}" target="_blank" rel="noopener noreferrer" class="sd-sb-tg-support">💬 សូមឆាតទៅអ្នកគ្រប់គ្រងកម្មវិធី (Telegram)</a></div>`
+        : '';
+      box.innerHTML = `<div>${esc(msg)}</div>${tgHtml}`;
     };
 
     const populateLeaders = async () => {
@@ -655,7 +671,8 @@
     };
 
     tabLogin.onclick = () => {
-      setAlert('');
+      showBoxAlert(loginAlert, '');
+      showBoxAlert(regAlert, '');
       tabLogin.className = 'sd-sb-tab active-orange';
       tabReg.className = 'sd-sb-tab';
       regForm.classList.add('hidden');
@@ -663,7 +680,8 @@
     };
 
     tabReg.onclick = () => {
-      setAlert('');
+      showBoxAlert(loginAlert, '');
+      showBoxAlert(regAlert, '');
       tabReg.className = 'sd-sb-tab active-sky';
       tabLogin.className = 'sd-sb-tab';
       loginForm.classList.add('hidden');
@@ -679,71 +697,77 @@
       };
     });
 
-    // Auto-check whether an entered B*** ID needs first-time claim
-    let lastCheckedIdent = '';
-    const checkIdentStatus = async () => {
-      const val = identInp.value.trim();
-      if (!val || val.includes('@')) {
-        setClaimUI(false);
-        return 'has_account';
-      }
-      if (val.toUpperCase() === lastCheckedIdent) {
-        return isClaimMode ? 'needs_first_claim' : 'has_account';
-      }
-      const client = getClient();
-      if (!client) return 'has_account';
-      const { data: st } = await client.rpc('check_member_login_status', { p_identifier: val.toUpperCase() });
-      lastCheckedIdent = val.toUpperCase();
-      if (st === 'needs_first_claim') {
-        setClaimUI(true);
-        return 'needs_first_claim';
-      }
-      setClaimUI(false);
-      return st || 'not_found';
-    };
-
-    identInp.addEventListener('blur', () => { checkIdentStatus(); });
-    identInp.addEventListener('input', () => {
-      if (identInp.value.includes('@') && isClaimMode) setClaimUI(false);
-    });
-
     loginForm.onsubmit = async (e) => {
       e.preventDefault();
-      setAlert('');
+      showBoxAlert(loginAlert, '');
       const client = getClient();
       if (!client) return;
 
       const ident = identInp.value.trim();
+      const emailInput = document.getElementById(`${prefix}-claim-email`).value.trim().toLowerCase();
+      const km = document.getElementById(`${prefix}-claim-km`).value.trim();
+      const en = document.getElementById(`${prefix}-claim-en`).value.trim();
       const password = document.getElementById(`${prefix}-login-pw`).value;
+      const otpCode = (document.getElementById(`${prefix}-login-otp`).value || '').trim();
+
       loginBtn.disabled = true;
       loginBtn.textContent = 'កំពុងផ្ទៀងផ្ទាត់...';
 
       try {
-        if (!ident.includes('@') && !isClaimMode) {
-          const st = await checkIdentStatus();
-          if (st === 'needs_first_claim') {
-            setAlert('សូមបំពេញឈ្មោះខ្មែរ ឈ្មោះឡាតាំង និង Gmail សម្រាប់ការចូលប្រើលើកដំបូង', false);
-            return;
+        // Step A: Complete 6-digit OTP verification if pending
+        if (pendingClaimOtpEmail) {
+          if (!otpCode || otpCode.length < 6) {
+            throw new Error('សូមវាយលេខកូដបញ្ជាក់ ៦ ខ្ទង់ពី Gmail របស់អ្នក');
           }
-          if (st === 'not_found') {
-            throw new Error('រកមិនឃើញលេខសម្គាល់ ID នេះក្នុងប្រព័ន្ធទេ');
+          const { error: otpErr } = await client.auth.verifyOtp({
+            email: pendingClaimOtpEmail,
+            token: otpCode,
+            type: 'signup'
+          });
+          if (otpErr) throw otpErr;
+          const { data: claimRes, error: claimErr } = await client.rpc('claim_existing_member_account', {
+            p_member_code: ident.toUpperCase(),
+            p_full_name_km: km,
+            p_full_name_en: en,
+            p_email: pendingClaimOtpEmail
+          });
+          if (claimErr) throw claimErr;
+          if (!claimRes || !claimRes.ok) {
+            throw new Error((claimRes && claimRes.error) || 'ការភ្ជាប់គណនីបរាជ័យ');
           }
+          pendingClaimOtpEmail = null;
+          if (loginOtpWrap) loginOtpWrap.classList.add('hidden');
+          currentMember = await fetchCurrentMemberRow();
+          if (currentMember) {
+            syncLegacyIdentity(currentMember);
+            await startSessionAndPresence(currentMember);
+            updateStatusBadges();
+            closeAuthModal();
+            toast('ចូលប្រើជោគជ័យ ✓');
+          }
+          return;
         }
 
-        if (isClaimMode) {
-          const code = ident.toUpperCase();
-          const km = document.getElementById(`${prefix}-claim-km`).value.trim();
-          const en = document.getElementById(`${prefix}-claim-en`).value.trim();
-          const email = document.getElementById(`${prefix}-claim-email`).value.trim().toLowerCase();
+        // Step B: Check if ID needs first-time 3-factor claim or standard login
+        let status = 'has_account';
+        if (ident && !ident.includes('@')) {
+          const { data: st } = await client.rpc('check_member_login_status', { p_identifier: ident.toUpperCase() });
+          status = st || 'not_found';
+        }
 
-          if (!km || !en || !email) {
-            throw new Error('សូមបំពេញ ឈ្មោះខ្មែរ, ឈ្មោះឡាតាំង និង Gmail ឲ្យគ្រប់');
+        if (status === 'not_found' && !emailInput) {
+          throw new Error('រកមិនឃើញលេខសម្គាល់ ID នេះក្នុងប្រព័ន្ធទេ');
+        }
+
+        if (status === 'needs_first_claim') {
+          const code = ident.toUpperCase();
+          if (!km || !en || !emailInput) {
+            throw new Error('សម្រាប់ការចូលប្រើលើកដំបូង សូមបំពេញ ឈ្មោះខ្មែរ, ឈ្មោះឡាតាំង និង Gmail ឲ្យគ្រប់');
           }
           if (password.length < 6) {
             throw new Error('ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច 6 ខ្ទង់');
           }
 
-          // Step 1: Verify 3-factor match BEFORE creating auth account
           const { data: verRes, error: verErr } = await client.rpc('verify_existing_member_identity', {
             p_member_code: code,
             p_full_name_km: km,
@@ -754,17 +778,16 @@
             throw new Error((verRes && verRes.error) || 'ឈ្មោះមិនត្រូវគ្នានឹងទិន្នន័យដើមទេ');
           }
 
-          // Step 2: Sign up (or sign in if auth user existed)
           let session = null;
           const { data: upData, error: upErr } = await client.auth.signUp({
-            email,
+            email: emailInput,
             password,
             options: {
               data: { sd_reg_mode: 'claim', sd_member_code: code, sd_full_name_km: km, sd_full_name_en: en }
             }
           });
           if (upErr && /already registered/i.test(upErr.message || '')) {
-            const { data: inData, error: inErr } = await client.auth.signInWithPassword({ email, password });
+            const { data: inData, error: inErr } = await client.auth.signInWithPassword({ email: emailInput, password });
             if (inErr) throw new Error('Gmail នេះធ្លាប់ប្រើរួចហើយ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ');
             session = inData.session;
           } else if (upErr) {
@@ -774,16 +797,17 @@
           }
 
           if (!session) {
-            setAlert('សូមបើក Gmail ដើម្បីចុចបញ្ជាក់ Email រួចចូលប្រើម្តងទៀត', false);
+            pendingClaimOtpEmail = emailInput;
+            if (loginOtpWrap) loginOtpWrap.classList.remove('hidden');
+            showBoxAlert(loginAlert, 'បានផ្ញើលេខកូដបញ្ជាក់ទៅ Gmail របស់អ្នកហើយ — សូមវាយលេខកូដ ៦ ខ្ទង់ខាងលើ', false, false);
             return;
           }
 
-          // Step 3: Bind & auto-approve immediately!
           const { data: claimRes, error: claimErr } = await client.rpc('claim_existing_member_account', {
             p_member_code: code,
             p_full_name_km: km,
             p_full_name_en: en,
-            p_email: email
+            p_email: emailInput
           });
           if (claimErr) throw claimErr;
           if (!claimRes || !claimRes.ok) {
@@ -801,17 +825,20 @@
           return;
         }
 
-        // Standard Login for already-linked members
-        let email = ident;
-        if (!ident.includes('@')) {
-          const { data: resolved, error: resErr } = await client.rpc('resolve_login_email', { p_identifier: ident.toUpperCase() });
-          if (resErr || !resolved) {
-            throw new Error('រកមិនឃើញគណនីសម្រាប់ ID នេះទេ');
-          }
-          email = resolved;
+        // Step C: Standard Login (using ID or Gmail)
+        let loginEmail = ident.includes('@') ? ident.toLowerCase() : '';
+        if (!loginEmail && ident) {
+          const { data: resolved } = await client.rpc('resolve_login_email', { p_identifier: ident.toUpperCase() });
+          if (resolved) loginEmail = resolved;
+        }
+        if (!loginEmail && emailInput) {
+          loginEmail = emailInput;
+        }
+        if (!loginEmail) {
+          throw new Error('រកមិនឃើញគណនីសម្រាប់ ID នេះទេ');
         }
 
-        const { data, error } = await client.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+        const { data, error } = await client.auth.signInWithPassword({ email: loginEmail, password });
         if (error) {
           if (/invalid login credentials/i.test(error.message || '')) {
             throw new Error('ID/Gmail ឬ ពាក្យសម្ងាត់មិនត្រឹមត្រូវ');
@@ -838,36 +865,34 @@
         closeAuthModal();
         toast('ចូលប្រើជោគជ័យ ✓');
       } catch (err) {
-        setAlert(err.message || 'ការចូលប្រើបរាជ័យ', true);
+        showBoxAlert(loginAlert, err.message || 'ការចូលប្រើបរាជ័យ', true, true);
       } finally {
         loginBtn.disabled = false;
-        loginBtn.textContent = isClaimMode ? 'ភ្ជាប់គណនី & ចូលប្រើភ្លាម' : 'ចូលប្រើប្រាស់';
+        loginBtn.textContent = pendingClaimOtpEmail ? 'បញ្ជាក់លេខកូដ & ចូលប្រើ' : 'ចូលប្រើប្រាស់';
       }
     };
 
     document.getElementById(`${prefix}-forgot-btn`).onclick = async () => {
-      let ident = identInp.value.trim();
+      const ident = identInp.value.trim();
+      const emailInput = document.getElementById(`${prefix}-claim-email`).value.trim().toLowerCase();
       const client = getClient();
-      if (!ident) {
-        setAlert('សូមវាយ ID ឬ Gmail ជាមុនសិន', true);
+      let targetEmail = emailInput || (ident.includes('@') ? ident.toLowerCase() : '');
+      if (!targetEmail && ident) {
+        const { data: resolved } = await client.rpc('resolve_login_email', { p_identifier: ident.toUpperCase() });
+        if (resolved) targetEmail = resolved;
+      }
+      if (!targetEmail) {
+        showBoxAlert(loginAlert, 'សូមវាយ ID ឬ Gmail ជាមុនសិន', true, true);
         return;
       }
-      if (!ident.includes('@')) {
-        const { data: resolved } = await client.rpc('resolve_login_email', { p_identifier: ident.toUpperCase() });
-        if (!resolved) {
-          setAlert('ID នេះមិនទាន់មាន Gmail ភ្ជាប់ទេ', true);
-          return;
-        }
-        ident = resolved;
-      }
-      const { error } = await client.auth.resetPasswordForEmail(ident);
-      if (error) setAlert(error.message, true);
-      else setAlert('បានផ្ញើតំណកំណត់ពាក្យសម្ងាត់ថ្មីទៅកាន់ Gmail ហើយ', false);
+      const { error } = await client.auth.resetPasswordForEmail(targetEmail);
+      if (error) showBoxAlert(loginAlert, error.message, true, true);
+      else showBoxAlert(loginAlert, 'បានផ្ញើតំណកំណត់ពាក្យសម្ងាត់ថ្មីទៅកាន់ Gmail ហើយ', false, false);
     };
 
     regForm.onsubmit = async (e) => {
       e.preventDefault();
-      setAlert('');
+      showBoxAlert(regAlert, '');
       const client = getClient();
       if (!client) return;
 
@@ -877,21 +902,45 @@
       const email = document.getElementById(`${prefix}-reg-email`).value.trim().toLowerCase();
       const pw1 = document.getElementById(`${prefix}-reg-pw1`).value;
       const pw2 = document.getElementById(`${prefix}-reg-pw2`).value;
+      const otpCode = (document.getElementById(`${prefix}-reg-otp`).value || '').trim();
 
-      if (pw1 !== pw2) {
-        setAlert('ពាក្យសម្ងាត់ទាំងពីរមិនដូចគ្នាទេ', true);
-        return;
-      }
-      if (!km || !en || !leader) {
-        setAlert('សូមបំពេញឈ្មោះខ្មែរ ឈ្មោះឡាតាំង និងជ្រើសរើស Leader', true);
-        return;
-      }
-
-      const regBtn = document.getElementById(`${prefix}-reg-submit`);
       regBtn.disabled = true;
       regBtn.textContent = 'កំពុងបង្កើត...';
 
       try {
+        if (pendingRegOtpEmail) {
+          if (!otpCode || otpCode.length < 6) {
+            throw new Error('សូមវាយលេខកូដបញ្ជាក់ ៦ ខ្ទង់ពី Gmail របស់អ្នក');
+          }
+          const { error: otpErr } = await client.auth.verifyOtp({
+            email: pendingRegOtpEmail,
+            token: otpCode,
+            type: 'signup'
+          });
+          if (otpErr) throw otpErr;
+          const { error: rpcErr } = await client.rpc('register_new_member', {
+            p_full_name_km: km,
+            p_full_name_en: en,
+            p_leader_name: leader,
+            p_email: pendingRegOtpEmail
+          });
+          if (rpcErr) throw rpcErr;
+          pendingRegOtpEmail = null;
+          if (regOtpWrap) regOtpWrap.classList.add('hidden');
+          currentMember = await fetchCurrentMemberRow();
+          directoryCache = null;
+          updateStatusBadges();
+          openAuthModal();
+          return;
+        }
+
+        if (pw1 !== pw2) {
+          throw new Error('ពាក្យសម្ងាត់ទាំងពីរមិនដូចគ្នាទេ');
+        }
+        if (!km || !en || !leader) {
+          throw new Error('សូមបំពេញឈ្មោះខ្មែរ ឈ្មោះឡាតាំង និងជ្រើសរើស Leader');
+        }
+
         const { data, error } = await client.auth.signUp({
           email,
           password: pw1,
@@ -914,13 +963,15 @@
           updateStatusBadges();
           openAuthModal();
         } else {
-          setAlert('សូមបើក Gmail ចុចបញ្ជាក់ Email រួចចូលប្រើម្តងទៀត', false);
+          pendingRegOtpEmail = email;
+          if (regOtpWrap) regOtpWrap.classList.remove('hidden');
+          showBoxAlert(regAlert, 'បានផ្ញើលេខកូដបញ្ជាក់ទៅ Gmail របស់អ្នកហើយ — សូមវាយលេខកូដ ៦ ខ្ទង់ខាងលើ', false, false);
         }
       } catch (err) {
-        setAlert(err.message || 'ការចុះឈ្មោះបរាជ័យ', true);
+        showBoxAlert(regAlert, err.message || 'ការចុះឈ្មោះបរាជ័យ', true, true);
       } finally {
         regBtn.disabled = false;
-        regBtn.textContent = 'បង្កើតគណនីថ្មី';
+        regBtn.textContent = pendingRegOtpEmail ? 'បញ្ជាក់លេខកូដ & បង្កើតគណនី' : 'បង្កើតគណនីថ្មី';
       }
     };
   }
@@ -932,7 +983,7 @@
     mount.setAttribute('data-mounted', '1');
     mount.innerHTML = `
       <div class="sd-sb-inline-card" style="margin:0 auto;">
-        <div class="sd-sb-body">
+        <div class="sd-sb-body" style="padding:16px;">
           ${buildAuthFormsHTML('sd-gate')}
         </div>
       </div>
@@ -963,12 +1014,10 @@
           </div>
 
           <div class="sd-sb-body">
-            <!-- Guest Auth Forms -->
             <div id="sd-modal-guest-wrap">
               ${buildAuthFormsHTML('sd-mod')}
             </div>
 
-            <!-- Logged-in / Pending Unified Account View -->
             <div id="sd-modal-account-wrap" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
               <div id="sd-account-summary-box"></div>
               <div id="sd-account-admin-section" class="hidden" style="display:flex;flex-direction:column;gap:10px;"></div>
@@ -1072,12 +1121,12 @@
         : `<div class="sd-sb-box" style="text-align:center;font-size:12px;color:var(--sb-muted);">គ្មានសំណើរង់ចាំអនុម័តទេ</div>`;
     } else {
       tabBody = logList.length
-        ? `<div style="display:flex;flex-direction:column;gap:6px;max-height:280px;overflow-y:auto;">` + logList.map((l) => {
+        ? `<div style="display:flex;flex-direction:column;gap:6px;">` + logList.map((l) => {
             const nd = (l && typeof l.new_data === 'object' && l.new_data) ? l.new_data : {};
             const nameStr = nd.full_name ? `${nd.full_name} (${l.actor_code || '—'})` : (l.actor_code || '—');
             const subStr = nd.email || nd.device || (nd.input_km ? `${nd.input_km} / ${nd.input_en || ''}` : '');
             return `
-              <div class="sd-sb-row-item" style="padding:8px 11px;">
+              <div class="sd-sb-row-item" style="padding:9px 12px;">
                 <div style="min-width:0;">
                   <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                     <span style="font-size:12px;font-weight:700;">${esc(nameStr)}</span>
@@ -1119,12 +1168,10 @@
     const guestWrap = document.getElementById('sd-modal-guest-wrap');
     const accWrap = document.getElementById('sd-modal-account-wrap');
     const summaryBox = document.getElementById('sd-account-summary-box');
-    const card = document.getElementById('sd-auth-card');
     const headerSub = document.getElementById('sd-modal-header-sub');
     if (!guestWrap || !accWrap || !summaryBox) return;
 
     if (!currentMember) {
-      card.classList.remove('is-admin-open');
       accWrap.classList.add('hidden');
       guestWrap.classList.remove('hidden');
       if (headerSub) headerSub.textContent = 'ចូលប្រើ ឬ ចុះឈ្មោះសមាជិក';
@@ -1135,7 +1182,6 @@
     accWrap.classList.remove('hidden');
 
     const isAdm = ADMIN_ROLES.has(currentMember.role);
-    card.classList.toggle('is-admin-open', isAdm);
     const latin = String(currentMember.full_name_en || '').toUpperCase();
     if (headerSub) headerSub.textContent = `${currentMember.member_code} · ${currentMember.role}`;
 
