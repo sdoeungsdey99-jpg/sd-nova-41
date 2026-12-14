@@ -11529,7 +11529,7 @@ function getCustomerViewCardHTML(c, idx, isEn) {
                     <select onchange="event.stopPropagation(); window._updateMobileCustomerOrderStatus('${escapeHtml(o._supabaseId || '')}', this.value);"
                             onclick="event.stopPropagation();"
                             style="font-size:10px;line-height:1.1;height:24px;padding:0 6px;max-width:128px;"
-                            class="font-semibold rounded-lg border border-white/15 bg-white/5 text-white outline-none cursor-pointer shrink-0">
+                            class="cod-status-select font-semibold rounded-lg border border-white/15 bg-white/5 text-white outline-none cursor-pointer shrink-0">
                       ${statusOpts.map(st => `<option value="${escapeHtml(st)}" ${st === currentStatus ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}
                     </select>
                   </div>
@@ -15159,7 +15159,7 @@ function openPersonalSalesModal() {
           <select onchange="event.stopPropagation(); window._updateMobileCustomerOrderStatus('${escapeHtml(item._supabaseId || '')}', this.value);"
                   onclick="event.stopPropagation();"
                   style="font-size:10px;line-height:1.1;height:24px;padding:0 6px;max-width:128px;"
-                  class="font-semibold rounded-lg border shrink-0 outline-none cursor-pointer ${getCodStatusBadgeClass(currentStatus)}">
+                  class="cod-status-select font-semibold rounded-lg border shrink-0 outline-none cursor-pointer ${getCodStatusBadgeClass(currentStatus)}">
             ${statusOpts.map(st => `<option value="${escapeHtml(st)}" ${st === currentStatus ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}
           </select>
         </div>
@@ -22619,7 +22619,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.10';
+const CURRENT_APP_VERSION = '69.11';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -26941,7 +26941,7 @@ function renderProfileDrawerContent() {
             <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
               <i data-lucide="fingerprint" class="w-4 h-4"></i>
             </div>
-            <span class="px-1.5 py-0.5 rounded-full ${attBadgeBg} font-mono font-bold text-[10px]">
+            <span class="px-1.5 py-0.5 rounded-lg ${attBadgeBg} font-mono font-bold text-[10px]">
               ${attBadgeText}
             </span>
           </div>
@@ -26958,7 +26958,7 @@ function renderProfileDrawerContent() {
             <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center">
               <i data-lucide="book-open" class="w-4 h-4"></i>
             </div>
-            <span class="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold text-[9px] border border-amber-500/30">
+            <span class="px-1.5 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 font-bold text-[9px] border border-amber-500/30">
               ${isEn ? 'LIBRARY' : 'បណ្ណាល័យ'}
             </span>
           </div>

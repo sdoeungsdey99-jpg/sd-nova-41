@@ -600,11 +600,7 @@
 
         <div class="sd-sb-field">
           <label for="${prefix}-claim-email">Gmail របស់អ្នក</label>
-          <div class="sd-sb-gmail-wrap">
-            <input id="${prefix}-claim-email" type="email" autocomplete="email" placeholder="Gmail" />
-            <button type="button" id="${prefix}-login-send-code" class="sd-sb-send-code">បញ្ជូនកូដ</button>
-          </div>
-          <div id="${prefix}-login-otp-hint" class="sd-sb-otp-hint hidden"></div>
+          <input id="${prefix}-claim-email" type="email" autocomplete="email" placeholder="Gmail" />
         </div>
 
         <div class="sd-sb-field">
@@ -613,12 +609,6 @@
             <input id="${prefix}-login-pw" type="password" autocomplete="current-password" placeholder="ពាក្យសម្ងាត់" required />
             <button type="button" class="sd-sb-eye" data-toggle-pw="${prefix}-login-pw" title="បង្ហាញ/លាក់">${eyeSvg}</button>
           </div>
-        </div>
-
-        <!-- 6-Digit OTP Input (shown when code is requested) -->
-        <div id="${prefix}-login-otp-wrap" class="sd-sb-field hidden">
-          <label for="${prefix}-login-otp">លេខកូដបញ្ជាក់ <span class="sd-sb-req">*</span></label>
-          <input id="${prefix}-login-otp" type="text" inputmode="numeric" maxlength="6" placeholder="*** ***" style="text-align:center;letter-spacing:0.25em;font-weight:800;" />
         </div>
 
         <div id="${prefix}-login-alert" class="sd-sb-alert hidden" style="margin-bottom:0;"></div>
@@ -652,11 +642,7 @@
 
         <div class="sd-sb-field">
           <label for="${prefix}-reg-email">Gmail របស់អ្នក <span class="sd-sb-req">*</span></label>
-          <div class="sd-sb-gmail-wrap">
-            <input id="${prefix}-reg-email" type="email" autocomplete="email" placeholder="Gmail" required />
-            <button type="button" id="${prefix}-reg-send-code" class="sd-sb-send-code is-sky">បញ្ជូនកូដ</button>
-          </div>
-          <div id="${prefix}-reg-otp-hint" class="sd-sb-otp-hint hidden"></div>
+          <input id="${prefix}-reg-email" type="email" autocomplete="email" placeholder="Gmail" required />
         </div>
 
         <div class="sd-sb-grid2">
@@ -676,12 +662,6 @@
           </div>
         </div>
 
-        <!-- 6-Digit OTP Input for New Registration -->
-        <div id="${prefix}-reg-otp-wrap" class="sd-sb-field hidden">
-          <label for="${prefix}-reg-otp">លេខកូដបញ្ជាក់ <span class="sd-sb-req">*</span></label>
-          <input id="${prefix}-reg-otp" type="text" inputmode="numeric" maxlength="6" placeholder="*** ***" style="text-align:center;letter-spacing:0.25em;font-weight:800;" />
-        </div>
-
         <div id="${prefix}-reg-alert" class="sd-sb-alert hidden" style="margin-bottom:0;"></div>
 
         <button type="submit" id="${prefix}-reg-submit" class="sd-sb-submit sd-sb-submit-reg">បង្កើតគណនីថ្មី</button>
@@ -699,123 +679,7 @@
     const identInp = document.getElementById(`${prefix}-login-ident`);
     const loginBtn = document.getElementById(`${prefix}-login-submit`);
     const regBtn = document.getElementById(`${prefix}-reg-submit`);
-    const loginOtpWrap = document.getElementById(`${prefix}-login-otp-wrap`);
-    const regOtpWrap = document.getElementById(`${prefix}-reg-otp-wrap`);
     if (!tabLogin || !loginForm) return;
-
-    let pendingClaimOtpEmail = null;
-    let pendingRegOtpEmail = null;
-
-    const showOtpHint = (hintEl, msg, isErr) => {
-      if (!hintEl) return;
-      if (!msg) {
-        hintEl.className = 'sd-sb-otp-hint hidden';
-        hintEl.textContent = '';
-        return;
-      }
-      hintEl.className = 'sd-sb-otp-hint' + (isErr ? ' is-error' : '');
-      hintEl.textContent = msg;
-    };
-
-    const startSendCodeCooldown = (btn, sec = 60) => {
-      if (!btn) return;
-      let left = sec;
-      btn.disabled = true;
-      btn.textContent = `${left}s`;
-      const timer = setInterval(() => {
-        left -= 1;
-        if (left <= 0) {
-          clearInterval(timer);
-          btn.disabled = false;
-          btn.textContent = 'បញ្ជូនកូដ';
-        } else {
-          btn.textContent = `${left}s`;
-        }
-      }, 1000);
-    };
-
-    const loginSendCodeBtn = document.getElementById(`${prefix}-login-send-code`);
-    const loginOtpHint = document.getElementById(`${prefix}-login-otp-hint`);
-    if (loginSendCodeBtn) {
-      loginSendCodeBtn.onclick = async () => {
-        const emailVal = (document.getElementById(`${prefix}-claim-email`).value || '').trim().toLowerCase();
-        if (!emailVal || !emailVal.includes('@')) {
-          showOtpHint(loginOtpHint, 'សូមបញ្ចូល Gmail ត្រឹមត្រូវជាមុនសិន', true);
-          return;
-        }
-        const client = getClient();
-        if (!client) return;
-        loginSendCodeBtn.disabled = true;
-        loginSendCodeBtn.textContent = '...';
-        showOtpHint(loginOtpHint, '');
-        try {
-          const { error } = await client.auth.signInWithOtp({
-            email: emailVal,
-            options: { shouldCreateUser: false }
-          });
-          if (error) {
-            const { error: resendErr } = await client.auth.resend({ type: 'signup', email: emailVal });
-            if (resendErr) throw error;
-          }
-          pendingClaimOtpEmail = emailVal;
-          if (loginOtpWrap) loginOtpWrap.classList.remove('hidden');
-          showOtpHint(loginOtpHint, 'បានផ្ញើលេខកូដទៅ Gmail របស់អ្នកហើយ', false);
-          startSendCodeCooldown(loginSendCodeBtn, 60);
-        } catch (err) {
-          loginSendCodeBtn.disabled = false;
-          loginSendCodeBtn.textContent = 'បញ្ជូនកូដ';
-          showOtpHint(loginOtpHint, err.message || 'ផ្ញើកូដមិនបានទេ', true);
-        }
-      };
-    }
-
-    const regSendCodeBtn = document.getElementById(`${prefix}-reg-send-code`);
-    const regOtpHint = document.getElementById(`${prefix}-reg-otp-hint`);
-    if (regSendCodeBtn) {
-      regSendCodeBtn.onclick = async () => {
-        const emailVal = (document.getElementById(`${prefix}-reg-email`).value || '').trim().toLowerCase();
-        const pw1 = (document.getElementById(`${prefix}-reg-pw1`).value || '');
-        const km = (document.getElementById(`${prefix}-reg-km`).value || '').trim();
-        const en = (document.getElementById(`${prefix}-reg-en`).value || '').trim();
-        const leader = (document.getElementById(`${prefix}-reg-leader`).value || '');
-        if (!emailVal || !emailVal.includes('@')) {
-          showOtpHint(regOtpHint, 'សូមបញ្ចូល Gmail ត្រឹមត្រូវជាមុនសិន', true);
-          return;
-        }
-        const client = getClient();
-        if (!client) return;
-        regSendCodeBtn.disabled = true;
-        regSendCodeBtn.textContent = '...';
-        showOtpHint(regOtpHint, '');
-        try {
-          if (pendingRegOtpEmail === emailVal) {
-            const { error: rErr } = await client.auth.resend({ type: 'signup', email: emailVal });
-            if (rErr) throw rErr;
-          } else {
-            if (pw1.length < 6) {
-              throw new Error('សូមបំពេញពាក្យសម្ងាត់ (យ៉ាងតិច 6 ខ្ទង់) ជាមុនសិន');
-            }
-            const { error: upErr } = await client.auth.signUp({
-              email: emailVal,
-              password: pw1,
-              options: { data: { sd_reg_mode: 'new', sd_full_name_km: km, sd_full_name_en: en, sd_leader_code: leader } }
-            });
-            if (upErr) {
-              const { error: rErr } = await client.auth.resend({ type: 'signup', email: emailVal });
-              if (rErr) throw upErr;
-            }
-          }
-          pendingRegOtpEmail = emailVal;
-          if (regOtpWrap) regOtpWrap.classList.remove('hidden');
-          showOtpHint(regOtpHint, 'បានផ្ញើលេខកូដទៅ Gmail របស់អ្នកហើយ', false);
-          startSendCodeCooldown(regSendCodeBtn, 60);
-        } catch (err) {
-          regSendCodeBtn.disabled = false;
-          regSendCodeBtn.textContent = 'បញ្ជូនកូដ';
-          showOtpHint(regOtpHint, err.message || 'ផ្ញើកូដមិនបានទេ', true);
-        }
-      };
-    }
 
     const showBoxAlert = (box, msg, isErr, withTelegram) => {
       if (!box) return;
@@ -877,47 +741,12 @@
       const km = document.getElementById(`${prefix}-claim-km`).value.trim();
       const en = document.getElementById(`${prefix}-claim-en`).value.trim();
       const password = document.getElementById(`${prefix}-login-pw`).value;
-      const otpCode = (document.getElementById(`${prefix}-login-otp`).value || '').trim();
 
       loginBtn.disabled = true;
       loginBtn.textContent = 'កំពុងផ្ទៀងផ្ទាត់...';
 
       try {
-        // Step A: Complete 6-digit OTP verification if pending
-        if (pendingClaimOtpEmail) {
-          if (!otpCode || otpCode.length < 6) {
-            throw new Error('សូមវាយលេខកូដបញ្ជាក់ ៦ ខ្ទង់ពី Gmail របស់អ្នក');
-          }
-          const { error: otpErr } = await client.auth.verifyOtp({
-            email: pendingClaimOtpEmail,
-            token: otpCode,
-            type: 'signup'
-          });
-          if (otpErr) throw otpErr;
-          const { data: claimRes, error: claimErr } = await client.rpc('claim_existing_member_account', {
-            p_member_code: ident.toUpperCase(),
-            p_full_name_km: km,
-            p_full_name_en: en,
-            p_email: pendingClaimOtpEmail
-          });
-          if (claimErr) throw claimErr;
-          if (!claimRes || !claimRes.ok) {
-            throw new Error((claimRes && claimRes.error) || 'ការភ្ជាប់គណនីបរាជ័យ');
-          }
-          pendingClaimOtpEmail = null;
-          if (loginOtpWrap) loginOtpWrap.classList.add('hidden');
-          currentMember = await fetchCurrentMemberRow();
-          if (currentMember) {
-            syncLegacyIdentity(currentMember);
-            await startSessionAndPresence(currentMember);
-            updateStatusBadges();
-            closeAuthModal();
-            toast('ចូលប្រើជោគជ័យ ✓');
-          }
-          return;
-        }
-
-        // Step B: Check if ID needs first-time 3-factor claim or standard login
+        // Check if ID needs first-time 3-factor claim or standard login
         if (!ident && !emailInput) {
           throw new Error('សូមបញ្ចូល អត្តលេខ (ID) ឬ Gmail របស់អ្នក');
         }
@@ -969,10 +798,9 @@
           }
 
           if (!session) {
-            pendingClaimOtpEmail = emailInput;
-            if (loginOtpWrap) loginOtpWrap.classList.remove('hidden');
-            showOtpHint(loginOtpHint, 'បានផ្ញើលេខកូដទៅ Gmail របស់អ្នកហើយ', false);
-            return;
+            const { data: inData, error: inErr } = await client.auth.signInWithPassword({ email: emailInput, password });
+            if (inErr) throw new Error('សូមពិនិត្យ Gmail ឬពាក្យសម្ងាត់របស់អ្នកឡើងវិញ');
+            session = inData.session;
           }
 
           const { data: claimRes, error: claimErr } = await client.rpc('claim_existing_member_account', {
@@ -1040,7 +868,7 @@
         showBoxAlert(loginAlert, err.message || 'ការចូលប្រើបរាជ័យ', true, true);
       } finally {
         loginBtn.disabled = false;
-        loginBtn.textContent = pendingClaimOtpEmail ? 'បញ្ជាក់លេខកូដ & ចូលប្រើ' : 'ចូលប្រើប្រាស់';
+        loginBtn.textContent = 'ចូលប្រើប្រាស់';
       }
     };
 
@@ -1074,38 +902,11 @@
       const email = document.getElementById(`${prefix}-reg-email`).value.trim().toLowerCase();
       const pw1 = document.getElementById(`${prefix}-reg-pw1`).value;
       const pw2 = document.getElementById(`${prefix}-reg-pw2`).value;
-      const otpCode = (document.getElementById(`${prefix}-reg-otp`).value || '').trim();
 
       regBtn.disabled = true;
       regBtn.textContent = 'កំពុងបង្កើត...';
 
       try {
-        if (pendingRegOtpEmail) {
-          if (!otpCode || otpCode.length < 6) {
-            throw new Error('សូមវាយលេខកូដបញ្ជាក់ ៦ ខ្ទង់ពី Gmail របស់អ្នក');
-          }
-          const { error: otpErr } = await client.auth.verifyOtp({
-            email: pendingRegOtpEmail,
-            token: otpCode,
-            type: 'signup'
-          });
-          if (otpErr) throw otpErr;
-          const { error: rpcErr } = await client.rpc('register_new_member', {
-            p_full_name_km: km,
-            p_full_name_en: en,
-            p_leader_name: leader,
-            p_email: pendingRegOtpEmail
-          });
-          if (rpcErr) throw rpcErr;
-          pendingRegOtpEmail = null;
-          if (regOtpWrap) regOtpWrap.classList.add('hidden');
-          currentMember = await fetchCurrentMemberRow();
-          directoryCache = null;
-          updateStatusBadges();
-          openAuthModal();
-          return;
-        }
-
         if (pw1 !== pw2) {
           throw new Error('ពាក្យសម្ងាត់ទាំងពីរមិនដូចគ្នាទេ');
         }
@@ -1113,6 +914,7 @@
           throw new Error('សូមបំពេញឈ្មោះខ្មែរ ឈ្មោះឡាតាំង និងជ្រើសរើស Leader');
         }
 
+        let regSession = null;
         const { data, error } = await client.auth.signUp({
           email,
           password: pw1,
@@ -1120,30 +922,47 @@
             data: { sd_reg_mode: 'new', sd_full_name_km: km, sd_full_name_en: en, sd_leader_code: leader }
           }
         });
-        if (error) throw error;
+        if (error && /already registered|already exists/i.test(error.message || '')) {
+          // Existing Gmail -> sign in directly with the entered password
+          const { data: inData, error: inErr } = await client.auth.signInWithPassword({ email, password: pw1 });
+          if (inErr) throw new Error('Gmail នេះមានរួចហើយ — សូមប្តូរទៅថេប «ចូលប្រើ» ឬពិនិត្យពាក្យសម្ងាត់');
+          regSession = inData.session;
+        } else if (error) {
+          throw error;
+        } else {
+          regSession = data && data.session;
+        }
 
-        if (data.session) {
-          const { error: rpcErr } = await client.rpc('register_new_member', {
-            p_full_name_km: km,
-            p_full_name_en: en,
-            p_leader_name: leader,
-            p_email: email
-          });
-          if (rpcErr) throw rpcErr;
-          currentMember = await fetchCurrentMemberRow();
-          directoryCache = null;
+        if (!regSession) {
+          const { data: inData, error: inErr } = await client.auth.signInWithPassword({ email, password: pw1 });
+          if (inErr) throw new Error('សូមពិនិត្យ Gmail ឬពាក្យសម្ងាត់របស់អ្នកឡើងវិញ');
+          regSession = inData.session;
+        }
+
+        const { error: rpcErr } = await client.rpc('register_new_member', {
+          p_full_name_km: km,
+          p_full_name_en: en,
+          p_leader_name: leader,
+          p_email: email
+        });
+        if (rpcErr && !/already|exists|duplicate/i.test(rpcErr.message || '')) throw rpcErr;
+        currentMember = await fetchCurrentMemberRow();
+        directoryCache = null;
+        if (currentMember) {
+          syncLegacyIdentity(currentMember);
+          await startSessionAndPresence(currentMember);
+          updateStatusBadges();
+          closeAuthModal();
+          toast('ចូលប្រើជោគជ័យ ✓');
+        } else {
           updateStatusBadges();
           openAuthModal();
-        } else {
-          pendingRegOtpEmail = email;
-          if (regOtpWrap) regOtpWrap.classList.remove('hidden');
-          showOtpHint(regOtpHint, 'បានផ្ញើលេខកូដទៅ Gmail របស់អ្នកហើយ', false);
         }
       } catch (err) {
         showBoxAlert(regAlert, err.message || 'ការចុះឈ្មោះបរាជ័យ', true, true);
       } finally {
         regBtn.disabled = false;
-        regBtn.textContent = pendingRegOtpEmail ? 'បញ្ជាក់លេខកូដ & បង្កើតគណនី' : 'បង្កើតគណនីថ្មី';
+        regBtn.textContent = 'បង្កើតគណនីថ្មី';
       }
     };
   }
