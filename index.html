@@ -83,7 +83,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Bokor&family=Freehand&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@300;400;500;600;700&family=Koh+Santepheap:wght@400;700&family=Koulen&family=Noto+Sans+Khmer:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Siemreap&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=68.97">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.06">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -998,15 +998,6 @@
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
     }
-    #customer-view-header #btn-customer-view-followup-toggle.followup-filter-active {
-      background-color: rgba(244, 63, 94, 0.2) !important;
-      border-color: rgba(244, 63, 94, 0.5) !important;
-      box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.3) !important;
-    }
-    #customer-view-header #btn-customer-view-followup-toggle.followup-filter-active svg {
-      color: #FDA4AF !important;
-      stroke: #FDA4AF !important;
-    }
     html.light-theme #top-header button,
     body.light-theme #top-header button,
     html.light-theme #customer-view-header button,
@@ -1019,28 +1010,6 @@
       box-shadow: none !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
-    }
-    html.light-theme #customer-view-header #btn-customer-view-followup-toggle svg,
-    body.light-theme #customer-view-header #btn-customer-view-followup-toggle svg {
-      color: #D97706 !important;
-      stroke: #D97706 !important;
-    }
-    html.light-theme #customer-view-header #btn-customer-view-followup-toggle.followup-filter-active,
-    body.light-theme #customer-view-header #btn-customer-view-followup-toggle.followup-filter-active {
-      background-color: #FFE4E6 !important;
-      border-color: #FB7185 !important;
-      box-shadow: 0 0 0 2px rgba(251, 113, 133, 0.25) !important;
-    }
-    html.light-theme #customer-view-header #btn-customer-view-followup-toggle.followup-filter-active svg,
-    body.light-theme #customer-view-header #btn-customer-view-followup-toggle.followup-filter-active svg {
-      color: #E11D48 !important;
-      stroke: #E11D48 !important;
-    }
-    html.light-theme #customer-view-followup-badge,
-    body.light-theme #customer-view-followup-badge {
-      background-color: #E11D48 !important;
-      color: #FFFFFF !important;
-      border-color: #FFFFFF !important;
     }
     html.light-theme #top-header [data-lucide="bell"],
     body.light-theme #top-header [data-lucide="bell"],
@@ -1062,22 +1031,11 @@
     body.light-theme #customer-view-title-heading h1 {
       color: #0F172A !important;
     }
-    html.light-theme #customer-view-title-heading .followup-days-pill,
-    body.light-theme #customer-view-title-heading .followup-days-pill {
-      background-color: transparent !important;
-      color: #E11D48 !important;
-      border: none !important;
-      font-weight: 700 !important;
-    }
     .light-theme .cust-plain-scope {
       color: #2563EB !important;
     }
     .light-theme .cust-plain-scope-master {
       color: #D97706 !important;
-    }
-    html.light-theme #customer-view-title-heading .followup-subtitle,
-    body.light-theme #customer-view-title-heading .followup-subtitle {
-      color: #0369A1 !important;
     }
     html.light-theme #customer-header-title-block .customer-header-icon-box,
     body.light-theme #customer-header-title-block .customer-header-icon-box {
@@ -3554,6 +3512,7 @@
     .light-theme #all-customers-search-input,
     .light-theme #team-members-search-input,
     .light-theme #expenses-modal-search-input,
+    .light-theme #exec-hierarchy-search-input,
     .light-theme #global-search-input,
     .light-theme #profile-settings-search-input,
     .light-theme #stock-2027-verify-search {
@@ -3565,12 +3524,60 @@
     .light-theme #all-customers-search-bar > div.rounded-full,
     .light-theme #team-members-search-bar > div.rounded-full,
     .light-theme #expenses-modal-search-container > div.rounded-full,
+    .light-theme #exec-hierarchy-search-bar > div.rounded-full,
     .light-theme #global-search-modal .rounded-full.bg-white\/10,
     .light-theme #profile-settings-search-modal .rounded-full.bg-white\/10,
     .light-theme #stock-2027-verify-modal .rounded-full.bg-white\/10 {
       background-color: #FFFFFF !important;
       border-color: #CBD5E1 !important;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06) !important;
+    }
+    /* Light Mode Expanded Customer Order Cards, Profile Info & Hierarchy Role Switcher */
+    .light-theme .cust-expand-order-card {
+      background-color: #F8FAFC !important;
+      border-color: #E2E8F0 !important;
+    }
+    .light-theme .cust-expand-order-card .text-white {
+      color: #0F172A !important;
+    }
+    .light-theme .cust-expand-order-card .text-slate-300,
+    .light-theme .cust-expand-order-card .text-slate-400 {
+      color: #475569 !important;
+    }
+    .light-theme .cust-expand-order-card .border-white\/5 {
+      border-color: #E2E8F0 !important;
+    }
+    .light-theme .cust-expand-order-card button {
+      background-color: #FFFFFF !important;
+      border-color: #CBD5E1 !important;
+      color: #475569 !important;
+    }
+    .light-theme #drawer-member-info-body {
+      background-color: #F8FAFC !important;
+      border-color: #E2E8F0 !important;
+    }
+    .light-theme #drawer-member-info-body .text-white {
+      color: #0F172A !important;
+    }
+    .light-theme #drawer-member-info-body .text-slate-400 {
+      color: #64748B !important;
+    }
+    .light-theme #drawer-member-info-body .border-white\/5 {
+      border-color: #E2E8F0 !important;
+    }
+    .light-theme #drawer-member-info-body button {
+      background-color: #FFFFFF !important;
+      border-color: #CBD5E1 !important;
+      color: #475569 !important;
+    }
+    .light-theme #exec-modal-role-switcher > div {
+      background-color: #F1F5F9 !important;
+      border-color: #CBD5E1 !important;
+    }
+    .light-theme #exec-modal-role-switcher button:not(.from-amber-500) {
+      background-color: #FFFFFF !important;
+      border-color: #E2E8F0 !important;
+      color: #334155 !important;
     }
     /* Light Mode Avatar Online Dots, Badges & Camera Button */
     .light-theme [class*="border-[#070D18]"].rounded-full,
@@ -7283,7 +7290,7 @@
             កែសម្រួលការកុម្ម៉ង់ (Edit Order)
           </h3>
           <p id="edit-order-modal-subtitle" class="text-[10px] text-orange-400 font-mono font-medium truncate mt-0.5">
-            Sync ផ្ទាល់ខ្លួន & Google Sheets
+            Sync ទិន្នន័យផ្ទាល់ខ្លួន
           </p>
         </div>
         <div class="w-8 shrink-0"></div>
@@ -8899,8 +8906,8 @@
       <!-- Scrollable Modal Body (Unified Seamless Flow) -->
       <div class="p-3 pb-36 overflow-y-auto flex-1 no-scrollbar space-y-2.5 transition-opacity duration-300" id="new-order-modal-body" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;">
         
-        <!-- Telegram Smart Paste Box (Minimized by default on open) -->
-        <div id="order-paste-box" class="p-2.5 rounded-2xl bg-black/30 border border-white/10 space-y-1.5 transition-all duration-300">
+        <!-- Telegram Smart Paste Box (Hidden in Dock mode with [hidden] so space-y-2.5 keeps exact 12px p-3 top gap) -->
+        <div id="order-paste-box" hidden class="hidden p-2.5 rounded-2xl bg-black/30 border border-white/10 space-y-1.5 transition-all duration-300">
           <div class="flex items-center justify-between">
             <label id="order-label-paste-prompt" class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
               <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
@@ -8913,7 +8920,7 @@
         </div>
 
         <!-- 3-in-1 Strategy Auto-Sync Toggle Card (Always Hidden) -->
-        <div id="order-3in1-card" class="hidden p-3 rounded-2xl bg-gradient-to-r from-orange-500/15 via-black/40 to-black/30 border border-orange-500/30 flex items-center justify-between" style="display: none !important;">
+        <div id="order-3in1-card" hidden class="hidden p-3 rounded-2xl bg-gradient-to-r from-orange-500/15 via-black/40 to-black/30 border border-orange-500/30 flex items-center justify-between" style="display: none !important;">
           <div class="flex items-center gap-2.5 min-w-0">
             <div class="w-8 h-8 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center shrink-0 border border-orange-500/30 shadow-sm">
               <i data-lucide="zap" class="w-4 h-4"></i>
@@ -8933,7 +8940,7 @@
         </div>
 
         <!-- Order Type Switcher: ស្តុកក្រុមហ៊ុន vs លក់រង្វាន់ vs លក់អីវ៉ាន់ត្រឡប់ (សម្រាប់តែ Telegram Mode ប៉ុណ្ណោះ) -->
-        <div id="order-type-card" class="hidden p-2.5 rounded-2xl bg-black/30 border border-white/10 space-y-2" style="display: none !important;">
+        <div id="order-type-card" hidden class="hidden p-2.5 rounded-2xl bg-black/30 border border-white/10 space-y-2" style="display: none !important;">
           <span id="order-label-type" class="text-[11px] font-bold text-slate-300 block">ប្រភេទការលក់:</span>
           <div class="grid grid-cols-3 gap-1.5">
             <button type="button" id="btn-type-standard" onclick="setOrderType('standard')" 
@@ -10747,9 +10754,9 @@
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="shared/supabaseAuth.js?v=69.05"></script>
-  <script src="shared/supabaseData.js?v=69.05"></script>
-  <script src="dataService.js?v=69.05"></script>
-  <script src="app.min.js?v=69.05"></script>
+  <script src="shared/supabaseAuth.js?v=69.06"></script>
+  <script src="shared/supabaseData.js?v=69.06"></script>
+  <script src="dataService.js?v=69.06"></script>
+  <script src="app.min.js?v=69.06"></script>
 </body>
 </html>

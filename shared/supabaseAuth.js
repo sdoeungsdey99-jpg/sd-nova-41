@@ -180,6 +180,15 @@
       } else {
         localStorage.removeItem('sd_master_admin_authenticated');
       }
+      const mappedExecMax = ADMIN_ROLES.has(member.role)
+        ? 'director'
+        : (member.role === 'Manager' ? 'manager' : (member.role === 'Leader' ? 'leader' : 'member'));
+      const mappedExecActive = mappedExecMax === 'director' ? 'manager' : mappedExecMax;
+      sessionStorage.setItem('sd_exec_unlocked', 'true');
+      sessionStorage.setItem('sd_exec_max_role', mappedExecMax);
+      sessionStorage.setItem('sd_exec_role', mappedExecActive);
+      localStorage.setItem('sd_exec_max_role', mappedExecMax);
+      localStorage.setItem('sd_exec_role', mappedExecActive);
 
       let existingProf = {};
       try {
@@ -350,39 +359,39 @@
     style.textContent = `
       .sd-sb-overlay {
         position: fixed; inset: 0; z-index: 99998;
-        display: flex; align-items: center; justify-content: center; padding: 0;
-        background: rgba(2, 6, 23, 0.72);
-        backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+        display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 0;
+        background: #070D18;
         font-family: 'Kantumruy Pro', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
         box-sizing: border-box;
       }
+      .sd-sb-overlay.sd-overlay-light { background: #F8FAFC; }
       .sd-sb-overlay.hidden { display: none !important; }
       .sd-sb-card {
         width: 100%; height: 100%; max-width: 100%; max-height: 100%;
-        border-radius: 0; overflow: hidden; display: flex; flex-direction: column;
+        border-radius: 0; border: 0 !important; overflow: hidden; display: flex; flex-direction: column;
         box-sizing: border-box; transition: background 0.2s, color 0.2s;
       }
-      @media (min-width: 640px) {
-        .sd-sb-overlay { padding: 16px; }
-        .sd-sb-card {
-          max-width: 560px; height: auto; max-height: 92vh; border-radius: 26px;
-        }
+      .sd-sb-header-inner, .sd-sb-body-inner {
+        width: 100%; max-width: 512px; margin: 0 auto;
+      }
+      @media (min-width: 1024px) {
+        .sd-sb-header-inner, .sd-sb-body-inner { max-width: 640px; }
       }
       .sd-sb-card.sd-theme-dark {
         background: #070D18; color: #F8FAFC;
-        border: 1px solid rgba(148, 163, 184, 0.16);
+        --sb-header-bg: rgba(11, 21, 40, 0.95);
         --sb-surface: #0F1B2E;
-        --sb-surface-2: rgba(255, 255, 255, 0.08);
-        --sb-border: rgba(148, 163, 184, 0.16);
+        --sb-surface-2: rgba(255, 255, 255, 0.06);
+        --sb-border: rgba(255, 255, 255, 0.1);
         --sb-muted: #94A3B8;
         --sb-input-bg: rgba(15, 27, 46, 0.85);
       }
       .sd-sb-card.sd-theme-light {
         background: #F8FAFC; color: #0F172A;
-        border: 1px solid rgba(15, 23, 42, 0.1);
+        --sb-header-bg: rgba(255, 255, 255, 0.96);
         --sb-surface: #FFFFFF;
         --sb-surface-2: #F1F5F9;
-        --sb-border: rgba(15, 23, 42, 0.1);
+        --sb-border: #E2E8F0;
         --sb-muted: #64748B;
         --sb-input-bg: #FFFFFF;
       }
@@ -401,29 +410,33 @@
       .sd-sb-card *, .sd-sb-inline-card * { box-sizing: border-box; }
       .sd-sb-card .hidden, .sd-sb-inline-card .hidden { display: none !important; }
       .sd-sb-header {
-        padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 14px;
-        display: flex; align-items: center; justify-content: space-between;
-        gap: 12px; border-bottom: 1px solid var(--sb-border); flex-shrink: 0;
-        background: var(--sb-surface);
+        padding: max(env(safe-area-inset-top, 0px), 12px) 12px 12px;
+        border-bottom: 1px solid var(--sb-border); flex-shrink: 0;
+        background: var(--sb-header-bg);
+        backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
       }
-      .sd-sb-brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+      .sd-sb-header-inner {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      }
+      .sd-sb-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+      .sd-sb-back {
+        width: 32px; height: 32px; border-radius: 12px; flex-shrink: 0;
+        display: flex; align-items: center; justify-content: center;
+        background: var(--sb-surface-2); color: #fb923c; border: 1px solid var(--sb-border);
+        cursor: pointer; transition: opacity 0.15s, transform 0.15s; padding: 0;
+      }
+      .sd-theme-light .sd-sb-back { color: #ea580c; }
+      .sd-sb-back:active { transform: scale(0.95); }
       .sd-sb-logo-wrap {
-        width: 38px; height: 38px; border-radius: 12px; flex-shrink: 0;
-        background: linear-gradient(135deg, rgba(249,115,22,0.16), rgba(245,158,11,0.1));
-        border: 1px solid rgba(249,115,22,0.28);
+        width: 32px; height: 32px; border-radius: 12px; flex-shrink: 0;
+        background: rgba(249, 115, 22, 0.18);
+        border: 1px solid rgba(249, 115, 22, 0.3);
         display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 4px;
       }
       .sd-sb-logo-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
-      .sd-sb-title { font-size: 15px; font-weight: 800; line-height: 1.25; margin: 0; }
-      .sd-sb-sub { font-size: 11px; color: var(--sb-muted); margin-top: 2px; line-height: 1.3; }
-      .sd-sb-close {
-        width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
-        display: flex; align-items: center; justify-content: center;
-        background: var(--sb-surface-2); color: inherit; border: 1px solid var(--sb-border);
-        cursor: pointer; transition: opacity 0.15s, transform 0.15s;
-      }
-      .sd-sb-close:active { transform: scale(0.94); }
-      .sd-sb-body { padding: 16px 16px calc(22px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; flex: 1; }
+      .sd-sb-title { font-size: 14px; font-weight: 700; line-height: 1.35; margin: 0; }
+      .sd-sb-sub { font-size: 11px; color: var(--sb-muted); margin-top: 2px; line-height: 1.35; }
+      .sd-sb-body { padding: 12px 12px calc(28px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; flex: 1; }
       .sd-sb-tabs {
         display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
         padding: 4px; border-radius: 14px; background: var(--sb-surface-2);
@@ -544,8 +557,8 @@
         </div>
 
         <div class="sd-sb-field">
-          <label for="${prefix}-login-ident">អត្តលេខ (ID) <span class="sd-sb-req">*</span></label>
-          <input id="${prefix}-login-ident" type="text" autocomplete="username" placeholder="B0000" style="text-transform:uppercase;" required />
+          <label for="${prefix}-login-ident">អត្តលេខ (ID)</label>
+          <input id="${prefix}-login-ident" type="text" autocomplete="username" placeholder="B0000" style="text-transform:uppercase;" />
         </div>
 
         <div class="sd-sb-field">
@@ -749,6 +762,9 @@
         }
 
         // Step B: Check if ID needs first-time 3-factor claim or standard login
+        if (!ident && !emailInput) {
+          throw new Error('សូមបញ្ចូល អត្តលេខ (ID) ឬ Gmail របស់អ្នក');
+        }
         let status = 'has_account';
         if (ident && !ident.includes('@')) {
           const { data: st } = await client.rpc('check_member_login_status', { p_identifier: ident.toUpperCase() });
@@ -995,32 +1011,36 @@
     ensureStylesInjected();
     if (document.getElementById('sd-supabase-auth-modal')) return;
 
-    const closeSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+    const backSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>';
     const wrap = document.createElement('div');
     wrap.innerHTML = `
       <div id="sd-supabase-auth-modal" class="sd-sb-overlay hidden" style="display:none;">
         <div id="sd-auth-card" class="sd-sb-card sd-theme-dark">
           <div class="sd-sb-header">
-            <div class="sd-sb-brand">
-              <div class="sd-sb-logo-wrap">
-                <img src="${getLogoSrc()}" alt="BostarGroup" onerror="this.style.display='none'">
-              </div>
-              <div>
-                <div class="sd-sb-title">គណនី</div>
-                <div id="sd-modal-header-sub" class="sd-sb-sub">BostarGroup</div>
+            <div class="sd-sb-header-inner">
+              <div class="sd-sb-brand">
+                <button type="button" id="sd-auth-close-btn" class="sd-sb-back" title="ត្រឡប់" aria-label="ត្រឡប់">${backSvg}</button>
+                <div class="sd-sb-logo-wrap">
+                  <img src="${getLogoSrc()}" alt="BostarGroup" onerror="this.style.display='none'">
+                </div>
+                <div>
+                  <div class="sd-sb-title">គណនី</div>
+                  <div id="sd-modal-header-sub" class="sd-sb-sub">BostarGroup</div>
+                </div>
               </div>
             </div>
-            <button type="button" id="sd-auth-close-btn" class="sd-sb-close" title="បិទ" aria-label="បិទ">${closeSvg}</button>
           </div>
 
           <div class="sd-sb-body">
-            <div id="sd-modal-guest-wrap">
-              ${buildAuthFormsHTML('sd-mod')}
-            </div>
+            <div class="sd-sb-body-inner">
+              <div id="sd-modal-guest-wrap">
+                ${buildAuthFormsHTML('sd-mod')}
+              </div>
 
-            <div id="sd-modal-account-wrap" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
-              <div id="sd-account-summary-box"></div>
-              <div id="sd-account-admin-section" class="hidden" style="display:flex;flex-direction:column;gap:10px;"></div>
+              <div id="sd-modal-account-wrap" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+                <div id="sd-account-summary-box"></div>
+                <div id="sd-account-admin-section" class="hidden" style="display:flex;flex-direction:column;gap:10px;"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -1029,19 +1049,18 @@
     document.body.appendChild(wrap);
 
     document.getElementById('sd-auth-close-btn').onclick = closeAuthModal;
-    document.getElementById('sd-supabase-auth-modal').addEventListener('click', (e) => {
-      if (e.target && e.target.id === 'sd-supabase-auth-modal') closeAuthModal();
-    });
     wireAuthFormInstance('sd-mod');
     applyModalTheme();
   }
 
   function applyModalTheme() {
     const card = document.getElementById('sd-auth-card');
+    const modal = document.getElementById('sd-supabase-auth-modal');
     if (!card) return;
     const light = isLightMode();
     card.classList.toggle('sd-theme-light', light);
     card.classList.toggle('sd-theme-dark', !light);
+    if (modal) modal.classList.toggle('sd-overlay-light', light);
   }
 
   function actionBadgeHTML(action) {
@@ -1254,6 +1273,7 @@
     }
     modal.classList.remove('hidden');
     modal.style.display = 'flex';
+    if (typeof global.setDockVisible === 'function') global.setDockVisible(false);
   }
 
   function closeAuthModal() {
@@ -1261,6 +1281,13 @@
     if (modal) {
       modal.classList.add('hidden');
       modal.style.display = 'none';
+    }
+    const gate = document.getElementById('onboarding-gate');
+    const drawer = document.getElementById('profile-drawer');
+    const gateVisible = gate && !gate.classList.contains('hidden');
+    const drawerOpen = drawer && !drawer.classList.contains('hidden');
+    if (!gateVisible && !drawerOpen && typeof global.setDockVisible === 'function') {
+      global.setDockVisible(true);
     }
   }
 

@@ -521,7 +521,7 @@ function updateSyncIndicator(ds) {
 
   if (ds.isLoading) {
     if (dot) dot.className = 'sync-dot loading';
-    if (txt) txt.textContent = 'កំពុងទាញទិន្នន័យពី Google Sheet...';
+    if (txt) txt.textContent = 'កំពុងទាញទិន្នន័យ...';
     if (icon) icon.classList.add('spin');
   } else if (ds.error) {
     if (dot) dot.className = 'sync-dot error';

@@ -196,6 +196,7 @@
     const row = {
       order_date: isoDate,
       cycle_num: payload.cycle_num || cycleNum,
+      external_order_id: payload.external_order_id || null,
       seller_code: payload.seller_code || m.full_name,
       leader_code: payload.leader_code || m.leader_code || null,
       customer_name: payload.customer_name || null,
@@ -218,6 +219,9 @@
       source: 'app',
       updated_by: m.member_code
     };
+    if (payload.legacy_row_no != null && Number(payload.legacy_row_no) > 0) {
+      row.legacy_row_no = Number(payload.legacy_row_no);
+    }
 
     const { data, error } = await client.from('orders').insert(row).select('*').single();
     if (error) throw error;
@@ -979,22 +983,101 @@
     return data || [];
   }
 
+  function mapDailyReportsToAppEntries(rows) {
+    const out = [];
+    (rows || []).forEach((row) => {
+      if (!row || !row.report_date) return;
+      const iso = String(row.report_date).slice(0, 10);
+      const parts = iso.split('-');
+      const ddmmyyyy = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
+      const pages = Array.isArray(row.pages_json) && row.pages_json.length > 0
+        ? row.pages_json
+        : [{
+            date: ddmmyyyy,
+            page: 'Bostar Store',
+            reporter: row.full_name || '',
+            totalOrders: Number(row.total_orders || 0),
+            totalBoxes: Number(row.total_boxes || 0)
+          }];
+      pages.forEach((p) => {
+        if (!p) return;
+        out.push({
+          _supabaseReportId: row.id,
+          _memberId: row.member_id,
+          _memberCode: row.member_code,
+          rawDate: ddmmyyyy,
+          ddmmyyyy,
+          isoDate: iso,
+          time: String(p.time || '9:00 PM'),
+          page: String(p.page || 'Bostar Store').trim(),
+          team: String(p.team || row.leader_name || 'BostarGroup').trim(),
+          reporter: String(row.full_name || p.reporter || '').trim(),
+          status: String(p.status || 'បញ្ចប់'),
+          chatTotal: Number(p.chatTotal || 0),
+          chatMistake: Number(p.chatMistake || 0),
+          chatTarget: Number(p.chatTarget || 0),
+          callDirect: Number(p.callDirect || 0),
+          followLeads: String(p.followLeads || ''),
+          totalOrders: Number(p.totalOrders != null ? p.totalOrders : (row.total_orders || 0)),
+          totalBoxes: Number(p.totalBoxes != null ? p.totalBoxes : (row.total_boxes || 0)),
+          buyNewP: Number(p.buyNewP || 0),
+          buyNewB: Number(p.buyNewB || 0),
+          buyOldP: Number(p.buyOldP || 0),
+          buyOldB: Number(p.buyOldB || 0),
+          buyFollowP: Number(p.buyFollowP || 0),
+          buyFollowB: Number(p.buyFollowB || 0),
+          challenges: String(p.challenges || row.note || '')
+        });
+      });
+    });
+    return out;
+  }
+
   async function upsertMyDailyReport({ reportDate, totalBoxes, totalOrders, totalRevenue, boostSpend, pagesJson, note }) {
     const client = getClient();
     const member = getMember();
     if (!client || !member || !isApprovedUser()) throw new Error('សូមចូលគណនីជាមុនសិន!');
     const iso = reportDate || new Date().toISOString().slice(0, 10);
+
+    // Merge incoming page entries with any existing pages submitted on the same day by this member
+    let mergedPages = Array.isArray(pagesJson) ? pagesJson.slice() : [];
+    try {
+      const { data: existingRow } = await client
+        .from('daily_reports')
+        .select('pages_json')
+        .eq('member_id', member.id)
+        .eq('report_date', iso)
+        .maybeSingle();
+      if (existingRow && Array.isArray(existingRow.pages_json) && existingRow.pages_json.length > 0 && mergedPages.length > 0) {
+        const pageMap = new Map();
+        existingRow.pages_json.forEach((ep) => {
+          if (ep && ep.page) pageMap.set(String(ep.page).trim().toLowerCase(), ep);
+        });
+        mergedPages.forEach((np) => {
+          if (np) pageMap.set(String(np.page || 'Bostar Store').trim().toLowerCase(), { ...np, reporter: member.full_name });
+        });
+        mergedPages = Array.from(pageMap.values());
+      }
+    } catch (_) {}
+
+    const sumBoxes = mergedPages.length > 0
+      ? mergedPages.reduce((s, p) => s + (Number(p && p.totalBoxes) || 0), 0)
+      : Number(totalBoxes || 0);
+    const sumOrders = mergedPages.length > 0
+      ? mergedPages.reduce((s, p) => s + (Number(p && (p.totalOrders != null ? p.totalOrders : p.totalBoxes)) || 0), 0)
+      : Number(totalOrders || 0);
+
     const payload = {
       member_id: member.id,
       member_code: member.member_code,
       full_name: member.full_name,
       leader_name: member.leader_code || null,
       report_date: iso,
-      total_boxes: Math.max(0, Math.round(Number(totalBoxes || 0))),
-      total_orders: Math.max(0, Math.round(Number(totalOrders || 0))),
+      total_boxes: Math.max(0, Math.round(sumBoxes)),
+      total_orders: Math.max(0, Math.round(sumOrders)),
       total_revenue: Math.max(0, Number(totalRevenue || 0)),
       boost_spend: Math.max(0, Number(boostSpend || 0)),
-      pages_json: Array.isArray(pagesJson) ? pagesJson : [],
+      pages_json: mergedPages,
       note: note ? String(note).trim() : null,
       updated_at: new Date().toISOString()
     };
@@ -1023,6 +1106,7 @@
     fetchMonthlyTargets,
     upsertMyMonthlyTarget,
     fetchDailyReports,
+    mapDailyReportsToAppEntries,
     upsertMyDailyReport,
     createOrder,
     updateOrder,

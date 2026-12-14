@@ -4389,13 +4389,31 @@ function updateStaticLabels() {
 // ==========================================
 
 function getExecMaxRole() {
+  const sbMember = (typeof window !== 'undefined' && window.SDSupabase && typeof window.SDSupabase.getMember === 'function')
+    ? window.SDSupabase.getMember()
+    : null;
+  if (sbMember && sbMember.role) {
+    const r = String(sbMember.role);
+    if (r === 'Admin' || r === 'Director' || r === 'CEO' || r === 'CO') return 'director';
+    if (r === 'Manager') return 'manager';
+    if (r === 'Leader') return 'leader';
+    return 'member';
+  }
   return sessionStorage.getItem('sd_exec_max_role') || localStorage.getItem('sd_exec_max_role') || 'manager';
 }
 
 function getExecActiveRole() {
+  const maxRole = getExecMaxRole();
   const role = sessionStorage.getItem('sd_exec_role') || localStorage.getItem('sd_exec_role');
-  if (role === 'director' || !role) {
-    return 'manager';
+  const validHierarchy = {
+    director: ['manager', 'leader', 'member'],
+    manager: ['manager', 'leader', 'member'],
+    leader: ['leader', 'member'],
+    member: ['member']
+  };
+  const allowed = validHierarchy[maxRole] || ['member'];
+  if (!role || role === 'director' || !allowed.includes(role)) {
+    return allowed[0];
   }
   return role;
 }
@@ -5766,13 +5784,24 @@ function selectExecutiveSubLeader(ldrKm, event) {
 
 function getMonthlyTargetFromSheet(nameKm) {
   const d = (typeof DataService !== 'undefined' && DataService.data) ? DataService.data : null;
-  if (!d || !d.monthlyTargets) return 0;
-  const cleanName = nameKm.replace('លោក ', '').replace('អ្នកគ្រូ ', '').trim();
+  const cleanName = String(nameKm || '').replace('លោក ', '').replace('អ្នកគ្រូ ', '').trim();
   const norm = (typeof normalizeSellerName === 'function') ? normalizeSellerName(nameKm) : cleanName.toLowerCase();
+  const activeMonth = (typeof execHierarchyFilterState !== 'undefined' && execHierarchyFilterState.selectedMonth && execHierarchyFilterState.selectedMonth !== 'all')
+    ? execHierarchyFilterState.selectedMonth
+    : `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`;
+  if (d && d.monthlyTargets && d.monthlyTargets._byMonth && d.monthlyTargets._byMonth[`${cleanName}|${activeMonth}`]) {
+    return Number(d.monthlyTargets._byMonth[`${cleanName}|${activeMonth}`]);
+  }
+  try {
+    const localMonthTarget = Number(localStorage.getItem(`sd_target_${norm}_${activeMonth}`) || 0);
+    if (localMonthTarget > 0) return localMonthTarget;
+  } catch (_) {}
+  if (!d || !d.monthlyTargets) return 0;
   if (d.monthlyTargets[nameKm]) return Number(d.monthlyTargets[nameKm]);
   if (d.monthlyTargets[cleanName]) return Number(d.monthlyTargets[cleanName]);
   if (d.monthlyTargets[norm]) return Number(d.monthlyTargets[norm]);
   for (const [k, v] of Object.entries(d.monthlyTargets)) {
+    if (k === '_byMonth' || typeof v === 'object') continue;
     const kClean = k.replace('លោក ', '').replace('អ្នកគ្រូ ', '').trim();
     const kNorm = (typeof normalizeSellerName === 'function') ? normalizeSellerName(k) : kClean.toLowerCase();
     if (kClean === cleanName || kNorm === norm || (cleanName && kClean.includes(cleanName)) || (cleanName && cleanName.includes(kClean))) {
@@ -5991,7 +6020,7 @@ function filterExecutiveHierarchyList() {
   const body = document.getElementById('executive-hierarchy-scroll-body');
   if (!body) return;
   const q = (inp ? inp.value : '').trim().toLowerCase();
-  body.querySelectorAll('.ios-glass-card, [data-member-name], .exec-member-row').forEach((card) => {
+  body.querySelectorAll('[data-exec-card], .ios-glass-card, [data-member-name], .exec-member-row').forEach((card) => {
     if (!q) {
       card.style.display = '';
       return;
@@ -6791,6 +6820,13 @@ function editMemberPersonalTarget(memberName, monthOverride = null) {
     if (!isNaN(cleaned) && cleaned > 0) {
       localStorage.setItem(targetKey, cleaned);
       localStorage.setItem(`sd_target_${normName}`, cleaned);
+      if (d) {
+        d.monthlyTargets = d.monthlyTargets || {};
+        d.monthlyTargets._byMonth = d.monthlyTargets._byMonth || {};
+        d.monthlyTargets[memberName] = cleaned;
+        d.monthlyTargets[cleanKm] = cleaned;
+        d.monthlyTargets._byMonth[`${cleanKm}|${targetMonth}`] = cleaned;
+      }
       if (window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
         const [ymY, ymM] = String(targetMonth).split('-').map((x) => parseInt(x, 10));
         if (!sbMember || normalizeSellerName(sbMember.full_name || '') === normName) {
@@ -7213,9 +7249,8 @@ function renderManagerDrilldownLayout(selectedM, d, contextRole = 'manager', isC
                 ${getMemberTickBadgeHTML(selectedM.km, selectedM.en)}
                 <span class="text-[11px] text-slate-400 font-mono">(${selectedM.en})</span>
               </div>
-              <!-- Read-only Target from Google Sheet -->
               <div class="flex items-center gap-1.5 mt-1">
-                <span class="px-2 py-0.5 rounded-md bg-white/5 text-slate-300 border border-white/10 text-[9.5px] font-mono flex items-center gap-1">
+                <span onclick="event.stopPropagation(); editMemberPersonalTarget('${selectedM.km.replace(/'/g, "\\'")}')" title="ចុចដើម្បីកំណត់គោលដៅផ្ទាល់ខ្លួន" class="px-2 py-0.5 rounded-md bg-white/5 hover:bg-amber-500/20 text-slate-300 border border-white/10 text-[9.5px] font-mono flex items-center gap-1 cursor-pointer transition">
                   <span class="text-amber-400">🎯 គោលដៅ:</span>
                   <span class="font-bold text-white">${selTargetBoxes > 0 ? selTargetBoxes : '--'}</span>
                   <span class="text-[8.5px] text-slate-400 font-sans">ប្រអប់</span>
@@ -7364,7 +7399,7 @@ function renderExecutiveHierarchyModalContent() {
 
   const d = DataService.data;
   const statsMap = getExecFilteredStats(d);
-  const execRole = sessionStorage.getItem('sd_exec_role') || 'manager';
+  const execRole = getExecActiveRole();
 
   const {
     directorRaw,
@@ -7454,7 +7489,7 @@ function renderExecutiveHierarchyModalContent() {
         });
 
         return `
-          <div onclick="selectExecutiveLeader('${l.km}')" 
+          <div data-exec-card="1" onclick="selectExecutiveLeader('${l.km}')" 
                class="p-3.5 rounded-2xl bg-black/40 border ${borderAccent} cursor-pointer active:scale-[0.99] transition select-none space-y-2.5 hover:bg-white/[0.03] group shadow-sm">
             <div class="flex items-center justify-between gap-2.5">
               <div class="flex items-center gap-2.5 min-w-0">
@@ -7465,9 +7500,8 @@ function renderExecutiveHierarchyModalContent() {
                     ${getMemberTickBadgeHTML(l.km, l.en)}
                     <span class="text-[10px] text-slate-400 font-mono">(${l.en})</span>
                   </div>
-                  <!-- Read-only Target from Google Sheet -->
                   <div class="flex items-center gap-1.5 mt-1 flex-wrap">
-                    <span class="px-2 py-0.5 rounded-md bg-white/5 text-slate-300 border border-white/10 text-[9.5px] font-mono flex items-center gap-1">
+                    <span onclick="event.stopPropagation(); editMemberPersonalTarget('${l.km.replace(/'/g, "\\'")}')" title="ចុចដើម្បីកំណត់គោលដៅផ្ទាល់ខ្លួន" class="px-2 py-0.5 rounded-md bg-white/5 hover:bg-sky-500/20 text-slate-300 border border-white/10 text-[9.5px] font-mono flex items-center gap-1 cursor-pointer transition">
                       <span class="text-sky-400">🎯 គោលដៅ:</span>
                       <span class="font-bold text-white">${l.targetBoxes > 0 ? l.targetBoxes : '--'}</span>
                       <span class="text-[8.5px] text-slate-400 font-sans">ប្រអប់</span>
@@ -7551,9 +7585,8 @@ function renderExecutiveHierarchyModalContent() {
                       ${getMemberTickBadgeHTML(selectedL.km, selectedL.en)}
                       <span class="text-[11px] text-slate-400 font-mono">(${selectedL.en})</span>
                     </div>
-                    <!-- Read-only Target from Google Sheet -->
                     <div class="flex items-center gap-1.5 mt-1">
-                      <span class="px-2 py-0.5 rounded-md bg-white/5 text-slate-300 border border-white/10 text-[9.5px] font-mono flex items-center gap-1">
+                      <span onclick="event.stopPropagation(); editMemberPersonalTarget('${selectedL.km.replace(/'/g, "\\'")}')" title="ចុចដើម្បីកំណត់គោលដៅផ្ទាល់ខ្លួន" class="px-2 py-0.5 rounded-md bg-white/5 hover:bg-sky-500/20 text-slate-300 border border-white/10 text-[9.5px] font-mono flex items-center gap-1 cursor-pointer transition">
                         <span class="text-sky-400">🎯 គោលដៅ:</span>
                         <span class="font-bold text-white">${selTargetBoxes > 0 ? selTargetBoxes : '--'}</span>
                         <span class="text-[8.5px] text-slate-400 font-sans">ប្រអប់</span>
@@ -7616,7 +7649,7 @@ function renderExecutiveHierarchyModalContent() {
       });
 
       return `
-        <div onclick="openMemberDailyBreakdownModal('${safeMemName}', '${targetMonth}')"
+        <div data-exec-card="1" onclick="openMemberDailyBreakdownModal('${safeMemName}', '${targetMonth}')"
              class="p-3 rounded-2xl bg-black/40 border ${borderAccent} space-y-2 hover:bg-white/[0.04] hover:border-emerald-400/40 cursor-pointer active:scale-[0.99] transition shadow-sm group"
              title="ចុចដើម្បីមើលតារាងលម្អិតលក់តាមឈុត">
           <div class="flex items-center justify-between gap-2.5">
@@ -7703,7 +7736,7 @@ function renderExecutiveHierarchyModalContent() {
         });
 
         return `
-          <div onclick="selectExecutiveManager('${m.km}')" 
+          <div data-exec-card="1" onclick="selectExecutiveManager('${m.km}')" 
                class="p-3.5 rounded-2xl bg-black/40 border ${borderAccent} cursor-pointer active:scale-[0.99] transition select-none space-y-2.5 hover:bg-white/[0.03] group shadow-sm">
             <div class="flex items-center justify-between gap-2.5">
               <div class="flex items-center gap-2.5 min-w-0">
@@ -7714,9 +7747,8 @@ function renderExecutiveHierarchyModalContent() {
                     ${getMemberTickBadgeHTML(m.km, m.en)}
                     <span class="text-[10px] text-slate-400 font-mono">(${m.en})</span>
                   </div>
-                  <!-- Target Pill: Read-Only from Sheet with percentage & progress bar -->
                   <div class="flex items-center gap-1.5 mt-1">
-                    <span class="px-2 py-0.5 rounded-md bg-white/5 text-slate-300 border border-white/10 text-[9.5px] font-mono flex items-center gap-1">
+                    <span onclick="event.stopPropagation(); editMemberPersonalTarget('${m.km.replace(/'/g, "\\'")}')" title="ចុចដើម្បីកំណត់គោលដៅផ្ទាល់ខ្លួន" class="px-2 py-0.5 rounded-md bg-white/5 hover:bg-amber-500/20 text-slate-300 border border-white/10 text-[9.5px] font-mono flex items-center gap-1 cursor-pointer transition">
                       <span class="text-amber-400">🎯 គោលដៅ:</span>
                       <span class="font-bold text-white">${m.targetBoxes > 0 ? m.targetBoxes : '--'}</span>
                       <span class="text-[8.5px] text-slate-400 font-sans">ប្រអប់</span>
@@ -7772,6 +7804,7 @@ function renderExecutiveHierarchyModalContent() {
     ${bodyContentHtml}
   `;
 
+  filterExecutiveHierarchyList();
   if (window.lucide) window.lucide.createIcons();
 }
 
@@ -11375,9 +11408,9 @@ function getCustomerViewCardHTML(c, idx, isEn) {
             <span class="text-slate-500 shrink-0">•</span>
             <span class="truncate min-w-0">📍 ${c.location || '—'}</span>
           </div>
-          <!-- Row 3 (Left): Product summary -->
-          <div class="h-4 flex items-center min-w-0 text-[10px] text-slate-400 truncate">
-            <span>${escapeHtml(c.lastProduct || 'Bostar')}</span>
+          <!-- Row 3 (Left): 3-7-15 Day Follow-up Volume Bar (Restored per request, without filter button) -->
+          <div class="h-4 flex items-center min-w-0">
+            ${renderFollowUpVolumeBar(c)}
           </div>
         </div>
         <!-- Right Column: 3 Rows (Locked to Match Left Baselines 1-to-1) -->
@@ -11456,12 +11489,18 @@ function getCustomerViewCardHTML(c, idx, isEn) {
               const statusOpts = ['បានដាក់ការកុម្ម៉ង់', 'កំពុងដឹកជញ្ជូន', 'បានទទួលរួច', 'បានទូទាត់រួច', 'Canceled'];
               if (!statusOpts.includes(currentStatus)) statusOpts.unshift(currentStatus);
 
+              const rowNum = o.sheetRow || o.no || '';
+              const rawOid = String(o.orderId || '').trim();
+              const showOid = rawOid && rawOid !== `#${rowNum}` && rawOid !== String(rowNum) && !/^#\d+$/.test(rawOid);
+
               return `
                 <div class="cust-expand-order-card p-2 px-2.5 rounded-xl bg-black/35 border border-white/5 flex flex-col gap-1.5 transition select-none">
-                  <!-- Line 1: Date & Products on Left | USD/THB + Edit Pencil on Right -->
+                  <!-- Line 1: Date, Dual Row (#**** & B***) & Products on Left | USD/THB + Edit Pencil on Right -->
                   <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-1.5 min-w-0 pr-1 truncate">
                       <span class="font-mono text-white font-bold text-[11px] shrink-0">${o.date || '—'}</span>
+                      ${rowNum ? `<span class="font-mono text-[10px] font-bold text-amber-400 shrink-0">#${escapeHtml(rowNum)}</span>` : ''}
+                      ${showOid ? `<span class="font-mono text-[10px] font-semibold text-sky-400 shrink-0">${escapeHtml(rawOid)}</span>` : ''}
                       <span class="text-slate-300 font-medium text-[10.5px] truncate">(${getOrderProductSummary(o)})</span>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
@@ -11580,29 +11619,20 @@ function renderCustomerViewList(preserveCount = false) {
     }
   }
 
-  // Update button active style
-  const followupBtn = document.getElementById('btn-customer-view-followup-toggle');
-  if (followupBtn) {
-    if (customerViewHeartbeatFilterActive) {
-      followupBtn.className = 'relative w-9 h-9 rounded-xl bg-rose-500/20 border border-rose-500/50 text-rose-300 ring-2 ring-rose-500/30 active:scale-95 flex items-center justify-center transition shadow-sm shrink-0 followup-filter-active';
-    } else {
-      followupBtn.className = 'relative w-9 h-9 rounded-xl bg-[#0F1B2E] hover:bg-[#16253D] active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center transition shadow-sm shrink-0';
-    }
-  }
-
+  customerViewHeartbeatFilterActive = false;
   let customers = rawCustomers;
-
-  // Heartbeat Follow-up Filter Mode
-  if (customerViewHeartbeatFilterActive) {
-    customers = customers.filter(c => getCustomerFollowUpInfo(c).hasHeartbeat);
-  }
 
   if (q) {
     customers = customers.filter(c =>
       c.name.toLowerCase().includes(q) ||
       c.phone.toLowerCase().includes(q) ||
       c.location.toLowerCase().includes(q) ||
-      c.seller.toLowerCase().includes(q)
+      c.seller.toLowerCase().includes(q) ||
+      (Array.isArray(c.orders) && c.orders.some(o => {
+        const rStr = String(o.sheetRow || o.no || '').toLowerCase();
+        const oStr = String(o.orderId || '').toLowerCase();
+        return (rStr && (`#${rStr}`.includes(q) || rStr === q)) || (oStr && oStr.includes(q));
+      }))
     );
   }
 
@@ -11622,23 +11652,13 @@ function renderCustomerViewList(preserveCount = false) {
   const countDisplay = isEn ? `(${customers.length} Cust)` : `(${customers.length} នាក់)`;
   
   if (heading) {
-    if (customerViewHeartbeatFilterActive) {
-      heading.innerHTML = `
-        <div class="flex items-center gap-1.5 min-w-0">
-          <h1 class="font-bold text-[15.5px] text-white leading-tight brand-title truncate">តាមដានសុខភាព</h1>
-          <span class="followup-days-pill text-[11.5px] font-semibold text-rose-400 leading-tight shrink-0">(៣-៧-១៥ ថ្ងៃ)</span>
-        </div>
-        <p class="followup-subtitle text-[11.5px] text-sky-300 font-semibold leading-tight truncate">
-          អតិថិជនត្រូវតាមដាន និង សួរសុខទុក្ខ: <span class="font-mono text-white font-bold">${customers.length} នាក់</span>
-        </p>
-      `;
-    } else if (customerViewScopeMode === 'all') {
+    if (customerViewScopeMode === 'all') {
       heading.innerHTML = `
         <div class="flex items-center gap-1.5 min-w-0">
           <h1 class="font-bold text-[15.5px] text-white leading-tight brand-title truncate">${isEn ? 'All Customers' : 'អតិថិជនទាំងអស់'}</h1>
           <span class="cust-plain-scope-master text-[11.5px] font-semibold text-amber-400 leading-tight shrink-0">(Master)</span>
         </div>
-        <p class="text-[11.5px] text-amber-400 font-semibold leading-tight truncate">
+        <p class="text-[11.5px] text-amber-400 font-semibold leading-tight mt-0.5 truncate">
           ${isEn ? 'Total:' : 'ចំនួនសរុប:'} <span id="customer-view-count-text" class="font-mono text-amber-300">${countDisplay}</span>
         </p>
       `;
@@ -11646,9 +11666,9 @@ function renderCustomerViewList(preserveCount = false) {
       heading.innerHTML = `
         <div class="flex items-center gap-1.5 min-w-0">
           <h1 class="font-bold text-[15.5px] text-white leading-tight brand-title truncate">${isEn ? 'Customer List' : 'បញ្ជីអតិថិជន'}</h1>
-          <span class="cust-plain-scope text-[11.5px] font-semibold text-blue-400 leading-tight shrink-0">(Sheet ផ្ទាល់ខ្លួន)</span>
+          <span class="cust-plain-scope text-[11.5px] font-semibold text-blue-400 leading-tight shrink-0">(ផ្ទាល់ខ្លួន)</span>
         </div>
-        <p class="text-[11.5px] text-amber-400 font-semibold leading-tight truncate">
+        <p class="text-[11.5px] text-amber-400 font-semibold leading-tight mt-0.5 truncate">
           ${isEn ? 'Total:' : 'ចំនួនសរុប:'} <span id="customer-view-count-text" class="font-mono text-blue-300">${countDisplay}</span>
         </p>
       `;
@@ -22537,7 +22557,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.05';
+const CURRENT_APP_VERSION = '69.06';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -26696,39 +26716,6 @@ function openLearningModal(fromDrawer = false) {
   if (window.lucide) window.lucide.createIcons();
   if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) {}
 }
-
-function toggleExecutiveHierarchySearch() {
-  const nav = document.getElementById('exec-hierarchy-normal-nav');
-  const bar = document.getElementById('exec-hierarchy-search-bar');
-  const inp = document.getElementById('exec-hierarchy-search-input');
-  if (!nav || !bar) return;
-  const isOpening = bar.classList.contains('hidden');
-  nav.classList.toggle('hidden', isOpening);
-  bar.classList.toggle('hidden', !isOpening);
-  if (isOpening && inp) {
-    setTimeout(() => inp.focus(), 60);
-  } else if (inp) {
-    inp.value = '';
-    filterExecutiveHierarchyList();
-  }
-}
-
-function filterExecutiveHierarchyList() {
-  const inp = document.getElementById('exec-hierarchy-search-input');
-  const body = document.getElementById('executive-hierarchy-scroll-body');
-  if (!body) return;
-  const q = (inp ? inp.value : '').trim().toLowerCase();
-  body.querySelectorAll('.ios-glass-card, [data-member-name], .exec-member-row').forEach((card) => {
-    if (!q) {
-      card.style.display = '';
-      return;
-    }
-    const txt = (card.textContent || '').toLowerCase();
-    card.style.display = txt.includes(q) ? '' : 'none';
-  });
-}
-window.toggleExecutiveHierarchySearch = toggleExecutiveHierarchySearch;
-window.filterExecutiveHierarchyList = filterExecutiveHierarchyList;
 window.openLearningModal = openLearningModal;
 
 function closeLearningModal(skipDrawer = false) {
@@ -28968,7 +28955,7 @@ async function submitMemberLogin() {
   }
 
   if (statusBox) {
-    statusBox.innerHTML = '<span class="text-sky-400 text-xs font-medium flex items-center gap-1.5"><i data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i> ផ្ទៀងផ្ទាត់ជោគជ័យ! កំពុងភ្ជាប់ទៅកាន់ Google Sheet...</span>';
+    statusBox.innerHTML = '<span class="text-sky-400 text-xs font-medium flex items-center gap-1.5"><i data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i> ផ្ទៀងផ្ទាត់ជោគជ័យ! កំពុងភ្ជាប់ទិន្នន័យ...</span>';
     if (window.lucide) window.lucide.createIcons();
   }
 
@@ -30387,39 +30374,6 @@ function openTeamMembersModal(memberNameToOpen = null, fromDrawer = false) {
   if (window.lucide) window.lucide.createIcons();
   if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) {}
 }
-
-function toggleExecutiveHierarchySearch() {
-  const nav = document.getElementById('exec-hierarchy-normal-nav');
-  const bar = document.getElementById('exec-hierarchy-search-bar');
-  const inp = document.getElementById('exec-hierarchy-search-input');
-  if (!nav || !bar) return;
-  const isOpening = bar.classList.contains('hidden');
-  nav.classList.toggle('hidden', isOpening);
-  bar.classList.toggle('hidden', !isOpening);
-  if (isOpening && inp) {
-    setTimeout(() => inp.focus(), 60);
-  } else if (inp) {
-    inp.value = '';
-    filterExecutiveHierarchyList();
-  }
-}
-
-function filterExecutiveHierarchyList() {
-  const inp = document.getElementById('exec-hierarchy-search-input');
-  const body = document.getElementById('executive-hierarchy-scroll-body');
-  if (!body) return;
-  const q = (inp ? inp.value : '').trim().toLowerCase();
-  body.querySelectorAll('.ios-glass-card, [data-member-name], .exec-member-row').forEach((card) => {
-    if (!q) {
-      card.style.display = '';
-      return;
-    }
-    const txt = (card.textContent || '').toLowerCase();
-    card.style.display = txt.includes(q) ? '' : 'none';
-  });
-}
-window.toggleExecutiveHierarchySearch = toggleExecutiveHierarchySearch;
-window.filterExecutiveHierarchyList = filterExecutiveHierarchyList;
 
 function closeTeamMembersModal(skipDrawer = false) {
   closeAllTeamDropdowns();
@@ -33146,10 +33100,110 @@ function renderPagesReportDetailSection(entries = []) {
   `;
 }
 
+function canEditOwnDailyReportEntry(e) {
+  if (!e) return false;
+  if (window.SDSupabase && typeof window.SDSupabase.isAdminOrDirector === 'function' && window.SDSupabase.isAdminOrDirector()) {
+    return true;
+  }
+  const sbMember = (window.SDSupabase && typeof window.SDSupabase.getMember === 'function') ? window.SDSupabase.getMember() : null;
+  if (sbMember) {
+    if (e._memberId && e._memberId === sbMember.id) return true;
+    if (e._memberCode && e._memberCode === sbMember.member_code) return true;
+    const myNorm = normalizeSellerName(sbMember.full_name || '');
+    const repNorm = normalizeSellerName(mapSellerNameToKhmer(e.reporter || '') || e.reporter || '');
+    return Boolean(myNorm && repNorm && myNorm === repNorm);
+  }
+  const p = (typeof getProfileData === 'function') ? getProfileData() : null;
+  if (p && p.name) {
+    return normalizeSellerName(p.name) === normalizeSellerName(mapSellerNameToKhmer(e.reporter || '') || e.reporter || '');
+  }
+  return false;
+}
+
+window.openEditDailyReportEntry = function(encodedJson) {
+  try {
+    const e = JSON.parse(decodeURIComponent(encodedJson));
+    if (!e || !canEditOwnDailyReportEntry(e)) {
+      showToastNotification('អាចកែប្រែបានតែរបាយការណ៍ផ្ទាល់ខ្លួនប៉ុណ្ណោះ');
+      return;
+    }
+    pagesReportState.currentTab = 'entry';
+    renderDailyReportModal();
+    const setVal = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.value = String(val != null ? val : 0);
+      const disp = document.getElementById(`${id}-disp`);
+      if (disp) disp.textContent = String(val != null ? val : 0);
+    };
+    const dateInp = document.getElementById('rep-field-date');
+    if (dateInp && e.ddmmyyyy) dateInp.value = e.ddmmyyyy;
+    const pageInp = document.getElementById('rep-field-page');
+    if (pageInp && e.page) pageInp.value = e.page;
+    const staffInp = document.getElementById('rep-field-staff');
+    if (staffInp && e.reporter) staffInp.value = mapSellerNameToKhmer(e.reporter) || e.reporter;
+
+    setVal('rep-field-chat-target', Number(e.chatTarget || 0));
+    setVal('rep-field-chat-mistake', Number(e.chatMistake || 0));
+    setVal('rep-field-chat-total', Number(e.chatTotal || 0));
+    setVal('rep-field-call-direct', Number(e.callDirect || 0));
+    setVal('rep-buy-new-p', Number(e.buyNewP || 0));
+    setVal('rep-buy-new-b', Number(e.buyNewB || 0));
+    setVal('rep-buy-old-p', Number(e.buyOldP || 0));
+    setVal('rep-buy-old-b', Number(e.buyOldB || 0));
+    setVal('rep-buy-follow-p', Number(e.buyFollowP || 0));
+    setVal('rep-buy-follow-b', Number(e.buyFollowB || 0));
+    if (typeof calculateDailyReportMetrics === 'function') calculateDailyReportMetrics();
+    showToastNotification('បានទាញរបាយការណ៍មកកែប្រែ ✓');
+  } catch (err) {
+    console.warn('[DailyReport] openEditDailyReportEntry error:', err);
+  }
+};
+
+window.saveDailyReportOnly = async function() {
+  const report = getDailyReportData();
+  await syncDailyReportToGoogleSheet({ source: 'edit' });
+  const d = (window.DataService && window.DataService.data) ? window.DataService.data : null;
+  if (d && Array.isArray(d.dailyReportEntries)) {
+    const parts = String(report.date || '').split('/');
+    const iso = (parts.length === 3 && parts[2].length === 4)
+      ? `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`
+      : new Date().toISOString().slice(0, 10);
+    const entryObj = {
+      ...report,
+      rawDate: report.date,
+      ddmmyyyy: report.date,
+      isoDate: iso
+    };
+    const k = `${iso}|${String(report.page || '').trim().toLowerCase()}|${normalizeSellerName(report.reporter || '')}`;
+    const idx = d.dailyReportEntries.findIndex(x => `${x.isoDate}|${String(x.page || '').trim().toLowerCase()}|${normalizeSellerName(x.reporter || '')}` === k);
+    if (idx >= 0) d.dailyReportEntries[idx] = { ...d.dailyReportEntries[idx], ...entryObj };
+    else d.dailyReportEntries.unshift(entryObj);
+  }
+  showToastNotification('រក្សាទុកជោគជ័យ ✓');
+};
+
 function renderSingleCompactPageReportCard(e) {
   const isEn = appState.language === 'en';
   const reporterKm = mapSellerNameToKhmer(e.reporter);
   const boxes = Number(e.totalBoxes) || 0;
+  const canEdit = canEditOwnDailyReportEntry(e);
+  const encodedEntry = canEdit ? encodeURIComponent(JSON.stringify({
+    _memberId: e._memberId || '',
+    _memberCode: e._memberCode || '',
+    ddmmyyyy: e.ddmmyyyy || '',
+    page: e.page || '',
+    reporter: reporterKm || e.reporter || '',
+    chatTarget: e.chatTarget || 0,
+    chatMistake: e.chatMistake || 0,
+    chatTotal: e.chatTotal || 0,
+    callDirect: e.callDirect || 0,
+    buyNewP: e.buyNewP || 0,
+    buyNewB: e.buyNewB || 0,
+    buyOldP: e.buyOldP || 0,
+    buyOldB: e.buyOldB || 0,
+    buyFollowP: e.buyFollowP || 0,
+    buyFollowB: e.buyFollowB || 0
+  })) : '';
 
   // Dynamic Box Badge Coloring: 0 (slate), 1-4 (sky), 5+ (emerald gold)
   let boxBadgeStyle = 'text-slate-400 bg-white/5 border border-white/10 box-badge-muted';
@@ -33181,10 +33235,17 @@ function renderSingleCompactPageReportCard(e) {
           </div>
         </div>
 
-        <div class="text-right shrink-0">
+        <div class="flex items-center gap-1.5 shrink-0">
           <span class="px-2.5 py-1 rounded-xl font-mono text-xs font-bold ${boxBadgeStyle}">
             ${boxes} ${isEn ? 'Boxes' : 'ប្រអប់'} 🏆
           </span>
+          ${canEdit ? `
+            <button type="button" onclick="window.openEditDailyReportEntry('${encodedEntry}')"
+                    class="w-7 h-7 rounded-xl bg-white/5 hover:bg-emerald-500/20 border border-white/10 text-slate-300 hover:text-emerald-400 flex items-center justify-center transition active:scale-95"
+                    title="កែប្រែរបាយការណ៍ 9PM">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            </button>
+          ` : ''}
         </div>
       </div>
 
@@ -33417,14 +33478,18 @@ function renderDailyReportModal() {
       </div>
 
       <!-- Action Buttons Footer in Scroll View -->
-      <div class="pt-2 pb-1 flex items-center gap-2">
-        <button type="button" onclick="copyDailyReportText()" class="flex-1 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition shadow-sm">
-          <i data-lucide="copy" class="w-4 h-4 text-amber-400"></i>
-          <span>ចម្លងរបាយការណ៍ 📋</span>
+      <div class="pt-2 pb-1 grid grid-cols-3 gap-2">
+        <button type="button" onclick="window.saveDailyReportOnly()" class="py-3 rounded-2xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition shadow-sm">
+          <i data-lucide="save" class="w-4 h-4"></i>
+          <span>រក្សាទុក ✓</span>
         </button>
-        <button type="button" onclick="shareDailyReportToTelegram()" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition shadow-lg shadow-emerald-500/25">
+        <button type="button" onclick="copyDailyReportText()" class="py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition shadow-sm">
+          <i data-lucide="copy" class="w-4 h-4 text-amber-400"></i>
+          <span>ចម្លង 📋</span>
+        </button>
+        <button type="button" onclick="shareDailyReportToTelegram()" class="py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition shadow-lg shadow-emerald-500/25">
           <i data-lucide="send" class="w-4 h-4"></i>
-          <span>ផ្ញើទៅ Telegram 🚀</span>
+          <span>Telegram 🚀</span>
         </button>
       </div>
     </div>
@@ -35127,14 +35192,19 @@ function openNewOrderModal(mode = 'dock') {
     }
     updateTelegramAppsAssistantUI();
 
-    if (pasteBox) pasteBox.classList.remove('hidden');
+    if (pasteBox) {
+      pasteBox.hidden = false;
+      pasteBox.classList.remove('hidden');
+    }
     if (btnHeaderPass) btnHeaderPass.classList.remove('hidden');
     if (card3in1) {
+      card3in1.hidden = true;
       card3in1.classList.add('hidden');
       card3in1.style.setProperty('display', 'none', 'important');
     }
     if (syncToggle) syncToggle.checked = false; // Strictly OFF for telegram mode by default!
     if (orderTypeCard) {
+      orderTypeCard.hidden = false;
       orderTypeCard.classList.remove('hidden');
       orderTypeCard.style.setProperty('display', 'block', 'important');
     }
@@ -35167,14 +35237,19 @@ function openNewOrderModal(mode = 'dock') {
     // Dock Mode (បញ្ចូលការកុម្ម៉ង់ថ្មី): Slide to Submit
     if (modalTitle) modalTitle.textContent = 'បញ្ចូលការកុម្ម៉ង់ថ្មី';
     if (modalSubtitle) modalSubtitle.textContent = 'Sync ផ្ទាល់ខ្លួន & ក្រុមហ៊ុន';
-    if (pasteBox) pasteBox.classList.add('hidden');
+    if (pasteBox) {
+      pasteBox.hidden = true;
+      pasteBox.classList.add('hidden');
+    }
     if (btnHeaderPass) btnHeaderPass.classList.add('hidden');
     if (card3in1) {
+      card3in1.hidden = true;
       card3in1.classList.add('hidden');
       card3in1.style.setProperty('display', 'none', 'important');
     }
     if (syncToggle) syncToggle.checked = true; // Auto-sync active for 3-in-1 in background
     if (orderTypeCard) {
+      orderTypeCard.hidden = true;
       orderTypeCard.classList.add('hidden');
       orderTypeCard.style.setProperty('display', 'none', 'important');
     }
@@ -36893,8 +36968,9 @@ async function submitNewOrder() {
         false
       )
     : '';
-  if (!isDockOrderPrecheck && !isAssistantPrecheck && !precheckPersonalSheetId) {
-    alert('⚠️ មិនអាចកត់ត្រាពី Telegram បានទេ! សូមភ្ជាប់ Google Sheet ផ្ទាល់ខ្លួនរបស់អ្នកជាមុនសិន ក្នុងទំព័រ Profile / Settings (Master Data ទទួលតែពីការកុម្ម៉ង់ថ្មីប៉ុណ្ណោះ)។');
+  const hasSupabaseOrderAuth = Boolean(window.SDSupabaseData && window.SDSupabaseData.isApprovedUser());
+  if (!isDockOrderPrecheck && !isAssistantPrecheck && !precheckPersonalSheetId && !hasSupabaseOrderAuth) {
+    alert('⚠️ សូមចូលគណនី (គណនី BostarGroup) ជាមុនសិន ដើម្បីកត់ត្រាការកុម្ម៉ង់ផ្ទាល់ខ្លួន។');
     if (typeof resetOrderSubmitSlider === 'function') resetOrderSubmitSlider();
     return;
   }
@@ -37050,6 +37126,63 @@ async function submitNewOrder() {
   let companyFormSuccess = isDemoMode ? true : false;
 
   const syncTasks = [];
+
+  // 3-SB: Direct Supabase Persistence (Dual Row: #**** Company Row + B*** App Order ID)
+  if (!isDemoMode && window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
+    syncTasks.push((async () => {
+      try {
+        const sbPayloadBase = {
+          order_date: newRecord.isoDate,
+          external_order_id: newRecord.orderId || null,
+          seller_code: newRecord.seller,
+          leader_code: newRecord.team || null,
+          customer_name: newRecord.customer,
+          phone: newRecord.phone,
+          location: newRecord.location,
+          qty_yl: newRecord.qtyYL || 0,
+          qty_ylp: newRecord.qtyYLP || 0,
+          qty_kn: newRecord.qtyKN || 0,
+          qty_pdo: newRecord.qtyPDO || 0,
+          qty_emmi: newRecord.qtyEmmi || 0,
+          qty_sgp: newRecord.qtySGP || 0,
+          free_qty: newRecord.freeQty || 0,
+          total_amount: newRecord.totalAmount || 0,
+          stock_cost: newRecord.stockCost || 0,
+          shipping_fee: newRecord.shipFee || 0,
+          profit: newRecord.profit || 0,
+          cod_status: newRecord.codStatus || 'បានដាក់ការកុម្ម៉ង់',
+          note: newRecord.note || null
+        };
+        let assignedCompanyRowNo = null;
+        if (isDockOrder || isAssistantEntry) {
+          const createdCompany = await window.SDSupabaseData.createOrder({
+            ...sbPayloadBase,
+            sale_type: 'company'
+          });
+          if (createdCompany) {
+            assignedCompanyRowNo = createdCompany._legacyRowNo || createdCompany.sheetRow || null;
+            if (assignedCompanyRowNo) {
+              newRecord.sheetRow = assignedCompanyRowNo;
+              newRecord.no = assignedCompanyRowNo;
+            }
+          }
+        }
+        if (!isAssistantEntry) {
+          const createdPersonal = await window.SDSupabaseData.createOrder({
+            ...sbPayloadBase,
+            sale_type: 'personal',
+            legacy_row_no: assignedCompanyRowNo
+          });
+          if (createdPersonal && createdPersonal._supabaseId) {
+            newRecord._supabaseId = createdPersonal._supabaseId;
+          }
+        }
+        syncSuccess = true;
+      } catch (sbOrdErr) {
+        console.warn('[Order] Supabase createOrder warning:', sbOrdErr);
+      }
+    })());
+  }
 
   // កំណត់ស្ថានភាព Sheet ផ្ទាល់ខ្លួនរបស់អ្នកលក់ (Strictly isolated)
   const isMasterAdmin = (typeof isMasterAdminUser === 'function') && isMasterAdminUser();
@@ -38176,8 +38309,10 @@ async function submitNewExpense() {
 
   // សុវត្ថិភាពខ្ពស់បំផុត៖ ទាមទារ Sheet ID ផ្ទាល់ខ្លួនជាដាច់ខាត ហាមកត់ត្រាចូល BostarTrack, Sheet គំរូ ឬគ្មាន Sheet ID
   const TEMPLATE_EXP_REF = '1a7aqCSKWRGKuBiV8BoaNlJFT9Uarfx9ijoV5hLH-Beg';
-  if (!activeSheetId || activeSheetId === 'DEMO_MODE' || activeSheetId.length < 15 || activeSheetId === BOSTAR_TRACK_ATTENDANCE_SHEET_ID || activeSheetId === TEMPLATE_EXP_REF) {
-    alert('⚠️ មិនអាចកត់ត្រាចំណាយបានទេ! សូមភ្ជាប់ Google Sheet ផ្ទាល់ខ្លួនរបស់អ្នកជាមុនសិន ក្នុងទំព័រ Profile / Settings ដើម្បីការពារកុំឱ្យច្រឡំទិន្នន័យ (ហាមដាច់ខាតមិនឱ្យប្រើប្រាស់ Sheet គំរូដើម)។');
+  const hasSupabaseExpAuth = Boolean(window.SDSupabaseData && window.SDSupabaseData.isApprovedUser());
+  const hasValidLegacyExpSheet = Boolean(activeSheetId && activeSheetId !== 'DEMO_MODE' && activeSheetId.length >= 15 && activeSheetId !== BOSTAR_TRACK_ATTENDANCE_SHEET_ID && activeSheetId !== TEMPLATE_EXP_REF);
+  if (!hasSupabaseExpAuth && !hasValidLegacyExpSheet) {
+    alert('⚠️ សូមចូលគណនី (គណនី BostarGroup) ជាមុនសិន ដើម្បីកត់ត្រាចំណាយផ្ទាល់ខ្លួន។');
     if (btn) {
       btn.disabled = false;
       btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>រក្សាទុកចំណាយ 💸</span>`;
@@ -38232,10 +38367,32 @@ async function submitNewExpense() {
     } catch (_) {}
   }
 
-  // 3. Send to Google Apps Script Webhook (Parallel sync with fast 1.8s timeout guard)
+  // 3. Persist to Supabase (Primary) & Legacy Apps Script Webhook (if personal sheet exists)
   let expSyncSuccess = false;
   const isDemoMode = checkIsDemoMode();
-  if (!isDemoMode && navigator.onLine && webhookUrl && webhookUrl.startsWith('http')) {
+  if (!isDemoMode && hasSupabaseExpAuth) {
+    try {
+      await Promise.all(createdExpenses.map(async (exp) => {
+        const created = await window.SDSupabaseData.createExpense({
+          expense_date: exp.isoDate,
+          expense_time: exp.time,
+          description: exp.description,
+          category: exp.category,
+          currency: 'USD',
+          amount_original: exp.amount,
+          amount_usd: exp.amount,
+          note: exp.note
+        });
+        if (created && created._supabaseId) {
+          exp._supabaseId = created._supabaseId;
+        }
+      }));
+      expSyncSuccess = true;
+    } catch (sbExpErr) {
+      console.warn('[Expense] Supabase createExpense warning:', sbExpErr);
+    }
+  }
+  if (!isDemoMode && hasValidLegacyExpSheet && navigator.onLine && webhookUrl && webhookUrl.startsWith('http')) {
     try {
       const expSyncTasks = createdExpenses.map(exp => 
         fetch(webhookUrl, {
@@ -40156,39 +40313,6 @@ function openBostarGiftLeaderboardModal() {
   if (window.lucide) window.lucide.createIcons();
   if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) {}
 }
-
-function toggleExecutiveHierarchySearch() {
-  const nav = document.getElementById('exec-hierarchy-normal-nav');
-  const bar = document.getElementById('exec-hierarchy-search-bar');
-  const inp = document.getElementById('exec-hierarchy-search-input');
-  if (!nav || !bar) return;
-  const isOpening = bar.classList.contains('hidden');
-  nav.classList.toggle('hidden', isOpening);
-  bar.classList.toggle('hidden', !isOpening);
-  if (isOpening && inp) {
-    setTimeout(() => inp.focus(), 60);
-  } else if (inp) {
-    inp.value = '';
-    filterExecutiveHierarchyList();
-  }
-}
-
-function filterExecutiveHierarchyList() {
-  const inp = document.getElementById('exec-hierarchy-search-input');
-  const body = document.getElementById('executive-hierarchy-scroll-body');
-  if (!body) return;
-  const q = (inp ? inp.value : '').trim().toLowerCase();
-  body.querySelectorAll('.ios-glass-card, [data-member-name], .exec-member-row').forEach((card) => {
-    if (!q) {
-      card.style.display = '';
-      return;
-    }
-    const txt = (card.textContent || '').toLowerCase();
-    card.style.display = txt.includes(q) ? '' : 'none';
-  });
-}
-window.toggleExecutiveHierarchySearch = toggleExecutiveHierarchySearch;
-window.filterExecutiveHierarchyList = filterExecutiveHierarchyList;
 
 function closeBostarGiftLeaderboardModal() {
   const modal = document.getElementById('bostargift-leaderboard-modal');

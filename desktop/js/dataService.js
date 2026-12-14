@@ -729,13 +729,42 @@ window.DataService = {
       let finalExpenses = expenses.length > 0 ? expenses : (this.data.expenses || []);
       if (typeof window !== 'undefined' && window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
         try {
-          const [sbExpenses, sbPersonal, sbBanks] = await Promise.all([
+          const [sbExpenses, sbPersonal, sbBanks, sbTargets, sbReports] = await Promise.all([
             window.SDSupabaseData.fetchExpenses(),
             window.SDSupabaseData.fetchOrders({ saleType: 'personal' }),
-            window.SDSupabaseData.fetchBankAccounts ? window.SDSupabaseData.fetchBankAccounts() : Promise.resolve([])
+            window.SDSupabaseData.fetchBankAccounts ? window.SDSupabaseData.fetchBankAccounts() : Promise.resolve([]),
+            window.SDSupabaseData.fetchMonthlyTargets ? window.SDSupabaseData.fetchMonthlyTargets() : Promise.resolve([]),
+            window.SDSupabaseData.fetchDailyReports ? window.SDSupabaseData.fetchDailyReports({ limit: 300 }) : Promise.resolve([])
           ]);
           if (Array.isArray(sbExpenses) && sbExpenses.length > 0) finalExpenses = sbExpenses;
           if (Array.isArray(sbPersonal) && sbPersonal.length > 0) finalSales = sbPersonal;
+          if (Array.isArray(sbTargets) && sbTargets.length > 0) {
+            const now = new Date();
+            const curY = now.getFullYear();
+            const curM = now.getMonth() + 1;
+            monthlyTargets._byMonth = monthlyTargets._byMonth || {};
+            sbTargets.forEach((t) => {
+              if (!t || !t.full_name) return;
+              const boxes = Number(t.target_boxes || 0);
+              if (boxes <= 0) return;
+              const ym = `${t.target_year}-${String(t.target_month).padStart(2, '0')}`;
+              const cleanKm = String(t.full_name).replace('លោក ', '').replace('អ្នកគ្រូ ', '').trim();
+              monthlyTargets._byMonth[`${cleanKm}|${ym}`] = boxes;
+              if (Number(t.target_year) === curY && Number(t.target_month) === curM) {
+                monthlyTargets[t.full_name] = boxes;
+                monthlyTargets[cleanKm] = boxes;
+              }
+            });
+          }
+          if (Array.isArray(sbReports) && sbReports.length > 0 && window.SDSupabaseData.mapDailyReportsToAppEntries) {
+            const mappedReports = window.SDSupabaseData.mapDailyReportsToAppEntries(sbReports);
+            const repKey = (e) => `${e.isoDate}|${String(e.page || '').trim().toLowerCase()}|${String(e.reporter || '').replace('លោក ', '').replace('អ្នកគ្រូ ', '').trim().toLowerCase()}`;
+            const repMap = new Map();
+            dailyReportEntries.forEach((e) => repMap.set(repKey(e), e));
+            mappedReports.forEach((e) => repMap.set(repKey(e), e));
+            dailyReportEntries.length = 0;
+            repMap.forEach((v) => dailyReportEntries.push(v));
+          }
           if (Array.isArray(sbBanks) && sbBanks.length > 0) {
             sbBanks.forEach(sb => {
               const existing = accounts.find(a => a.no === sb.no);
