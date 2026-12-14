@@ -1,5 +1,5 @@
 {
-  "version": "69.01",
+  "version": "69.02",
   "released": "2026-12-14",
-  "notes": "v69.01: បន្ថែមប៊ូតុង គណនី Supabase ក្នុង Profile Drawer លើ Mobile និងកែ Modal CSS/z-index ឲ្យលោតច្បាស់លើទាំង Mobile & Desktop។"
+  "notes": "v69.02: ជួសជុល UI ផ្ទាំងគណនីលើ Desktop & Mobile ឲ្យស្អាតស្តង់ដា, លុបបញ្ជី ID សាធារណៈ និង Placeholder ID ពិតដើម្បីសុវត្ថិភាព 100%, និងជំនួស Google Sheet ផ្ទាល់ខ្លួន ដោយ គណនី BostarGroup។"
 }

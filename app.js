@@ -22458,7 +22458,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.01';
+const CURRENT_APP_VERSION = '69.02';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -26903,49 +26903,19 @@ function renderProfileDrawerContent() {
         <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
       </div>
 
-      <!-- 1.5. ភ្ជាប់ Google Sheet ផ្ទាល់ខ្លួន (Custom Sheet Sync) -->
-      <div onclick="closeProfileDrawer(); openProfileSubModal('custom_sheet', true);" 
-           class="settings-row p-3 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
-        <div class="settings-row-left flex items-center gap-2.5 min-w-0">
-          <div class="settings-icon-box w-7 h-7 rounded-lg bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center shrink-0">
-            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-indigo-400"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">${isEn ? 'Custom Google Sheet' : 'Google Sheet ផ្ទាល់ខ្លួន'}</h4>
-              ${(typeof DataService !== 'undefined' && DataService.isUsingCustomSheet && DataService.isUsingCustomSheet()) ? '<span class="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ភ្ជាប់រួច</span>' : ''}
-            </div>
-            <p class="text-[9.5px] text-slate-400 mt-0.5 truncate settings-subtitle">${isEn ? 'Sync private sales records' : 'ភ្ជាប់ទិន្នន័យពីគណនីផ្ទាល់'}</p>
-          </div>
-        </div>
-        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-      </div>
-
-      <!-- 3. ជំនួយ & មតិកែលម្អ (Help & Feedback) -->
-      <div onclick="closeProfileDrawer(); openProfileSubModal('feedback_support', true);" 
-           class="settings-row p-3 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
-        <div class="settings-row-left flex items-center gap-2.5 min-w-0">
-          <div class="settings-icon-box w-7 h-7 rounded-lg bg-sky-500/20 border border-sky-500/30 flex items-center justify-center shrink-0">
-            <i data-lucide="message-square-heart" class="w-3.5 h-3.5 text-sky-400"></i>
-          </div>
-          <div class="min-w-0">
-            <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">${isEn ? 'Help & Feedback' : 'ជំនួយ & មតិកែលម្អ'}</h4>
-            <p class="text-[9.5px] text-slate-400 mt-0.5 truncate settings-subtitle">${isEn ? 'Inquiries & Telegram support' : 'ផ្ញើសារ ឬទាក់ទង Telegram ផ្ទាល់'}</p>
-          </div>
-        </div>
-        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-      </div>
-
-      <!-- 3.5 គណនី Supabase (Login / Register / Online) -->
+      <!-- 1.5. គណនី BostarGroup (ជំនួស Google Sheet ផ្ទាល់ខ្លួន) -->
       <button type="button" onclick="closeProfileDrawer(); openSupabaseAuthSafe();" 
            class="settings-row w-full text-left p-3 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
         <div class="settings-row-left flex items-center gap-2.5 min-w-0">
           <div class="settings-icon-box w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0">
-            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <i data-lucide="user-check" class="w-3.5 h-3.5 text-emerald-400"></i>
           </div>
           <div class="min-w-0">
-            <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">គណនី Supabase (ID B*** & Gmail)</h4>
-            <p class="text-[9.5px] text-slate-400 mt-0.5 truncate settings-subtitle">ចូលប្រើ / ចុះឈ្មោះ / ពិនិត្យស្ថានភាព</p>
+            <div class="flex items-center gap-1.5">
+              <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">${isEn ? 'BostarGroup Account' : 'គណនី BostarGroup'}</h4>
+              ${(window.SDSupabase && window.SDSupabase.getMember && window.SDSupabase.getMember()) ? '<span class="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ភ្ជាប់រួច</span>' : ''}
+            </div>
+            <p class="text-[9.5px] text-slate-400 mt-0.5 truncate settings-subtitle">${isEn ? 'Sign in / Register · Personal Data' : 'ចូលប្រើ / ចុះឈ្មោះ · ទិន្នន័យផ្ទាល់ខ្លួន'}</p>
           </div>
         </div>
         <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
@@ -26965,6 +26935,21 @@ function renderProfileDrawerContent() {
         </div>
         <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
       </button>` : ''}
+
+      <!-- 3. ជំនួយ & មតិកែលម្អ (Help & Feedback) -->
+      <div onclick="closeProfileDrawer(); openProfileSubModal('feedback_support', true);" 
+           class="settings-row p-3 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
+        <div class="settings-row-left flex items-center gap-2.5 min-w-0">
+          <div class="settings-icon-box w-7 h-7 rounded-lg bg-sky-500/20 border border-sky-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="message-square-heart" class="w-3.5 h-3.5 text-sky-400"></i>
+          </div>
+          <div class="min-w-0">
+            <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">${isEn ? 'Help & Feedback' : 'ជំនួយ & មតិកែលម្អ'}</h4>
+            <p class="text-[9.5px] text-slate-400 mt-0.5 truncate settings-subtitle">${isEn ? 'Inquiries & Telegram support' : 'ផ្ញើសារ ឬទាក់ទង Telegram ផ្ទាល់'}</p>
+          </div>
+        </div>
+        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+      </div>
 
       <!-- 4. អំពីគម្រោង & កិត្តិយស និងការដឹងគុណ (Honors & Dedication) -->
       <div onclick="closeProfileDrawer(); openHonorsModal('honors', true);" 
@@ -27268,8 +27253,8 @@ function getProfileViewHTML() {
               <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
             </div>
             <div class="min-w-0">
-              <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">គណនី Supabase (ID B*** & Gmail)</h4>
-              <p id="sd-profile-auth-sub" class="text-[10px] text-slate-400 mt-0.5 truncate settings-subtitle">ចូលប្រើ / ចុះឈ្មោះ / ពិនិត្យស្ថានភាព</p>
+              <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">គណនី BostarGroup</h4>
+              <p id="sd-profile-auth-sub" class="text-[10px] text-slate-400 mt-0.5 truncate settings-subtitle">ចូលប្រើ / ចុះឈ្មោះ · ទិន្នន័យផ្ទាល់ខ្លួន</p>
             </div>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>

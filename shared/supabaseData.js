@@ -438,33 +438,33 @@
     const div = document.createElement('div');
     div.innerHTML = `
       <div id="sd-sb-expense-edit-modal" class="sd-sb-overlay hidden" style="position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,0.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);">
-        <div id="sd-sb-exp-card" class="sd-sb-card w-full max-w-md rounded-3xl border shadow-2xl overflow-hidden">
-          <div class="px-5 py-4 flex items-center justify-between border-b border-slate-500/15">
+        <div id="sd-sb-exp-card" class="sd-sb-card">
+          <div class="sd-sb-header">
             <div>
-              <div class="text-[15px] font-bold">កែប្រែចំណាយ</div>
-              <div class="text-[11px] opacity-65">ឯកជន ១០០% · រក្សាទុកក្នុង Supabase</div>
+              <div class="sd-sb-title">កែប្រែចំណាយ</div>
+              <div class="sd-sb-sub">ឯកជន ១០០% · រក្សាទុកក្នុង Supabase</div>
             </div>
-            <button type="button" id="sd-sb-exp-close" class="w-8 h-8 rounded-full bg-slate-500/15 text-sm font-bold">✕</button>
+            <button type="button" id="sd-sb-exp-close" class="sd-sb-close" title="បិទ">✕</button>
           </div>
-          <form id="sd-sb-exp-form" class="p-5 space-y-3 text-xs">
+          <form id="sd-sb-exp-form" class="sd-sb-body sd-sb-form">
             <input type="hidden" id="sd-sb-exp-id" />
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block font-semibold opacity-75 mb-1">ថ្ងៃខែ</label>
-                <input id="sd-sb-exp-date" type="date" class="w-full px-3 py-2.5 rounded-2xl border border-slate-500/25 bg-slate-500/5 outline-none" required />
+            <div class="sd-sb-grid2">
+              <div class="sd-sb-field">
+                <label>ថ្ងៃខែ</label>
+                <input id="sd-sb-exp-date" type="date" required />
               </div>
-              <div>
-                <label class="block font-semibold opacity-75 mb-1">ទឹកប្រាក់ (USD $)</label>
-                <input id="sd-sb-exp-amount" type="number" step="0.01" min="0" class="w-full px-3 py-2.5 rounded-2xl border border-slate-500/25 bg-slate-500/5 outline-none" required />
+              <div class="sd-sb-field">
+                <label>ទឹកប្រាក់ (USD $)</label>
+                <input id="sd-sb-exp-amount" type="number" step="0.01" min="0" required />
               </div>
             </div>
-            <div>
-              <label class="block font-semibold opacity-75 mb-1">បរិយាយចំណាយ</label>
-              <input id="sd-sb-exp-desc" type="text" class="w-full px-3 py-2.5 rounded-2xl border border-slate-500/25 bg-slate-500/5 outline-none" required />
+            <div class="sd-sb-field">
+              <label>បរិយាយចំណាយ</label>
+              <input id="sd-sb-exp-desc" type="text" required />
             </div>
-            <div>
-              <label class="block font-semibold opacity-75 mb-1">ប្រភេទ</label>
-              <select id="sd-sb-exp-cat" class="w-full px-3 py-2.5 rounded-2xl border border-slate-500/25 bg-slate-500/5 outline-none">
+            <div class="sd-sb-field">
+              <label>ប្រភេទ</label>
+              <select id="sd-sb-exp-cat">
                 <option value="ហូបចុក & ប្រចាំថ្ងៃ">ហូបចុក & ប្រចាំថ្ងៃ</option>
                 <option value="ចំណាយថេរ">ចំណាយថេរ</option>
                 <option value="កម្សាន្ត & ចំណង់">កម្សាន្ត & ចំណង់</option>
@@ -473,13 +473,13 @@
                 <option value="ផ្សេងៗ">ផ្សេងៗ</option>
               </select>
             </div>
-            <div>
-              <label class="block font-semibold opacity-75 mb-1">កំណត់សម្គាល់ (Note)</label>
-              <input id="sd-sb-exp-note" type="text" class="w-full px-3 py-2.5 rounded-2xl border border-slate-500/25 bg-slate-500/5 outline-none" />
+            <div class="sd-sb-field">
+              <label>កំណត់សម្គាល់ (Note)</label>
+              <input id="sd-sb-exp-note" type="text" />
             </div>
-            <div class="flex gap-2 pt-2">
-              <button type="button" id="sd-sb-exp-delete" class="px-4 py-2.5 rounded-2xl bg-rose-500/15 text-rose-400 font-bold">លុប</button>
-              <button type="submit" id="sd-sb-exp-save" class="flex-1 py-2.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold shadow">រក្សាទុកការកែប្រែ</button>
+            <div class="sd-sb-grid2" style="padding-top:4px;">
+              <button type="button" id="sd-sb-exp-delete" class="sd-sb-btn-soft sd-sb-btn-rose">លុបចំណាយ</button>
+              <button type="submit" id="sd-sb-exp-save" class="sd-sb-submit sd-sb-submit-login" style="margin-top:0;">រក្សាទុកការកែប្រែ</button>
             </div>
           </form>
         </div>
