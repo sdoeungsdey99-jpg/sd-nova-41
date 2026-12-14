@@ -22557,7 +22557,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.06';
+const CURRENT_APP_VERSION = '69.07';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -40043,6 +40043,7 @@ function closeAchievementPopup() {
 }
 
 function showAchievementPopup() {}
+function replayAchievementPopupFromNotif() {}
 window.showAchievementPopup = showAchievementPopup;
 window.closeAchievementPopup = closeAchievementPopup;
 window.toggleAchievementPopupPause = toggleAchievementPopupPause;
@@ -40077,6 +40078,7 @@ function closePioneerVipHonorPopup() {
 }
 
 function showPioneerVipHonorPopup() {}
+function maybeShowPioneerOneTimeHonorPopup() {}
 window.showPioneerVipHonorPopup = showPioneerVipHonorPopup;
 window.closePioneerVipHonorPopup = closePioneerVipHonorPopup;
 window.maybeShowPioneerOneTimeHonorPopup = maybeShowPioneerOneTimeHonorPopup;
@@ -42805,14 +42807,16 @@ function getDashboardCurrentCycleStockCost() {
       : null;
 
     if (!masterSales) {
-      // Trigger background load of Master Data once so Box 4 updates to exact team/personal cycle cost
+      // Defer heavy Master Data load by 1.2s so initial Mobile startup paints in <100ms
       if (!window._dashboardCycleStockFetching && window.DataService && typeof window.DataService.getMasterDataSales === 'function') {
         window._dashboardCycleStockFetching = true;
-        window.DataService.getMasterDataSales(false).then(() => {
-          window._dashboardCycleStockFetching = false;
-          const el = document.getElementById('dashboard-cycle-stock-payable');
-          if (el) el.textContent = formatUSD(getDashboardCurrentCycleStockCost());
-        }).catch(() => { window._dashboardCycleStockFetching = false; });
+        setTimeout(() => {
+          window.DataService.getMasterDataSales(false).then(() => {
+            window._dashboardCycleStockFetching = false;
+            const el = document.getElementById('dashboard-cycle-stock-payable');
+            if (el) el.textContent = formatUSD(getDashboardCurrentCycleStockCost());
+          }).catch(() => { window._dashboardCycleStockFetching = false; });
+        }, 1200);
       }
       // Fallback for Member/Leader while Master Data loads: use personalSales for current 4-day cycle
       const pSales = (window.DataService && window.DataService.data && Array.isArray(window.DataService.data.personalSales))

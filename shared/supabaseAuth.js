@@ -229,9 +229,17 @@
         const dock = document.getElementById('bottom-dock');
         if (dock) dock.classList.remove('hidden');
         if (typeof global.setDockVisible === 'function') global.setDockVisible(true);
+        global._sdSupabaseFetchedForCode = member.member_code;
         if (typeof global.manualReload === 'function') global.manualReload(false);
-      } else if (typeof global.renderCurrentView === 'function') {
-        global.renderCurrentView();
+        else if (global.DataService && typeof global.DataService.fetchData === 'function') global.DataService.fetchData(false, false);
+      } else {
+        if (global.DataService && typeof global.DataService.fetchData === 'function' && global._sdSupabaseFetchedForCode !== member.member_code) {
+          global._sdSupabaseFetchedForCode = member.member_code;
+          global.DataService.fetchData(Boolean(global.DataService.data), false);
+        }
+        if (typeof global.renderCurrentView === 'function') {
+          global.renderCurrentView();
+        }
       }
     } catch (e) {
       console.warn('[SDSupabase] syncLegacyIdentity warning:', e);
@@ -1048,7 +1056,8 @@
     `;
     document.body.appendChild(wrap);
 
-    document.getElementById('sd-auth-close-btn').onclick = closeAuthModal;
+    const closeBtn = document.getElementById('sd-auth-close-btn');
+    if (closeBtn) closeBtn.onclick = closeAuthModal;
     wireAuthFormInstance('sd-mod');
     applyModalTheme();
   }
@@ -1363,7 +1372,9 @@
       localStorage.removeItem('sd_onboarding_completed');
       localStorage.removeItem('sd_profile_data');
       localStorage.removeItem('sd_demo_mode');
+      localStorage.removeItem('sd_offline_supabase_data');
     } catch (_) {}
+    global._sdSupabaseFetchedForCode = null;
     updateStatusBadges();
     closeAuthModal();
     toast('បានចាកចេញរួចរាល់ ✓');

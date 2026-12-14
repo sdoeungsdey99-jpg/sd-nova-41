@@ -78,17 +78,26 @@
   async function fetchAllPaginated(table, buildQueryFn, pageSize = 1000) {
     const client = getClient();
     if (!client) return [];
-    let all = [];
-    let offset = 0;
-    while (true) {
-      let q = client.from(table).select('*');
-      if (typeof buildQueryFn === 'function') q = buildQueryFn(q);
-      const { data, error } = await q.range(offset, offset + pageSize - 1);
-      if (error) throw error;
-      if (!data || data.length === 0) break;
-      all = all.concat(data);
-      if (data.length < pageSize) break;
-      offset += pageSize;
+    let q0 = client.from(table).select('*', { count: 'exact' });
+    if (typeof buildQueryFn === 'function') q0 = buildQueryFn(q0);
+    const { data: firstPage, error: firstErr, count } = await q0.range(0, pageSize - 1);
+    if (firstErr) throw firstErr;
+    if (!firstPage || firstPage.length === 0) return [];
+    if (firstPage.length < pageSize || !count || count <= pageSize) return firstPage;
+
+    const pagePromises = [];
+    for (let offset = pageSize; offset < count; offset += pageSize) {
+      let qPage = client.from(table).select('*');
+      if (typeof buildQueryFn === 'function') qPage = buildQueryFn(qPage);
+      pagePromises.push(qPage.range(offset, offset + pageSize - 1));
+    }
+    const results = await Promise.all(pagePromises);
+    let all = firstPage.slice();
+    for (const res of results) {
+      if (res.error) throw res.error;
+      if (Array.isArray(res.data) && res.data.length > 0) {
+        all = all.concat(res.data);
+      }
     }
     return all;
   }

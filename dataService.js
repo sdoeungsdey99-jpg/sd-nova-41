@@ -391,6 +391,13 @@ function loadCachedData() {
     if (typeof localStorage !== 'undefined' && localStorage.getItem('sd_demo_mode') === 'true') {
       return getDemoMockData();
     }
+    if (typeof localStorage !== 'undefined' && localStorage.getItem('sd_supabase_member_code')) {
+      const sbRaw = localStorage.getItem('sd_offline_supabase_data');
+      if (sbRaw) {
+        const parsed = JSON.parse(sbRaw);
+        if (parsed && Array.isArray(parsed.personalSales)) return parsed;
+      }
+    }
     const isMasterAuth = (typeof localStorage !== 'undefined') && localStorage.getItem('sd_master_admin_authenticated') === 'true';
     if (isMasterAuth) {
       const raw = localStorage.getItem('sd_offline_master_data');
@@ -411,6 +418,7 @@ function loadCachedData() {
 
 async function fetchGoogleSheetGViz(param, sheetNameFallback, overrideSheetId = null, forceRefresh = false) {
   const sheetId = overrideSheetId || getActiveSheetId();
+  if (!sheetId || sheetId === 'DEMO_MODE') return null;
   const queryParam = isNaN(param) ? `sheet=${encodeURIComponent(param)}` : `gid=${param}`;
   const timestamp = Date.now();
   const nonce = Math.random().toString(36).substring(2, 9);
@@ -456,6 +464,7 @@ async function fetchGoogleSheetGViz(param, sheetNameFallback, overrideSheetId = 
 // Fetch Google Sheet tab as raw CSV with native CORS support (via GViz CSV)
 async function fetchGoogleSheetCSV(param, sheetNameFallback, overrideSheetId = null, forceRefresh = false) {
   const sheetId = overrideSheetId || getActiveSheetId();
+  if (!sheetId || sheetId === 'DEMO_MODE') return [];
   const queryParam = isNaN(param) ? `sheet=${encodeURIComponent(param)}` : `gid=${param}`;
   const timestamp = Date.now();
   const nonce = Math.random().toString(36).substring(2, 9);
@@ -861,12 +870,27 @@ window.DataService = {
       const psTabParam = isMasterActive ? '1802751802' : 'Personal Sales';
       const expTabParam = isMasterActive ? '1413782774' : 'Daily Expenses';
 
-      const [psGviz, expCsvRows, bankCsvRows, teamGviz, teamSalesCsvRows, teamHierarchyCsvRows, bostarTrackCsvRows, monthlyTargetsCsvRows, dailyReportTabCsvRows] = await Promise.all([
-        fetchGoogleSheetGViz(psTabParam, 'Personal Sales', null, forceRefresh).catch(e => { console.warn('PS fetch warning:', e); return null; }),
-        fetchGoogleSheetCSV(expTabParam, 'Daily Expenses', null, forceRefresh).catch(e => { console.warn('Expenses fetch warning:', e); return []; }),
-        fetchGoogleSheetCSV('1381982614', 'Bank & Cash Balance', isMasterActive ? MASTER_SDOEUNG_SHEET_ID : currentActiveSheetId, forceRefresh).catch(e => { console.warn('Bank fetch warning:', e); return []; }),
-        fetchGoogleSheetGViz('30391871', 'Team Monthly View', null, forceRefresh).catch(e => { console.warn('Team Monthly fetch warning:', e); return null; }),
-        fetchGoogleSheetCSV('608899183', 'Team Sales', null, forceRefresh).catch(e => { console.warn('Team Sales fetch warning:', e); return []; }),
+      // Launch Supabase queries in parallel at 0ms (and skip redundant 900KB Personal Sales / Expenses Sheet downloads when Supabase is active!)
+      const sbParallelPromise = (typeof window !== 'undefined' && window.SDSupabaseData && window.SDSupabaseData.isApprovedUser())
+        ? Promise.all([
+            window.SDSupabaseData.fetchExpenses(),
+            window.SDSupabaseData.fetchOrders({ saleType: 'personal' }),
+            window.SDSupabaseData.fetchBankAccounts ? window.SDSupabaseData.fetchBankAccounts() : Promise.resolve([]),
+            window.SDSupabaseData.fetchMonthlyTargets ? window.SDSupabaseData.fetchMonthlyTargets() : Promise.resolve([]),
+            window.SDSupabaseData.fetchDailyReports ? window.SDSupabaseData.fetchDailyReports({ limit: 300 }) : Promise.resolve([])
+          ]).catch(sbErr => {
+            console.warn('[DataService] Supabase parallel fetch warning:', sbErr);
+            return null;
+          })
+        : Promise.resolve(null);
+
+      const [sbBundle, psGviz, expCsvRows, bankCsvRows, teamGviz, teamSalesCsvRows, teamHierarchyCsvRows, bostarTrackCsvRows, monthlyTargetsCsvRows, dailyReportTabCsvRows] = await Promise.all([
+        sbParallelPromise,
+        (!currentActiveSheetId || hasSupabase) ? Promise.resolve(null) : fetchGoogleSheetGViz(psTabParam, 'Personal Sales', null, forceRefresh).catch(e => { console.warn('PS fetch warning:', e); return null; }),
+        (!currentActiveSheetId || hasSupabase) ? Promise.resolve([]) : fetchGoogleSheetCSV(expTabParam, 'Daily Expenses', null, forceRefresh).catch(e => { console.warn('Expenses fetch warning:', e); return []; }),
+        (!currentActiveSheetId) ? Promise.resolve([]) : fetchGoogleSheetCSV('1381982614', 'Bank & Cash Balance', isMasterActive ? MASTER_SDOEUNG_SHEET_ID : currentActiveSheetId, forceRefresh).catch(e => { console.warn('Bank fetch warning:', e); return []; }),
+        (!currentActiveSheetId) ? Promise.resolve(null) : fetchGoogleSheetGViz('30391871', 'Team Monthly View', null, forceRefresh).catch(e => { console.warn('Team Monthly fetch warning:', e); return null; }),
+        (!currentActiveSheetId) ? Promise.resolve([]) : fetchGoogleSheetCSV('608899183', 'Team Sales', null, forceRefresh).catch(e => { console.warn('Team Sales fetch warning:', e); return []; }),
         fetchTeamHierarchyCSV().catch(e => { console.warn('Team Hierarchy fetch warning:', e); return []; }),
         fetchBostarTrackSalesCSV().catch(e => { console.warn('BostarTrack fetch warning:', e); return []; }),
         fetchMonthlyTargetsCSV().catch(e => { console.warn('Monthly Targets fetch warning:', e); return []; }),
@@ -1845,15 +1869,9 @@ window.DataService = {
         }
       }
 
-      if (typeof window !== 'undefined' && window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
+      if (Array.isArray(sbBundle)) {
         try {
-          const [sbExpenses, sbPersonal, sbBanks, sbTargets, sbReports] = await Promise.all([
-            window.SDSupabaseData.fetchExpenses(),
-            window.SDSupabaseData.fetchOrders({ saleType: 'personal' }),
-            window.SDSupabaseData.fetchBankAccounts ? window.SDSupabaseData.fetchBankAccounts() : Promise.resolve([]),
-            window.SDSupabaseData.fetchMonthlyTargets ? window.SDSupabaseData.fetchMonthlyTargets() : Promise.resolve([]),
-            window.SDSupabaseData.fetchDailyReports ? window.SDSupabaseData.fetchDailyReports({ limit: 300 }) : Promise.resolve([])
-          ]);
+          const [sbExpenses, sbPersonal, sbBanks, sbTargets, sbReports] = sbBundle;
           if (Array.isArray(sbExpenses) && sbExpenses.length > 0) {
             expenses = sbExpenses;
           }
@@ -1946,10 +1964,15 @@ window.DataService = {
       };
 
       try {
-        if (this.isMasterSheet()) {
-          localStorage.setItem('sd_offline_master_data', JSON.stringify(this.data));
+        if (hasSupabase) {
+          const lightCache = { ...this.data, bostarTrackSales: [] };
+          localStorage.setItem('sd_offline_supabase_data', JSON.stringify(lightCache));
+        } else if (this.isMasterSheet()) {
+          const lightCache = { ...this.data, bostarTrackSales: [] };
+          localStorage.setItem('sd_offline_master_data', JSON.stringify(lightCache));
         } else if (this.isUsingCustomSheet()) {
-          localStorage.setItem('sd_offline_custom_data', JSON.stringify(this.data));
+          const lightCache = { ...this.data, bostarTrackSales: [] };
+          localStorage.setItem('sd_offline_custom_data', JSON.stringify(lightCache));
         }
       } catch (_) {}
 

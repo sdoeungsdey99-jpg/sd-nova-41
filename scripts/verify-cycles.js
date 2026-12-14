@@ -38,6 +38,7 @@ console.log('=== 1. SD Nova 4.1 JS Syntax & Build Artifacts ===');
 const novaJsFiles = [
   'app.js', 'app.min.js', 'dataService.js',
   'shared/bostarCore.js', 'shared/gynecologyBook.js',
+  'shared/supabase.min.js', 'shared/supabaseAuth.js', 'shared/supabaseData.js',
   'desktop/js/app.js', 'desktop/js/state.js', 'desktop/js/unifiedPickers.js',
   'desktop/js/views/dashboard.js', 'desktop/js/views/stock2027.js',
   'desktop/js/views/learning.js', 'desktop/js/views/dailyReport.js',
@@ -65,6 +66,73 @@ check(!novaHtml.includes('cdn.tailwindcss.com'), 'No runtime cdn.tailwindcss.com
 check(novaHtml.includes(`app.min.js?v=${ver}`), `Nova index.html loads app.min.js?v=${ver}`);
 check(novaApp.includes(`const CURRENT_APP_VERSION = '${ver}';`), `CURRENT_APP_VERSION matches ${ver}`);
 check(novaApp.includes("const DEFAULT_ACCOUNTING_TG_BOT_TOKEN = '';"), 'Unused Accounting Telegram Bot Token is empty');
+
+// Runtime VM Execution Check on Mobile Bundle (Catches any top-level ReferenceError/TypeError before deploy!)
+(function verifyMobileRuntimeBoot() {
+  const noopEl = () => ({
+    addEventListener() {}, removeEventListener() {},
+    classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } },
+    style: { setProperty() {} },
+    querySelector() { return null; }, querySelectorAll() { return []; },
+    appendChild() {}, setAttribute() {}, getAttribute() { return null; }, remove() {}
+  });
+  const storage = { _d: {}, getItem(k) { return this._d[k] || null; }, setItem(k, v) { this._d[k] = String(v); }, removeItem(k) { delete this._d[k]; } };
+  const sb = {
+    console: { log() {}, warn() {}, error() {}, info() {} },
+    setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1, clearInterval() {},
+    requestAnimationFrame: () => 1, URL, URLSearchParams, encodeURIComponent, decodeURIComponent,
+    parseInt, parseFloat, isNaN, isFinite, Math, Date, JSON, Object, Array, String, Number, Boolean, Set, Map, RegExp, Error, Promise,
+    Uint8Array, ArrayBuffer, TextEncoder, TextDecoder,
+    addEventListener() {}, removeEventListener() {}, scrollTo() {},
+    innerWidth: 390, innerHeight: 844,
+    localStorage: storage, sessionStorage: storage,
+    navigator: { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)', onLine: true },
+    location: { href: 'https://nova.example.com/', search: '', hash: '', pathname: '/', origin: 'https://nova.example.com', reload() {}, replace() {} },
+    history: { replaceState() {}, pushState() {} },
+    matchMedia: () => ({ matches: false, addEventListener() {} }),
+    fetch: async () => ({ ok: true, status: 200, headers: { get() { return null; } }, json: async () => ({}), text: async () => '' }),
+    Headers: typeof Headers !== 'undefined' ? Headers : class {},
+    Request: typeof Request !== 'undefined' ? Request : class {},
+    Response: typeof Response !== 'undefined' ? Response : class {},
+    WebSocket: class { close() {} send() {} },
+    AbortController: class { constructor() { this.signal = {}; } abort() {} },
+    Event: class {}, CustomEvent: class {},
+    IntersectionObserver: class { observe() {} disconnect() {} },
+    MutationObserver: class { observe() {} disconnect() {} },
+    ResizeObserver: class { observe() {} disconnect() {} },
+    alert() {}, confirm: () => true, prompt: () => null,
+    document: {
+      readyState: 'complete',
+      documentElement: noopEl(), head: noopEl(), body: noopEl(),
+      addEventListener() {}, removeEventListener() {},
+      createElement: () => noopEl(),
+      getElementById: () => null,
+      querySelector: () => null,
+      querySelectorAll: () => []
+    }
+  };
+  sb.window = sb; sb.globalThis = sb; sb.self = sb;
+  vm.createContext(sb);
+  const bootOrder = [
+    'shared/bostarCore.js',
+    'shared/gynecologyBook.js',
+    'shared/supabase.min.js',
+    'shared/supabaseAuth.js',
+    'shared/supabaseData.js',
+    'dataService.js',
+    'app.min.js'
+  ];
+  let bootOk = true;
+  for (const rel of bootOrder) {
+    try {
+      vm.runInContext(fs.readFileSync(path.join(NOVA_DIR, rel), 'utf8'), sb, { filename: rel });
+    } catch (err) {
+      bootOk = false;
+      check(false, `Mobile runtime crash in ${rel}: ${err.message}`);
+    }
+  }
+  check(bootOk && sb._appInitialized === true, 'Mobile bundle boots cleanly through initApp() (0 ReferenceError/TypeError)');
+})();
 
 console.log('\n=== 2. SD Nova 4.1 4-Day / 8-Cycle Formula Verification ===');
 const novaCore = loadBostarCore(path.join(NOVA_DIR, 'shared/bostarCore.js'));
