@@ -809,7 +809,12 @@
             p_full_name_en: en,
             p_email: emailInput
           });
-          if (claimErr) throw claimErr;
+          if (claimErr) {
+            if (/Only Admin\/Director/i.test(claimErr.message || '')) {
+              throw new Error('សូមឲ្យ Admin កែសិទ្ធិ Supabase trigger (guard_member_protected_fields) ជាមុនសិន ដើម្បីឲ្យសមាជិកភ្ជាប់គណនីបាន។');
+            }
+            throw claimErr;
+          }
           if (!claimRes || !claimRes.ok) {
             throw new Error((claimRes && claimRes.error) || 'ការភ្ជាប់គណនីបរាជ័យ');
           }
@@ -945,7 +950,12 @@
           p_leader_name: leader,
           p_email: email
         });
-        if (rpcErr && !/already|exists|duplicate/i.test(rpcErr.message || '')) throw rpcErr;
+        if (rpcErr && !/already|exists|duplicate/i.test(rpcErr.message || '')) {
+          if (/Only Admin\/Director/i.test(rpcErr.message || '')) {
+            throw new Error('សូមឲ្យ Admin កែសិទ្ធិ Supabase trigger (guard_member_protected_fields) ជាមុនសិន ដើម្បីឲ្យសមាជិកថ្មីភ្ជាប់គណនីបាន។');
+          }
+          throw rpcErr;
+        }
         currentMember = await fetchCurrentMemberRow();
         directoryCache = null;
         if (currentMember) {

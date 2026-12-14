@@ -22619,7 +22619,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.11';
+const CURRENT_APP_VERSION = '69.12';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -26897,19 +26897,14 @@ function renderProfileDrawerContent() {
       <div class="grid grid-cols-2 gap-2.5">
         <!-- 1. រចនាសម្ព័ន្ធក្រុម (Exact App Standard matching សង្ខេបការលក់ & ស្ថានភាពហិរញ្ញវត្ថុ) -->
         <div class="col-span-2 ios-glass-card rounded-2xl p-3 border border-white/10 space-y-2.5">
-          <div class="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
-            <div onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="flex items-center gap-2.5 min-w-0 cursor-pointer">
-              <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
-                <i data-lucide="crown" class="w-4 h-4"></i>
-              </div>
-              <div class="min-w-0">
-                <h3 class="font-bold text-sm text-white leading-tight truncate">${isEn ? 'Team Structure' : 'រចនាសម្ព័ន្ធក្រុម'}</h3>
-                <p class="text-[10.5px] text-slate-400 mt-0.5 font-mono truncate leading-tight">BOSTAR GROUP • ${isEn ? 'Today' : 'ថ្ងៃនេះ'} (${new Date().toLocaleDateString('en-GB')})</p>
-              </div>
+          <div onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="flex items-center gap-2.5 min-w-0 pb-2 border-b border-white/10 cursor-pointer">
+            <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
+              <i data-lucide="crown" class="w-4 h-4"></i>
             </div>
-            <button type="button" onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0 active:scale-95 transition" title="បើកពេញអេក្រង់">
-              <i data-lucide="maximize-2" class="w-4 h-4"></i>
-            </button>
+            <div class="min-w-0">
+              <h3 class="font-bold text-sm text-white leading-tight truncate">${isEn ? 'Team Structure' : 'រចនាសម្ព័ន្ធក្រុម'}</h3>
+              <p class="text-[10.5px] text-slate-400 mt-0.5 font-mono truncate leading-tight">BOSTAR GROUP • ${isEn ? 'Today' : 'ថ្ងៃនេះ'} (${new Date().toLocaleDateString('en-GB')})</p>
+            </div>
           </div>
           <div class="grid grid-cols-3 gap-1.5">
             <button type="button" onclick="sessionStorage.setItem('sd_exec_role','manager'); window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="py-1.5 px-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold text-[11px] flex items-center justify-center gap-1 active:scale-95 transition">🎖️ <span>Managers</span></button>
@@ -26941,7 +26936,7 @@ function renderProfileDrawerContent() {
             <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
               <i data-lucide="fingerprint" class="w-4 h-4"></i>
             </div>
-            <span class="px-1.5 py-0.5 rounded-lg ${attBadgeBg} font-mono font-bold text-[10px]">
+            <span class="px-2 py-0.5 rounded-full ${attBadgeBg} font-bold text-[9.5px] leading-tight shrink-0">
               ${attBadgeText}
             </span>
           </div>
@@ -26958,7 +26953,7 @@ function renderProfileDrawerContent() {
             <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center">
               <i data-lucide="book-open" class="w-4 h-4"></i>
             </div>
-            <span class="px-1.5 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 font-bold text-[9px] border border-amber-500/30">
+            <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold text-[9.5px] leading-tight border border-amber-500/30 shrink-0">
               ${isEn ? 'LIBRARY' : 'បណ្ណាល័យ'}
             </span>
           </div>
