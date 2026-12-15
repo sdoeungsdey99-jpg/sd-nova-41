@@ -839,8 +839,11 @@ window.DataService = {
     const hasSupabase = Boolean(typeof window !== 'undefined' && window.SDSupabaseData && window.SDSupabaseData.isApprovedUser());
     const sheetId = getActiveSheetId();
     if (!sheetId && !hasSupabase) {
+      const hasCachedSbSession = Boolean(typeof localStorage !== 'undefined' && localStorage.getItem('sd_supabase_member_code'));
       this.isLoading = false;
-      this.data = getEmptyCustomData();
+      if (!hasCachedSbSession || !this.data) {
+        this.data = getEmptyCustomData();
+      }
       this.error = null;
       this.notify();
       return this.data;
@@ -884,7 +887,7 @@ window.DataService = {
           })
         : Promise.resolve(null);
 
-      const [sbBundle, psGviz, expCsvRows, bankCsvRows, teamGviz, teamSalesCsvRows, teamHierarchyCsvRows, bostarTrackCsvRows, monthlyTargetsCsvRows, dailyReportTabCsvRows] = await Promise.all([
+      let [sbBundle, psGviz, expCsvRows, bankCsvRows, teamGviz, teamSalesCsvRows, teamHierarchyCsvRows, bostarTrackCsvRows, monthlyTargetsCsvRows, dailyReportTabCsvRows] = await Promise.all([
         sbParallelPromise,
         (!currentActiveSheetId || hasSupabase) ? Promise.resolve(null) : fetchGoogleSheetGViz(psTabParam, 'Personal Sales', null, forceRefresh).catch(e => { console.warn('PS fetch warning:', e); return null; }),
         (!currentActiveSheetId || hasSupabase) ? Promise.resolve([]) : fetchGoogleSheetCSV(expTabParam, 'Daily Expenses', null, forceRefresh).catch(e => { console.warn('Expenses fetch warning:', e); return []; }),
@@ -896,6 +899,19 @@ window.DataService = {
         fetchMonthlyTargetsCSV().catch(e => { console.warn('Monthly Targets fetch warning:', e); return []; }),
         fetchDailyReportTabCSV().catch(e => { console.warn('Daily Report Tab fetch warning:', e); return []; })
       ]);
+
+      if (hasSupabase && currentActiveSheetId && Array.isArray(sbBundle)) {
+        const needPsFallback = !Array.isArray(sbBundle[1]) || sbBundle[1].length === 0;
+        const needExpFallback = !Array.isArray(sbBundle[0]) || sbBundle[0].length === 0;
+        if (needPsFallback || needExpFallback) {
+          const [fbPs, fbExp] = await Promise.all([
+            needPsFallback ? fetchGoogleSheetGViz(psTabParam, 'Personal Sales', null, forceRefresh).catch(() => null) : Promise.resolve(psGviz),
+            needExpFallback ? fetchGoogleSheetCSV(expTabParam, 'Daily Expenses', null, forceRefresh).catch(() => []) : Promise.resolve(expCsvRows)
+          ]);
+          psGviz = fbPs;
+          expCsvRows = fbExp;
+        }
+      }
 
       // ==========================================
       // 1. Process Personal Sales
@@ -1100,8 +1116,8 @@ window.DataService = {
         });
       }
 
-      // Preserve cached data ONLY when not using Supabase (if Supabase is active, empty [] means 0 rows, never revive deleted rows!)
-      if (!hasSupabase && personalSales.length === 0 && this.data && Array.isArray(this.data.personalSales) && this.data.personalSales.length > 0) {
+      // Preserve cached data when not using Supabase OR when Supabase fetch failed offline (if Supabase succeeded and returned [], never revive deleted rows!)
+      if ((!hasSupabase || sbBundle === null) && personalSales.length === 0 && this.data && Array.isArray(this.data.personalSales) && this.data.personalSales.length > 0) {
         console.warn('⚠️ Personal sales fetch returned 0 rows (retaining previous cached sales)');
         personalSales.push(...this.data.personalSales);
       }
@@ -1144,8 +1160,8 @@ window.DataService = {
         });
       }
 
-      // Preserve cached expenses ONLY when not using Supabase
-      if (!hasSupabase && expenses.length === 0 && this.data && Array.isArray(this.data.expenses) && this.data.expenses.length > 0) {
+      // Preserve cached expenses when not using Supabase OR when Supabase fetch failed offline
+      if ((!hasSupabase || sbBundle === null) && expenses.length === 0 && this.data && Array.isArray(this.data.expenses) && this.data.expenses.length > 0) {
         console.warn('⚠️ Expenses fetch returned 0 rows (retaining previous cached expenses)');
         expenses.push(...this.data.expenses);
       }
@@ -1521,7 +1537,7 @@ window.DataService = {
           this.unreadNotifications.unshift({
             tab: 'Personal Sales',
             title: 'មានការកុម្ម៉ង់ថ្មី (Personal Sales)',
-            detail: `ទទួលបានការកុម្ម៉ង់ថ្មីចំនួន ${diff} ប្រតិបត្តិការចូលក្នុង Sheet`,
+            detail: `ទទួលបានការកុម្ម៉ង់ថ្មីចំនួន ${diff} ប្រតិបត្តិការចូលក្នុងប្រព័ន្ធ`,
             time: new Date().toLocaleTimeString('km-KH')
           });
         }
@@ -1872,11 +1888,11 @@ window.DataService = {
       if (Array.isArray(sbBundle)) {
         try {
           const [sbExpenses, sbPersonal, sbBanks, sbTargets, sbReports] = sbBundle;
-          if (Array.isArray(sbExpenses)) {
+          if (Array.isArray(sbExpenses) && (sbExpenses.length > 0 || !currentActiveSheetId)) {
             expenses.length = 0;
             expenses.push(...sbExpenses);
           }
-          if (Array.isArray(sbPersonal)) {
+          if (Array.isArray(sbPersonal) && (sbPersonal.length > 0 || !currentActiveSheetId)) {
             personalSales = sbPersonal;
           }
           if (Array.isArray(sbTargets) && sbTargets.length > 0) {
@@ -2111,14 +2127,14 @@ window.DataService = {
   async setCustomSheetId(input) {
     const cleanId = extractSheetId(input);
     if (!cleanId || cleanId.length < 15) {
-      throw new Error('លេខសម្គាល់ Google Sheet ID មិនត្រឹមត្រូវឡើយ');
+      throw new Error('លេខសម្គាល់ទិន្នន័យផ្ទាល់ខ្លួនមិនត្រឹមត្រូវឡើយ');
     }
     if (cleanId === TEMPLATE_SHEET_ID) {
-      throw new Error('នេះជា Sheet គំរូដើម! សូមចុច "Make a copy" (ចម្លង Sheet នេះទុកក្នុង Google Drive ផ្ទាល់ខ្លួនរបស់អ្នកសិន) រួចយក ID ឬ Link នៃ Sheet ថ្មីនោះមកភ្ជាប់។');
+      throw new Error('នេះជាឯកសារគំរូដើម! សូមចម្លងទុកក្នុង Drive ផ្ទាល់ខ្លួនជាមុនសិន រួចយកតំណថ្មីមកភ្ជាប់។');
     }
     const isMasterAdminAuthed = (typeof localStorage !== 'undefined' && localStorage.getItem('sd_master_admin_authenticated') === 'true');
     if (cleanId === TEAM_HIERARCHY_SHEET_ID || (cleanId === MASTER_SDOEUNG_SHEET_ID && !isMasterAdminAuthed)) {
-      throw new Error('ហាមដាច់ខាតមិនអនុញ្ញាតឱ្យភ្ជាប់ Google Sheet របស់ប្រព័ន្ធ ឬម្ចាស់ប្រព័ន្ធឡើយ! សូមប្រើ Link Google Sheet ផ្ទាល់ខ្លួនរបស់អ្នក។');
+      throw new Error('មិនអនុញ្ញាតឱ្យភ្ជាប់ទិន្នន័យក្រុមហ៊ុន ឬម្ចាស់ប្រព័ន្ធឡើយ! សូមប្រើតំណទិន្នន័យផ្ទាល់ខ្លួន។');
     }
     try {
       localStorage.removeItem('sd_local_orders');
@@ -2182,7 +2198,7 @@ window.DataService = {
   async testSheetConnection(input) {
     const cleanId = extractSheetId(input);
     if (!cleanId || cleanId.length < 15) {
-      throw new Error('សូមបញ្ចូល Link Google Sheet ផ្ទាល់ខ្លួនរបស់អ្នក');
+      throw new Error('សូមបញ្ចូលតំណទិន្នន័យផ្ទាល់ខ្លួនរបស់អ្នក');
     }
     const url = `https://docs.google.com/spreadsheets/d/${cleanId}/gviz/tq?tqx=out:json&headers=0&sheet=Personal%20Sales&_t=${Date.now()}`;
     const controller = new AbortController();

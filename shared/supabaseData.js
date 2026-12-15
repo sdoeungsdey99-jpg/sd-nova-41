@@ -246,32 +246,11 @@
       if (opts.toDate) q = q.lte('order_date', opts.toDate);
       return q.order('order_date', { ascending: false }).order('legacy_row_no', { ascending: false, nullsFirst: false });
     });
-    let filtered = rows;
-    if (opts.saleType === 'personal' && !opts.allMembers) {
-      const m = getMember();
-      if (m && m.member_code) {
-        const myCode = String(m.member_code).trim().toUpperCase();
-        const myNorm = normKhmerName(m.full_name);
-        filtered = rows.filter((r) => {
-          const ub = String(r.updated_by || '').trim().toUpperCase();
-          if (ub) return ub === myCode;
-          const sc = String(r.seller_code || '').trim();
-          if (sc.toUpperCase() === myCode) return true;
-          if (myNorm && normKhmerName(sc) === myNorm) return true;
-          if ((!sc || sc === 'Unknown') && myCode === 'B3338') return true;
-          return false;
-        });
-      }
-    }
-    return filtered.map(mapDbOrderToApp);
+    return rows.map(mapDbOrderToApp);
   }
 
   async function fetchExpenses(opts = {}) {
-    const m = getMember();
     const rows = await fetchAllPaginated('expenses', (q) => {
-      if (!opts.allMembers && m && m.member_code) {
-        q = q.eq('member_code', m.member_code);
-      }
       if (opts.year) {
         q = q.gte('expense_date', `${opts.year}-01-01`).lte('expense_date', `${opts.year}-12-31`);
       }
@@ -511,7 +490,7 @@
     // 2. Fetch Master Data CSV with headers=0
     const url = `https://docs.google.com/spreadsheets/d/${MASTER_DATA_SHEET_ID}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent('Master Data')}&_t=${Date.now()}`;
     const res = await fetch(url);
-    if (!res.ok) throw new Error('មិនអាចទាញ Google Sheet បានទេ');
+    if (!res.ok) throw new Error('មិនអាចទាញទិន្នន័យក្រុមហ៊ុនបានទេ');
     const csvText = await res.text();
     const rows = parseCSVLineSafe(csvText);
 

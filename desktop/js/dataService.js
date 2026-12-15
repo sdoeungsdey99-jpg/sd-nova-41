@@ -334,7 +334,7 @@ window.DataService = {
 
   async testSheetConnection(input) {
     const id = extractSheetId(input);
-    if (!id || id.length < 15) throw new Error('សូមបញ្ចូល Google Sheet URL ឬ Sheet ID ឱ្យបានត្រឹមត្រូវ');
+    if (!id || id.length < 15) throw new Error('សូមបញ្ចូលតំណ ឬលេខសម្គាល់ទិន្នន័យឱ្យបានត្រឹមត្រូវ');
     const gviz = await fetchGVizJson('Personal Sales', 'Personal Sales', id, true);
     const rows = (gviz && gviz.table && gviz.table.rows) ? Math.max(0, gviz.table.rows.length - 1) : 0;
     return { ok: true, sheetId: id, rowCount: rows };
@@ -342,12 +342,12 @@ window.DataService = {
 
   async setCustomSheetId(input) {
     const id = extractSheetId(input);
-    if (!id || id.length < 15) throw new Error('Sheet ID មិនត្រឹមត្រូវ');
+    if (!id || id.length < 15) throw new Error('លេខសម្គាល់ទិន្នន័យមិនត្រឹមត្រូវ');
     if (id === TEMPLATE_SHEET_ID) {
       throw new Error('នេះជាឯកសារគំរូដើម! សូមចុច Make a Copy ទុកក្នុង Google Drive ផ្ទាល់ខ្លួនជាមុនសិន។');
     }
     if (id === TEAM_HIERARCHY_SHEET_ID) {
-      throw new Error('នេះជា Company Official Sheet! សូមបញ្ចូល Link Personal Sheet ផ្ទាល់ខ្លួនរបស់អ្នក។');
+      throw new Error('នេះជាទិន្នន័យក្រុមហ៊ុន! សូមបញ្ចូលតំណទិន្នន័យផ្ទាល់ខ្លួនរបស់អ្នក។');
     }
     localStorage.setItem(KEYS.CUSTOM_SHEET, id);
     localStorage.removeItem(KEYS.CACHE_CUSTOM);
@@ -363,8 +363,11 @@ window.DataService = {
     const hasSupabase = Boolean(typeof window !== 'undefined' && window.SDSupabaseData && window.SDSupabaseData.isApprovedUser());
     const activeId = getActiveSheetId();
     if (!activeId && !hasSupabase) {
+      const hasCachedSbSession = Boolean(typeof localStorage !== 'undefined' && localStorage.getItem('sd_supabase_member_code'));
       this.isLoading = false;
-      this.data = getEmptyData();
+      if (!hasCachedSbSession || !this.data) {
+        this.data = getEmptyData();
+      }
       this.error = null;
       this.notify();
       return this.data;
@@ -399,7 +402,7 @@ window.DataService = {
           })
         : Promise.resolve(null);
 
-      const [
+      let [
         sbBundle,
         psGviz,
         expRows,
@@ -422,6 +425,19 @@ window.DataService = {
         fetchGVizCsv(TAB_GIDS.DAILY_REPORT, 'Report', TEAM_HIERARCHY_SHEET_ID, forceRefresh).catch(() => []),
         fetchGVizCsv('Check in', 'Check in', TEAM_HIERARCHY_SHEET_ID, forceRefresh).catch(() => [])
       ]);
+
+      if (hasSupabase && activeId && Array.isArray(sbBundle)) {
+        const needPsFallback = !Array.isArray(sbBundle[1]) || sbBundle[1].length === 0;
+        const needExpFallback = !Array.isArray(sbBundle[0]) || sbBundle[0].length === 0;
+        if (needPsFallback || needExpFallback) {
+          const [fbPs, fbExp] = await Promise.all([
+            needPsFallback ? fetchGVizJson(isMaster ? TAB_GIDS.PERSONAL_SALES : 'Personal Sales', 'Personal Sales', activeId, forceRefresh).catch(() => null) : Promise.resolve(psGviz),
+            needExpFallback ? fetchGVizCsv(isMaster ? TAB_GIDS.DAILY_EXPENSES : 'Daily Expenses', 'Daily Expenses', activeId, forceRefresh).catch(() => []) : Promise.resolve(expRows)
+          ]);
+          psGviz = fbPs;
+          expRows = fbExp;
+        }
+      }
 
       const isFileProtocol = (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:');
       if (!hasSupabase && !psGviz && expRows.length === 0 && reportRows.length === 0) {
@@ -767,13 +783,13 @@ window.DataService = {
         });
       }
 
-      let finalSales = hasSupabase ? [] : (personalSales.length > 0 ? personalSales : (this.data.personalSales || []));
-      let finalExpenses = hasSupabase ? [] : (expenses.length > 0 ? expenses : (this.data.expenses || []));
+      let finalSales = (hasSupabase && Array.isArray(sbBundle)) ? [] : (personalSales.length > 0 ? personalSales : (this.data.personalSales || []));
+      let finalExpenses = (hasSupabase && Array.isArray(sbBundle)) ? [] : (expenses.length > 0 ? expenses : (this.data.expenses || []));
       if (Array.isArray(sbBundle)) {
         try {
           const [sbExpenses, sbPersonal, sbBanks, sbTargets, sbReports] = sbBundle;
-          if (Array.isArray(sbExpenses)) finalExpenses = sbExpenses;
-          if (Array.isArray(sbPersonal)) finalSales = sbPersonal;
+          if (Array.isArray(sbExpenses)) finalExpenses = (sbExpenses.length > 0 || !activeId) ? sbExpenses : expenses;
+          if (Array.isArray(sbPersonal)) finalSales = (sbPersonal.length > 0 || !activeId) ? sbPersonal : personalSales;
           if (Array.isArray(sbTargets) && sbTargets.length > 0) {
             const now = new Date();
             const curY = now.getFullYear();

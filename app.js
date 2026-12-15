@@ -8284,7 +8284,7 @@ function getDashboardViewHTML() {
             </span>
             <!-- New Data Entry Button inside Grid 1 (Icon only: pencil-line) -->
             <button onclick="event.stopPropagation(); openNewOrderModal('telegram')" 
-                    title="កត់ត្រាការលក់ពី Telegram ចូល Sheet ផ្ទាល់ខ្លួន"
+                    title="កត់ត្រាការលក់ពី Telegram ចូលទិន្នន័យផ្ទាល់ខ្លួន"
                     class="w-6 h-6 rounded-lg bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/30 text-orange-400 hover:text-white flex items-center justify-center active:scale-95 transition shadow-sm">
               <i data-lucide="pencil-line" class="w-3.5 h-3.5"></i>
             </button>
@@ -11569,21 +11569,19 @@ function renderCustomerViewBatch(isAppend = false, countOverride = null) {
       return;
     }
 
-    listEl.innerHTML = (customerViewScopeMode === 'all'
-      ? `<div class="text-center py-12 px-4 space-y-2">
-           <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/25 flex items-center justify-center mx-auto text-amber-400">
-             <i data-lucide="database" class="w-5 h-5"></i>
-           </div>
-           <p class="text-xs font-semibold text-slate-300">មិនទាន់មានទិន្នន័យអតិថិជនចាស់ក្នុង Master Data នៅឡើយទេ</p>
-           <p class="text-[11px] text-slate-500">អ្នកអាចប្តូរទៅកាន់ "Sheet ផ្ទាល់ខ្លួន" ដើម្បីពិនិត្យមើលទិន្នន័យបច្ចុប្បន្ន</p>
-         </div>`
-      : `<div class="text-center py-12 px-4 space-y-2">
-           <div class="w-11 h-11 rounded-2xl bg-blue-500/15 border border-blue-500/25 flex items-center justify-center mx-auto text-blue-400">
-             <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
-           </div>
-           <p class="text-xs font-semibold text-slate-300">មិនទាន់មានទិន្នន័យអតិថិជនក្នុង Sheet ផ្ទាល់ខ្លួននៅឡើយទេ</p>
-           <p class="text-[11px] text-slate-500">រាល់ការកត់ត្រាការលក់ថ្មី អតិថិជននឹងបង្ហាញនៅទីនេះដោយស្វ័យប្រវត្តិ</p>
-         </div>`);
+    listEl.innerHTML = (typeof DataService !== 'undefined' && DataService.isLoading)
+      ? sdRenderLoadingSkeleton(5)
+      : (customerViewScopeMode === 'all'
+        ? sdRenderEmptyState({
+            icon: 'database',
+            title: 'មិនទាន់មានទិន្នន័យអតិថិជនរួមនៅឡើយទេ',
+            subtitle: 'អ្នកអាចប្តូរទៅកាន់ "ទិន្នន័យផ្ទាល់ខ្លួន" ដើម្បីពិនិត្យមើលទិន្នន័យបច្ចុប្បន្ន'
+          })
+        : sdRenderEmptyState({
+            icon: 'users',
+            title: 'មិនទាន់មានទិន្នន័យអតិថិជនផ្ទាល់ខ្លួននៅឡើយទេ',
+            subtitle: 'រាល់ការកត់ត្រាការលក់ថ្មី អតិថិជននឹងបង្ហាញនៅទីនេះដោយស្វ័យប្រវត្តិ'
+          }));
     customerViewRenderedCount = 0;
     if (window.lucide) window.lucide.createIcons();
     return;
@@ -20636,93 +20634,81 @@ window._tutorialCountdownInterval = null;
 const TUTORIAL_CHAPTERS = [
   {
     id: 'sheet_connect',
-    title: 'ភ្ជាប់ Google Sheet',
-    titleEn: 'Connect Sheet',
-    icon: 'link-2',
+    title: 'ចូលប្រើគណនី',
+    titleEn: 'Account Login',
+    icon: 'shield-check',
     color: 'from-orange-500 to-amber-500',
     steps: [
       {
-        stepTitle: 'ចុច Make a copy Google Sheet គំរូ',
-        stepSubtitle: 'ចម្លងឯកសារគំរូថ្មីទៅ Google Drive ផ្ទាល់ខ្លួនរបស់អ្នក',
+        stepTitle: 'ចុះឈ្មោះ ឬចូលប្រើគណនី BostarGroup',
+        stepSubtitle: 'ប្រើអត្តលេខសមាជិក (B0000) និង Gmail ផ្លូវការរបស់អ្នក',
         bullets: [
-          'នៅលើទំព័រស្វាគមន៍ ចុចប៊ូតុងពណ៌ទឹកក្រូច "ចុច Make a copy Google Sheet 🚀"',
-          'ប្រព័ន្ធនឹងបើក Google Drive រួចចុច "Make a copy" ពណ៌ខៀវ',
-          'ឯកសារថ្មីនឹងត្រូវបានរក្សាទុកក្នុង Google Drive ផ្ទាល់ខ្លួនរបស់អ្នកដោយស្វ័យប្រវត្តិ'
+          'នៅលើផ្ទាំងចូលប្រើ ជ្រើសថេប "ចូលប្រើ" (បើមានគណនីរួច) ឬ "ចុះឈ្មោះ"',
+          'បំពេញអត្តលេខសមាជិក (ឧ. B0000) អ៊ីមែល Gmail និងពាក្យសម្ងាត់',
+          'ឈ្មោះផ្លូវការ និងតួនាទីត្រូវបានភ្ជាប់តាមរចនាសម្ព័ន្ធក្រុមដោយស្វ័យប្រវត្តិ'
         ],
-        proTip: '💡 គន្លឹះ៖ ឯកសារដែលបាន Copy រួច គឺជារបស់អ្នក ១០០% គ្មាននរណាម្នាក់អាចមើលឃើញឡើយ។',
+        proTip: '💡 គន្លឹះ៖ ទិន្នន័យផ្ទាល់ខ្លួនរបស់អ្នកត្រូវបានការពារដោយសុវត្ថិភាព ១០០% តាមគណនីនីមួយៗ។',
         renderSim: () => `
           <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-orange-500/40 relative overflow-hidden shadow-lg">
             <div class="flex items-center gap-2 mb-2">
               <span class="w-5 h-5 rounded-full bg-orange-500 text-white text-[10px] font-bold flex items-center justify-center">1</span>
-              <span class="text-xs font-bold text-white">ចម្លងឯកសារ Google Sheet គំរូ</span>
+              <span class="text-xs font-bold text-white">ចូលប្រើប្រព័ន្ធទិន្នន័យ BostarGroup</span>
             </div>
-            <p class="text-[10px] text-slate-400 mb-2.5">បង្កើតច្បាប់ចម្លងនៃ Sheet គំរូថ្មីទៅក្នុង Google Drive របស់អ្នក</p>
+            <p class="text-[10px] text-slate-400 mb-2.5">ភ្ជាប់គណនីសមាជិកដើម្បីគ្រប់គ្រងទិន្នន័យផ្ទាល់ខ្លួន និងទិន្នន័យក្រុមហ៊ុន</p>
             <div class="relative inline-block w-full">
               <div class="w-full py-2.5 px-3 rounded-xl bg-orange-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-orange-500/30">
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                <span>ចុច Make a copy Google Sheet 🚀</span>
+                <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+                <span>ចូលប្រើប្រាស់ប្រព័ន្ធ 🚀</span>
               </div>
-              <span class="absolute -top-1 -right-1 flex h-4 w-4">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-                <span class="relative inline-flex rounded-full h-4 w-4 bg-amber-500 border border-white text-[8px] text-black font-black items-center justify-center">👆</span>
-              </span>
             </div>
           </div>
         `
       },
       {
-        stepTitle: 'បើក Share សិទ្ធិ Anyone with the link',
-        stepSubtitle: 'អនុញ្ញាតឱ្យ App អាចទាញទិន្នន័យមកបង្ហាញលើ Dashboard',
+        stepTitle: 'ជ្រើសរើស Leader សម្រាប់គណនីថ្មី',
+        stepSubtitle: 'ភ្ជាប់ចូលរចនាសម្ព័ន្ធក្រុម BostarGroup ទាំង ៥ ថ្នាក់',
         bullets: [
-          'ក្នុង Google Sheet ដែលទើប Copy រួច ចុចប៊ូតុងពណ៌ខៀវ "Share" (ខាងស្តាំលើ)',
-          'ត្រង់ General access ចុចប្តូរពី "Restricted" ទៅជា "Anyone with the link"',
-          'រក្សាសិទ្ធិត្រឹម "Viewer" រួចចុច "Copy link"'
+          'ពេលចុះឈ្មោះថ្មី សូមបំពេញឈ្មោះខ្មែរ និងឈ្មោះឡាតាំងឱ្យបានត្រឹមត្រូវ',
+          'ជ្រើសរើស Leader ផ្ទាល់របស់អ្នកពីបញ្ជីផ្លូវការ',
+          'បន្ទាប់ពីអនុម័តរួច គណនីអាចចូលប្រើបានភ្លាមៗដោយមិនចាំបាច់រង់ចាំកូដ OTP'
         ],
-        proTip: '💡 គន្លឹះ៖ កុំប្តូរទៅ Editor ឡើយ! សិទ្ធិត្រឹម Viewer គឺមានសុវត្ថិភាពខ្ពស់បំផុត។',
+        proTip: '💡 គន្លឹះ៖ បើ Gmail របស់អ្នកមានក្នុងប្រព័ន្ធរួចហើយ សូមចុចថេប "ចូលប្រើ" ដោយផ្ទាល់។',
         renderSim: () => `
           <div class="p-3.5 rounded-2xl bg-[#131F33] border border-blue-500/40 relative shadow-lg text-left">
             <div class="flex items-center justify-between pb-2 mb-2 border-b border-white/10">
-              <span class="text-xs font-bold text-white flex items-center gap-1.5"><i data-lucide="share-2" class="w-3.5 h-3.5 text-blue-400"></i> Share with people</span>
-              <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 text-[9px] font-mono">Google Drive</span>
+              <span class="text-xs font-bold text-white flex items-center gap-1.5"><i data-lucide="users" class="w-3.5 h-3.5 text-blue-400"></i> រចនាសម្ព័ន្ធក្រុម</span>
+              <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 text-[9px] font-mono">BostarGroup</span>
             </div>
             <div class="space-y-2 text-[10px]">
               <div class="p-2 rounded-lg bg-black/30 border border-emerald-500/40 flex items-center justify-between">
                 <div class="flex items-center gap-1.5 text-emerald-300">
-                  <i data-lucide="globe" class="w-3.5 h-3.5"></i>
-                  <span>Anyone with the link</span>
+                  <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                  <span>សិទ្ធិសមាជិកផ្លូវការ</span>
                 </div>
-                <span class="font-bold text-white bg-white/10 px-2 py-0.5 rounded">Viewer ✓</span>
+                <span class="font-bold text-white bg-white/10 px-2 py-0.5 rounded">Verified ✓</span>
               </div>
-              <button class="w-full py-2 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow">
-                <i data-lucide="link" class="w-3.5 h-3.5"></i>
-                <span>Copy link (រួចយកមក Paste ក្នុង App)</span>
-              </button>
             </div>
           </div>
         `
       },
       {
-        stepTitle: 'បិទភ្ជាប់ (Paste) និងចាប់ផ្តើមប្រើប្រាស់',
-        stepSubtitle: 'ភ្ជាប់ទិន្នន័យចូលក្នុង App ត្រឹមតែប៉ុន្មានវិនាទី',
+        stepTitle: 'ចាប់ផ្តើមកត់ត្រា និងតាមដានទិន្នន័យ',
+        stepSubtitle: 'ទិន្នន័យ Sync ស្វ័យប្រវត្តិគ្រប់ឧបករណ៍',
         bullets: [
-          'ត្រឡប់មកក្នុង App វិញ បំពេញឈ្មោះរបស់អ្នក (ឧ. Hou Yarith / Hem Chanthy)',
-          'យក Link ដែលបាន Copy មក Paste ក្នុងប្រអប់ "Link Google Sheet"',
-          'ចុចប៊ូតុង "ភ្ជាប់ និងចាប់ផ្តើមប្រើប្រាស់ 🚀" ជាការស្រេច!'
+          'ពិនិត្យរបាយការណ៍លក់ ចំណូល ចំណាយ និងប្រាក់ចំណេញសុទ្ធប្រចាំវគ្គ ៤ ថ្ងៃ',
+          'កត់ត្រាការលក់ផ្ទាល់ខ្លួន និងបញ្ជូនកុម្ម៉ង់ក្រុមហ៊ុនបានរហ័ស',
+          'លើកក្រោយបើកកម្មវិធីមក ប្រព័ន្ធចងចាំគណនីរបស់អ្នកដោយស្វ័យប្រវត្តិ!'
         ],
-        proTip: '💡 គន្លឹះ៖ ភ្ជាប់តែម្តងប៉ុណ្ណោះ លើកក្រោយបើក App មកគឺចងចាំទិន្នន័យដោយស្វ័យប្រវត្តិ។',
+        proTip: '💡 គន្លឹះ៖ ចូលប្រើតែម្តងប៉ុណ្ណោះ ទិន្នន័យផ្ទាល់ខ្លួននឹងរក្សាទុកយ៉ាងមានសុវត្ថិភាពលើ Cloud។',
         renderSim: () => `
           <div class="p-3 rounded-2xl bg-white/[0.04] border border-emerald-500/40 space-y-2 text-left">
             <div>
-              <span class="text-[9.5px] text-slate-400 block mb-0.5">ឈ្មោះរបស់អ្នក:</span>
-              <div class="px-2.5 py-1.5 rounded-lg bg-black/40 border border-white/10 text-xs text-white font-semibold">Hou Yarith (Manager)</div>
-            </div>
-            <div>
-              <span class="text-[9.5px] text-slate-400 block mb-0.5">Link Google Sheet:</span>
-              <div class="px-2.5 py-1.5 rounded-lg bg-black/40 border border-emerald-500/40 text-[10px] text-emerald-400 font-mono truncate">https://docs.google.com/spreadsheets/d/1.../edit</div>
+              <span class="text-[9.5px] text-slate-400 block mb-0.5">អត្តលេខសមាជិក:</span>
+              <div class="px-2.5 py-1.5 rounded-lg bg-black/40 border border-white/10 text-xs text-white font-mono font-semibold">B0000</div>
             </div>
             <button class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-lg">
               <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
-              <span>ភ្ជាប់ជោគជ័យ! ចាប់ផ្តើមប្រើប្រាស់ 🚀</span>
+              <span>ចូលប្រើជោគជ័យ! ចាប់ផ្តើមប្រើប្រាស់ 🚀</span>
             </button>
           </div>
         `
@@ -20827,7 +20813,7 @@ const TUTORIAL_CHAPTERS = [
           'ប្រព័ន្ធបានចាក់សោរឈ្មោះក្រុមជា "Bech_Nora" ស្វ័យប្រវត្តិ ១០០% មិនបាច់បារម្ភពីការជ្រើសរើសខុស',
           'ការទូទាត់ហិរញ្ញវត្ថុជាមួយក្រុមហ៊ុននឹងដំណើរការយ៉ាងត្រឹមត្រូវ និងទាន់ពេលវេលា'
         ],
-        proTip: '💡 គន្លឹះ៖ ប្រព័ន្ធនឹងរក្សាទុកក្នុង Google Sheet ផ្ទាល់ខ្លួនរបស់អ្នកផង និងផ្ញើទៅក្រុមហ៊ុនផង!',
+        proTip: '💡 គន្លឹះ៖ ប្រព័ន្ធនឹងរក្សាទុកក្នុងទិន្នន័យផ្ទាល់ខ្លួនរបស់អ្នកផង និងផ្ញើទៅទិន្នន័យក្រុមហ៊ុនផង!',
         renderSim: () => `
           <div class="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-500/15 to-teal-500/10 border border-emerald-500/30 text-left space-y-2.5">
             <div class="flex items-center justify-between">
@@ -20894,7 +20880,7 @@ const TUTORIAL_CHAPTERS = [
         bullets: [
           'មើលបញ្ជីឈ្មោះសមាជិក និងតួនាទីទទួលខុសត្រូវក្នុង Bostar Group',
           'តាមដានតារាងប្រកួតប្រជែងចំណាត់ថ្នាក់ពិន្ទុប្រអប់លក់សរុបទាំង ៦ ក្រុម',
-          'ទិន្នន័យត្រូវបាន Update ជាក់ស្តែងតាម Google Sheet របស់ក្រុមការងារ'
+          'ទិន្នន័យត្រូវបាន Update ជាក់ស្តែងតាមទិន្នន័យក្រុមហ៊ុនរបស់ក្រុមការងារ'
         ],
         proTip: '💡 គន្លឹះ៖ ការប្រកួតប្រជែងជួយជំរុញថាមពលការងារ និងបង្កើនការលក់កាន់តែខ្លាំងក្លា!',
         renderSim: () => `
@@ -22632,7 +22618,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.13';
+const CURRENT_APP_VERSION = '69.14';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -28370,7 +28356,7 @@ function renderAllCustomersList(preserveCount = false) {
     if (allCustomersScopeMode === 'all') {
       heading.innerHTML = `<span class="truncate">អតិថិជនទាំងអស់</span> <span class="cust-plain-scope-master text-xs font-semibold text-amber-400 shrink-0">(Master)</span>`;
     } else {
-      heading.innerHTML = `<span class="truncate">បញ្ជីអតិថិជន</span> <span class="cust-plain-scope text-xs font-semibold text-blue-400 shrink-0">(Sheet ផ្ទាល់ខ្លួន)</span>`;
+      heading.innerHTML = `<span class="truncate">បញ្ជីអតិថិជន</span> <span class="cust-plain-scope text-xs font-semibold text-blue-400 shrink-0">(ទិន្នន័យផ្ទាល់ខ្លួន)</span>`;
     }
     const subCountEl = document.getElementById('all-customers-count-text');
     if (subCountEl) subCountEl.textContent = countDisplayPlain;
@@ -28929,7 +28915,7 @@ async function saveCustomGoogleSheetId() {
   const statusEl = document.getElementById('custom-sheet-status-box');
   
   if (!val) {
-    showToastNotification('សូមបញ្ចូល Google Sheet ID ឬ Link');
+    showToastNotification('សូមបញ្ចូលលេខសម្គាល់ ឬតំណទិន្នន័យ');
     return;
   }
   
@@ -28940,7 +28926,7 @@ async function saveCustomGoogleSheetId() {
   
   try {
     await DataService.setCustomSheetId(val);
-    showToastNotification('បានភ្ជាប់ទៅ Google Sheet ផ្ទាល់ខ្លួនជោគជ័យ! 🎉');
+    showToastNotification('បានភ្ជាប់ទិន្នន័យផ្ទាល់ខ្លួនជោគជ័យ! 🎉');
     if (typeof renderCurrentView === 'function') renderCurrentView();
     renderProfileDrawerContent();
     openProfileSubModal('custom_sheet');
@@ -28958,7 +28944,7 @@ async function testCustomGoogleSheetConnection() {
   const statusEl = document.getElementById('custom-sheet-status-box');
   
   if (!val) {
-    showToastNotification('សូមបញ្ចូល Google Sheet ID ឬ Link ដើម្បីតេស្ត');
+    showToastNotification('សូមបញ្ចូលតំណទិន្នន័យដើម្បីតេស្ត');
     return;
   }
   
@@ -29116,7 +29102,7 @@ async function submitMemberLogin() {
 
   if (!url) {
     if (statusBox) {
-      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> សូមបញ្ចូលតំណភ្ជាប់ Google Sheet របស់អ្នក</span>';
+      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> សូមបញ្ចូលតំណទិន្នន័យផ្ទាល់ខ្លួនរបស់អ្នក</span>';
       if (window.lucide) window.lucide.createIcons();
     }
     urlInput?.focus();
@@ -29161,11 +29147,11 @@ async function submitMemberLogin() {
     return;
   }
 
-  // 2. Verify Google Sheet Connection
+  // 2. Verify Data Connection
   const cleanId = (typeof extractSheetId === 'function') ? extractSheetId(url) : (url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/) ? url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/)[1] : url);
   if (!cleanId || cleanId.length < 15) {
     if (statusBox) {
-      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> តំណភ្ជាប់ Google Sheet មិនត្រឹមត្រូវឡើយ</span>';
+      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> តំណទិន្នន័យមិនត្រឹមត្រូវឡើយ</span>';
       if (window.lucide) window.lucide.createIcons();
     }
     urlInput?.focus();
@@ -29180,7 +29166,7 @@ async function submitMemberLogin() {
                                  (verifiedSellerNameCheck && (verifiedSellerNameCheck.includes('ស្ដី') || verifiedSellerNameCheck.includes('ស្តី')));
   if (cleanId === TEMPLATE_SHEET_REF) {
     if (statusBox) {
-      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-start gap-1.5 leading-snug"><i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i> <span>នេះជា Sheet គំរូដើម! សូមចុច "Make a copy" (ចម្លងទុកក្នុង Google Drive ផ្ទាល់ខ្លួន) រួចយក Link នៃ Sheet ថ្មីរបស់អ្នកមកភ្ជាប់។</span></span>';
+      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-start gap-1.5 leading-snug"><i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i> <span>នេះជាឯកសារគំរូដើម! សូមចម្លងទុកក្នុង Drive ផ្ទាល់ខ្លួនសិន រួចយកតំណថ្មីមកភ្ជាប់។</span></span>';
       if (window.lucide) window.lucide.createIcons();
     }
     urlInput?.focus();
@@ -29188,7 +29174,7 @@ async function submitMemberLogin() {
   }
   if (cleanId === BOSTAR_MASTER_SHEET_REF || (cleanId === MASTER_ADMIN_SHEET_REF && !isAllowedMasterAccount)) {
     if (statusBox) {
-      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-start gap-1.5 leading-snug"><i data-lucide="shield-alert" class="w-4 h-4 shrink-0 mt-0.5"></i> <span>ហាមដាច់ខាត! នេះជា Google Sheet របស់ប្រព័ន្ធ ឬម្ចាស់ប្រព័ន្ធ។ សូមភ្ជាប់ Link Google Sheet ផ្ទាល់ខ្លួនរបស់អ្នកវិញ។</span></span>';
+      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-start gap-1.5 leading-snug"><i data-lucide="shield-alert" class="w-4 h-4 shrink-0 mt-0.5"></i> <span>មិនអនុញ្ញាត! នេះជាទិន្នន័យក្រុមហ៊ុន ឬម្ចាស់ប្រព័ន្ធ។ សូមភ្ជាប់តំណទិន្នន័យផ្ទាល់ខ្លួនរបស់អ្នកវិញ។</span></span>';
       if (window.lucide) window.lucide.createIcons();
     }
     urlInput?.focus();
@@ -29298,7 +29284,7 @@ async function submitMemberLogin() {
     }, 150);
   } catch (err) {
     if (statusBox) {
-      statusBox.innerHTML = `<span class="text-rose-400 text-xs font-semibold flex items-start gap-1.5"><i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i> <span>${err.message || 'មិនអាចភ្ជាប់បានទេ សូមពិនិត្យសិទ្ធិចែករំលែក Google Sheet'}</span></span>`;
+      statusBox.innerHTML = `<span class="text-rose-400 text-xs font-semibold flex items-start gap-1.5"><i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i> <span>${err.message || 'មិនអាចភ្ជាប់ទិន្នន័យបានទេ សូមពិនិត្យសិទ្ធិចែករំលែក'}</span></span>`;
       if (window.lucide) window.lucide.createIcons();
     }
   }
@@ -29324,7 +29310,7 @@ async function submitNewAccount() {
 
   if (!url) {
     if (statusBox) {
-      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> សូមបញ្ចូលតំណភ្ជាប់ Google Sheet របស់អ្នក</span>';
+      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> សូមបញ្ចូលតំណទិន្នន័យផ្ទាល់ខ្លួនរបស់អ្នក</span>';
       if (window.lucide) window.lucide.createIcons();
     }
     urlInput?.focus();
@@ -29334,7 +29320,7 @@ async function submitNewAccount() {
   const cleanId = (typeof extractSheetId === 'function') ? extractSheetId(url) : (url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/) ? url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/)[1] : url);
   if (!cleanId || cleanId.length < 15) {
     if (statusBox) {
-      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> តំណភ្ជាប់ Google Sheet មិនត្រឹមត្រូវឡើយ</span>';
+      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> តំណទិន្នន័យមិនត្រឹមត្រូវឡើយ</span>';
       if (window.lucide) window.lucide.createIcons();
     }
     urlInput?.focus();
@@ -29346,7 +29332,7 @@ async function submitNewAccount() {
   const BOSTAR_MASTER_SHEET_REF = '1yTLq_EepGZfxv_lR8cmTeWWVULgP6ADUkB6uZX2eNA4';
   if (cleanId === TEMPLATE_SHEET_REF) {
     if (statusBox) {
-      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-start gap-1.5 leading-snug"><i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i> <span>នេះជា Sheet គំរូដើម! សូមចុច "Make a copy" (ចម្លងទុកក្នុង Google Drive ផ្ទាល់ខ្លួន) រួចយក Link នៃ Sheet ថ្មីរបស់អ្នកមកភ្ជាប់។</span></span>';
+      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-start gap-1.5 leading-snug"><i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i> <span>នេះជាឯកសារគំរូដើម! សូមចម្លងទុកក្នុង Drive ផ្ទាល់ខ្លួនសិន រួចយកតំណថ្មីមកភ្ជាប់។</span></span>';
       if (window.lucide) window.lucide.createIcons();
     }
     urlInput?.focus();
@@ -29354,7 +29340,7 @@ async function submitNewAccount() {
   }
   if (cleanId === MASTER_ADMIN_SHEET_REF || cleanId === BOSTAR_MASTER_SHEET_REF) {
     if (statusBox) {
-      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-start gap-1.5 leading-snug"><i data-lucide="shield-alert" class="w-4 h-4 shrink-0 mt-0.5"></i> <span>ហាមដាច់ខាត! នេះជា Google Sheet របស់ប្រព័ន្ធ ឬម្ចាស់ប្រព័ន្ធ។ សូមភ្ជាប់ Link Google Sheet ផ្ទាល់ខ្លួនរបស់អ្នកវិញ។</span></span>';
+      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-start gap-1.5 leading-snug"><i data-lucide="shield-alert" class="w-4 h-4 shrink-0 mt-0.5"></i> <span>មិនអនុញ្ញាត! នេះជាទិន្នន័យក្រុមហ៊ុន ឬម្ចាស់ប្រព័ន្ធ។ សូមភ្ជាប់តំណទិន្នន័យផ្ទាល់ខ្លួនរបស់អ្នកវិញ។</span></span>';
       if (window.lucide) window.lucide.createIcons();
     }
     urlInput?.focus();
@@ -29362,7 +29348,7 @@ async function submitNewAccount() {
   }
 
   if (statusBox) {
-    statusBox.innerHTML = '<span class="text-sky-400 text-xs font-medium flex items-center gap-1.5"><i data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i> កំពុងពិនិត្យតំណភ្ជាប់ Google Sheet...</span>';
+    statusBox.innerHTML = '<span class="text-sky-400 text-xs font-medium flex items-center gap-1.5"><i data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i> កំពុងពិនិត្យតំណទិន្នន័យ...</span>';
     if (window.lucide) window.lucide.createIcons();
   }
 
@@ -29420,7 +29406,7 @@ async function submitNewAccount() {
     }, 150);
   } catch (err) {
     if (statusBox) {
-      statusBox.innerHTML = `<span class="text-rose-400 text-xs font-semibold flex items-start gap-1.5"><i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i> <span>${err.message || 'មិនអាចភ្ជាប់បានទេ សូមពិនិត្យសិទ្ធិចែករំលែក Google Sheet'}</span></span>`;
+      statusBox.innerHTML = `<span class="text-rose-400 text-xs font-semibold flex items-start gap-1.5"><i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i> <span>${err.message || 'មិនអាចភ្ជាប់ទិន្នន័យបានទេ សូមពិនិត្យសិទ្ធិចែករំលែក'}</span></span>`;
       if (window.lucide) window.lucide.createIcons();
     }
   }
@@ -29713,9 +29699,9 @@ function openProfileSubModal(type, fromDrawer = true) {
     const isCustom = !isDemo && !isMaster && Boolean(localStorage.getItem('sd_custom_sheet_id'));
     const currentId = isDemo ? '' : ((typeof DataService !== 'undefined' && DataService.getActiveSheetId) ? DataService.getActiveSheetId() : '');
     const savedCustomId = isDemo ? '' : (localStorage.getItem('sd_custom_sheet_id') || '');
-    title = 'Google Sheet ផ្ទាល់ខ្លួន (Sheet Sync)';
+    title = 'ទិន្នន័យផ្ទាល់ខ្លួន (Data Sync)';
     sub = 'ដំណើរការ Dashboard ដោយប្រើប្រាស់ទិន្នន័យផ្ទាល់ខ្លួនរបស់អ្នក';
-    icon = 'file-spreadsheet';
+    icon = 'database';
 
     contentHTML = `
       <div class="space-y-3 select-none">
@@ -29724,7 +29710,7 @@ function openProfileSubModal(type, fromDrawer = true) {
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">ស្ថានភាពទិន្នន័យបច្ចុប្បន្ន</span>
             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold font-mono ${isCustom ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : (isMaster ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' : (isDemo ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-slate-500/20 text-slate-400 border border-slate-500/30'))}">
-              ${isMaster ? '🏢 Master Sheet (ស្តី ស្តើង)' : (isDemo ? '✨ របៀបសាកល្បង (Demo Mode)' : (isCustom ? '✅ Sheet ផ្ទាល់ខ្លួន (Custom)' : '⚠️ មិនទាន់ភ្ជាប់'))}
+              ${isMaster ? '🏢 ទិន្នន័យមេ (ស្តី ស្តើង)' : (isDemo ? '✨ របៀបសាកល្បង (Demo Mode)' : (isCustom ? '✅ ទិន្នន័យផ្ទាល់ខ្លួន (Custom)' : '⚠️ មិនទាន់ភ្ជាប់'))}
             </span>
           </div>
           ${isDemo ? `
@@ -29742,7 +29728,7 @@ function openProfileSubModal(type, fromDrawer = true) {
             </p>
           ` : `
             <p class="text-xs text-slate-400 pt-0.5">
-              ស្ថានភាព៖ មិនទាន់ភ្ជាប់ Sheet ផ្ទាល់ខ្លួនឡើយ
+              ស្ថានភាព៖ ប្រើប្រាស់ប្រព័ន្ធទិន្នន័យគណនីផ្ទាល់ខ្លួន
             </p>
           `))}
         </div>
@@ -29750,7 +29736,7 @@ function openProfileSubModal(type, fromDrawer = true) {
         <!-- Input Box -->
         <div class="space-y-2 p-3.5 rounded-2xl bg-black/40 border border-white/10">
           <label class="block text-xs font-bold text-white">
-            បិទភ្ជាប់ Google Sheet ID ឬ Link របស់អ្នក៖
+            បិទភ្ជាប់លេខសម្គាល់ ឬតំណទិន្នន័យផ្ទាល់ខ្លួន៖
           </label>
           <div class="relative">
             <input type="text" id="custom-sheet-input" value="${savedCustomId}" 
@@ -29779,7 +29765,7 @@ function openProfileSubModal(type, fromDrawer = true) {
             <button onclick="disconnectCustomSheet()" 
                     class="w-full mt-2 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5">
               <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-              <span>ផ្តាច់ការតភ្ជាប់ Sheet (Disconnect)</span>
+              <span>ផ្តាច់តំណទិន្នន័យ (Disconnect)</span>
             </button>
           ` : (isMaster ? `
             <button onclick="disconnectCustomSheet()" 
@@ -29794,12 +29780,12 @@ function openProfileSubModal(type, fromDrawer = true) {
         <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2 text-xs">
           <h4 class="font-bold text-amber-400 flex items-center gap-1.5">
             <i data-lucide="info" class="w-4 h-4"></i>
-            <span>របៀបបង្កើត Google Sheet ផ្ទាល់ខ្លួនសម្រាប់កូនក្រុម៖</span>
+            <span>របៀបភ្ជាប់ទិន្នន័យបម្រុងផ្ទាល់ខ្លួនសម្រាប់សមាជិក៖</span>
           </h4>
           <ol class="space-y-1.5 text-slate-300 text-[11px] list-decimal list-inside leading-relaxed pl-1">
-            <li>ចុចបង្កើតច្បាប់ចម្លង <strong>Make a copy</strong> ពី Sheet គំរូ (Template) ទៅកាន់ Google Drive ផ្ទាល់ខ្លួនរបស់អ្នក។</li>
+            <li>ចុចបង្កើតច្បាប់ចម្លង <strong>Make a copy</strong> ពីឯកសារគំរូ (Template) ទៅកាន់ Google Drive ផ្ទាល់ខ្លួនរបស់អ្នក។</li>
             <li>ចុចប៊ូតុង <strong>Share (ចែករំលែក)</strong> ខាងលើស្តាំ ➔ ប្តូរទៅជា <strong>«Anyone with the link can view (អ្នកមានតំណភ្ជាប់អាចមើលបាន)»</strong>។</li>
-            <li>ចម្លងយក Link នៃ Sheet នោះ មកបិទភ្ជាប់ក្នុងប្រអប់ខាងលើ រួចចុច <strong>«រក្សាទុក & ភ្ជាប់»</strong> ជាការស្រេច!</li>
+            <li>ចម្លងយកតំណនោះ មកបិទភ្ជាប់ក្នុងប្រអប់ខាងលើ រួចចុច <strong>«រក្សាទុក & ភ្ជាប់»</strong> ជាការស្រេច!</li>
           </ol>
         </div>
       </div>
@@ -30132,7 +30118,7 @@ function openProfileSubModal(type, fromDrawer = true) {
             <span>ជម្រះទិន្នន័យទាំងអស់ (Clean Logout)</span>
           </div>
           <p class="text-[11px] text-slate-300 leading-relaxed">
-            មុខងារនេះនឹងលុបសម្អាត Cache, LocalStorage, Google Sheet ID, Profile និងទិន្នន័យ Offline ទាំងអស់ចេញពីឧបករណ៍នេះ ដើម្បីឱ្យកម្មវិធីក្លាយជាទំព័រថ្មីស្រឡាង សម្រាប់ឱ្យសមាជិកក្រុមផ្សេងអាច Login ភ្ជាប់ Google Sheet របស់គេវិញដោយសុវត្ថិភាព។
+            មុខងារនេះនឹងលុបសម្អាត Cache, LocalStorage, គណនី Profile និងទិន្នន័យ Offline ទាំងអស់ចេញពីឧបករណ៍នេះ ដើម្បីឱ្យកម្មវិធីក្លាយជាទំព័រថ្មីស្រឡាង សម្រាប់ឱ្យសមាជិកក្រុមផ្សេងអាចចូលប្រើគណនីរបស់គេវិញដោយសុវត្ថិភាព។
           </p>
         </div>
         <div class="space-y-2 pt-1">
@@ -31164,7 +31150,7 @@ function openMemberDetailCard(sellerKmName) {
 }
 
 function performCleanLogout() {
-  const confirmed = confirm('⚠️ តើអ្នកពិតជាចង់ចាកចេញ (Log Out) និងជម្រះទិន្នន័យទាំងអស់មែនទេ?\n\nរាល់ Google Sheet ID, ទិន្នន័យ Offline, និង Profile នឹងត្រូវលុបសម្អាតដើម្បីឱ្យសមាជិកផ្សេងអាចចូលប្រើបាន។');
+  const confirmed = confirm('⚠️ តើអ្នកពិតជាចង់ចាកចេញ (Log Out) និងជម្រះទិន្នន័យទាំងអស់មែនទេ?\n\nរាល់គណនី, ទិន្នន័យ Offline, និង Profile នឹងត្រូវលុបសម្អាតដើម្បីឱ្យសមាជិកផ្សេងអាចចូលប្រើបាន។');
   if (!confirmed) return;
   if (window.SDSupabase && typeof window.SDSupabase.logout === 'function') {
     showToastNotification('កំពុងចាកចេញ និងជម្រះទិន្នន័យ... 👋');
@@ -38311,7 +38297,7 @@ function openEditExpenseModal(expOrIdx) {
   const btnAddRow = document.getElementById('btn-add-expense-row');
 
   if (titleEl) titleEl.textContent = 'កែប្រែចំណាយ';
-  if (subEl) subEl.textContent = `កែប្រែទិន្នន័យចំណាយ #${exp.rowIndex || ''} • Sync ទៅ Sheet`;
+  if (subEl) subEl.textContent = `កែប្រែទិន្នន័យចំណាយ #${exp.rowIndex || ''} • ទិន្នន័យផ្ទាល់ខ្លួន`;
   if (submitBtnText) submitBtnText.textContent = 'កែប្រែ & រក្សាទុក';
 
   if (editModeInput) editModeInput.value = 'true';
@@ -41538,7 +41524,7 @@ function extractGoogleSheetIdFromInput(input) {
 function promptConfigureTeam27Sheet() {
   const currentId = getStock2027SheetId();
   const val = prompt(
-    'សូមបញ្ចូល Link Google Sheet ឬ Sheet ID ផ្ទាល់ខ្លួនរបស់អ្នក (ដែលមាន Tab "Team 27")៖\n(ទុកទំនេរដើម្បីប្រើ Sheet តេស្ដលំនាំដើម)',
+    'សូមបញ្ចូលតំណ ឬលេខសម្គាល់តារាងទូទាត់ផ្ទាល់ខ្លួនរបស់អ្នក (Tab "Team 27")៖\n(ទុកទំនេរដើម្បីប្រើទិន្នន័យលំនាំដើម)',
     currentId
   );
   if (val === null) return;
@@ -41650,12 +41636,12 @@ async function fetchTeam27PaymentsFromSheet() {
     stock2027State.team27Loaded = true;
     stock2027State.team27Error = '';
     if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
-    if (statusEl) statusEl.textContent = `Sheet ទូទាត់ (Team 27): ភ្ជាប់ជោគជ័យ (${parsed.length} ជួរ)`;
+    if (statusEl) statusEl.textContent = `តារាងទូទាត់ (Team 27): ភ្ជាប់ជោគជ័យ (${parsed.length} ជួរ)`;
   } catch (err) {
     stock2027State.team27Loaded = false;
     stock2027State.team27Error = err.message || 'Fetch error';
     if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
-    if (statusEl) statusEl.textContent = 'Sheet ទូទាត់ (Team 27): មិនទាន់អានបាន';
+    if (statusEl) statusEl.textContent = 'តារាងទូទាត់ (Team 27): មិនទាន់អានបាន';
   }
 }
 
