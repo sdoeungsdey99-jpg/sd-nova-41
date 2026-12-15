@@ -11703,7 +11703,7 @@ function getLearningViewHTML() {
       </div>
 
       <!-- Tab Content Area -->
-      <div id="study-tab-content-area" class="p-3 pt-1 space-y-2.5">
+      <div id="study-tab-content-area" class="p-3 space-y-2.5">
         ${currentTab === 'sales_reset' ? renderSalesResetContent() : ''}
         ${currentTab === 'quotes' ? renderSalesQuotesContent() : ''}
         ${currentTab === 'english' ? renderEnglishWordsContent() : ''}
@@ -11741,7 +11741,7 @@ function setStudyTab(tab) {
           </button>
         </div>
       </div>
-      <div id="study-tab-content-area" class="p-3 pt-1 space-y-2.5">
+      <div id="study-tab-content-area" class="p-3 space-y-2.5">
         ${tab === 'sales_reset' ? renderSalesResetContent() : ''}
         ${tab === 'quotes' ? renderSalesQuotesContent() : ''}
         ${tab === 'english' ? renderEnglishWordsContent() : ''}
@@ -12219,8 +12219,8 @@ function renderSingleLessonCardHTML(l) {
     <div class="ios-glass-card rounded-2xl border border-white/10 overflow-hidden transition-all duration-300 hover:border-amber-500/30">
       <!-- Header Bar (Click to toggle) -->
       <div onclick="toggleLessonAccordion(${l.num})" 
-           class="p-3.5 sm:p-4 flex items-start justify-between gap-3 cursor-pointer select-none hover:bg-white/[0.02] active:scale-[0.99] transition">
-        <div class="flex items-start gap-3 min-w-0 flex-1">
+           class="p-3 flex items-start justify-between gap-2.5 cursor-pointer select-none hover:bg-white/[0.02] active:scale-[0.99] transition">
+        <div class="flex items-start gap-2.5 min-w-0 flex-1">
           <div class="w-7 h-7 rounded-xl bg-gradient-to-tr from-amber-500 to-orange-500 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-md shadow-amber-500/20">
             ${l.num}
           </div>
@@ -12240,7 +12240,7 @@ function renderSingleLessonCardHTML(l) {
       </div>
 
       <!-- Expanded Details Body -->
-      <div id="lesson-body-${l.num}" class="${isExpanded ? '' : 'hidden'} px-3.5 pb-3.5 pt-1 border-t border-white/5 space-y-3">
+      <div id="lesson-body-${l.num}" class="${isExpanded ? '' : 'hidden'} px-3 pb-3 pt-2 border-t border-white/5 space-y-2.5">
         ${renderLessonSpecificBody(l)}
 
         <!-- Bottom Golden Motto Box -->
@@ -12275,7 +12275,7 @@ function renderSingleTopicPreviewCardHTML(item, borderColor = 'hover:border-ambe
   const safeMottoAttr = escapeHtml(item.motto || '').replace(/'/g, '&#39;');
   return `
     <div class="ios-glass-card rounded-2xl border border-white/10 overflow-hidden transition-all duration-200 ${borderColor}">
-      <div class="p-3.5 sm:p-4 flex items-start gap-3">
+      <div class="p-3 flex items-start gap-2.5">
         <div class="w-7 h-7 rounded-xl bg-gradient-to-tr ${item.iconBg} text-white font-mono font-bold text-xs flex items-center justify-center shrink-0 shadow-md">
           ${item.num}
         </div>
@@ -12325,7 +12325,7 @@ function renderFounderLessonsContentHTML() {
     </div>
 
     <!-- Founder Topics List -->
-    <div id="founder-topic-list" class="space-y-3.5">
+    <div id="founder-topic-list" class="space-y-1.5">
       ${filtered.map(t => renderSingleTopicPreviewCardHTML(t, 'hover:border-amber-500/30')).join('')}
     </div>
   `;
@@ -12359,7 +12359,7 @@ function renderYaithLessonsContentHTML() {
     </div>
 
     <!-- Yaith Topics List -->
-    <div id="yaith-topic-list" class="space-y-3.5">
+    <div id="yaith-topic-list" class="space-y-1.5">
       ${filtered.map(t => renderSingleTopicPreviewCardHTML(t, 'hover:border-indigo-500/30')).join('')}
     </div>
   `;
@@ -12401,7 +12401,7 @@ function renderCeoLessonsContentHTML() {
     </div>
 
     <!-- 10 Lessons Accordion List (Standardized Card-to-Card Spacing) -->
-    <div id="lesson-accordion-list" class="space-y-3.5">
+    <div id="lesson-accordion-list" class="space-y-1.5">
       ${filteredLessons.map(l => renderSingleLessonCardHTML(l)).join('')}
     </div>
   `;
@@ -12535,7 +12535,7 @@ function renderSingleHealthCardHTML(item) {
 
   return `
     <div id="health-lesson-card-${item.num}" class="ios-glass-card rounded-2xl border border-white/10 overflow-hidden transition-all duration-200 hover:border-pink-500/35">
-      <div onclick="toggleHealthLesson(${item.num})" class="p-3.5 flex items-start justify-between gap-2.5 cursor-pointer active:bg-white/[0.02]">
+      <div onclick="toggleHealthLesson(${item.num})" class="p-3 flex items-start justify-between gap-2.5 cursor-pointer active:bg-white/[0.02]">
         <div class="flex items-start gap-2.5 min-w-0 flex-1">
           <div class="w-7 h-7 rounded-xl bg-gradient-to-tr ${iconGrad} text-white font-mono font-bold text-xs flex items-center justify-center shrink-0 shadow-md">
             ${item.num}
@@ -12554,7 +12554,7 @@ function renderSingleHealthCardHTML(item) {
         </div>
       </div>
       ${isExpanded ? `
-        <div class="px-3.5 pb-3.5 pt-2 border-t border-white/10 space-y-2.5">
+        <div class="px-3 pb-3 pt-2 border-t border-white/10 space-y-2.5">
           ${sectionsHtml}
           ${item.copyText ? `
             <div class="flex justify-end pt-0.5">
@@ -12584,7 +12584,7 @@ function renderMasyaHealthContentHTML() {
 
   return `
     <!-- Official Gynecology Book Cover Card (Credit & Copyright Preserved, NO PDF Download) -->
-    <div id="gynecology-book-cover" class="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-pink-500/15 via-rose-500/10 to-purple-500/10 border border-pink-500/30 space-y-2">
+    <div id="gynecology-book-cover" class="p-3 rounded-2xl bg-gradient-to-r from-pink-500/15 via-rose-500/10 to-purple-500/10 border border-pink-500/30 space-y-2">
       <div class="flex items-start gap-3">
         <div class="w-10 h-10 rounded-xl bg-pink-500/20 text-rose-300 flex items-center justify-center shrink-0 border border-pink-500/35 shadow-md">
           <i data-lucide="book-heart" class="w-5 h-5 text-rose-400"></i>
@@ -12636,7 +12636,7 @@ function renderMasyaHealthContentHTML() {
     </div>
 
     <!-- Health Topics List (17 Lessons Accordion) -->
-    <div id="health-topic-list" class="space-y-2.5">
+    <div id="health-topic-list" class="space-y-1.5">
       ${filtered.length === 0
         ? `<div class="ios-glass-card rounded-2xl p-6 border border-white/10 text-center space-y-1.5"><div class="text-lg">★</div><p class="text-xs font-bold text-white">មិនទាន់មានមេរៀនដែលបានចំណាំទេ</p><p class="text-[0.6875rem] text-slate-400">ចុចលើសញ្ញា ☆ នៅលើមេរៀនណាមួយដើម្បីចំណាំទុកអានរហ័ស</p></div>`
         : filtered.map(t => renderSingleHealthCardHTML(t)).join('')}
@@ -12672,7 +12672,7 @@ function renderChanthyLessonsContentHTML() {
     </div>
 
     <!-- Chanthy Topics List -->
-    <div id="chanthy-topic-list" class="space-y-3.5">
+    <div id="chanthy-topic-list" class="space-y-1.5">
       ${filtered.map(t => renderSingleTopicPreviewCardHTML(t, 'hover:border-cyan-500/30')).join('')}
     </div>
   `;
@@ -12706,7 +12706,7 @@ function renderUdomLessonsContentHTML() {
     </div>
 
     <!-- Udom Topics List -->
-    <div id="udom-topic-list" class="space-y-3.5">
+    <div id="udom-topic-list" class="space-y-1.5">
       ${filtered.map(t => renderSingleTopicPreviewCardHTML(t, 'hover:border-emerald-500/30')).join('')}
     </div>
   `;
@@ -12740,7 +12740,7 @@ function renderLeanghakLessonsContentHTML() {
     </div>
 
     <!-- Leanghak Topics List -->
-    <div id="leanghak-topic-list" class="space-y-3.5">
+    <div id="leanghak-topic-list" class="space-y-1.5">
       ${filtered.map(t => renderSingleTopicPreviewCardHTML(t, 'hover:border-teal-500/30')).join('')}
     </div>
   `;
@@ -12774,7 +12774,7 @@ function renderSdoeungLessonsContentHTML() {
     </div>
 
     <!-- Sdoeung Topics List -->
-    <div id="sdoeung-topic-list" class="space-y-3.5">
+    <div id="sdoeung-topic-list" class="space-y-1.5">
       ${filtered.map(t => renderSingleTopicPreviewCardHTML(t, 'hover:border-sky-500/30')).join('')}
     </div>
   `;
@@ -13191,7 +13191,7 @@ function renderSalesResetContent() {
 
         <!-- Slide 1: អ្នកគ្រូ សូត្រ ម៉ាស់យ៉ា (សៀវភៅ រោគស្ត្រី ១៧ មេរៀន) -->
         <div id="trainer-slide-masya" class="w-full min-w-full shrink-0 snap-center" style="scroll-snap-align: center; scroll-snap-stop: always;">
-          <div class="ios-glass-card rounded-3xl p-4 sm:p-5 border border-pink-500/35 relative overflow-hidden bg-gradient-to-br from-pink-500/15 via-[#170E22] to-[#070D18] shadow-2xl text-left">
+          <div class="ios-glass-card rounded-3xl p-4 border border-pink-500/35 relative overflow-hidden bg-gradient-to-br from-pink-500/15 via-[#170E22] to-[#070D18] shadow-2xl text-left">
             <div class="absolute -top-16 -right-16 w-48 h-48 bg-pink-500/15 rounded-full blur-3xl pointer-events-none"></div>
             <div class="flex items-center justify-between mb-3">
               <span class="px-3 py-1 rounded-full bg-pink-500/20 border border-pink-500/40 text-rose-300 font-black text-[10px] sm:text-[10.5px] uppercase tracking-wider flex items-center gap-1.5 truncate">
@@ -13248,7 +13248,7 @@ function renderSalesResetContent() {
 
         <!-- Slide 2: ស្ថាបនិក បូស្តារ គ្រុប លោក ប៊ិច នោរ៉ា -->
         <div id="trainer-slide-founder" class="w-full min-w-full shrink-0 snap-center" style="scroll-snap-align: center; scroll-snap-stop: always;">
-          <div class="ios-glass-card rounded-3xl p-4 sm:p-5 border border-amber-500/35 relative overflow-hidden bg-gradient-to-br from-amber-500/20 via-[#181528] to-[#070D18] shadow-2xl text-left">
+          <div class="ios-glass-card rounded-3xl p-4 border border-amber-500/35 relative overflow-hidden bg-gradient-to-br from-amber-500/20 via-[#181528] to-[#070D18] shadow-2xl text-left">
             <div class="absolute -top-16 -right-16 w-48 h-48 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
 
             <!-- Top Header Tags -->
@@ -13320,7 +13320,7 @@ function renderSalesResetContent() {
 
         <!-- Slide 2: លោកអគ្គនាយក វណ្ណ ស៊ីថា -->
         <div id="trainer-slide-ceo" class="w-full min-w-full shrink-0 snap-center" style="scroll-snap-align: center; scroll-snap-stop: always;">
-          <div class="ios-glass-card rounded-3xl p-4 sm:p-5 border border-amber-500/35 relative overflow-hidden bg-gradient-to-br from-amber-500/15 via-[#0C1527] to-[#070D18] shadow-2xl text-left">
+          <div class="ios-glass-card rounded-3xl p-4 border border-amber-500/35 relative overflow-hidden bg-gradient-to-br from-amber-500/15 via-[#0C1527] to-[#070D18] shadow-2xl text-left">
             <div class="absolute -top-16 -right-16 w-48 h-48 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
 
             <!-- Top Header Tags -->
@@ -13396,7 +13396,7 @@ function renderSalesResetContent() {
 
         <!-- Slide 3: លោក ហ៊ួរ យ៉ារិទ្ធ -->
         <div id="trainer-slide-yaith" class="w-full min-w-full shrink-0 snap-center" style="scroll-snap-align: center; scroll-snap-stop: always;">
-          <div class="ios-glass-card rounded-3xl p-4 sm:p-5 border border-indigo-500/35 relative overflow-hidden bg-gradient-to-br from-indigo-500/20 via-[#0F1B38] to-[#070D18] shadow-2xl text-left">
+          <div class="ios-glass-card rounded-3xl p-4 border border-indigo-500/35 relative overflow-hidden bg-gradient-to-br from-indigo-500/20 via-[#0F1B38] to-[#070D18] shadow-2xl text-left">
             <div class="absolute -top-16 -right-16 w-48 h-48 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none"></div>
 
             <!-- Top Header Tags -->
@@ -13465,7 +13465,7 @@ function renderSalesResetContent() {
 
         <!-- Slide 4: លោក ហែម ចន្ធី -->
         <div id="trainer-slide-chanthy" class="w-full min-w-full shrink-0 snap-center" style="scroll-snap-align: center; scroll-snap-stop: always;">
-          <div class="ios-glass-card rounded-3xl p-4 sm:p-5 border border-cyan-500/35 relative overflow-hidden bg-gradient-to-br from-cyan-500/15 via-[#0A1A2F] to-[#070D18] shadow-2xl text-left">
+          <div class="ios-glass-card rounded-3xl p-4 border border-cyan-500/35 relative overflow-hidden bg-gradient-to-br from-cyan-500/15 via-[#0A1A2F] to-[#070D18] shadow-2xl text-left">
             <div class="absolute -top-16 -right-16 w-48 h-48 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none"></div>
 
             <!-- Top Header Tags -->
@@ -13534,7 +13534,7 @@ function renderSalesResetContent() {
 
         <!-- Slide 5: លោក ប៊ិច ឧត្តម -->
         <div id="trainer-slide-udom" class="w-full min-w-full shrink-0 snap-center" style="scroll-snap-align: center; scroll-snap-stop: always;">
-          <div class="ios-glass-card rounded-3xl p-4 sm:p-5 border border-emerald-500/35 relative overflow-hidden bg-gradient-to-br from-emerald-500/15 via-[#0A261E] to-[#070D18] shadow-2xl text-left">
+          <div class="ios-glass-card rounded-3xl p-4 border border-emerald-500/35 relative overflow-hidden bg-gradient-to-br from-emerald-500/15 via-[#0A261E] to-[#070D18] shadow-2xl text-left">
             <div class="absolute -top-16 -right-16 w-48 h-48 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
 
             <!-- Top Header Tags -->
@@ -13603,7 +13603,7 @@ function renderSalesResetContent() {
 
         <!-- Slide 6: លោក ស្រឿន លាងហាក់ -->
         <div id="trainer-slide-leanghak" class="w-full min-w-full shrink-0 snap-center" style="scroll-snap-align: center; scroll-snap-stop: always;">
-          <div class="ios-glass-card rounded-3xl p-4 sm:p-5 border border-teal-500/35 relative overflow-hidden bg-gradient-to-br from-teal-500/15 via-[#0E202B] to-[#070D18] shadow-2xl text-left">
+          <div class="ios-glass-card rounded-3xl p-4 border border-teal-500/35 relative overflow-hidden bg-gradient-to-br from-teal-500/15 via-[#0E202B] to-[#070D18] shadow-2xl text-left">
             <div class="absolute -top-16 -right-16 w-48 h-48 bg-teal-500/15 rounded-full blur-3xl pointer-events-none"></div>
 
             <!-- Top Header Tags -->
@@ -13672,7 +13672,7 @@ function renderSalesResetContent() {
 
         <!-- Slide 8: លោក ស្ដី ស្ដើង -->
         <div id="trainer-slide-sdoeung" class="w-full min-w-full shrink-0 snap-center" style="scroll-snap-align: center; scroll-snap-stop: always;">
-          <div class="ios-glass-card rounded-3xl p-4 sm:p-5 border border-sky-500/35 relative overflow-hidden bg-gradient-to-br from-sky-500/15 via-[#0C1B33] to-[#070D18] shadow-2xl text-left">
+          <div class="ios-glass-card rounded-3xl p-4 border border-sky-500/35 relative overflow-hidden bg-gradient-to-br from-sky-500/15 via-[#0C1B33] to-[#070D18] shadow-2xl text-left">
             <div class="absolute -top-16 -right-16 w-48 h-48 bg-sky-500/15 rounded-full blur-3xl pointer-events-none"></div>
 
             <!-- Top Header Tags -->
@@ -13748,7 +13748,7 @@ function renderSalesResetContent() {
       ${renderTrainerSelectorBarHTML(activeTrainer)}
 
       <!-- Dynamic Content Area (Switches based on active trainer: Founder, CEO, Yaith, Masya) -->
-      <div id="trainer-content-area" class="space-y-3.5">
+      <div id="trainer-content-area" class="space-y-2.5">
         ${initialContent}
       </div>
 
@@ -14198,7 +14198,7 @@ window.setSdoeungCategory = setSdoeungCategory;
 // ------------------------------------------
 function renderSingleQuoteCardHTML(q) {
   return `
-    <div class="ios-glass-card rounded-2xl p-4 border border-white/10 space-y-2 hover:border-amber-500/30 transition">
+    <div class="ios-glass-card rounded-2xl p-3 border border-white/10 space-y-2 hover:border-amber-500/30 transition">
       <div class="flex items-center justify-between">
         <span class="px-2 py-0.5 rounded-md text-[9px] font-bold bg-white/5 text-amber-400 border border-white/5">
           ${q.categoryLabel}
@@ -14236,7 +14236,7 @@ function renderSalesQuotesContent() {
   return `
     <div class="space-y-2.5 animate-fade-in">
       <!-- Hero Daily Quote Card (Today's Mindset) -->
-      <div class="ios-glass-card rounded-3xl p-4 sm:p-5 border border-amber-500/35 relative overflow-hidden bg-gradient-to-b from-[#131D33] via-[#0B1528] to-[#070D18] shadow-2xl">
+      <div class="ios-glass-card rounded-3xl p-4 border border-amber-500/35 relative overflow-hidden bg-gradient-to-b from-[#131D33] via-[#0B1528] to-[#070D18] shadow-2xl">
         <div class="absolute -top-12 -right-12 w-40 h-40 bg-amber-500/20 rounded-full blur-3xl pointer-events-none"></div>
 
         <div class="flex items-center justify-between mb-3">
@@ -14331,13 +14331,13 @@ function renderSalesQuotesContent() {
       </div>
 
       <!-- Quotes Library Cards (Standardized Card-to-Card Spacing) -->
-      <div class="space-y-3.5">
+      <div class="space-y-2">
         <div class="flex items-center justify-between px-1">
           <span id="quotes-count-label" class="text-xs font-bold text-slate-300">បណ្ណាល័យពាក្យស្លោក (${filtered.length})</span>
           <span class="text-[10px] text-slate-500">ចុច Copy ដើម្បីចែករំលែក</span>
         </div>
 
-        <div id="quotes-library-list" class="space-y-3.5">
+        <div id="quotes-library-list" class="space-y-1.5">
           ${filtered.map(q => renderSingleQuoteCardHTML(q)).join('')}
         </div>
       </div>
@@ -21997,7 +21997,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.35';
+const CURRENT_APP_VERSION = '69.36';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
