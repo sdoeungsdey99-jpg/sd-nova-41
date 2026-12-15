@@ -87,7 +87,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Bokor&family=Freehand&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@300;400;500;600;700&family=Koh+Santepheap:wght@400;700&family=Koulen&family=Noto+Sans+Khmer:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Siemreap&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=69.27">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.28">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -2851,11 +2851,13 @@
     }
     .light-theme #profile-drawer-panel #drawer-member-info-body {
       background-color: #FFFFFF !important;
-      border-color: #F1F5F9 !important;
+      border-color: transparent !important;
     }
-    .light-theme #profile-drawer-panel #drawer-member-info-body > div {
+    .light-theme #profile-drawer-panel #drawer-member-info-body > div,
+    .light-theme #profile-drawer-panel .drawer-info-pill {
       background-color: #F8FAFC !important;
-      border-color: #E2E8F0 !important;
+      border: none !important;
+      box-shadow: none !important;
     }
     .light-theme #profile-drawer-panel #drawer-member-info-body .text-slate-400 {
       color: #64748B !important;
@@ -2863,12 +2865,59 @@
     .light-theme #profile-drawer-panel #drawer-member-info-body .text-white {
       color: #0F172A !important;
     }
+    /* v69.28: Single-Outer-Border (Zero Box-in-Box) inside Profile Drawer */
+    .light-theme #profile-drawer-panel .drawer-exec-seg-track {
+      background-color: #F1F5F9 !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    .light-theme #profile-drawer-panel .drawer-exec-seg-inactive {
+      background-color: transparent !important;
+      border: none !important;
+      color: #475569 !important;
+      box-shadow: none !important;
+    }
+    .light-theme #profile-drawer-panel .drawer-exec-seg-inactive:hover {
+      color: #0F172A !important;
+    }
+    .light-theme #profile-drawer-panel .drawer-exec-seg-active,
+    .light-theme #profile-drawer-panel .drawer-exec-seg-active span {
+      color: #0F172A !important;
+    }
+    .light-theme #profile-drawer-panel .drawer-bostar-banner {
+      background: linear-gradient(135deg, #FEF3C7 0%, #FFFBEB 58%, #F8FAFC 100%) !important;
+      border: none !important;
+      box-shadow: none !important;
+    }
+    .light-theme #profile-drawer-panel .drawer-bostar-banner .text-amber-400 {
+      color: #B45309 !important;
+    }
+    .light-theme #profile-drawer-panel .drawer-soft-pill-slate {
+      background-color: #F1F5F9 !important;
+      color: #475569 !important;
+      border: none !important;
+    }
+    .light-theme #profile-drawer-panel .drawer-soft-pill-amber {
+      background-color: #FEF3C7 !important;
+      color: #B45309 !important;
+      border: none !important;
+    }
+    .light-theme #profile-drawer-panel .drawer-soft-pill-emerald {
+      background-color: #DCFCE7 !important;
+      color: #047857 !important;
+      border: none !important;
+    }
+    .light-theme #profile-drawer-panel .drawer-soft-pill-orange {
+      background-color: #FFEDD5 !important;
+      color: #C2410C !important;
+      border: none !important;
+    }
     .light-theme #drawer-prof-name {
       color: #0F172A !important;
     }
 
     /* Universal Sub-Modals Light Theme */
-    .light-theme #profile-sub-modal > div,
+    .light-theme #profile-sub-modal:not(.profile-sub-fullscreen) > div,
     .light-theme #edit-profile-modal > div,
     .light-theme #attendance-edit-modal > div,
     .light-theme #attendance-late-modal > div,
@@ -4566,16 +4615,72 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
     }
 
-    /* 13.5. ផ្ទាំងឯកជនភាព (Privacy & Security: Profile Sub-modal & PIN) */
-    .light-theme #profile-sub-modal > div {
+    /* 13.5. ផ្ទាំងឯកជនភាព & ផ្ទាំងពេញលេញ (Profile Sub-modal: Dialog & Full-Screen Modes) */
+    .light-theme #profile-sub-modal:not(.profile-sub-fullscreen) > div {
       background-color: #FFFFFF !important;
       border-color: #E2E8F0 !important;
       color: #0F172A !important;
       box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.15) !important;
     }
-    .light-theme #profile-sub-modal-header {
+    .light-theme #profile-sub-modal.profile-sub-fullscreen,
+    .light-theme #profile-sub-modal.profile-sub-fullscreen > #profile-sub-modal-card {
       background-color: #F8FAFC !important;
+      border: none !important;
+      box-shadow: none !important;
+      color: #0F172A !important;
+    }
+    .light-theme #profile-sub-modal-header {
+      background-color: #FFFFFF !important;
       border-color: #E2E8F0 !important;
+    }
+    .light-theme #profile-sub-modal.profile-sub-fullscreen .submodal-surface-card {
+      background-color: #FFFFFF !important;
+      border: 1px solid #E2E8F0 !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+    }
+    .light-theme #profile-sub-modal.profile-sub-fullscreen .submodal-telegram-card {
+      background: linear-gradient(135deg, #F0F9FF 0%, #FFFFFF 85%) !important;
+      border: 1px solid #BAE6FD !important;
+      box-shadow: 0 2px 8px rgba(14, 165, 233, 0.06) !important;
+    }
+    .light-theme #profile-sub-modal.profile-sub-fullscreen .submodal-status-custom {
+      background-color: #ECFDF5 !important;
+      border: 1px solid #A7F3D0 !important;
+    }
+    .light-theme #profile-sub-modal.profile-sub-fullscreen .submodal-status-master {
+      background-color: #EFF6FF !important;
+      border: 1px solid #BFDBFE !important;
+    }
+    .light-theme #profile-sub-modal.profile-sub-fullscreen .submodal-status-demo {
+      background-color: #FFFBEB !important;
+      border: 1px solid #FDE68A !important;
+    }
+    .light-theme #profile-sub-modal.profile-sub-fullscreen .submodal-status-none {
+      background-color: #FFFFFF !important;
+      border: 1px solid #E2E8F0 !important;
+    }
+    .light-theme #profile-sub-modal.profile-sub-fullscreen .submodal-secondary-btn {
+      background-color: #F1F5F9 !important;
+      border: 1px solid #CBD5E1 !important;
+      color: #334155 !important;
+    }
+    .light-theme #profile-sub-modal.profile-sub-fullscreen .submodal-secondary-btn:hover {
+      background-color: #E2E8F0 !important;
+      color: #0F172A !important;
+    }
+    .light-theme #profile-sub-modal.profile-sub-fullscreen #profile-sub-modal-body input,
+    .light-theme #profile-sub-modal.profile-sub-fullscreen #profile-sub-modal-body textarea {
+      background-color: #F8FAFC !important;
+      border: 1px solid #CBD5E1 !important;
+      color: #0F172A !important;
+    }
+    .light-theme #profile-sub-modal.profile-sub-fullscreen .submodal-tg-cta,
+    .light-theme #profile-sub-modal.profile-sub-fullscreen .submodal-tg-cta *,
+    .light-theme #profile-sub-modal.profile-sub-fullscreen button[onclick*="saveCustomGoogleSheetId"],
+    .light-theme #profile-sub-modal.profile-sub-fullscreen button[onclick*="saveCustomGoogleSheetId"] *,
+    .light-theme #profile-sub-modal.profile-sub-fullscreen button[onclick*="handleSaveSupportTelegram"],
+    .light-theme #profile-sub-modal.profile-sub-fullscreen button[onclick*="handleSaveSupportTelegram"] * {
+      color: #FFFFFF !important;
     }
     .light-theme [onclick*="togglePrivacyField"] {
       background-color: #FFFFFF !important;
@@ -4967,7 +5072,7 @@
     }
 
     /* 13.9. ផ្ទាំងចាកចេញ (Clean Logout Modal - Image 2 High Contrast) */
-    .light-theme #profile-sub-modal-card {
+    .light-theme #profile-sub-modal:not(.profile-sub-fullscreen) #profile-sub-modal-card {
       background-color: #FFFFFF !important;
       border: 1px solid #E2E8F0 !important;
       box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.15) !important;
@@ -8728,11 +8833,11 @@
 
 
   <!-- ======================================================== -->
-  <!-- UNIVERSAL PROFILE SUB-FEATURE MODAL                      -->
+  <!-- UNIVERSAL PROFILE SUB-FEATURE MODAL (Full-Screen & Dialog) -->
   <!-- ======================================================== -->
-  <div id="profile-sub-modal" onclick="if(event.target === this) closeProfileSubModal()" class="fixed inset-0 z-[70] bg-[#070D18]/85 backdrop-blur-xl hidden flex items-center justify-center p-4 pb-8">
-    <div class="bg-[#0F1B2E] border border-white/10 rounded-3xl max-h-[84vh] flex flex-col overflow-hidden w-full max-w-md mx-auto shadow-2xl">
-      <div id="profile-sub-modal-header" class="p-4 border-b border-white/10 flex items-center justify-between bg-black/20 shrink-0">
+  <div id="profile-sub-modal" onclick="if(event.target === this && !this.classList.contains('profile-sub-fullscreen')) closeProfileSubModal()" class="fixed inset-0 z-[70] bg-[#070D18]/85 backdrop-blur-xl hidden flex items-center justify-center p-4 pb-8 font-kantumruy">
+    <div id="profile-sub-modal-card" class="bg-[#0F1B2E] border border-white/10 rounded-2xl max-h-[84vh] flex flex-col overflow-hidden w-full max-w-md mx-auto shadow-2xl">
+      <div id="profile-sub-modal-header" onclick="if(document.getElementById('profile-sub-modal')?.classList?.contains('profile-sub-fullscreen')) handleHeaderScrollToTop(event, 'profile-sub-modal-body')" class="p-4 border-b border-white/10 flex items-center justify-between bg-black/20 shrink-0">
         <!-- Injected dynamically -->
       </div>
       <div id="profile-sub-modal-body" class="p-4 overflow-y-auto flex-1 no-scrollbar space-y-3">
@@ -10931,6 +11036,6 @@
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.min.js?v=69.27"></script>
+  <script src="app.min.js?v=69.28"></script>
 </body>
 </html>

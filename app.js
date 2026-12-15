@@ -22457,7 +22457,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.27';
+const CURRENT_APP_VERSION = '69.28';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -26657,15 +26657,15 @@ function renderProfileDrawerContent() {
   const att = getAttendanceData();
   const isEn = appState.language === 'en';
 
-  let attBadgeBg = 'bg-slate-500/20 text-slate-300 border border-slate-500/30';
+  let attBadgeBg = 'drawer-soft-pill-slate bg-slate-500/20 text-slate-300';
   let attBadgeText = isEn ? 'Not Yet' : 'មិនទាន់';
   let attSubtitle = isEn ? 'Check-in & TG Sync' : 'Check-in & ផ្ញើ Telegram';
   if (att.todayStatus === 'checked_in') {
-    attBadgeBg = 'bg-amber-500/20 text-amber-400 border border-amber-500/30';
+    attBadgeBg = 'drawer-soft-pill-amber bg-amber-500/20 text-amber-400';
     attBadgeText = isEn ? 'Working' : 'កំពុងធ្វើការ';
     attSubtitle = (isEn ? 'In: ' : 'ចូល: ') + (att.checkInTime || '08:00 AM') + ' • TG 🚀';
   } else if (att.todayStatus === 'checked_out') {
-    attBadgeBg = 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+    attBadgeBg = 'drawer-soft-pill-emerald bg-emerald-500/20 text-emerald-400';
     attBadgeText = isEn ? 'Done ✓' : 'បញ្ចប់ ✓';
     attSubtitle = (att.duration || (isEn ? 'Completed' : 'បានបញ្ចប់វត្តមាន')) + ' • TG ✓';
   }
@@ -26725,6 +26725,10 @@ function renderProfileDrawerContent() {
     : [];
   const todayGroupBoxes = todayTrackOrders.reduce((sum, o) => sum + (Number(o.totalBoxQty ?? o.boxes) || 0), 0);
   const todayGroupOrders = todayTrackOrders.length;
+  const activeDrawerExecRole = (typeof getExecActiveRole === 'function') ? getExecActiveRole() : (sessionStorage.getItem('sd_exec_role') || 'manager');
+  const drawerSegBtnClass = (roleKey) => (activeDrawerExecRole === roleKey)
+    ? 'drawer-exec-seg-active py-1.5 px-2 rounded-[9px] bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold text-[11px] flex items-center justify-center gap-1 shadow-sm active:scale-95 transition'
+    : 'drawer-exec-seg-inactive py-1.5 px-2 rounded-[9px] text-slate-300 hover:text-white font-semibold text-[11px] flex items-center justify-center gap-1 active:scale-95 transition';
 
   container.innerHTML = `
     <!-- ZONE 1: GRID SHORTCUTS (រចនាសម្ព័ន្ធក្រុម + វត្តមាន + ឯកសារ និងមេរៀន) -->
@@ -26735,9 +26739,9 @@ function renderProfileDrawerContent() {
       </div>
 
       <div class="grid grid-cols-2 gap-2.5">
-        <!-- 1. រចនាសម្ព័ន្ធក្រុម (Crisp p-2.5 edge spacing + Image 1 top-right expand pill) -->
+        <!-- 1. រចនាសម្ព័ន្ធក្រុម (Single Outer Border — Zero Box-in-Box inside Profile Drawer) -->
         <div class="col-span-2 ios-glass-card rounded-2xl p-2.5 border border-white/10 space-y-2">
-          <div onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="flex items-center justify-between gap-2 pb-2 border-b border-white/10 cursor-pointer">
+          <div onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="flex items-center justify-between gap-2 cursor-pointer">
             <div class="flex items-center gap-2.5 min-w-0">
               <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
                 <i data-lucide="crown" class="w-4 h-4"></i>
@@ -26749,20 +26753,18 @@ function renderProfileDrawerContent() {
             </div>
             <button type="button" onclick="event.stopPropagation(); window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();"
                     title="បើកពេញអេក្រង់"
-                    class="h-6 px-2.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0 active:scale-95 transition">
+                    class="drawer-soft-pill-amber h-6 px-2.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-400 flex items-center justify-center shrink-0 active:scale-95 transition">
               <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
             </button>
           </div>
-          <div class="grid grid-cols-3 gap-1.5">
-            <button type="button" onclick="sessionStorage.setItem('sd_exec_role','manager'); window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="py-1.5 px-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold text-[11px] flex items-center justify-center gap-1 active:scale-95 transition">🎖️ <span>Managers</span></button>
-            <button type="button" onclick="sessionStorage.setItem('sd_exec_role','leader'); window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="py-1.5 px-2 rounded-xl bg-white/5 border border-white/10 text-slate-300 font-semibold text-[11px] flex items-center justify-center gap-1 active:scale-95 transition">🌟 <span>Leaders</span></button>
-            <button type="button" onclick="sessionStorage.setItem('sd_exec_role','member'); window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="py-1.5 px-2 rounded-xl bg-white/5 border border-white/10 text-slate-300 font-semibold text-[11px] flex items-center justify-center gap-1 active:scale-95 transition">🤝 <span>Members</span></button>
+          <div class="drawer-exec-seg-track grid grid-cols-3 gap-1 p-1 rounded-xl bg-white/[0.05]">
+            <button type="button" onclick="sessionStorage.setItem('sd_exec_role','manager'); window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="${drawerSegBtnClass('manager')}">🎖️ <span>Managers</span></button>
+            <button type="button" onclick="sessionStorage.setItem('sd_exec_role','leader'); window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="${drawerSegBtnClass('leader')}">🌟 <span>Leaders</span></button>
+            <button type="button" onclick="sessionStorage.setItem('sd_exec_role','member'); window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="${drawerSegBtnClass('member')}">🤝 <span>Members</span></button>
           </div>
-          <div onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="p-2.5 rounded-xl bg-gradient-to-r from-amber-500/15 via-amber-500/10 to-transparent border border-amber-500/25 flex items-center justify-between gap-2.5 cursor-pointer active:scale-[0.99] transition">
+          <div onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="drawer-bostar-banner p-2.5 rounded-xl bg-gradient-to-r from-amber-500/[0.14] via-amber-500/[0.07] to-white/[0.02] flex items-center justify-between gap-2.5 cursor-pointer active:scale-[0.99] transition">
             <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/30 p-1 flex items-center justify-center shrink-0">
-                <img src="bostar-gold-crest.png" alt="BOSTAR GROUP" class="w-full h-full object-contain">
-              </div>
+              <img src="bostar-crest-clean.png" alt="BOSTAR GROUP" class="w-9 h-9 object-contain shrink-0 drop-shadow-sm">
               <div class="min-w-0">
                 <div class="font-black text-xs text-white tracking-wide truncate">BOSTAR GROUP</div>
                 <div class="text-[10px] text-slate-400 truncate mt-0.5">Bostar Group រីកចម្រើនជាមួយគ្នា</div>
@@ -26799,7 +26801,7 @@ function renderProfileDrawerContent() {
             <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center">
               <i data-lucide="book-open" class="w-4 h-4"></i>
             </div>
-            <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold text-[9.5px] leading-tight border border-amber-500/30 shrink-0">
+            <span class="drawer-soft-pill-amber px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold text-[9.5px] leading-tight shrink-0">
               ${isEn ? 'LIBRARY' : 'បណ្ណាល័យ'}
             </span>
           </div>
@@ -26830,18 +26832,18 @@ function renderProfileDrawerContent() {
           <div class="flex items-center gap-2 shrink-0">
             <button id="drawer-member-edit-btn" 
                     onclick="event.stopPropagation(); closeProfileDrawer(); openEditProfileModal(true);" 
-                    class="${isMemberInfoOpen ? '' : 'hidden'} text-[11px] font-bold text-orange-400 hover:underline flex items-center gap-1 px-2 py-0.5 rounded-lg bg-orange-500/10 border border-orange-500/20 active:scale-95 transition">
+                    class="${isMemberInfoOpen ? '' : 'hidden'} drawer-soft-pill-orange text-[11px] font-bold text-orange-400 hover:underline flex items-center gap-1 px-2 py-0.5 rounded-lg bg-orange-500/15 active:scale-95 transition">
               <i data-lucide="pencil" class="w-3 h-3"></i>
               <span>${isEn ? 'Edit' : 'កែប្រែ'}</span>
             </button>
             <i id="drawer-member-info-chevron" data-lucide="chevron-down" style="${isMemberInfoOpen ? 'transform:rotate(180deg);' : ''}" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-300"></i>
           </div>
         </div>
-        <div id="drawer-member-info-body" class="${isMemberInfoOpen ? '' : 'hidden'} px-3 pb-3 pt-1.5 space-y-1.5 border-t border-white/5 transition-all">
+        <div id="drawer-member-info-body" class="${isMemberInfoOpen ? '' : 'hidden'} px-3 pb-3 pt-1 space-y-1.5 transition-all">
           ${infoItems.map(item => {
             const isShown = p.privacy[item.key] !== false;
             return `
-            <div class="flex items-center justify-between gap-2 text-xs py-1.5 px-2.5 rounded-xl bg-black/20 border border-white/5">
+            <div class="drawer-info-pill flex items-center justify-between gap-2 text-xs py-1.5 px-2.5 rounded-xl bg-white/[0.04]">
               <div class="flex items-center gap-2 min-w-0">
                 <i data-lucide="${item.icon}" class="w-3.5 h-3.5 ${item.color} shrink-0"></i>
                 <span class="text-slate-400 text-[10.5px] shrink-0">${item.label}:</span>
@@ -26867,7 +26869,7 @@ function renderProfileDrawerContent() {
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">${isEn ? 'Custom Google Sheet' : 'Google Sheet ផ្ទាល់ខ្លួន'}</h4>
-              ${(typeof DataService !== 'undefined' && DataService.isUsingCustomSheet && DataService.isUsingCustomSheet()) ? '<span class="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ភ្ជាប់រួច</span>' : ''}
+              ${(typeof DataService !== 'undefined' && DataService.isUsingCustomSheet && DataService.isUsingCustomSheet()) ? '<span class="drawer-soft-pill-emerald px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-400">ភ្ជាប់រួច</span>' : ''}
             </div>
             <p class="text-[9.5px] text-slate-400 mt-0.5 truncate settings-subtitle">${isEn ? 'Sync private sales records' : 'ភ្ជាប់ទិន្នន័យពីគណនីផ្ទាល់'}</p>
           </div>
@@ -29361,16 +29363,30 @@ window.handleResetSupportTelegram = handleResetSupportTelegram;
 
 function closeProfileSubModal() {
   window._supportAdminEditing = false;
-  document.getElementById('profile-sub-modal')?.classList?.add('hidden');
+  const modal = document.getElementById('profile-sub-modal');
+  if (modal) modal.classList.add('hidden');
+  const body = document.getElementById('profile-sub-modal-body');
+  if (body) body.scrollTop = 0;
   if (window.navOpenedFromDrawer && window.navOpenedFromDrawer.profileSubModal) {
     window.navOpenedFromDrawer.profileSubModal = false;
-    if (typeof openProfileDrawer === 'function') openProfileDrawer();
+    if (typeof openProfileDrawer === 'function') openProfileDrawer(false);
+  } else {
+    const gate = document.getElementById('onboarding-gate');
+    const isGateOpen = gate && !gate.classList.contains('hidden');
+    if (!isGateOpen && typeof isDialogModalOpen === 'function' && !isDialogModalOpen()) {
+      setDockVisible(true);
+    }
   }
 }
 
-function openProfileSubModal(type, fromDrawer = true) {
+function openProfileSubModal(type, fromDrawer) {
   if (!window.navOpenedFromDrawer) window.navOpenedFromDrawer = {};
-  window.navOpenedFromDrawer.profileSubModal = !!fromDrawer;
+  if (typeof fromDrawer === 'boolean') {
+    window.navOpenedFromDrawer.profileSubModal = fromDrawer;
+  } else if (typeof window.navOpenedFromDrawer.profileSubModal !== 'boolean') {
+    window.navOpenedFromDrawer.profileSubModal = true;
+  }
+  const effectiveFromDrawer = !!window.navOpenedFromDrawer.profileSubModal;
   if (type === 'logout' && typeof hasAuthenticatedAccount === 'function' && !hasAuthenticatedAccount()) {
     showToastNotification('⚠️ លោកអ្នកមិនទាន់បានចូលប្រើប្រាស់គណនីនៅឡើយទេ');
     return;
@@ -29380,31 +29396,41 @@ function openProfileSubModal(type, fromDrawer = true) {
       showToastNotification('⚠️ សម្រាប់តែសមាជិកដែលមានគណនីប៉ុណ្ណោះ');
       return;
     }
-    openTeamMembersModal(null, fromDrawer);
+    openTeamMembersModal(null, effectiveFromDrawer);
     return;
   }
   if (type === 'honors' || type === 'dedication') {
     closeProfileSubModal();
-    openHonorsModal('honors', fromDrawer);
+    openHonorsModal('honors', effectiveFromDrawer);
     return;
   }
   if (type === 'tutorial' || type === 'guide' || type === 'help_center') {
     closeProfileSubModal();
-    openTutorialModal(0, 0, fromDrawer);
+    openTutorialModal(0, 0, effectiveFromDrawer);
     return;
   }
+  const modal = document.getElementById('profile-sub-modal');
+  const card = document.getElementById('profile-sub-modal-card');
   const header = document.getElementById('profile-sub-modal-header');
   const body = document.getElementById('profile-sub-modal-body');
-  if (!header || !body) return;
+  if (!modal || !header || !body) return;
 
   let title = '';
   let sub = '';
   let icon = 'sparkles';
+  let iconBoxClass = 'bg-orange-500/20 text-orange-400 border-orange-500/30';
   let contentHTML = '';
+  const isFullScreenSubModal = (
+    type === 'custom_sheet' ||
+    type === 'feedback_support' ||
+    type === 'feedback' ||
+    type === 'support' ||
+    type === 'help'
+  );
 
   if (type === 'daily_report') {
     closeProfileSubModal();
-    openDailyReportModal(fromDrawer);
+    openDailyReportModal(effectiveFromDrawer);
     return;
   } else if (type === 'custom_sheet') {
     const isDemo = (typeof DataService !== 'undefined' && DataService.isDemoMode && DataService.isDemoMode()) || (localStorage.getItem('sd_demo_mode') === 'true');
@@ -29412,63 +29438,72 @@ function openProfileSubModal(type, fromDrawer = true) {
     const isCustom = !isDemo && !isMaster && Boolean(localStorage.getItem('sd_custom_sheet_id'));
     const currentId = isDemo ? '' : ((typeof DataService !== 'undefined' && DataService.getActiveSheetId) ? DataService.getActiveSheetId() : '');
     const savedCustomId = isDemo ? '' : (localStorage.getItem('sd_custom_sheet_id') || '');
-    title = 'Google Sheet ផ្ទាល់ខ្លួន (Sheet Sync)';
-    sub = 'ដំណើរការ Dashboard ដោយប្រើប្រាស់ទិន្នន័យផ្ទាល់ខ្លួនរបស់អ្នក';
+    const statusCardTone = isCustom
+      ? 'submodal-status-custom bg-emerald-500/10 border border-emerald-500/25'
+      : (isMaster
+        ? 'submodal-status-master bg-blue-500/10 border border-blue-500/25'
+        : (isDemo
+          ? 'submodal-status-demo bg-amber-500/10 border border-amber-500/25'
+          : 'submodal-status-none bg-[#0F1B2E] border border-white/10'));
+
+    title = 'Google Sheet ផ្ទាល់ខ្លួន';
+    sub = 'ភ្ជាប់ និងគ្រប់គ្រងទិន្នន័យពី Google Sheet ផ្ទាល់ខ្លួន';
     icon = 'file-spreadsheet';
+    iconBoxClass = 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
 
     contentHTML = `
       <div class="space-y-3 select-none">
         <!-- Status Card -->
-        <div class="p-3.5 rounded-2xl ${isCustom ? 'bg-indigo-500/10 border border-indigo-500/25' : (isMaster ? 'bg-blue-500/10 border border-blue-500/25' : (isDemo ? 'bg-amber-500/10 border border-amber-500/25' : 'bg-slate-500/10 border border-slate-500/25'))} space-y-1.5">
-          <div class="flex items-center justify-between">
+        <div class="ios-glass-card p-3.5 rounded-2xl ${statusCardTone} space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">ស្ថានភាពទិន្នន័យបច្ចុប្បន្ន</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold font-mono ${isCustom ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : (isMaster ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' : (isDemo ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-slate-500/20 text-slate-400 border border-slate-500/30'))}">
-              ${isMaster ? '🏢 Master Sheet (ស្តី ស្តើង)' : (isDemo ? '✨ របៀបសាកល្បង (Demo Mode)' : (isCustom ? '✅ Sheet ផ្ទាល់ខ្លួន (Custom)' : '⚠️ មិនទាន់ភ្ជាប់'))}
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono ${isCustom ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : (isMaster ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' : (isDemo ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-slate-500/20 text-slate-400 border border-slate-500/30'))}">
+              ${isMaster ? '🏢 Master Admin' : (isDemo ? '✨ Demo Mode' : (isCustom ? '✅ ភ្ជាប់រួចរាល់' : '⚠️ មិនទាន់ភ្ជាប់'))}
             </span>
           </div>
           ${isDemo ? `
             <p class="text-xs text-amber-300 font-semibold pt-0.5 flex items-center gap-1.5">
               <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-              <span>បច្ចុប្បន្នស្ថិតក្នុងរបៀបសាកល្បង (បង្ហាញទិន្នន័យគំរូ ២-៣ ជួរ)</span>
+              <span>បច្ចុប្បន្នស្ថិតក្នុងរបៀបសាកល្បង</span>
             </p>
           ` : (isCustom ? `
             <p class="text-xs font-mono text-slate-200 truncate pt-0.5" title="${currentId}">
-              ID: <span class="text-amber-300 font-bold">${currentId}</span>
+              Sheet ID: <span class="text-amber-300 font-bold">${currentId}</span>
             </p>
           ` : (isMaster ? `
-            <p class="text-xs font-mono text-slate-200 truncate pt-0.5" title="${currentId}">
-              ID: <span class="text-amber-300 font-bold">${currentId}</span>
+            <p class="text-xs text-slate-300 font-semibold pt-0.5">
+              គណនី Master Admin បានភ្ជាប់រួចរាល់ដោយសុវត្ថិភាព
             </p>
           ` : `
             <p class="text-xs text-slate-400 pt-0.5">
-              ស្ថានភាព៖ មិនទាន់ភ្ជាប់ Sheet ផ្ទាល់ខ្លួនឡើយ
+              ស្ថានភាព៖ មិនទាន់ភ្ជាប់ Google Sheet ផ្ទាល់ខ្លួនឡើយ
             </p>
           `))}
         </div>
 
         <!-- Input Box -->
-        <div class="space-y-2 p-3.5 rounded-2xl bg-black/40 border border-white/10">
+        <div class="submodal-surface-card ios-glass-card space-y-2.5 p-3.5 rounded-2xl bg-[#0F1B2E] border border-white/10">
           <label class="block text-xs font-bold text-white">
-            បិទភ្ជាប់ Google Sheet ID ឬ Link របស់អ្នក៖
+            បិទភ្ជាប់ Google Sheet ID ឬតំណភ្ជាប់របស់អ្នក៖
           </label>
           <div class="relative">
             <input type="text" id="custom-sheet-input" value="${savedCustomId}" 
                    placeholder="https://docs.google.com/spreadsheets/d/.../edit" 
-                   class="w-full text-xs font-mono bg-black/50 border border-white/10 rounded-xl p-3 pr-8 text-white focus:outline-none focus:border-indigo-500 transition">
+                   class="w-full text-xs font-mono bg-black/40 border border-white/10 rounded-xl p-3 pr-8 text-white focus:outline-none focus:border-emerald-500 transition">
             <button type="button" onclick="document.getElementById('custom-sheet-input').value = ''" 
-                     class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 text-xs">✕</button>
+                     class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">✕</button>
           </div>
           
           <div id="custom-sheet-status-box" class="min-h-[20px] pt-0.5"></div>
 
-          <div class="grid grid-cols-2 gap-2 pt-1">
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
             <button onclick="testCustomGoogleSheetConnection()" 
-                    class="py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5 shadow-sm">
+                    class="submodal-secondary-btn py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-slate-200 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
               <span>សាកល្បងការតភ្ជាប់</span>
             </button>
             <button onclick="saveCustomGoogleSheetId()" 
-                    class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5 shadow-lg shadow-indigo-600/30">
+                    class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-600/25">
               <i data-lucide="link" class="w-3.5 h-3.5"></i>
               <span>រក្សាទុក & ភ្ជាប់</span>
             </button>
@@ -29476,13 +29511,13 @@ function openProfileSubModal(type, fromDrawer = true) {
 
           ${isCustom ? `
             <button onclick="disconnectCustomSheet()" 
-                    class="w-full mt-2 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5">
+                    class="w-full mt-1 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5">
               <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
               <span>ផ្តាច់ការតភ្ជាប់ Sheet (Disconnect)</span>
             </button>
           ` : (isMaster ? `
             <button onclick="disconnectCustomSheet()" 
-                    class="w-full mt-2 py-2 rounded-xl bg-slate-700/50 hover:bg-slate-700 border border-white/10 text-slate-300 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5">
+                    class="submodal-secondary-btn w-full mt-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-slate-300 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5">
               <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
               <span>ចាកចេញពី Master Admin (Logout)</span>
             </button>
@@ -29490,15 +29525,15 @@ function openProfileSubModal(type, fromDrawer = true) {
         </div>
 
         <!-- Guide for Members (Step by Step) -->
-        <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2 text-xs">
+        <div class="submodal-surface-card ios-glass-card p-3.5 rounded-2xl bg-[#0F1B2E] border border-white/10 space-y-2 text-xs">
           <h4 class="font-bold text-amber-400 flex items-center gap-1.5">
-            <i data-lucide="info" class="w-4 h-4"></i>
-            <span>របៀបបង្កើត Google Sheet ផ្ទាល់ខ្លួនសម្រាប់កូនក្រុម៖</span>
+            <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
+            <span>របៀបបង្កើត Google Sheet ផ្ទាល់ខ្លួនសម្រាប់សមាជិក៖</span>
           </h4>
-          <ol class="space-y-1.5 text-slate-300 text-[11px] list-decimal list-inside leading-relaxed pl-1">
-            <li>ចុចបង្កើតច្បាប់ចម្លង <strong>Make a copy</strong> ពី Sheet គំរូ (Template) ទៅកាន់ Google Drive ផ្ទាល់ខ្លួនរបស់អ្នក។</li>
+          <ol class="space-y-1.5 text-slate-300 text-[11px] list-decimal list-inside leading-relaxed pl-0.5">
+            <li>ចុចបង្កើតច្បាប់ចម្លង <strong>Make a copy</strong> ពីតារាងគំរូ (Template) ទៅកាន់ Google Drive ផ្ទាល់ខ្លួនរបស់អ្នក។</li>
             <li>ចុចប៊ូតុង <strong>Share (ចែករំលែក)</strong> ខាងលើស្តាំ ➔ ប្តូរទៅជា <strong>«Anyone with the link can view (អ្នកមានតំណភ្ជាប់អាចមើលបាន)»</strong>។</li>
-            <li>ចម្លងយក Link នៃ Sheet នោះ មកបិទភ្ជាប់ក្នុងប្រអប់ខាងលើ រួចចុច <strong>«រក្សាទុក & ភ្ជាប់»</strong> ជាការស្រេច!</li>
+            <li>ចម្លងយកតំណភ្ជាប់នៃ Sheet នោះ មកបិទភ្ជាប់ក្នុងប្រអប់ខាងលើ រួចចុច <strong>«រក្សាទុក & ភ្ជាប់»</strong> ជាការស្រេច!</li>
           </ol>
         </div>
       </div>
@@ -29709,24 +29744,25 @@ function openProfileSubModal(type, fromDrawer = true) {
     title = 'ជំនួយ & មតិកែលម្អ';
     sub = `ផ្ញើមតិកែលម្អប្រព័ន្ធ ឬទាក់ទង Telegram ${supportCfg.name} ផ្ទាល់`;
     icon = 'message-square-heart';
+    iconBoxClass = 'bg-sky-500/20 text-sky-400 border-sky-500/30';
     contentHTML = `
       <div class="space-y-3 select-none text-xs">
         <!-- Telegram Contact Card (Highlight Telegram ជំនួយការ/បងស្តើង) -->
-        <div class="p-3.5 rounded-2xl bg-gradient-to-r from-sky-500/15 via-blue-500/10 to-indigo-500/15 border border-sky-500/30 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
+        <div class="submodal-telegram-card ios-glass-card p-3.5 rounded-2xl bg-gradient-to-r from-sky-500/15 via-blue-500/10 to-indigo-500/15 border border-sky-500/30 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
               <div class="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center border border-sky-500/30 shrink-0">
                 <i data-lucide="send" class="w-4 h-4"></i>
               </div>
-              <div>
-                <h4 class="font-bold text-xs text-white">ទំនាក់ទំនង Telegram ផ្ទាល់</h4>
-                <p class="text-[10px] text-sky-300 font-mono mt-0.5">${supportCfg.handle}</p>
+              <div class="min-w-0">
+                <h4 class="font-bold text-xs text-white truncate">ទំនាក់ទំនង Telegram ផ្ទាល់</h4>
+                <p class="text-[10.5px] text-sky-300 font-mono mt-0.5 truncate">${supportCfg.handle}</p>
               </div>
             </div>
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-1.5 shrink-0">
               <button onclick="toggleSupportTelegramAdminEdit()" 
                       title="Admin កែសម្រួល Telegram ជំនួយការ"
-                      class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white border border-white/10 text-[9.5px] font-bold flex items-center gap-1 transition active:scale-95 shadow-sm">
+                      class="submodal-secondary-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white border border-white/10 text-[10px] font-bold flex items-center gap-1 transition active:scale-95">
                 <i data-lucide="settings" class="w-3 h-3 text-sky-400"></i>
                 <span>${isEditing ? 'បិទ' : 'កែប្រែ'}</span>
               </button>
@@ -29736,12 +29772,12 @@ function openProfileSubModal(type, fromDrawer = true) {
             </div>
           </div>
 
-          <p class="text-[11px] text-slate-300 leading-relaxed">
+          <p class="text-[11.5px] text-slate-300 leading-relaxed">
             លោកគ្រូ / អ្នកគ្រូ ឬសមាជិកក្រុមការងារ មានសំណូមពរ បញ្ហាបច្ចេកទេស ឬចង់កែលម្អប្រព័ន្ធ អាចឆាតទាក់ទងមកកាន់ <strong>${supportCfg.name}</strong> ដោយផ្ទាល់បានគ្រប់ពេលវេលា។
           </p>
 
           <a href="${supportCfg.link}" target="_blank" 
-             class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-sky-500/25 active:scale-95 transition">
+             class="submodal-tg-cta w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-sky-500/25 active:scale-95 transition">
             <i data-lucide="send" class="w-4 h-4"></i>
             <span>បើកឆាត Telegram ${supportCfg.name} 🚀</span>
           </a>
@@ -29760,7 +29796,7 @@ function openProfileSubModal(type, fromDrawer = true) {
               </div>
 
               ${!isAdmin ? `
-                <div class="p-2.5 rounded-xl bg-black/40 border border-amber-500/30 space-y-2">
+                <div class="submodal-surface-card p-2.5 rounded-xl bg-black/40 border border-amber-500/30 space-y-2">
                   <label class="block text-[10.5px] text-amber-300 font-semibold">សូមបញ្ចូលលេខកូដសម្ងាត់ Admin (PIN) ដើម្បីកែប្រែ៖</label>
                   <div class="flex gap-1.5">
                     <input type="password" id="support-admin-pin" placeholder="PIN..." maxlength="6"
@@ -29788,12 +29824,12 @@ function openProfileSubModal(type, fromDrawer = true) {
                   </div>
                   <div class="flex items-center gap-2 pt-1">
                     <button type="button" onclick="handleSaveSupportTelegram()" 
-                            class="flex-1 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-black font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5 shadow-md">
+                            class="flex-1 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5 shadow-md">
                       <i data-lucide="check" class="w-3.5 h-3.5"></i>
                       <span>រក្សាទុក</span>
                     </button>
                     <button type="button" onclick="toggleSupportTelegramAdminEdit(false)" 
-                            class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-slate-300 text-xs font-semibold active:scale-95 transition">
+                            class="submodal-secondary-btn px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-slate-300 text-xs font-semibold active:scale-95 transition">
                       បោះបង់
                     </button>
                   </div>
@@ -29804,13 +29840,13 @@ function openProfileSubModal(type, fromDrawer = true) {
         </div>
 
         <!-- Feedback Form Box -->
-        <div class="p-3.5 rounded-2xl bg-black/40 border border-white/10 space-y-2.5">
+        <div class="submodal-surface-card ios-glass-card p-3.5 rounded-2xl bg-[#0F1B2E] border border-white/10 space-y-2.5">
           <label class="block text-xs font-bold text-white flex items-center gap-1.5">
             <i data-lucide="message-square" class="w-3.5 h-3.5 text-amber-400"></i>
             <span>ផ្ញើសារមតិយោបល់ ឬសំណូមពរ៖</span>
           </label>
-          <textarea id="feedback-text-input" rows="3" placeholder="សូមសរសេរមតិយោបល់ ឬសំណូមពររបស់អ្នកនៅទីនេះ..." 
-                    class="w-full text-xs bg-black/50 border border-white/10 rounded-xl p-3 text-white focus:outline-none focus:border-amber-500 leading-relaxed"></textarea>
+          <textarea id="feedback-text-input" rows="4" placeholder="សូមសរសេរមតិយោបល់ ឬសំណូមពររបស់អ្នកនៅទីនេះ..." 
+                    class="w-full text-xs bg-black/40 border border-white/10 rounded-xl p-3 text-white focus:outline-none focus:border-amber-500 leading-relaxed"></textarea>
           <button onclick="submitUserFeedback()" 
                   class="w-full py-2.5 rounded-xl accent-solid-btn text-xs font-bold active:scale-95 transition flex items-center justify-center gap-1.5 shadow-md">
             <i data-lucide="check" class="w-3.5 h-3.5"></i>
@@ -29850,24 +29886,57 @@ function openProfileSubModal(type, fromDrawer = true) {
     `;
   }
 
-  header.innerHTML = `
-    <div class="flex items-center gap-2.5 min-w-0">
-      <div class="w-8 h-8 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center border border-orange-500/30 shrink-0">
-        <i data-lucide="${icon}" class="w-4 h-4"></i>
+  if (isFullScreenSubModal) {
+    modal.className = 'fixed inset-0 z-[70] bg-[#070D18] flex flex-col overflow-hidden font-kantumruy transition-all duration-300 profile-sub-fullscreen';
+    if (card) {
+      card.className = 'w-full max-w-lg mx-auto flex flex-col h-full overflow-hidden relative';
+    }
+    header.className = 'modal-header-safe p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 cursor-pointer select-none';
+    body.className = 'flex-1 overflow-y-auto no-scrollbar p-3 space-y-3 pb-28';
+
+    header.innerHTML = `
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button type="button" onclick="event.stopPropagation(); closeProfileSubModal();" 
+                class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition"
+                title="ត្រឡប់">
+          <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
+        </button>
+        <div class="w-8 h-8 rounded-xl ${iconBoxClass} flex items-center justify-center border shrink-0">
+          <i data-lucide="${icon}" class="w-4 h-4"></i>
+        </div>
+        <div class="min-w-0 truncate">
+          <h3 class="font-bold text-sm text-white leading-tight truncate">${title}</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5 truncate">${sub}</p>
+        </div>
       </div>
-      <div class="min-w-0">
-        <h3 class="font-bold text-sm text-white leading-tight truncate">${title}</h3>
-        <p class="text-[10px] text-slate-400 mt-0.5 truncate">${sub}</p>
+    `;
+  } else {
+    modal.className = 'fixed inset-0 z-[70] bg-[#070D18]/85 backdrop-blur-xl flex items-center justify-center p-4 pb-8 font-kantumruy';
+    if (card) {
+      card.className = 'bg-[#0F1B2E] border border-white/10 rounded-2xl max-h-[84vh] flex flex-col overflow-hidden w-full max-w-md mx-auto shadow-2xl';
+    }
+    header.className = 'p-4 border-b border-white/10 flex items-center justify-between bg-black/20 shrink-0';
+    body.className = 'p-4 overflow-y-auto flex-1 no-scrollbar space-y-3';
+
+    header.innerHTML = `
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center border border-orange-500/30 shrink-0">
+          <i data-lucide="${icon}" class="w-4 h-4"></i>
+        </div>
+        <div class="min-w-0">
+          <h3 class="font-bold text-sm text-white leading-tight truncate">${title}</h3>
+          <p class="text-[10px] text-slate-400 mt-0.5 truncate">${sub}</p>
+        </div>
       </div>
-    </div>
-    <button onclick="closeProfileSubModal()" 
-            class="w-7 h-7 rounded-full text-slate-400 hover:text-white bg-white/5 border border-white/10 flex items-center justify-center active:scale-90 transition shadow-sm shrink-0" title="បិទ">
-      <i data-lucide="x" class="w-3.5 h-3.5"></i>
-    </button>
-  `;
+      <button onclick="closeProfileSubModal()" 
+              class="w-7 h-7 rounded-full text-slate-400 hover:text-white bg-white/5 border border-white/10 flex items-center justify-center active:scale-90 transition shadow-sm shrink-0" title="បិទ">
+        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+      </button>
+    `;
+  }
   body.innerHTML = contentHTML;
 
-  document.getElementById('profile-sub-modal')?.classList?.remove('hidden');
+  modal.classList.remove('hidden');
   setDockVisible(false);
   if (window.lucide) window.lucide.createIcons();
 }
