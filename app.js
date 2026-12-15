@@ -6059,13 +6059,17 @@ function setupExecutiveHierarchyScroll() {
     if (diff > 8 && currentScrollTop > 40) {
       if (filterBar) {
         filterBar.style.maxHeight = '0px';
+        filterBar.style.marginTop = '0px';
+        filterBar.style.overflow = 'hidden';
         filterBar.style.opacity = '0';
-        filterBar.style.transform = 'translateY(-8px)';
+        filterBar.style.transform = 'translateY(-6px)';
         filterBar.style.pointerEvents = 'none';
       }
     } else if (diff < -8 || currentScrollTop <= 10) {
       if (filterBar) {
         filterBar.style.maxHeight = '80px';
+        filterBar.style.marginTop = '';
+        filterBar.style.overflow = 'visible';
         filterBar.style.opacity = '1';
         filterBar.style.transform = 'translateY(0)';
         filterBar.style.pointerEvents = 'auto';
@@ -8207,7 +8211,7 @@ function getDashboardViewHTML() {
 
   const cardPerformance = `
     <!-- UNIFIED SALES & EXPENSES PERFORMANCE CARD -->
-    <div class="ios-glass-card rounded-2xl p-3 border border-white/10 relative overflow-hidden">
+    <div class="ios-glass-card rounded-2xl p-3.5 border border-white/10 relative overflow-hidden">
       
       <!-- Top Card Header: Title with Seller Reward Button -->
       <div class="flex items-center justify-between mb-3">
@@ -8289,7 +8293,7 @@ function getDashboardViewHTML() {
   const cardNetCash = `
     <!-- CARD B: NET CASH POSITION (iOS Standard Header: Emerald Icon Box + Pure White Title) -->
     <!-- ======================================================== -->
-    <div class="ios-glass-card rounded-2xl p-3 border border-white/10">
+    <div class="ios-glass-card rounded-2xl p-3.5 border border-white/10">
       
       <!-- Top Title (2 lines) and Right-Aligned Cash Health Badge -->
       <div class="flex items-center justify-between mb-3">
@@ -8354,7 +8358,7 @@ function getDashboardViewHTML() {
     <!-- ======================================================== -->
     <div onclick="openExpensesModal()" 
          title="ប៉ះលើកាតដើម្បីបង្ហាញ ${dynamicExpenseTitle}"
-         class="ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer select-none active:scale-[0.99] transition-all">
+         class="ios-glass-card rounded-2xl p-3.5 border border-white/10 cursor-pointer select-none active:scale-[0.99] transition-all">
       <div class="flex items-center justify-between mb-3">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center border border-rose-500/30 shrink-0">
@@ -8972,7 +8976,7 @@ function getDashboardViewHTML() {
 
   const cardTools = `
     <!-- AI & TOOLS SECTION (Clean iPhone Home Screen Style - Scaled for iPhone 16/17 Pro) -->
-    <div class="ios-glass-card rounded-3xl p-4 sm:p-5 border border-white/10">
+    <div class="ios-glass-card rounded-2xl p-3.5 border border-white/10">
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center border border-purple-500/30 shrink-0">
@@ -9689,9 +9693,9 @@ function getAnalyticsViewHTML() {
         <div class="p-2.5 rounded-2xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-between mt-3">
           <div class="min-w-0 pr-2">
             <span class="text-xs font-bold text-blue-300 block leading-tight truncate">📦 ទិន្នផលលក់ក្នុងខែ</span>
-            <span class="text-[9.5px] text-slate-400 font-mono block leading-tight mt-0.5 truncate">លក់បាន ${monthTotalBoxes} ប្រអប់ • ${monthSales.length} Orders</span>
+            <span class="text-[9.5px] text-slate-400 block leading-tight mt-0.5 truncate">បរិមាណប្រអប់ និងការកុម្ម៉ង់សរុបក្នុងខែ</span>
           </div>
-          <span class="font-mono text-xs font-bold text-blue-300 shrink-0">មធ្យម ${(monthTotalBoxes / Math.max(monthSales.length, 1)).toFixed(1)} ប្រអប់/order</span>
+          <span class="font-mono text-sm font-extrabold text-blue-300 shrink-0">${monthTotalBoxes} ប្រអប់</span>
         </div>
       `;
     } else {
@@ -10476,8 +10480,8 @@ function getAnalyticsViewHTML() {
       <!-- Net Pocket Cash Banner (placed at bottom of card) -->
       <div class="p-2.5 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-blue-500/10 border border-emerald-500/30 flex items-center justify-between mt-3">
         <div class="min-w-0 pr-2">
-          <span class="text-xs font-bold text-emerald-300 block leading-tight truncate">💵 លទ្ធផលសរុបប្រចាំឆ្នាំ ${currentActiveYear}</span>
-          <span class="text-[9.5px] text-slate-400 font-mono block leading-tight mt-0.5 truncate">(ចំណេញដុល ${formatUSD(yearProfit)} - Boost ${formatUSD(yearBoost)}) - ចំណាយ ${formatUSD(yearExpense)}</span>
+          <span class="text-xs font-bold text-emerald-300 block leading-tight truncate">💵 លទ្ធផលសរុបប្រចាំឆ្នាំ</span>
+          <span class="text-[9.5px] text-slate-400 block leading-tight mt-0.5 truncate">ចំណេញដុល - Boost - ចំណាយផ្ទាល់ខ្លួន</span>
         </div>
         <span class="font-mono text-sm sm:text-base font-extrabold ${trueNetPocket >= 0 ? 'text-emerald-400' : 'text-rose-400'} shrink-0">${formatUSD(trueNetPocket)}</span>
       </div>
@@ -10537,9 +10541,9 @@ function getAnalyticsViewHTML() {
       <div class="p-2.5 rounded-2xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-between mt-3">
         <div class="min-w-0 pr-2">
           <span class="text-xs font-bold text-blue-300 block leading-tight truncate">📦 ទិន្នផលលក់សរុប</span>
-          <span class="text-[9.5px] text-slate-400 font-mono block leading-tight mt-0.5 truncate">លក់បានសរុប ${yearBoxes} ប្រអប់ • ${yearSales.length} Orders</span>
+          <span class="text-[9.5px] text-slate-400 block leading-tight mt-0.5 truncate">បរិមាណប្រអប់ និងការកុម្ម៉ង់សរុបប្រចាំឆ្នាំ</span>
         </div>
-        <span class="font-mono text-xs font-bold text-blue-300 shrink-0">មធ្យម ${(yearBoxes / Math.max(yearSales.length, 1)).toFixed(1)} ប្រអប់/order</span>
+        <span class="font-mono text-sm font-extrabold text-blue-300 shrink-0">${yearBoxes} ប្រអប់</span>
       </div>
     `;
   } else {
@@ -10599,10 +10603,10 @@ function getAnalyticsViewHTML() {
       <!-- Annual Expense Sub-banner (placed at bottom of card) -->
       <div class="p-2.5 rounded-2xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-between mt-3">
         <div class="min-w-0 pr-2">
-          <span class="text-xs font-bold text-rose-300 block leading-tight truncate">🧾 ការចំណាយផ្ទាល់ខ្លួនប្រចាំឆ្នាំ ${currentActiveYear}</span>
-          <span class="text-[9.5px] text-slate-400 font-mono block leading-tight mt-0.5 truncate">សរុប ${yearExpenses.length} ប្រតិបត្តិការចំណាយ</span>
+          <span class="text-xs font-bold text-rose-300 block leading-tight truncate">🧾 ការចំណាយផ្ទាល់ខ្លួនប្រចាំឆ្នាំ</span>
+          <span class="text-[9.5px] text-slate-400 block leading-tight mt-0.5 truncate">សរុបប្រតិបត្តិការចំណាយប្រចាំឆ្នាំ</span>
         </div>
-        <span class="font-mono text-xs font-bold text-rose-300 shrink-0">${formatUSD(yearExpense)}</span>
+        <span class="font-mono text-sm font-extrabold text-rose-300 shrink-0">${formatUSD(yearExpense)}</span>
       </div>
     `;
   }
@@ -16252,12 +16256,12 @@ function getThaiExchangeRate() {
 function promptChangeThaiExchangeRate() {
   const current = getThaiExchangeRate();
   const isEn = appState.language === 'en';
-  const val = prompt(isEn ? 'Set buying exchange rate (THB per 1 USD):' : 'កំណត់ហាងឆេងទិញចូល (THB ក្នុង ១ ដុល្លារ):', current);
+  const val = prompt(isEn ? 'Set exchange rate (THB per 1 USD):' : 'កំណត់ហាងឆេង (THB ក្នុង ១ ដុល្លារ):', current);
   if (val !== null) {
     const n = parseFloat(String(val).trim());
     if (!isNaN(n) && n > 0) {
       localStorage.setItem('sd_thai_exchange_rate', n);
-      showToastNotification(isEn ? `Buying exchange rate set to 1$ = ${n} B!` : `បានកំណត់ហាងឆេងទិញចូល 1$ = ${n} B ជោគជ័យ!`);
+      showToastNotification(isEn ? `Exchange rate set to 1$ = ${n} B ✓` : `បានកំណត់ហាងឆេង 1$ = ${n} B ✓`);
       renderThaiCodOrders();
     }
   }
@@ -16489,7 +16493,8 @@ function renderThaiCodOrders() {
 
   const totalBaht = orders.reduce((sum, o) => sum + cleanNumber(o.thaiBaht || o.price), 0);
   const totalBoxes = orders.reduce((sum, o) => sum + cleanNumber(o.totalBoxQty || 1), 0);
-  const totalUSD = totalBaht > 0 ? (totalBaht / rate) : 0;
+  const shippingFeeUSD = orders.length * 5.5;
+  const totalUSD = totalBaht > 0 ? Math.max(0, (totalBaht / rate) - shippingFeeUSD) : 0;
 
   // Update Summary Metrics
   const statParcelsEl = document.getElementById('thai-cod-stat-parcels');
@@ -22450,7 +22455,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.25';
+const CURRENT_APP_VERSION = '69.26';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
