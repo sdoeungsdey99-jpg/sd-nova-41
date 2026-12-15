@@ -9567,7 +9567,7 @@ function getAnalyticsViewHTML() {
       kpiGridHtml = `
         <div class="grid grid-cols-2 gap-2 sm:gap-2.5 mb-2.5">
           <!-- Widget 1: Inflows & Profit -->
-          <div class="rounded-2xl sm:rounded-3xl bg-black/35 border border-white/10 p-3 sm:p-3.5 shadow-lg flex flex-col justify-between">
+          <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between mb-1">
                 <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">ចំណូលលក់</span>
@@ -9590,7 +9590,7 @@ function getAnalyticsViewHTML() {
           </div>
 
           <!-- Widget 2: Boost & Expenses -->
-          <div class="rounded-2xl sm:rounded-3xl bg-black/35 border border-white/10 p-3 sm:p-3.5 shadow-lg flex flex-col justify-between">
+          <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
             <div onclick="openBoostModal(${parts[0]})" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចដើម្បីមើលតារាង Boost & ផែនការ">
               <div class="flex items-center justify-between mb-1">
                 <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">${isEn ? 'Boost Amount' : 'ចំនួនលុយ Boost'}</span>
@@ -9618,7 +9618,7 @@ function getAnalyticsViewHTML() {
         <div class="p-2.5 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-blue-500/10 border border-emerald-500/30 flex items-center justify-between mt-3">
           <div class="min-w-0 pr-2">
             <span class="text-xs font-bold text-emerald-300 block leading-tight truncate">💵 លទ្ធផលសរុបប្រចាំខែ ${parts[1]}</span>
-            <span class="text-[9.5px] text-slate-400 font-mono block leading-tight mt-0.5 truncate">(ចំណេញដុល ${formatUSD(monthTotalProfit)} - Boost ${formatUSD(monthBoost)}) - ចំណាយ ${formatUSD(monthTotalExpense)}</span>
+            <span class="text-[9.5px] text-slate-400 block leading-tight mt-0.5 truncate">ចំណេញដុល - Boost - ចំណាយផ្ទាល់ខ្លួន</span>
           </div>
           <span class="font-mono text-sm sm:text-base font-extrabold ${trueNetPocket >= 0 ? 'text-emerald-400' : 'text-rose-400'} shrink-0">${formatUSD(trueNetPocket)}</span>
         </div>
@@ -9627,7 +9627,7 @@ function getAnalyticsViewHTML() {
       kpiGridHtml = `
         <div class="grid grid-cols-2 gap-2 sm:gap-2.5 mb-2.5">
           <!-- Widget 1: Revenue & Profit -->
-          <div class="rounded-2xl sm:rounded-3xl bg-black/35 border border-white/10 p-3 sm:p-3.5 shadow-lg flex flex-col justify-between">
+          <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between mb-1">
                 <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">ចំណូលលក់</span>
@@ -9650,7 +9650,7 @@ function getAnalyticsViewHTML() {
           </div>
 
           <!-- Widget 2: Boost & Business Net -->
-          <div class="rounded-2xl sm:rounded-3xl bg-black/35 border border-white/10 p-3 sm:p-3.5 shadow-lg flex flex-col justify-between">
+          <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
             <div onclick="openBoostModal(${parts[0]})" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចដើម្បីមើលតារាង Boost & ផែនការ">
               <div class="flex items-center justify-between mb-1">
                 <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">${isEn ? 'Boost Amount' : 'ចំនួនលុយ Boost'}</span>
@@ -9688,7 +9688,7 @@ function getAnalyticsViewHTML() {
       kpiGridHtml = `
         <div class="grid grid-cols-2 gap-2 sm:gap-2.5 mb-2.5">
           <!-- Widget 1: Total & Count -->
-          <div class="rounded-2xl sm:rounded-3xl bg-black/35 border border-white/10 p-3 sm:p-3.5 shadow-lg flex flex-col justify-between">
+          <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between mb-1">
                 <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">ចំណាយសរុប</span>
@@ -9711,7 +9711,7 @@ function getAnalyticsViewHTML() {
           </div>
 
           <!-- Widget 2: Daily Avg & Max Single Expense -->
-          <div class="rounded-2xl sm:rounded-3xl bg-black/35 border border-white/10 p-3 sm:p-3.5 shadow-lg flex flex-col justify-between">
+          <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between mb-1">
                 <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">មធ្យមភាគ/ថ្ងៃ</span>
@@ -17428,14 +17428,14 @@ function renderBoostModalList() {
     const monthName = BOOST_KHMER_MONTHS[m];
 
     html += `
-      <div class="rounded-2xl bg-white/5 border ${isCur ? 'border-orange-500/40 bg-orange-500/5' : (isEditing ? 'border-rose-500/40' : 'border-white/5')} transition overflow-hidden">
+      <div class="rounded-xl bg-white/5 border ${isCur ? 'border-orange-500/40 bg-orange-500/5' : (isEditing ? 'border-rose-500/40' : 'border-white/5')} transition overflow-hidden">
         
-        <!-- Touch Item Row: Click to Toggle Inline Edit (Discreet, No Edit Icon) -->
+        <!-- Touch Item Row: Compact proportional height matching 2-line text -->
         <div onclick="toggleInlineMonthBoost(${m})" 
-             class="p-3.5 flex items-center justify-between cursor-pointer hover:bg-white/5 active:scale-[0.99] transition ios-touch-item">
+             class="py-2.5 px-3 flex items-center justify-between cursor-pointer hover:bg-white/5 active:scale-[0.99] transition ios-touch-item">
           
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-8 h-8 rounded-xl ${isCur ? 'bg-orange-500/20 text-orange-400 border border-orange-500/30' : (isFuture ? 'bg-blue-500/15 text-blue-400 border border-blue-500/25' : 'bg-white/5 text-slate-300')} flex items-center justify-center font-bold text-xs shrink-0 font-mono">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-7 h-7 rounded-lg ${isCur ? 'bg-orange-500/20 text-orange-400 border border-orange-500/30' : (isFuture ? 'bg-blue-500/15 text-blue-400 border border-blue-500/25' : 'bg-white/5 text-slate-300')} flex items-center justify-center font-bold text-[11px] shrink-0 font-mono">
               ${m < 10 ? '0' + m : m}
             </div>
             
@@ -22436,7 +22436,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.23';
+const CURRENT_APP_VERSION = '69.24';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -26714,8 +26714,8 @@ function renderProfileDrawerContent() {
       </div>
 
       <div class="grid grid-cols-2 gap-2.5">
-        <!-- 1. រចនាសម្ព័ន្ធក្រុម (Exact App Standard matching សង្ខេបការលក់ & ស្ថានភាពហិរញ្ញវត្ថុ) -->
-        <div class="col-span-2 ios-glass-card rounded-2xl p-3 border border-white/10 space-y-2.5">
+        <!-- 1. រចនាសម្ព័ន្ធក្រុម (Crisp p-2.5 edge spacing matching compact Drawer cards) -->
+        <div class="col-span-2 ios-glass-card rounded-2xl p-2.5 border border-white/10 space-y-2">
           <div onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="flex items-center gap-2.5 min-w-0 pb-2 border-b border-white/10 cursor-pointer">
             <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
               <i data-lucide="crown" class="w-4 h-4"></i>
@@ -26749,7 +26749,7 @@ function renderProfileDrawerContent() {
 
         <!-- 2. កត់ត្រាវត្តមាន (HR Attendance) -->
         <div onclick="closeProfileDrawer(); openAttendanceModal(true);" 
-             class="ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-emerald-500/40">
+             class="ios-glass-card rounded-2xl p-2.5 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-emerald-500/40">
           <div class="flex items-center justify-between mb-1.5">
             <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
               <i data-lucide="fingerprint" class="w-4 h-4"></i>
@@ -26766,7 +26766,7 @@ function renderProfileDrawerContent() {
 
         <!-- 3. ឯកសារ និងមេរៀន (Library) -->
         <div onclick="openLearningFromProfileDrawer();" 
-             class="ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-amber-500/40">
+             class="ios-glass-card rounded-2xl p-2.5 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-amber-500/40">
           <div class="flex items-center justify-between mb-1.5">
             <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center">
               <i data-lucide="book-open" class="w-4 h-4"></i>
@@ -37422,7 +37422,7 @@ function renderExpenseItemRows(highlightIdx = -1) {
     const safeCat = typeof escapeHtml === 'function' ? escapeHtml(item.category || 'ហូបចុក & ប្រចាំថ្ងៃ') : (item.category || 'ហូបចុក & ប្រចាំថ្ងៃ');
 
     return `
-      <div class="expense-item-row flex items-center gap-2 group p-0.5 rounded-xl transition ${isHighlight ? 'expense-row-flash' : ''}" data-idx="${idx}">
+      <div class="expense-item-row flex items-center gap-2 group rounded-xl transition ${isHighlight ? 'expense-row-flash' : ''}" data-idx="${idx}">
         <!-- Description input (flex-1) -->
         <div class="flex-1 relative">
           <input type="text" 

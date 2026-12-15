@@ -83,7 +83,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Bokor&family=Freehand&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@300;400;500;600;700&family=Koh+Santepheap:wght@400;700&family=Koulen&family=Noto+Sans+Khmer:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Siemreap&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=69.23">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.24">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -1691,6 +1691,24 @@
     }
     .light-theme #boost-modal-list .boost-source-badge {
       color: #475569 !important;
+    }
+    /* Crisp Light Mode contrast for Promotion Hint & Bonus Grid in New Order / Telegram Order */
+    .light-theme #order-bonus-hint-bar {
+      background-color: #FFFBEB !important;
+      border-color: #FCD34D !important;
+      color: #334155 !important;
+    }
+    .light-theme #order-bonus-hint-bar p:first-child {
+      color: #B45309 !important;
+      font-weight: 700 !important;
+    }
+    .light-theme #order-bonus-hint-text {
+      color: #475569 !important;
+    }
+    .light-theme #order-bonus-badge {
+      background-color: #FEF3C7 !important;
+      border-color: #FCD34D !important;
+      color: #B45309 !important;
     }
     .light-theme #app-update-modal {
       background-color: rgba(241, 245, 249, 0.72) !important;
@@ -6538,9 +6556,9 @@
     </div>
   </div>
 
-  <!-- Quick Boost Edit Modal (For Double-Tap on Box 4) -->
+      <!-- Quick Boost Edit Modal (For Double-Tap on Box 4) -->
   <div id="quick-boost-modal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-md hidden flex items-center justify-center p-4 transition-all duration-200">
-    <div class="w-full max-w-sm rounded-3xl bg-[#0B1528] border border-white/15 p-5 shadow-2xl animate-fade-in relative font-sans">
+    <div class="w-full max-w-sm rounded-2xl bg-[#0B1528] border border-white/15 p-4 shadow-2xl animate-fade-in relative font-sans">
       <div class="flex items-center gap-3 mb-3">
         <div class="w-9 h-9 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center border border-rose-500/30 shrink-0">
           <i data-lucide="flame" class="w-5 h-5"></i>
@@ -6642,8 +6660,8 @@
           </div>
         </div>
 
-        <!-- Unified In-Header Capsule Search Bar (Fixed h-9 = 0px height jump) -->
-        <div id="expenses-modal-search-container" class="hidden w-full h-9 flex items-center gap-2 min-w-0 animate-fade-in" onclick="event.stopPropagation();">
+        <!-- Unified In-Header Capsule Search Bar (Exact 34px height = 0px jump) -->
+        <div id="expenses-modal-search-container" class="hidden w-full h-[34px] flex items-center gap-2 min-w-0 animate-fade-in" onclick="event.stopPropagation();">
           <div class="flex-1 min-w-0 flex items-center gap-2 px-3.5 h-[34px] rounded-full bg-white/10 border border-white/15 text-white focus-within:border-orange-500/60 focus-within:bg-white/15 transition-all">
             <svg class="w-4 h-4 text-orange-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="11" cy="11" r="8"></circle>
@@ -7629,45 +7647,48 @@
       <!-- Top Sticky Bar -->
       <div onclick="handleHeaderScrollToTop(event, 'executive-hierarchy-scroll-body')" 
            class="modal-header-safe relative z-30 p-3 border-b border-white/10 bg-[#0B1528]/95 backdrop-blur-xl shrink-0 space-y-2 cursor-pointer select-none">
-        <div id="exec-hierarchy-normal-nav" class="flex items-center justify-between gap-2">
-          <!-- Minimalist Back Button -->
-          <button onclick="closeExecutiveHierarchyModal()" 
-                  class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition"
-                  title="ត្រឡប់">
-            <i data-lucide="chevron-left" class="w-4 h-4 text-amber-400"></i>
-          </button>
+        <!-- Single 34px Top Row Wrapper (Isolates Normal Nav & Search Bar from space-y-2 so Search never jumps down!) -->
+        <div class="w-full min-h-[34px] flex items-center">
+          <div id="exec-hierarchy-normal-nav" class="w-full flex items-center justify-between gap-2">
+            <!-- Minimalist Back Button -->
+            <button onclick="closeExecutiveHierarchyModal()" 
+                    class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition"
+                    title="ត្រឡប់">
+              <i data-lucide="chevron-left" class="w-4 h-4 text-amber-400"></i>
+            </button>
 
-          <!-- Title Bar -->
-          <div class="flex items-center gap-2.5 min-w-0 flex-1 truncate">
-            <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
-              <i data-lucide="crown" class="w-4 h-4"></i>
+            <!-- Title Bar -->
+            <div class="flex items-center gap-2.5 min-w-0 flex-1 truncate">
+              <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
+                <i data-lucide="crown" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0 truncate">
+                <h3 class="font-bold text-sm text-white truncate leading-tight">រចនាសម្ព័ន្ធក្រុម</h3>
+                <p class="text-[11px] text-slate-400 leading-tight truncate mt-0.5">តារាងសមាជិក និងគោលដៅក្រុម</p>
+              </div>
             </div>
-            <div class="min-w-0 truncate">
-              <h3 class="font-bold text-sm text-white truncate leading-tight">រចនាសម្ព័ន្ធក្រុម</h3>
-              <p class="text-[11px] text-slate-400 leading-tight truncate mt-0.5">តារាងសមាជិក និងគោលដៅក្រុម</p>
-            </div>
+
+            <!-- Search Toggle Button -->
+            <button type="button" onclick="event.stopPropagation(); toggleExecutiveHierarchySearch();" 
+                    class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-orange-400 flex items-center justify-center transition shrink-0" 
+                    title="ស្វែងរកសមាជិក">
+              <i data-lucide="search" class="w-4 h-4"></i>
+            </button>
           </div>
 
-          <!-- Search Toggle Button -->
-          <button type="button" onclick="event.stopPropagation(); toggleExecutiveHierarchySearch();" 
-                  class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-orange-400 flex items-center justify-center transition shrink-0" 
-                  title="ស្វែងរកសមាជិក">
-            <i data-lucide="search" class="w-4 h-4"></i>
-          </button>
-        </div>
-
-        <!-- Capsule Search Bar for Executive Hierarchy (Fixed h-9 = 0px height jump) -->
-        <div id="exec-hierarchy-search-bar" class="hidden w-full h-9 flex items-center gap-2 min-w-0" onclick="event.stopPropagation();">
-          <div class="flex-1 min-w-0 flex items-center gap-2 px-3.5 h-[34px] rounded-full bg-white/10 border border-white/15 text-white focus-within:border-orange-500/60 transition-all">
-            <i data-lucide="search" class="w-3.5 h-3.5 text-orange-400 shrink-0"></i>
-            <input type="search" id="exec-hierarchy-search-input" oninput="filterExecutiveHierarchyList()"
-                   placeholder="ស្វែងរកឈ្មោះសមាជិក ឬក្រុម..."
-                   class="w-full bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none min-w-0 font-medium [&::-webkit-search-cancel-button]:hidden">
+          <!-- Capsule Search Bar for Executive Hierarchy (Exact 34px = 0px height jump) -->
+          <div id="exec-hierarchy-search-bar" class="hidden w-full h-[34px] flex items-center gap-2 min-w-0" onclick="event.stopPropagation();">
+            <div class="flex-1 min-w-0 flex items-center gap-2 px-3.5 h-[34px] rounded-full bg-white/10 border border-white/15 text-white focus-within:border-orange-500/60 transition-all">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-orange-400 shrink-0"></i>
+              <input type="search" id="exec-hierarchy-search-input" oninput="filterExecutiveHierarchyList()"
+                     placeholder="ស្វែងរកឈ្មោះសមាជិក ឬក្រុម..."
+                     class="w-full bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none min-w-0 font-medium [&::-webkit-search-cancel-button]:hidden">
+            </div>
+            <button type="button" onclick="toggleExecutiveHierarchySearch()"
+                    class="ios-search-close-btn w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center shrink-0 border border-white/15" title="បិទ">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
           </div>
-          <button type="button" onclick="toggleExecutiveHierarchySearch()"
-                  class="ios-search-close-btn w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center shrink-0 border border-white/15" title="បិទ">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
         </div>
 
         <!-- Role Switcher Segmented Bar (Dynamic) -->
@@ -9829,22 +9850,15 @@
           </div>
         </div>
 
-        <!-- Expense Details Card (កាតបរិយាយ ឬមុខចំណាយច្រើនមុខ) -->
-        <div class="p-3 rounded-2xl bg-black/30 border border-white/10 space-y-3 text-xs">
-          <!-- Card Header: Title + Items Count + Currency Switcher -->
-          <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-white/10">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <label id="expense-label-desc" class="text-xs text-slate-300 font-bold flex items-center gap-1.5">
-                <i data-lucide="receipt" class="w-3.5 h-3.5 text-rose-400"></i>
-                <span>មុខចំណាយ:</span>
-              </label>
-              <span id="expense-items-count-badge" class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 text-[10px] font-mono font-bold">1 មុខ</span>
-            </div>
-            <!-- Currency Switcher: [ $ | ៛ ] (iOS Segmented Pill Standard) -->
-            <div class="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-white/5 border border-white/10 shrink-0" id="expense-currency-switch">
-              <button type="button" onclick="setExpenseCurrency('USD')" id="exp-curr-btn-usd" class="h-7 min-w-[34px] px-2.5 rounded-lg text-xs font-mono font-bold transition bg-rose-500 text-white shadow-sm flex items-center justify-center">$</button>
-              <button type="button" onclick="setExpenseCurrency('KHR')" id="exp-curr-btn-khr" class="h-7 min-w-[34px] px-2.5 rounded-lg text-xs font-mono font-bold transition text-slate-400 hover:text-white flex items-center justify-center">៛</button>
-            </div>
+        <!-- Expense Details Card (កាតបរិយាយ ឬមុខចំណាយច្រើនមុខ — Flush standard edge alignment & single $|៛ inline switcher) -->
+        <div class="p-3 rounded-2xl bg-black/30 border border-white/10 space-y-2.5 text-xs">
+          <!-- Card Header: Flush Left Title + Right Items Count Badge (No duplicate top-right $|៛) -->
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
+            <label id="expense-label-desc" class="text-[11px] text-slate-300 font-bold flex items-center gap-1.5 min-w-0">
+              <i data-lucide="receipt" class="w-3.5 h-3.5 text-rose-400 shrink-0"></i>
+              <span>មុខចំណាយ</span>
+            </label>
+            <span id="expense-items-count-badge" class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 text-[10px] font-mono font-bold shrink-0">1 មុខ</span>
           </div>
 
           <!-- Dynamic Multi-item Rows Container -->
@@ -10880,6 +10894,6 @@
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.min.js?v=69.23"></script>
+  <script src="app.min.js?v=69.24"></script>
 </body>
 </html>
