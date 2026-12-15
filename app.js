@@ -8356,11 +8356,11 @@ function getDashboardViewHTML() {
             <p class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5 card-subtitle">Expenses (${sortedFilteredExpenses.length} មុខ)</p>
           </div>
         </div>
-        <!-- Top-Right Button: Quick Expense Direct Entry Modal -->
+        <!-- Top-Right Button: Frameless Quick Expense Direct Entry Icon -->
         <button onclick="event.stopPropagation(); openNewExpenseModal();" 
                 oncontextmenu="event.stopPropagation(); openExpenseShortcut();"
                 title="កត់ត្រាចំណាយថ្មី (Quick Expense)"
-                class="w-8 h-8 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30 flex items-center justify-center active:scale-95 transition shadow-sm shrink-0">
+                class="w-8 h-8 text-rose-400 hover:text-rose-300 flex items-center justify-center active:scale-95 transition shrink-0">
           <i data-lucide="pencil-line" class="w-4 h-4"></i>
         </button>
       </div>
@@ -22445,7 +22445,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.20';
+const CURRENT_APP_VERSION = '69.21';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -26701,40 +26701,56 @@ function renderProfileDrawerContent() {
     { key: 'showStatus', icon: 'heart', color: 'text-pink-400', label: 'ស្ថានភាព', val: p.status },
     { key: 'showBirth', icon: 'cake', color: 'text-purple-400', label: 'ថ្ងៃកំណើត', val: p.birthday },
     { key: 'showPhone', icon: 'phone', color: 'text-amber-400', label: 'ទូរស័ព្ទ', val: formattedProfPhone }
-  ].filter(item => p.privacy[item.key] !== false && item.val && String(item.val).trim() !== '');
+  ].filter(item => item.val && String(item.val).trim() !== '');
+  const isMemberInfoOpen = Boolean(window._drawerMemberInfoExpanded);
 
   const container = document.getElementById('profile-drawer-content');
   if (!container) return;
 
-  const visibleShortcutCount = hasAuthenticatedAccount() ? 6 : 5;
   container.innerHTML = `
-    <!-- ZONE 1: GRID SHORTCUTS (មុខងារក្នុង Dashboard) -->
+    <!-- ZONE 1: GRID SHORTCUTS (រចនាសម្ព័ន្ធក្រុម + វត្តមាន + ឯកសារ និងមេរៀន) -->
     <div>
       <div class="flex items-center justify-between px-1 mb-2">
-        <span class="text-xs font-bold text-slate-300">${isEn ? 'Dashboard Shortcuts' : 'មុខងារចម្បង'}</span>
-        <span class="text-[10px] text-slate-400 font-mono">${visibleShortcutCount} ${isEn ? 'Shortcuts' : 'ផ្លូវកាត់'}</span>
+        <span class="text-xs font-bold text-slate-300">${isEn ? 'Shortcuts' : 'មុខងារចម្បង'}</span>
+        <span class="text-[10px] text-slate-400 font-mono">3 ${isEn ? 'Items' : 'មុខងារ'}</span>
       </div>
 
       <div class="grid grid-cols-2 gap-2.5">
-        
-        <!-- 1. បញ្ជីអតិថិជន (Customer Directory) -->
-        <div onclick="closeProfileDrawer(); openAllCustomersModal(true);" 
-             class="ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-orange-500/40">
-          <div class="flex items-center justify-between mb-1.5">
-            <div class="w-8 h-8 rounded-xl bg-orange-500/20 text-orange-400 border border-orange-500/30 flex items-center justify-center">
-              <i data-lucide="users" class="w-4 h-4"></i>
+        <!-- 1. រចនាសម្ព័ន្ធក្រុម (Exact App Standard matching សង្ខេបការលក់ & ស្ថានភាពហិរញ្ញវត្ថុ) -->
+        <div class="col-span-2 ios-glass-card rounded-2xl p-3 border border-white/10 space-y-2.5">
+          <div onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="flex items-center gap-2.5 min-w-0 pb-2 border-b border-white/10 cursor-pointer">
+            <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
+              <i data-lucide="crown" class="w-4 h-4"></i>
             </div>
-            <span class="px-1.5 py-0.5 rounded-full bg-orange-500/20 text-orange-400 font-mono font-bold text-[10px]">
-              ${customers.length} ${isEn ? 'Cust' : 'នាក់'}
-            </span>
+            <div class="min-w-0">
+              <h3 class="font-bold text-sm text-white leading-tight truncate">${isEn ? 'Team Structure' : 'រចនាសម្ព័ន្ធក្រុម'}</h3>
+              <p class="text-[10.5px] text-slate-400 mt-0.5 font-mono truncate leading-tight">BOSTAR GROUP • ${isEn ? 'Today' : 'ថ្ងៃនេះ'} (${new Date().toLocaleDateString('en-GB')})</p>
+            </div>
           </div>
-          <div>
-            <h3 class="font-bold text-xs text-white leading-tight">${isEn ? 'Customer Directory' : 'បញ្ជីអតិថិជន'}</h3>
-            <p class="text-[9.5px] text-slate-400 mt-0.5 card-subtitle">${isEn ? 'Contacts & phone numbers' : 'ឈ្មោះ និងលេខទូរស័ព្ទ'}</p>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="sessionStorage.setItem('sd_exec_role','manager'); window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="py-1.5 px-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold text-[11px] flex items-center justify-center gap-1 active:scale-95 transition">🎖️ <span>Managers</span></button>
+            <button type="button" onclick="sessionStorage.setItem('sd_exec_role','leader'); window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="py-1.5 px-2 rounded-xl bg-white/5 border border-white/10 text-slate-300 font-semibold text-[11px] flex items-center justify-center gap-1 active:scale-95 transition">🌟 <span>Leaders</span></button>
+            <button type="button" onclick="sessionStorage.setItem('sd_exec_role','member'); window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="py-1.5 px-2 rounded-xl bg-white/5 border border-white/10 text-slate-300 font-semibold text-[11px] flex items-center justify-center gap-1 active:scale-95 transition">🤝 <span>Members</span></button>
+          </div>
+          <div onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="p-2.5 rounded-xl bg-gradient-to-r from-amber-500/15 via-amber-500/10 to-transparent border border-amber-500/25 flex items-center justify-between gap-2.5 cursor-pointer active:scale-[0.99] transition">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/30 p-1 flex items-center justify-center shrink-0">
+                <img src="bostar-gold-crest.png" alt="BOSTAR GROUP" class="w-full h-full object-contain">
+              </div>
+              <div class="min-w-0">
+                <div class="font-black text-xs text-white tracking-wide truncate">BOSTAR GROUP</div>
+                <div class="text-[10px] text-slate-400 truncate mt-0.5">Bostar Group រីកចម្រើនជាមួយគ្នា</div>
+              </div>
+            </div>
+            <span class="font-mono font-bold text-xs text-amber-400 shrink-0">${membersCount} នាក់</span>
+          </div>
+          <div onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="flex items-center justify-between px-0.5 cursor-pointer text-[11px]">
+            <span class="font-bold text-slate-300 flex items-center gap-1.5"><span>🏆</span><span>តារាង MANAGERS (៦ ក្រុម)</span></span>
+            <span class="text-amber-400 font-semibold text-[10.5px]">ចុចមើល ❯</span>
           </div>
         </div>
 
-        <!-- 2. កត់ត្រាវត្តមាន (HR Attendance Module - CheckinMe Enterprise) ⭐ -->
+        <!-- 2. កត់ត្រាវត្តមាន (HR Attendance) -->
         <div onclick="closeProfileDrawer(); openAttendanceModal(true);" 
              class="ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-emerald-500/40">
           <div class="flex items-center justify-between mb-1.5">
@@ -26746,14 +26762,12 @@ function renderProfileDrawerContent() {
             </span>
           </div>
           <div>
-            <h3 class="font-bold text-xs text-white leading-tight flex items-center gap-1">
-              <span>${isEn ? 'Attendance Tracking' : 'កត់ត្រាវត្តមាន'}</span>
-            </h3>
+            <h3 class="font-bold text-xs text-white leading-tight">${isEn ? 'Attendance' : 'កត់ត្រាវត្តមាន'}</h3>
             <p class="text-[9.5px] text-slate-400 mt-0.5 card-subtitle">${attSubtitle}</p>
           </div>
         </div>
 
-        <!-- 3. ឯកសារ និងមេរៀន (Documents & Study - Unified Gateway to Learning View) ⭐ -->
+        <!-- 3. ឯកសារ និងមេរៀន (Library) -->
         <div onclick="openLearningFromProfileDrawer();" 
              class="ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-amber-500/40">
           <div class="flex items-center justify-between mb-1.5">
@@ -26769,67 +26783,13 @@ function renderProfileDrawerContent() {
             <p class="text-[9.5px] text-slate-400 mt-0.5 card-subtitle">${isEn ? 'CEO · Gynecology · English' : 'មេរៀន CEO · រោគស្ត្រី · អង់គ្លេស'}</p>
           </div>
         </div>
-
-        <!-- 4. របាយការណ៍ប្រចាំថ្ងៃ (Daily Sales Report) -->
-        <div onclick="closeProfileDrawer(); openDailyReportModal(true);" 
-             class="ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-emerald-500/40">
-          <div class="flex items-center justify-between mb-1.5">
-            <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
-              <i data-lucide="clipboard-check" class="w-4 h-4"></i>
-            </div>
-            <span class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-mono font-bold text-[9px]">
-              9:00 PM
-            </span>
-          </div>
-          <div>
-            <h3 class="font-bold text-xs text-white leading-tight">${isEn ? 'Daily Report' : 'របាយការណ៍ប្រចាំថ្ងៃ'}</h3>
-            <p class="text-[9.5px] text-slate-400 mt-0.5 card-subtitle">${isEn ? 'Nightly sales summary (9 PM)' : 'សង្ខេបការលក់ ម៉ោង ៩:០០ យប់'}</p>
-          </div>
-        </div>
-
-        ${hasAuthenticatedAccount() ? `
-        <!-- 5. សមាជិកក្រុម (Team Members - បង្ហាញតែចំពោះអ្នកមានគណនី) -->
-        <div onclick="closeProfileDrawer(); openTeamMembersModal(null, true);" 
-             class="ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-blue-500/40">
-          <div class="flex items-center justify-between mb-1.5">
-            <div class="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center">
-              <i data-lucide="contact-round" class="w-4 h-4"></i>
-            </div>
-            <span class="px-1.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400 font-mono font-bold text-[10px]">
-              ${membersCount} ${isEn ? 'Members' : 'នាក់'}
-            </span>
-          </div>
-          <div>
-            <h3 class="font-bold text-xs text-white leading-tight">${isEn ? 'Team Members' : 'សមាជិកក្រុម'}</h3>
-            <p class="text-[9.5px] text-slate-400 mt-0.5 card-subtitle">${isEn ? 'Structure & active roles' : 'រចនាសម្ព័ន្ធ និងតួនាទីសរុប'}</p>
-          </div>
-        </div>
-        ` : ''}
-
-        <!-- 6. តារាងចំណាយមេ (Master Expenses Shortcut) -->
-        <div onclick="closeProfileDrawer(); openExpensesModal('all', true);" 
-             class="ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-rose-500/40">
-          <div class="flex items-center justify-between mb-1.5">
-            <div class="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/30 flex items-center justify-center">
-              <i data-lucide="receipt" class="w-4 h-4"></i>
-            </div>
-            <span class="px-1.5 py-0.5 rounded-full bg-rose-500/20 text-rose-400 font-mono font-bold text-[10px]">
-              ${(d.expenses || []).length} ${isEn ? 'Items' : 'មុខ'}
-            </span>
-          </div>
-          <div>
-            <h3 class="font-bold text-xs text-white leading-tight">${isEn ? 'All Expenses' : 'បញ្ជីចំណាយសរុប'}</h3>
-            <p class="text-[9.5px] text-slate-400 mt-0.5 card-subtitle">${isEn ? 'Search & filter all records' : 'ស្វែងរក និងត្រងគ្រប់កាលបរិច្ឆេទ'}</p>
-          </div>
-        </div>
-
       </div>
     </div>
 
-    <!-- ZONE 2 & 3 UNIFIED: MENU ROWS (Personal Profile Row #1 -> Settings -> Privacy -> Sheet -> Support -> Honors -> Logout) -->
+    <!-- ZONE 2 & 3 UNIFIED: MENU ROWS (ព័ត៌មាន និង ឯកជនភាព -> Google Sheet -> ជំនួយ -> កិត្តិយស -> ចាកចេញ) -->
     <div class="settings-list-card bg-[#0F1B2E] rounded-2xl border border-white/10 overflow-hidden divide-y divide-white/5 shadow-xl">
       
-      <!-- 0. ព័ត៌មានផ្ទាល់ខ្លួន (Personal Profile - Expandable Row #1) -->
+      <!-- 1. ព័ត៌មាន និង ឯកជនភាព (Unified Expandable Row with inline Show/Hide toggles) -->
       <div>
         <div onclick="toggleDrawerMemberInfo()" 
              class="settings-row p-3 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
@@ -26838,67 +26798,46 @@ function renderProfileDrawerContent() {
               <i data-lucide="id-card" class="w-3.5 h-3.5 text-orange-400"></i>
             </div>
             <div class="min-w-0">
-              <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">${isEn ? 'Personal Profile' : 'ព័ត៌មានផ្ទាល់ខ្លួន'}</h4>
-              <p class="text-[9.5px] text-slate-400 mt-0.5 truncate settings-subtitle">${isEn ? 'Name, role & personal details' : 'ឈ្មោះ តួនាទី និងព័ត៌មានលម្អិត'}</p>
+              <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">${isEn ? 'Info & Privacy' : 'ព័ត៌មាន និង ឯកជនភាព'}</h4>
+              <p class="text-[9.5px] text-slate-400 mt-0.5 truncate settings-subtitle">${isEn ? 'Details & show/hide controls' : 'ចុចពន្លាដើម្បីមើល ឬបង្ហាញ/លាក់'}</p>
             </div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <button id="drawer-member-edit-btn" 
                     onclick="event.stopPropagation(); closeProfileDrawer(); openEditProfileModal(true);" 
-                    class="hidden text-[11px] font-bold text-orange-400 hover:underline flex items-center gap-1 px-2 py-0.5 rounded-lg bg-orange-500/10 border border-orange-500/20 active:scale-95 transition">
+                    class="${isMemberInfoOpen ? '' : 'hidden'} text-[11px] font-bold text-orange-400 hover:underline flex items-center gap-1 px-2 py-0.5 rounded-lg bg-orange-500/10 border border-orange-500/20 active:scale-95 transition">
               <i data-lucide="pencil" class="w-3 h-3"></i>
               <span>${isEn ? 'Edit' : 'កែប្រែ'}</span>
             </button>
-            <i id="drawer-member-info-chevron" data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-300"></i>
+            <i id="drawer-member-info-chevron" data-lucide="chevron-down" style="${isMemberInfoOpen ? 'transform:rotate(180deg);' : ''}" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-300"></i>
           </div>
         </div>
-        <div id="drawer-member-info-body" class="hidden px-3 pb-3 pt-1.5 space-y-1.5 border-t border-white/5 transition-all">
-          ${infoItems.map(item => `
-            <div class="flex items-center gap-2 text-xs py-1 px-2 rounded-xl bg-black/20 border border-white/5">
-              <i data-lucide="${item.icon}" class="w-3.5 h-3.5 ${item.color} shrink-0"></i>
-              <span class="text-slate-400 text-[10.5px] shrink-0">${item.label}:</span>
-              <span class="text-white font-semibold truncate text-[11px]">${item.val}</span>
-            </div>
-          `).join('') || `<p class="text-xs text-slate-400 text-center py-1">${isEn ? 'No personal info shown' : 'មិនទាន់បង្ហាញព័ត៌មានផ្ទាល់ខ្លួន'}</p>`}
+        <div id="drawer-member-info-body" class="${isMemberInfoOpen ? '' : 'hidden'} px-3 pb-3 pt-1.5 space-y-1.5 border-t border-white/5 transition-all">
+          ${infoItems.map(item => {
+            const isShown = p.privacy[item.key] !== false;
+            return `
+            <div class="flex items-center justify-between gap-2 text-xs py-1.5 px-2.5 rounded-xl bg-black/20 border border-white/5">
+              <div class="flex items-center gap-2 min-w-0">
+                <i data-lucide="${item.icon}" class="w-3.5 h-3.5 ${item.color} shrink-0"></i>
+                <span class="text-slate-400 text-[10.5px] shrink-0">${item.label}:</span>
+                <span class="${isShown ? 'text-white' : 'text-slate-500 italic'} font-semibold truncate text-[11px]">${isShown ? item.val : 'បានលាក់'}</span>
+              </div>
+              <button type="button" onclick="event.stopPropagation(); window.toggleMemberInfoPrivacy('${item.key}');"
+                      title="${isShown ? 'ចុចដើម្បីលាក់' : 'ចុចដើម្បីបង្ហាញ'}"
+                      class="w-7 h-7 rounded-lg ${isShown ? 'bg-emerald-500/15 text-emerald-400' : 'bg-white/5 text-slate-400'} flex items-center justify-center shrink-0 active:scale-90 transition">
+                <i data-lucide="${isShown ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>`;
+          }).join('') || `<p class="text-xs text-slate-400 text-center py-1">${isEn ? 'No personal info' : 'មិនទាន់មានព័ត៌មាន'}</p>`}
         </div>
       </div>
 
-      <!-- 1. ការកំណត់ (Settings) -->
-      <div onclick="closeProfileDrawer(); switchView('settings');" 
-           class="settings-row p-3 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
-        <div class="settings-row-left flex items-center gap-2.5 min-w-0">
-          <div class="settings-icon-box w-7 h-7 rounded-lg bg-orange-500/20 border border-orange-500/30 flex items-center justify-center shrink-0">
-            <i data-lucide="settings" class="w-3.5 h-3.5 text-orange-400"></i>
-          </div>
-          <div class="min-w-0">
-            <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">${isEn ? 'Settings' : 'ការកំណត់'}</h4>
-            <p class="text-[9.5px] text-slate-400 mt-0.5 truncate settings-subtitle">${isEn ? 'Language, theme, fonts & display' : 'ភាសា ពន្លឺ ពណ៌ និងពុម្ពអក្សរ'}</p>
-          </div>
-        </div>
-        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-      </div>
-
-      <!-- 2. ឯកជនភាព (Privacy) -->
-      <div onclick="closeProfileDrawer(); openProfileSubModal('privacy', true);" 
-           class="settings-row p-3 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
-        <div class="settings-row-left flex items-center gap-2.5 min-w-0">
-          <div class="settings-icon-box w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0">
-            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
-          </div>
-          <div class="min-w-0">
-            <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">${isEn ? 'Privacy' : 'ឯកជនភាព'}</h4>
-            <p class="text-[9.5px] text-slate-400 mt-0.5 truncate settings-subtitle">${isEn ? 'Manage personal info visibility' : 'កំណត់ការបង្ហាញព័ត៌មានផ្ទាល់ខ្លួន'}</p>
-          </div>
-        </div>
-        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-      </div>
-
-      <!-- 1.5. ភ្ជាប់ Google Sheet ផ្ទាល់ខ្លួន (Custom Sheet Sync) -->
+      <!-- 2. Google Sheet ផ្ទាល់ខ្លួន (Custom Sheet Sync) -->
       <div onclick="closeProfileDrawer(); openProfileSubModal('custom_sheet', true);" 
            class="settings-row p-3 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
         <div class="settings-row-left flex items-center gap-2.5 min-w-0">
-          <div class="settings-icon-box w-7 h-7 rounded-lg bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center shrink-0">
-            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-indigo-400"></i>
+          <div class="settings-icon-box w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-400"></i>
           </div>
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
@@ -27668,6 +27607,7 @@ function toggleDrawerMemberInfo() {
   if (!body) return;
   const isHidden = body.classList.contains('hidden');
   if (isHidden) {
+    window._drawerMemberInfoExpanded = true;
     body.classList.remove('hidden');
     if (chevron) chevron.style.transform = 'rotate(180deg)';
     if (editBtn) editBtn.classList.remove('hidden');
@@ -27675,11 +27615,24 @@ function toggleDrawerMemberInfo() {
       window.lucide.createIcons();
     }
   } else {
+    window._drawerMemberInfoExpanded = false;
     body.classList.add('hidden');
     if (chevron) chevron.style.transform = 'rotate(0deg)';
     if (editBtn) editBtn.classList.add('hidden');
   }
 }
+
+window.toggleMemberInfoPrivacy = function (key) {
+  const p = getProfileData();
+  p.privacy = p.privacy || {};
+  p.privacy[key] = p.privacy[key] === false ? true : false;
+  try {
+    localStorage.setItem('sd_profile_data', JSON.stringify(p));
+  } catch (_) {}
+  renderProfileDrawerContent();
+  const body = document.getElementById('drawer-member-info-body');
+  if (body) body.classList.remove('hidden');
+};
 
 function toggleProfileViewMemberInfo() {
   const body = document.getElementById('prof-view-member-info-body');
