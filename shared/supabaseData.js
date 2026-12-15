@@ -1575,6 +1575,145 @@
     _realtimeChannel = null;
   }
 
+  async function backupAllSheetDataToSupabase(appData, onProgress) {
+    const client = getClient();
+    const m = getMember();
+    if (!client || !isApprovedUser() || !m || !m.member_code) {
+      throw new Error('សូម Login គណនី Supabase ជាមុនសិន');
+    }
+    const report = { personalSales: 0, expenses: 0, banks: 0, boosts: 0, reports: 0, companyOrders: 0 };
+    const prog = (msg) => { if (typeof onProgress === 'function') try { onProgress(msg); } catch (_) {} };
+    const d = appData || {};
+
+    // 1. Personal Sales -> public.orders (sale_type = 'personal')
+    if (Array.isArray(d.personalSales) && d.personalSales.length > 0) {
+      prog('កំពុងពិនិត្យ Personal Sales...');
+      const existingPersonal = await fetchOrders({ saleType: 'personal' });
+      const existingKeys = new Set(existingPersonal.map(o =>
+        `${o.isoDate || ''}|${String(o.customer || '').trim().toLowerCase()}|${Number(o.totalAmount || 0).toFixed(2)}|${String(o.orderId || '').trim()}`
+      ));
+      const toInsert = [];
+      for (const o of d.personalSales) {
+        if (!o || o._supabaseId) continue;
+        const isoDate = o.isoDate || (o.date && /^\d{2}\/\d{2}\/\d{4}$/.test(o.date) ? `${o.date.slice(6, 10)}-${o.date.slice(3, 5)}-${o.date.slice(0, 2)}` : '');
+        if (!isoDate) continue;
+        const k = `${isoDate}|${String(o.customer || '').trim().toLowerCase()}|${Number(o.totalAmount || 0).toFixed(2)}|${String(o.orderId || '').trim()}`;
+        if (existingKeys.has(k)) continue;
+        existingKeys.add(k);
+        const day = parseInt(isoDate.split('-')[2] || '1', 10);
+        toInsert.push({
+          order_date: isoDate,
+          cycle_num: Math.min(8, Math.max(1, Math.floor((day - 1) / 4) + 1)),
+          external_order_id: o.orderId || o.recordId || null,
+          seller_code: o.seller || m.full_name || m.member_code,
+          leader_code: m.leader_code || null,
+          customer_name: (o.customer || '').trim() || 'អតិថិជន',
+          phone: (o.phone || '').trim() || null,
+          location: (o.location || '').trim() || null,
+          qty_yl: Math.max(0, Number(o.qtyYL || 0)),
+          qty_ylp: Math.max(0, Number(o.qtyYLP || 0)),
+          qty_kn: Math.max(0, Number(o.qtyKN || 0)),
+          qty_pdo: Math.max(0, Number(o.qtyPDO || 0)),
+          qty_emmi: Math.max(0, Number(o.qtyEmmi || 0)),
+          qty_sgp: Math.max(0, Number(o.qtySG || o.qtySGP || 0)),
+          free_qty: Math.max(0, Number(o.freeQty || 0)),
+          total_amount: Number(o.totalAmount || 0),
+          stock_cost: Number(o.stock || o.stockCost || 0),
+          shipping_fee: Number(o.shipFee || o.shippingFee || 0),
+          profit: Number(o.profit || 0),
+          cod_status: o.codStatus || 'បានដាក់ការកុម្ម៉ង់',
+          note: o.note || null,
+          sale_type: 'personal',
+          source: 'sheet_backup',
+          updated_by: m.member_code
+        });
+      }
+      for (let i = 0; i < toInsert.length; i += 100) {
+        const chunk = toInsert.slice(i, i + 100);
+        const { error } = await client.from('orders').insert(chunk);
+        if (error) throw error;
+        report.personalSales += chunk.length;
+      }
+    }
+
+    // 2. Daily Expenses -> public.expenses
+    if (Array.isArray(d.expenses) && d.expenses.length > 0) {
+      prog('កំពុងពិនិត្យចំណាយ...');
+      const existingExp = await fetchExpenses();
+      const expKeys = new Set(existingExp.map(e =>
+        `${e.isoDate || ''}|${String(e.description || '').trim().toLowerCase()}|${Number(e.amount || 0).toFixed(2)}`
+      ));
+      const expInsert = [];
+      for (const e of d.expenses) {
+        if (!e || e._supabaseId) continue;
+        const isoDate = e.isoDate || (e.date && /^\d{2}\/\d{2}\/\d{4}$/.test(e.date) ? `${e.date.slice(6, 10)}-${e.date.slice(3, 5)}-${e.date.slice(0, 2)}` : '');
+        if (!isoDate) continue;
+        const k = `${isoDate}|${String(e.description || '').trim().toLowerCase()}|${Number(e.amount || 0).toFixed(2)}`;
+        if (expKeys.has(k)) continue;
+        expKeys.add(k);
+        expInsert.push({
+          expense_date: isoDate,
+          expense_time: e.time || '12:00',
+          member_code: m.member_code,
+          description: (e.description || '').trim() || '-',
+          category: (e.category || '').trim() || 'ហូបចុក & ប្រចាំថ្ងៃ',
+          currency: e.currency || 'USD',
+          amount_original: Number(e.amountOriginal || e.amount || 0),
+          amount_usd: Number(e.amount || 0),
+          note: e.note || null
+        });
+      }
+      for (let i = 0; i < expInsert.length; i += 100) {
+        const chunk = expInsert.slice(i, i + 100);
+        const { error } = await client.from('expenses').insert(chunk);
+        if (error) throw error;
+        report.expenses += chunk.length;
+      }
+    }
+
+    // 3. Bank Accounts -> public.bank_accounts
+    if (d.bank && Array.isArray(d.bank.accounts) && d.bank.accounts.length > 0) {
+      prog('កំពុង Back up គណនីធនាគារ...');
+      for (const acc of d.bank.accounts) {
+        if (!acc || !acc.no) continue;
+        await upsertBankAccount({
+          account_no: Number(acc.no),
+          account_name: acc.name || `គណនី #${acc.no}`,
+          balance_usd: Number(acc.usd || 0),
+          balance_khr: Number(acc.khr || 0)
+        });
+        report.banks++;
+      }
+    }
+
+    // 4. Boost Ads -> public.boost_spend
+    const boostMap = d.boostByYearMonth || {};
+    const existingBoosts = await fetchBoostSpends();
+    const existingYm = new Set(existingBoosts.map(b => String(b.year_month || '').trim()));
+    for (const [ym, amt] of Object.entries(boostMap)) {
+      const val = Number(amt || 0);
+      if (val > 0 && !existingYm.has(ym) && /^\d{4}-\d{2}$/.test(ym)) {
+        const [y, mo] = ym.split('-');
+        await upsertBoostSpend({ year: Number(y), month: Number(mo), amountUsd: val, note: 'Sheet Backup' });
+        report.boosts++;
+      }
+    }
+
+    // 5. Company Master Data (Admin/Director only)
+    if (isAdminOrDirector()) {
+      prog('កំពុង Back up ទិន្នន័យក្រុមហ៊ុន...');
+      try {
+        const syncRes = await syncNewOrdersFromMasterSheet();
+        report.companyOrders = Number((syncRes && syncRes.synced) || 0);
+      } catch (e) {
+        console.warn('[Backup] Master Data sync warn:', e);
+      }
+    }
+
+    await logAudit('INSERT', 'orders', null, null, { action: 'full_sheet_backup', ...report });
+    return report;
+  }
+
   global.SDSupabaseData = {
     OFFICIAL_COD_STATUSES,
     isApprovedUser,
@@ -1596,6 +1735,7 @@
     upsertAttendanceLog,
     initRealtimeSync,
     stopRealtimeSync,
+    backupAllSheetDataToSupabase,
     createOrder,
     updateOrder,
     deleteOrder,

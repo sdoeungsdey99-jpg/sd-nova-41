@@ -11542,7 +11542,7 @@ function getCustomerViewCardHTML(c, idx, isEn) {
                       ${o.deliveryMethod ? `<span>•</span><span class="truncate max-w-[80px] sm:max-w-[120px]">${o.deliveryMethod}</span>` : ''}
                       ${o.seller ? `<span>•</span><span class="truncate max-w-[80px] sm:max-w-[120px]">👤 ${o.seller}</span>` : ''}
                     </div>
-                    <select onchange="event.stopPropagation(); window._updateMobileCustomerOrderStatus('${escapeHtml(o._supabaseId || '')}', this.value, this);"
+                    <select onchange="event.stopPropagation(); window._updateMobileCustomerOrderStatus('${escapeHtml(o._supabaseId || '')}', this.value, this, '${escapeHtml(o.recordId || o.orderId || '')}', ${Number(o.rowIndex || -1)});"
                             onclick="event.stopPropagation();"
                             style="font-size:10px;line-height:1.1;height:24px;padding:0 6px;max-width:128px;"
                             class="cod-status-select font-semibold rounded-lg border shrink-0 outline-none cursor-pointer ${getCodStatusBadgeClass(currentStatus)}">
@@ -15170,7 +15170,7 @@ function openPersonalSalesModal() {
         <!-- Row 2: Left: Location | Right: Compact COD Status Dropdown matching card scale -->
         <div class="text-[11px] text-slate-400 flex items-center justify-between gap-2">
           <span class="truncate min-w-0">📍 ${escapeHtml(item.location || '—')}</span>
-          <select onchange="event.stopPropagation(); window._updateMobileCustomerOrderStatus('${escapeHtml(item._supabaseId || '')}', this.value, this);"
+          <select onchange="event.stopPropagation(); window._updateMobileCustomerOrderStatus('${escapeHtml(item._supabaseId || '')}', this.value, this, '${escapeHtml(item.recordId || item.orderId || '')}', ${Number(item.rowIndex || -1)});"
                   onclick="event.stopPropagation();"
                   style="font-size:10px;line-height:1.1;height:24px;padding:0 6px;max-width:128px;"
                   class="cod-status-select font-semibold rounded-lg border shrink-0 outline-none cursor-pointer ${getCodStatusBadgeClass(currentStatus)}">
@@ -19850,29 +19850,98 @@ window._editMobileCustomerOrder = function (supabaseId) {
   });
 };
 
-window._updateMobileCustomerOrderStatus = async function (supabaseId, newStatus, selectEl) {
+window._updateMobileCustomerOrderStatus = async function (supabaseId, newStatus, selectEl, fallbackRecId = '', fallbackRowIdx = -1) {
   if (selectEl && typeof getCodStatusBadgeClass === 'function') {
     selectEl.className = `cod-status-select font-semibold rounded-lg border shrink-0 outline-none cursor-pointer ${getCodStatusBadgeClass(newStatus)}`;
   }
-  if (!supabaseId || !window.SDSupabaseData || !window.SDSupabaseData.isApprovedUser()) return;
-  try {
-    await window.SDSupabaseData.updateOrder(supabaseId, { cod_status: newStatus });
-    const item = findOrderBySupabaseId(supabaseId);
-    if (item) {
-      item.codStatus = newStatus;
-      if (DataService.data && Array.isArray(DataService.data.pendingCodReceivables)) {
-        const bMatch = DataService.data.pendingCodReceivables.find(b => b.date === item.date && Math.abs(cleanNumber(b.amount) - cleanNumber(item.totalAmount)) < 0.05);
-        if (bMatch) bMatch.status = newStatus;
-      }
-    }
-    if (typeof renderCodSummary === 'function') renderCodSummary();
-    if (typeof renderThaiCodOrders === 'function') renderThaiCodOrders();
-    if (typeof renderHome === 'function') renderHome();
-    if (typeof renderDashboard === 'function') renderDashboard();
-    if (typeof showToastNotification === 'function') showToastNotification('ប្តូរស្ថានភាពជោគជ័យ ✓');
-  } catch (err) {
-    if (typeof showToastNotification === 'function') showToastNotification('បរាជ័យ៖ ' + (err.message || err));
+
+  let item = supabaseId ? findOrderBySupabaseId(supabaseId) : null;
+  if (!item && DataService && DataService.data && Array.isArray(DataService.data.personalSales)) {
+    item = DataService.data.personalSales.find(o =>
+      (fallbackRecId && (o.recordId === fallbackRecId || o.orderId === fallbackRecId || o.id === fallbackRecId)) ||
+      (fallbackRowIdx > 0 && Number(o.rowIndex) === Number(fallbackRowIdx))
+    ) || null;
   }
+
+  if (item) {
+    item.codStatus = newStatus;
+    if (DataService.data && Array.isArray(DataService.data.pendingCodReceivables)) {
+      const bMatch = DataService.data.pendingCodReceivables.find(b => b.date === item.date && Math.abs(cleanNumber(b.amount) - cleanNumber(item.totalAmount)) < 0.05);
+      if (bMatch) bMatch.status = newStatus;
+    }
+  }
+
+  if (typeof renderCodSummary === 'function') renderCodSummary();
+  if (typeof renderThaiCodOrders === 'function') renderThaiCodOrders();
+  if (typeof renderHome === 'function') renderHome();
+  if (typeof renderDashboard === 'function') renderDashboard();
+
+  const hasSb = Boolean(window.SDSupabaseData && window.SDSupabaseData.isApprovedUser());
+  if (hasSb) {
+    try {
+      if (supabaseId) {
+        await window.SDSupabaseData.updateOrder(supabaseId, { cod_status: newStatus });
+      } else if (item) {
+        const isoDate = item.isoDate || (typeof ddmmyyyyToIso === 'function' ? ddmmyyyyToIso(item.date) : '') || new Date().toISOString().slice(0, 10);
+        const created = await window.SDSupabaseData.createOrder({
+          order_date: isoDate,
+          external_order_id: item.orderId || item.recordId || null,
+          customer_name: item.customer || 'អតិថិជន',
+          phone: item.phone || null,
+          location: item.location || null,
+          qty_yl: Number(item.qtyYL || 0),
+          qty_ylp: Number(item.qtyYLP || 0),
+          qty_kn: Number(item.qtyKN || 0),
+          qty_pdo: Number(item.qtyPDO || 0),
+          qty_emmi: Number(item.qtyEmmi || 0),
+          qty_sgp: Number(item.qtySG || item.qtySGP || 0),
+          free_qty: Number(item.freeQty || 0),
+          total_amount: Number(item.totalAmount || 0),
+          stock_cost: Number(item.stock || item.stockCost || 0),
+          shipping_fee: Number(item.shipFee || item.shippingFee || 0),
+          profit: Number(item.profit || 0),
+          cod_status: newStatus,
+          note: item.note || null,
+          sale_type: 'personal'
+        });
+        if (created && created._supabaseId) {
+          item._supabaseId = created._supabaseId;
+          item.id = created.id;
+        }
+      }
+      if (typeof showToastNotification === 'function') showToastNotification('ប្តូរស្ថានភាពជោគជ័យ ✓');
+    } catch (err) {
+      if (typeof showToastNotification === 'function') showToastNotification('បរាជ័យ៖ ' + (err.message || err));
+      return;
+    }
+  } else {
+    if (typeof showToastNotification === 'function') showToastNotification('ប្តូរស្ថានភាពជោគជ័យ ✓');
+  }
+
+  // Also sync to Sheet backup webhook if configured
+  try {
+    const webhookUrl = (typeof getAppsScriptWebhookUrl === 'function' ? getAppsScriptWebhookUrl() : null) || (typeof DEFAULT_APPS_SCRIPT_URL !== 'undefined' ? DEFAULT_APPS_SCRIPT_URL : '');
+    const safeSheetId = (typeof getSafeWebhookSheetId === 'function') ? getSafeWebhookSheetId() : '';
+    if (item && navigator.onLine && webhookUrl && webhookUrl.startsWith('http') && safeSheetId) {
+      fetch(webhookUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'update_cod_status',
+          sheetId: safeSheetId,
+          data: {
+            recordId: item.recordId || fallbackRecId || '',
+            orderId: item.orderId || item.id || '',
+            date: item.date || '',
+            amount: item.totalAmount || 0,
+            customer: item.customer || '',
+            codStatus: newStatus
+          }
+        })
+      }).catch(() => {});
+    }
+  } catch (_) {}
 };
 
 window.toggleMemberInfoPrivacy = function (key) {
@@ -22724,7 +22793,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.16';
+const CURRENT_APP_VERSION = '69.17';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -29964,6 +30033,14 @@ function openProfileSubModal(type, fromDrawer = true) {
               <span>ចាកចេញពី Master Admin (Logout)</span>
             </button>
           ` : '')}
+          ${(window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) ? `
+            <button type="button" id="btn-run-full-sb-backup" onclick="window.runFullSupabaseBackup()"
+                    class="w-full mt-2 py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/35 text-emerald-300 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5">
+              <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+              <span>Back up ទិន្នន័យទាំងអស់ចូល Supabase</span>
+            </button>
+            <div id="sb-backup-progress-text" class="text-[11px] text-slate-400 text-center hidden"></div>
+          ` : ''}
         </div>
 
         <!-- Guide for Members (Step by Step) -->
@@ -30715,6 +30792,36 @@ function clearTeamMembersSearch() {
     renderTeamMembersList();
   }
 }
+
+window.runFullSupabaseBackup = async function () {
+  if (!window.SDSupabaseData || !window.SDSupabaseData.isApprovedUser() || typeof window.SDSupabaseData.backupAllSheetDataToSupabase !== 'function') {
+    showToastNotification('សូមចូលគណនី Supabase ជាមុនសិន');
+    return;
+  }
+  const btn = document.getElementById('btn-run-full-sb-backup');
+  const progEl = document.getElementById('sb-backup-progress-text');
+  if (btn) btn.disabled = true;
+  if (progEl) {
+    progEl.classList.remove('hidden');
+    progEl.textContent = 'កំពុងរៀបចំ Back up ទិន្នន័យ...';
+  }
+  try {
+    const res = await window.SDSupabaseData.backupAllSheetDataToSupabase(DataService && DataService.data, (msg) => {
+      if (progEl) progEl.textContent = msg;
+    });
+    const summary = `លក់ផ្ទាល់ខ្លួន +${res.personalSales}, ចំណាយ +${res.expenses}, ធនាគារ ${res.banks}, Boost +${res.boosts}`;
+    if (progEl) progEl.textContent = `រួចរាល់៖ ${summary}`;
+    showToastNotification('Back up ជោគជ័យ ✓');
+    if (DataService && typeof DataService.fetchData === 'function') {
+      await DataService.fetchData(true, false);
+    }
+  } catch (err) {
+    if (progEl) progEl.textContent = 'បរាជ័យ៖ ' + (err.message || err);
+    showToastNotification('Back up មិនជោគជ័យ ⚠️');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+};
 
 function openTeamMembersModal(memberNameToOpen = null, fromDrawer = false) {
   if (typeof hasAuthenticatedAccount === 'function' && !hasAuthenticatedAccount()) {
