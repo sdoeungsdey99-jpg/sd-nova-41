@@ -1,5 +1,5 @@
 {
-  "version": "69.22",
+  "version": "69.23",
   "released": "2026-12-15",
-  "notes": "v69.22: អនុវត្តស្តង់ដា iOS App Store (rounded-2xl/16px លើកាតធំទូទាំង Home/Settings/Drawer), ដកកាតរចនាសម្ព័ន្ធពីទំព័រដើម, សម្រួលកាតរចនាសម្ព័ន្ធក្រុមក្នុង Drawer, កែ Light Mode Boost & ដក Backup label, និងចាក់សោរការកែឈ្មោះ/អត្តលេខ/តួនាទីក្នុង Profile។"
+  "notes": "v69.23: កែមូលហេតុពិតដែលធ្វើឲ្យកាត/របារអតិថិជនមូលខុសពី SD Dashboard (.ios-glass-card 24px CSS override ➔ 16px ដូច SD Dashboard ១០០%) និងបង្ហាញចំនួនលក់ថ្ងៃនេះ (ប្រអប់ & កុម្ម៉ង់) ជំនួស 56 នាក់ លើកាត រចនាសម្ព័ន្ធក្រុម។"
 }

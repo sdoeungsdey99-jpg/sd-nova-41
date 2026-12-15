@@ -22436,7 +22436,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.22';
+const CURRENT_APP_VERSION = '69.23';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -26698,6 +26698,13 @@ function renderProfileDrawerContent() {
   const container = document.getElementById('profile-drawer-content');
   if (!container) return;
 
+  const todayIso = (typeof getLocalIsoDate === 'function') ? getLocalIsoDate(new Date()) : new Date().toISOString().slice(0, 10);
+  const todayTrackOrders = (d && Array.isArray(d.bostarTrackSales))
+    ? d.bostarTrackSales.filter(o => o && o.isoDate === todayIso)
+    : [];
+  const todayGroupBoxes = todayTrackOrders.reduce((sum, o) => sum + (Number(o.totalBoxQty ?? o.boxes) || 0), 0);
+  const todayGroupOrders = todayTrackOrders.length;
+
   container.innerHTML = `
     <!-- ZONE 1: GRID SHORTCUTS (រចនាសម្ព័ន្ធក្រុម + វត្តមាន + ឯកសារ និងមេរៀន) -->
     <div>
@@ -26733,7 +26740,10 @@ function renderProfileDrawerContent() {
                 <div class="text-[10px] text-slate-400 truncate mt-0.5">Bostar Group រីកចម្រើនជាមួយគ្នា</div>
               </div>
             </div>
-            <span class="font-mono font-bold text-xs text-amber-400 shrink-0">${membersCount} នាក់</span>
+            <div class="text-right font-mono shrink-0">
+              <div class="font-bold text-xs text-amber-400 leading-tight">${todayGroupBoxes} ប្រអប់</div>
+              <div class="text-[10px] text-slate-400 leading-tight mt-0.5">${todayGroupOrders} កុម្ម៉ង់</div>
+            </div>
           </div>
         </div>
 
