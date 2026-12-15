@@ -1162,15 +1162,6 @@ function initApp() {
   });
   if (typeof window.sdSyncNetworkBanner === 'function') window.sdSyncNetworkBanner(false);
   setInterval(checkOnlineOfflineStatus, 2000);
-  setTimeout(() => {
-    if (window.SDSupabaseData && typeof window.SDSupabaseData.initRealtimeSync === 'function' && window.SDSupabaseData.isApprovedUser()) {
-      window.SDSupabaseData.initRealtimeSync(() => {
-        if (window.DataService && navigator.onLine && !window.DataService.isLoading) {
-          window.DataService.fetchData(true);
-        }
-      });
-    }
-  }, 1500);
 
   // Mobile Browser Visibility & Wakeup Auto-Sync (Safari & Chrome on Tab Switch / Screen Unlock)
   let lastAppResumeTime = Date.now();
@@ -2898,7 +2889,7 @@ function handleGlobalSearch(query) {
         <div class="py-16 text-center text-slate-400">
           <i data-lucide="search" class="w-8 h-8 mx-auto mb-2 opacity-40 text-orange-400"></i>
           <p class="text-xs">វាយបញ្ចូលពាក្យដើម្បីស្វែងរកទិន្នន័យ...</p>
-          <p class="text-[10px] text-slate-500 mt-1">ស្វែងរកអតិថិជន, លេខទូរស័ព្ទ, ទីតាំង, Order, ឬការចំណាយ</p>
+          <p class="text-[10px] text-slate-500 mt-1">ស្វែងរកអតិថិជន, លេខទូរស័ព្ទ, ទីតាំង, Order, ឬការចំណាយពី Google Sheet</p>
         </div>
       `;
     }
@@ -3035,7 +3026,7 @@ function handleGlobalSearch(query) {
 
   const d = DataService.data;
   if (!d) {
-    container.innerHTML = '<p class="text-xs text-slate-400 text-center py-10">មិនទាន់មានទិន្នន័យ...</p>';
+    container.innerHTML = '<p class="text-xs text-slate-400 text-center py-10">មិនទាន់មានទិន្នន័យពី Google Sheet...</p>';
     return;
   }
 
@@ -3080,7 +3071,7 @@ function handleGlobalSearch(query) {
   let html = `
     <div class="text-[11px] text-slate-400 pb-1 border-b border-white/10 flex items-center justify-between">
       <span>លទ្ធផលស្វែងរក: <strong class="text-white">${totalMatches}</strong> ជួរ</span>
-      <span class="text-[10px] text-orange-400">ផ្ទាល់</span>
+      <span class="text-[10px] text-orange-400">Google Sheet Live</span>
     </div>
   `;
 
@@ -4398,31 +4389,13 @@ function updateStaticLabels() {
 // ==========================================
 
 function getExecMaxRole() {
-  const sbMember = (typeof window !== 'undefined' && window.SDSupabase && typeof window.SDSupabase.getMember === 'function')
-    ? window.SDSupabase.getMember()
-    : null;
-  if (sbMember && sbMember.role) {
-    const r = String(sbMember.role);
-    if (r === 'Admin' || r === 'Director' || r === 'CEO' || r === 'CO') return 'director';
-    if (r === 'Manager') return 'manager';
-    if (r === 'Leader') return 'leader';
-    return 'member';
-  }
   return sessionStorage.getItem('sd_exec_max_role') || localStorage.getItem('sd_exec_max_role') || 'manager';
 }
 
 function getExecActiveRole() {
-  const maxRole = getExecMaxRole();
   const role = sessionStorage.getItem('sd_exec_role') || localStorage.getItem('sd_exec_role');
-  const validHierarchy = {
-    director: ['manager', 'leader', 'member'],
-    manager: ['manager', 'leader', 'member'],
-    leader: ['leader', 'member'],
-    member: ['member']
-  };
-  const allowed = validHierarchy[maxRole] || ['member'];
-  if (!role || role === 'director' || !allowed.includes(role)) {
-    return allowed[0];
+  if (role === 'director' || !role) {
+    return 'manager';
   }
   return role;
 }
@@ -5078,7 +5051,7 @@ async function toggleAppBiometric() {
     if (success) {
       localStorage.setItem('sd_app_biometric_enabled', 'true');
       if (typeof showToastNotification === 'function') {
-        showToastNotification('បានបើក Face ID ✓');
+        showToastNotification('បានបើក Face ID សម្រាប់កម្មវិធីជោគជ័យ! 🛡️✨');
       }
     }
   }
@@ -5793,24 +5766,13 @@ function selectExecutiveSubLeader(ldrKm, event) {
 
 function getMonthlyTargetFromSheet(nameKm) {
   const d = (typeof DataService !== 'undefined' && DataService.data) ? DataService.data : null;
-  const cleanName = String(nameKm || '').replace('លោក ', '').replace('អ្នកគ្រូ ', '').trim();
-  const norm = (typeof normalizeSellerName === 'function') ? normalizeSellerName(nameKm) : cleanName.toLowerCase();
-  const activeMonth = (typeof execHierarchyFilterState !== 'undefined' && execHierarchyFilterState.selectedMonth && execHierarchyFilterState.selectedMonth !== 'all')
-    ? execHierarchyFilterState.selectedMonth
-    : `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`;
-  if (d && d.monthlyTargets && d.monthlyTargets._byMonth && d.monthlyTargets._byMonth[`${cleanName}|${activeMonth}`]) {
-    return Number(d.monthlyTargets._byMonth[`${cleanName}|${activeMonth}`]);
-  }
-  try {
-    const localMonthTarget = Number(localStorage.getItem(`sd_target_${norm}_${activeMonth}`) || 0);
-    if (localMonthTarget > 0) return localMonthTarget;
-  } catch (_) {}
   if (!d || !d.monthlyTargets) return 0;
+  const cleanName = nameKm.replace('លោក ', '').replace('អ្នកគ្រូ ', '').trim();
+  const norm = (typeof normalizeSellerName === 'function') ? normalizeSellerName(nameKm) : cleanName.toLowerCase();
   if (d.monthlyTargets[nameKm]) return Number(d.monthlyTargets[nameKm]);
   if (d.monthlyTargets[cleanName]) return Number(d.monthlyTargets[cleanName]);
   if (d.monthlyTargets[norm]) return Number(d.monthlyTargets[norm]);
   for (const [k, v] of Object.entries(d.monthlyTargets)) {
-    if (k === '_byMonth' || typeof v === 'object') continue;
     const kClean = k.replace('លោក ', '').replace('អ្នកគ្រូ ', '').trim();
     const kNorm = (typeof normalizeSellerName === 'function') ? normalizeSellerName(k) : kClean.toLowerCase();
     if (kClean === cleanName || kNorm === norm || (cleanName && kClean.includes(cleanName)) || (cleanName && cleanName.includes(kClean))) {
@@ -5921,7 +5883,7 @@ function editManagerTargetPrompt(mgrKm, event) {
   if (event) event.stopPropagation();
   if (!canViewAndEditManagerTarget(mgrKm)) {
     if (typeof showToastNotification === 'function') {
-      showToastNotification('កែបានតែគោលដៅខ្លួនឯង');
+      showToastNotification('🔒 អ្នកអាចកំណត់គោលដៅបានតែសម្រាប់ Profile របស់ខ្លួនឯងប៉ុណ្ណោះ!');
     }
     if (navigator.vibrate) try { navigator.vibrate([30, 50, 30]); } catch (_) {}
     return;
@@ -5934,7 +5896,7 @@ function editManagerTargetPrompt(mgrKm, event) {
     if (!isNaN(num) && num > 0) {
       setManagerTarget(mgrKm, num);
       if (typeof showToastNotification === 'function') {
-        showToastNotification(`គោលដៅ ${num} ប្រអប់ ✓`);
+        showToastNotification(`បានកំណត់គោលដៅក្រុម ${cleanName} ៖ ${num} ប្រអប់ 🎯`);
       }
       renderExecutiveHierarchyModalContent();
       renderCurrentView();
@@ -6008,6 +5970,36 @@ function openExecutiveHierarchyModal() {
   if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) {}
 }
 
+function closeExecutiveHierarchyModal() {
+  closeAllExecDropdowns();
+  const modal = document.getElementById('executive-hierarchy-modal');
+  if (modal) modal.classList.add('hidden');
+
+  if (window.execHierarchyOpenedFromDrawer) {
+    window.execHierarchyOpenedFromDrawer = false;
+    if (typeof openProfileDrawer === 'function') {
+      openProfileDrawer(false);
+    }
+  } else {
+    if (!isDialogModalOpen()) {
+      setDockVisible(true);
+    }
+  }
+}
+
+function relockExecutiveHierarchyModal() {
+  sessionStorage.removeItem('sd_exec_unlocked');
+  sessionStorage.removeItem('sd_exec_role');
+  execHierarchyFilterState.selectedManager = null;
+  execHierarchyFilterState.selectedLeader = null;
+  closeExecutiveHierarchyModal();
+  renderCurrentView();
+  if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) {}
+  if (typeof showToastNotification === 'function') {
+    showToastNotification('បានចាក់សោរកាតរចនាសម្ព័ន្ធក្រុមវិញជោគជ័យ! 🔒');
+  }
+}
+
 function toggleExecutiveHierarchySearch() {
   const nav = document.getElementById('exec-hierarchy-normal-nav');
   const bar = document.getElementById('exec-hierarchy-search-bar');
@@ -6040,36 +6032,6 @@ function filterExecutiveHierarchyList() {
 }
 window.toggleExecutiveHierarchySearch = toggleExecutiveHierarchySearch;
 window.filterExecutiveHierarchyList = filterExecutiveHierarchyList;
-
-function closeExecutiveHierarchyModal() {
-  closeAllExecDropdowns();
-  const modal = document.getElementById('executive-hierarchy-modal');
-  if (modal) modal.classList.add('hidden');
-
-  if (window.execHierarchyOpenedFromDrawer) {
-    window.execHierarchyOpenedFromDrawer = false;
-    if (typeof openProfileDrawer === 'function') {
-      openProfileDrawer(false);
-    }
-  } else {
-    if (!isDialogModalOpen()) {
-      setDockVisible(true);
-    }
-  }
-}
-
-function relockExecutiveHierarchyModal() {
-  sessionStorage.removeItem('sd_exec_unlocked');
-  sessionStorage.removeItem('sd_exec_role');
-  execHierarchyFilterState.selectedManager = null;
-  execHierarchyFilterState.selectedLeader = null;
-  closeExecutiveHierarchyModal();
-  renderCurrentView();
-  if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) {}
-  if (typeof showToastNotification === 'function') {
-    showToastNotification('បានចាក់សោរ ✓');
-  }
-}
 
 function setupExecutiveHierarchyScroll() {
   const scrollEl = document.getElementById('executive-hierarchy-scroll-body');
@@ -6799,17 +6761,6 @@ function renderExecutiveLeaderTeamTargetCard(selectedL, d, targetMonth = null) {
 
 function editMemberPersonalTarget(memberName, monthOverride = null) {
   const normName = normalizeSellerName(memberName);
-  const sbMember = (window.SDSupabase && window.SDSupabase.getMember && window.SDSupabase.getMember()) || null;
-  const isAdmin = Boolean(window.SDSupabase && window.SDSupabase.isAdminOrDirector && window.SDSupabase.isAdminOrDirector());
-  if (sbMember && !isAdmin) {
-    const myNorm = normalizeSellerName(sbMember.full_name || '');
-    if (myNorm && normName && myNorm !== normName) {
-      if (typeof showToastNotification === 'function') {
-        showToastNotification('កែបានតែគោលដៅខ្លួនឯង');
-      }
-      return;
-    }
-  }
   let targetMonth = monthOverride || window.currentMemberBreakdownMonth || (typeof execHierarchyFilterState !== 'undefined' && execHierarchyFilterState.selectedMonth);
   if (!targetMonth || targetMonth === 'all') {
     const now = new Date();
@@ -6829,25 +6780,8 @@ function editMemberPersonalTarget(memberName, monthOverride = null) {
     if (!isNaN(cleaned) && cleaned > 0) {
       localStorage.setItem(targetKey, cleaned);
       localStorage.setItem(`sd_target_${normName}`, cleaned);
-      if (d) {
-        d.monthlyTargets = d.monthlyTargets || {};
-        d.monthlyTargets._byMonth = d.monthlyTargets._byMonth || {};
-        d.monthlyTargets[memberName] = cleaned;
-        d.monthlyTargets[cleanKm] = cleaned;
-        d.monthlyTargets._byMonth[`${cleanKm}|${targetMonth}`] = cleaned;
-      }
-      if (window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
-        const [ymY, ymM] = String(targetMonth).split('-').map((x) => parseInt(x, 10));
-        if (!sbMember || normalizeSellerName(sbMember.full_name || '') === normName) {
-          window.SDSupabaseData.upsertMyMonthlyTarget({
-            year: ymY || new Date().getFullYear(),
-            month: ymM || (new Date().getMonth() + 1),
-            targetBoxes: cleaned
-          }).catch((e) => console.warn('[Targets] Supabase upsert warning:', e));
-        }
-      }
       if (typeof showToastNotification === 'function') {
-        showToastNotification('រក្សាទុកជោគជ័យ ✓');
+        showToastNotification('បានកែប្រែគោលដៅជោគជ័យ! 🎯✨');
       }
     } else if (input.trim() === '') {
       localStorage.removeItem(targetKey);
@@ -7152,7 +7086,7 @@ function copyMemberDailyReport(memberName, monthOverride = null) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(() => {
       if (typeof showToastNotification === 'function') {
-        showToastNotification('បានចម្លង ✓');
+        showToastNotification('បានចម្លងរបាយការណ៍ជោគជ័យ! 📋✨');
       }
     }).catch(() => {
       prompt('ចម្លងរបាយការណ៍ខាងក្រោម៖', text);
@@ -7204,7 +7138,7 @@ function editMemberPersonalBoost(memberName, monthOverride = null) {
     if (!isNaN(cleaned) && cleaned >= 0) {
       localStorage.setItem(boostKey, cleaned.toFixed(2));
       if (typeof showToastNotification === 'function') {
-        showToastNotification('រក្សាទុកជោគជ័យ ✓');
+        showToastNotification('បានកែប្រែ Boost ជោគជ័យ! 📈✨');
       }
     } else if (input.trim() === '') {
       localStorage.removeItem(boostKey);
@@ -7258,8 +7192,9 @@ function renderManagerDrilldownLayout(selectedM, d, contextRole = 'manager', isC
                 ${getMemberTickBadgeHTML(selectedM.km, selectedM.en)}
                 <span class="text-[11px] text-slate-400 font-mono">(${selectedM.en})</span>
               </div>
+              <!-- Read-only Target from Google Sheet -->
               <div class="flex items-center gap-1.5 mt-1">
-                <span onclick="event.stopPropagation(); editMemberPersonalTarget('${selectedM.km.replace(/'/g, "\\'")}')" title="ចុចដើម្បីកំណត់គោលដៅផ្ទាល់ខ្លួន" class="px-2 py-0.5 rounded-md bg-white/5 hover:bg-amber-500/20 text-slate-300 border border-white/10 text-[9.5px] font-mono flex items-center gap-1 cursor-pointer transition">
+                <span class="px-2 py-0.5 rounded-md bg-white/5 text-slate-300 border border-white/10 text-[9.5px] font-mono flex items-center gap-1">
                   <span class="text-amber-400">🎯 គោលដៅ:</span>
                   <span class="font-bold text-white">${selTargetBoxes > 0 ? selTargetBoxes : '--'}</span>
                   <span class="text-[8.5px] text-slate-400 font-sans">ប្រអប់</span>
@@ -7408,7 +7343,7 @@ function renderExecutiveHierarchyModalContent() {
 
   const d = DataService.data;
   const statsMap = getExecFilteredStats(d);
-  const execRole = getExecActiveRole();
+  const execRole = sessionStorage.getItem('sd_exec_role') || 'manager';
 
   const {
     directorRaw,
@@ -7498,7 +7433,7 @@ function renderExecutiveHierarchyModalContent() {
         });
 
         return `
-          <div data-exec-card="1" onclick="selectExecutiveLeader('${l.km}')" 
+          <div onclick="selectExecutiveLeader('${l.km}')" 
                class="p-3.5 rounded-2xl bg-black/40 border ${borderAccent} cursor-pointer active:scale-[0.99] transition select-none space-y-2.5 hover:bg-white/[0.03] group shadow-sm">
             <div class="flex items-center justify-between gap-2.5">
               <div class="flex items-center gap-2.5 min-w-0">
@@ -7509,8 +7444,9 @@ function renderExecutiveHierarchyModalContent() {
                     ${getMemberTickBadgeHTML(l.km, l.en)}
                     <span class="text-[10px] text-slate-400 font-mono">(${l.en})</span>
                   </div>
+                  <!-- Read-only Target from Google Sheet -->
                   <div class="flex items-center gap-1.5 mt-1 flex-wrap">
-                    <span onclick="event.stopPropagation(); editMemberPersonalTarget('${l.km.replace(/'/g, "\\'")}')" title="ចុចដើម្បីកំណត់គោលដៅផ្ទាល់ខ្លួន" class="px-2 py-0.5 rounded-md bg-white/5 hover:bg-sky-500/20 text-slate-300 border border-white/10 text-[9.5px] font-mono flex items-center gap-1 cursor-pointer transition">
+                    <span class="px-2 py-0.5 rounded-md bg-white/5 text-slate-300 border border-white/10 text-[9.5px] font-mono flex items-center gap-1">
                       <span class="text-sky-400">🎯 គោលដៅ:</span>
                       <span class="font-bold text-white">${l.targetBoxes > 0 ? l.targetBoxes : '--'}</span>
                       <span class="text-[8.5px] text-slate-400 font-sans">ប្រអប់</span>
@@ -7594,8 +7530,9 @@ function renderExecutiveHierarchyModalContent() {
                       ${getMemberTickBadgeHTML(selectedL.km, selectedL.en)}
                       <span class="text-[11px] text-slate-400 font-mono">(${selectedL.en})</span>
                     </div>
+                    <!-- Read-only Target from Google Sheet -->
                     <div class="flex items-center gap-1.5 mt-1">
-                      <span onclick="event.stopPropagation(); editMemberPersonalTarget('${selectedL.km.replace(/'/g, "\\'")}')" title="ចុចដើម្បីកំណត់គោលដៅផ្ទាល់ខ្លួន" class="px-2 py-0.5 rounded-md bg-white/5 hover:bg-sky-500/20 text-slate-300 border border-white/10 text-[9.5px] font-mono flex items-center gap-1 cursor-pointer transition">
+                      <span class="px-2 py-0.5 rounded-md bg-white/5 text-slate-300 border border-white/10 text-[9.5px] font-mono flex items-center gap-1">
                         <span class="text-sky-400">🎯 គោលដៅ:</span>
                         <span class="font-bold text-white">${selTargetBoxes > 0 ? selTargetBoxes : '--'}</span>
                         <span class="text-[8.5px] text-slate-400 font-sans">ប្រអប់</span>
@@ -7658,7 +7595,7 @@ function renderExecutiveHierarchyModalContent() {
       });
 
       return `
-        <div data-exec-card="1" onclick="openMemberDailyBreakdownModal('${safeMemName}', '${targetMonth}')"
+        <div onclick="openMemberDailyBreakdownModal('${safeMemName}', '${targetMonth}')"
              class="p-3 rounded-2xl bg-black/40 border ${borderAccent} space-y-2 hover:bg-white/[0.04] hover:border-emerald-400/40 cursor-pointer active:scale-[0.99] transition shadow-sm group"
              title="ចុចដើម្បីមើលតារាងលម្អិតលក់តាមឈុត">
           <div class="flex items-center justify-between gap-2.5">
@@ -7745,7 +7682,7 @@ function renderExecutiveHierarchyModalContent() {
         });
 
         return `
-          <div data-exec-card="1" onclick="selectExecutiveManager('${m.km}')" 
+          <div onclick="selectExecutiveManager('${m.km}')" 
                class="p-3.5 rounded-2xl bg-black/40 border ${borderAccent} cursor-pointer active:scale-[0.99] transition select-none space-y-2.5 hover:bg-white/[0.03] group shadow-sm">
             <div class="flex items-center justify-between gap-2.5">
               <div class="flex items-center gap-2.5 min-w-0">
@@ -7756,8 +7693,9 @@ function renderExecutiveHierarchyModalContent() {
                     ${getMemberTickBadgeHTML(m.km, m.en)}
                     <span class="text-[10px] text-slate-400 font-mono">(${m.en})</span>
                   </div>
+                  <!-- Target Pill: Read-Only from Sheet with percentage & progress bar -->
                   <div class="flex items-center gap-1.5 mt-1">
-                    <span onclick="event.stopPropagation(); editMemberPersonalTarget('${m.km.replace(/'/g, "\\'")}')" title="ចុចដើម្បីកំណត់គោលដៅផ្ទាល់ខ្លួន" class="px-2 py-0.5 rounded-md bg-white/5 hover:bg-amber-500/20 text-slate-300 border border-white/10 text-[9.5px] font-mono flex items-center gap-1 cursor-pointer transition">
+                    <span class="px-2 py-0.5 rounded-md bg-white/5 text-slate-300 border border-white/10 text-[9.5px] font-mono flex items-center gap-1">
                       <span class="text-amber-400">🎯 គោលដៅ:</span>
                       <span class="font-bold text-white">${m.targetBoxes > 0 ? m.targetBoxes : '--'}</span>
                       <span class="text-[8.5px] text-slate-400 font-sans">ប្រអប់</span>
@@ -7813,7 +7751,6 @@ function renderExecutiveHierarchyModalContent() {
     ${bodyContentHtml}
   `;
 
-  filterExecutiveHierarchyList();
   if (window.lucide) window.lucide.createIcons();
 }
 
@@ -7943,19 +7880,11 @@ function getLivePendingCodTotal() {
       status: o.codStatus || ''
     }));
 
-  const settledSales = (d.personalSales || []).filter(o => isSettled(o.codStatus));
-  const matchesSettledSale = (item) => settledSales.some(s => {
-    const dateMatch = s.date === item.date || (s.isoDate && item.date && formatToDDMMYYYY(item.date) === s.date);
-    const amtMatch = Math.abs(cleanNumber(s.totalAmount) - cleanNumber(item.amount)) < 0.05;
-    return (dateMatch && amtMatch) || (item.customer && s.customer && item.customer !== 'អតិថិជន COD' && s.customer.toLowerCase().includes(item.customer.toLowerCase()) && amtMatch);
-  });
-
-  // 2. Bank items (exclude settled in Sheet OR already settled in Supabase personalSales)
+  // 2. Bank items
   const bankItems = (d.pendingCodReceivables || [])
     .filter(item => {
       const st = String(item.status || '').trim();
       if (isSettled(st)) return false;
-      if (matchesSettledSale(item)) return false;
       if (!st && cleanNumber(item.amount) <= 0) return false;
       return validPendingStatuses.some(v => st.includes(v)) || st.includes('រង់ចាំទូទាត់');
     })
@@ -8118,7 +8047,7 @@ function getDashboardViewHTML() {
     return `
       <div class="py-24 flex flex-col items-center justify-center text-center">
         <div class="w-12 h-12 rounded-full border-4 border-orange-500/20 border-t-orange-500 animate-spin mb-4"></div>
-        <p class="text-xs text-slate-400">កំពុងទាញទិន្នន័យ...</p>
+        <p class="text-xs text-slate-400">កំពុងភ្ជាប់ទៅកាន់ Google Sheet...</p>
       </div>
     `;
   }
@@ -8301,7 +8230,7 @@ function getDashboardViewHTML() {
             </span>
             <!-- New Data Entry Button inside Grid 1 (Icon only: pencil-line) -->
             <button onclick="event.stopPropagation(); openNewOrderModal('telegram')" 
-                    title="កត់ត្រាការលក់ពី Telegram ចូលទិន្នន័យផ្ទាល់ខ្លួន"
+                    title="កត់ត្រាការលក់ពី Telegram ចូល Sheet ផ្ទាល់ខ្លួន"
                     class="w-6 h-6 rounded-lg bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/30 text-orange-400 hover:text-white flex items-center justify-center active:scale-95 transition shadow-sm">
               <i data-lucide="pencil-line" class="w-3.5 h-3.5"></i>
             </button>
@@ -8427,10 +8356,11 @@ function getDashboardViewHTML() {
             <p class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5 card-subtitle">Expenses (${sortedFilteredExpenses.length} មុខ)</p>
           </div>
         </div>
-        <!-- Top-Right Button: Quick Expense Direct Entry Icon (Unframed) -->
+        <!-- Top-Right Button: Quick Expense Direct Entry Modal -->
         <button onclick="event.stopPropagation(); openNewExpenseModal();" 
+                oncontextmenu="event.stopPropagation(); openExpenseShortcut();"
                 title="កត់ត្រាចំណាយថ្មី (Quick Expense)"
-                class="w-8 h-8 text-rose-400 hover:text-rose-300 flex items-center justify-center active:scale-95 transition shrink-0">
+                class="w-8 h-8 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30 flex items-center justify-center active:scale-95 transition shadow-sm shrink-0">
           <i data-lucide="pencil-line" class="w-4 h-4"></i>
         </button>
       </div>
@@ -8520,7 +8450,7 @@ function getDashboardViewHTML() {
             </div>
             <div>
               <div class="flex items-center gap-1.5">
-                <h3 class="font-bold text-xs uppercase text-white tracking-wide">រចនាសម្ព័ន្ធលក់</h3>
+                <h3 class="font-bold text-xs uppercase text-white tracking-wide">រចនាសម្ព័ន្ធក្រុម</h3>
               </div>
               <p class="text-[10px] text-slate-400 font-mono mt-0.5">BOSTAR GROUP</p>
             </div>
@@ -8974,7 +8904,7 @@ function getDashboardViewHTML() {
             </div>
             <div>
               <div class="flex items-center gap-1.5">
-                <h3 class="font-bold text-xs uppercase text-white tracking-wide">រចនាសម្ព័ន្ធលក់</h3>
+                <h3 class="font-bold text-xs uppercase text-white tracking-wide">រចនាសម្ព័ន្ធក្រុម</h3>
               </div>
               <p class="text-[10px] text-slate-400 font-mono mt-0.5">${cardSubtitleText}</p>
             </div>
@@ -9112,7 +9042,7 @@ function getDashboardViewHTML() {
 
   const showPerformance = cv.salesPerformance !== false && !(cv.autoHideEmpty && isPerformanceEmpty);
   const showExpenses = cv.expenses !== false && !(cv.autoHideEmpty && isExpensesEmpty);
-  const showTeamSales = false; // Moved into Profile Drawer for cleaner Home screen
+  const showTeamSales = cv.teamSales !== false;
   const showTools = cv.tools !== false;
 
   const cardsInOrder = [
@@ -11180,7 +11110,7 @@ function getCustomerViewHTML() {
               <div id="customer-view-title-heading" class="min-w-0 flex-1 truncate">
                 <div class="flex items-center gap-1.5 min-w-0">
                   <h1 class="font-bold text-[15.5px] text-white leading-tight brand-title truncate">បញ្ជីអតិថិជន</h1>
-                  <span id="customer-view-scope-badge" class="cust-plain-scope text-[11.5px] font-semibold text-blue-400 leading-tight shrink-0">(ផ្ទាល់ខ្លួន)</span>
+                  <span id="customer-view-scope-badge" class="cust-plain-scope text-[11.5px] font-semibold text-blue-400 leading-tight shrink-0">(Sheet ផ្ទាល់ខ្លួន)</span>
                 </div>
                 <p class="text-[11.5px] text-amber-400 font-semibold leading-tight truncate">
                   ចំនួនសរុប: <span id="customer-view-count-text" class="font-mono text-blue-300">0 នាក់</span>
@@ -11205,10 +11135,10 @@ function getCustomerViewHTML() {
                   <i data-lucide="menu" class="w-4 h-4 text-orange-400"></i>
                 </button>
                 
-                <!-- Dropdown Menu (Newest -> Oldest [Default], Top Buyer) -->
+                <!-- Dropdown Menu (Newest -> Oldest [Default], Top Buyer + Scope Master Data) -->
                 <div id="customer-view-sort-dropdown" 
-                     class="hidden absolute right-0 top-full mt-1.5 w-48 bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-2xl p-1.5 z-[100] animate-fade-in select-none">
-                  <div class="space-y-0.5">
+                     class="hidden absolute right-0 top-full mt-1.5 w-52 bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-2xl p-1.5 z-[100] divide-y divide-white/10 animate-fade-in select-none">
+                  <div class="space-y-0.5 pb-1">
                     <button onclick="setCustomerViewSort('latest'); toggleCustomerViewSortMenu();" 
                             class="w-full text-left px-3 py-2 text-xs text-white hover:bg-white/10 rounded-xl flex items-center justify-between transition">
                       <span class="flex items-center gap-2">
@@ -11224,6 +11154,34 @@ function getCustomerViewHTML() {
                         <span>ទិញច្រើនបំផុត</span>
                       </span>
                       <span id="cust-view-check-top" class="text-orange-400 shrink-0 hidden"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
+                    </button>
+                  </div>
+
+                  <!-- Data Scope Section -->
+                  <div class="pt-1.5 mt-1 border-t border-white/10 space-y-0.5">
+                    <div class="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+                      <span>ប្រភពទិន្នន័យ</span>
+                      <span class="text-[9px] text-slate-500 font-mono">Scope</span>
+                    </div>
+
+                    <!-- Personal Sheet Option -->
+                    <button id="btn-cust-view-scope-personal" onclick="setCustomerViewScope('personal'); toggleCustomerViewSortMenu();" 
+                            class="w-full text-left px-3 py-2 text-xs text-white hover:bg-white/10 rounded-xl flex items-center justify-between transition group">
+                      <span class="flex items-center gap-2">
+                        <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-blue-400 group-hover:scale-110 transition"></i>
+                        <span class="font-medium text-slate-200">Sheet ផ្ទាល់ខ្លួន</span>
+                      </span>
+                      <span id="cust-view-check-scope-personal" class="text-orange-400 shrink-0"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
+                    </button>
+
+                    <!-- Master Data Option (Auto-verified without code prompt) -->
+                    <button id="btn-cust-view-scope-all" onclick="setCustomerViewScope('all'); toggleCustomerViewSortMenu();" 
+                            class="w-full text-left px-3 py-2 text-xs text-white hover:bg-white/10 rounded-xl flex items-center justify-between transition group">
+                      <span class="flex items-center gap-2">
+                        <i data-lucide="database" class="w-3.5 h-3.5 text-amber-400 group-hover:scale-110 transition"></i>
+                        <span class="font-bold text-amber-300">អតិថិជនទាំងអស់</span>
+                      </span>
+                      <span id="cust-view-check-scope-all" class="text-orange-400 shrink-0 hidden"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
                     </button>
                   </div>
                 </div>
@@ -11362,7 +11320,7 @@ function updateCustomerViewScopeUI() {
   const isAll = (customerViewScopeMode === 'all');
   if (checkPersonal) checkPersonal.classList.toggle('hidden', isAll);
   if (checkAll) checkAll.classList.toggle('hidden', !isAll);
-  if (scopeBadge) scopeBadge.textContent = isAll ? '(ទិន្នន័យរួម)' : '(ផ្ទាល់ខ្លួន)';
+  if (scopeBadge) scopeBadge.textContent = isAll ? '(ទិន្នន័យរួម)' : '(Sheet ផ្ទាល់ខ្លួន)';
 }
 
 async function setCustomerViewScope(mode) {
@@ -11424,7 +11382,7 @@ function getCustomerViewCardHTML(c, idx, isEn) {
             <span class="text-slate-500 shrink-0">•</span>
             <span class="truncate min-w-0">📍 ${c.location || '—'}</span>
           </div>
-          <!-- Row 3 (Left): 3-7-15 Day Follow-up Volume Bar (Restored per request, without filter button) -->
+          <!-- Row 3 (Left): Micro Dots Follow-up Bar (Locked to Box count) -->
           <div class="h-4 flex items-center min-w-0">
             ${renderFollowUpVolumeBar(c)}
           </div>
@@ -11501,53 +11459,35 @@ function getCustomerViewCardHTML(c, idx, isEn) {
           </div>
           <div class="space-y-1.5 max-h-56 overflow-y-auto no-scrollbar">
             ${sortedOrders.map(o => {
-              const currentStatus = String(o.codStatus || 'បានដាក់ការកុម្ម៉ង់').trim();
-              const statusOpts = [
-                'បានដាក់ការកុម្ម៉ង់',
-                'បានរៀបចំ',
-                'ដល់អតិថិជន 1st',
-                'ដល់អតិថិជន 2nd',
-                'ដល់អតិថិជន 3rd',
-                'បានទូទាត់',
-                'មិនទាន់ទូទាត់',
-                'សុំ Canceled',
-                'ហ្វ្រី (Free)'
-              ];
-              if (!statusOpts.includes(currentStatus)) statusOpts.unshift(currentStatus);
+              const currentStatus = String(o.codStatus || 'មិនទាន់ទូទាត់').trim();
 
               return `
-                <div class="cust-expand-order-card p-2 px-2.5 rounded-xl bg-black/35 border border-white/5 flex flex-col gap-1.5 transition select-none">
-                  <!-- Line 1: Date & Products on Left | USD/THB + Edit Pencil on Right (No Row ID in Customers) -->
+                <div class="p-2 px-2.5 rounded-xl bg-black/35 border border-white/5 flex flex-col gap-1 transition select-none">
+                  <!-- Line 1: Date & Products on Left | USD/THB amounts on Right -->
                   <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-1.5 min-w-0 pr-1 truncate">
                       <span class="font-mono text-white font-bold text-[11px] shrink-0">${o.date || '—'}</span>
                       <span class="text-slate-300 font-medium text-[10.5px] truncate">(${getOrderProductSummary(o)})</span>
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                      <div class="font-mono text-right whitespace-nowrap text-xs">
-                        ${(o.thaiBaht > 0) 
-                          ? `<span class="text-slate-300 text-[10.5px]">${formatInt(o.thaiBaht)} ฿</span><span class="text-slate-500 mx-1">•</span>` 
-                          : (o.riel > 0 ? `<span class="text-slate-300 text-[10.5px]">${formatInt(o.riel)} ៛</span><span class="text-slate-500 mx-1">•</span>` : '')
-                        }
-                        <span class="text-emerald-400 font-bold">${formatUSD(o.totalAmount || o.total || 0)}</span>
-                      </div>
-                      ${o._supabaseId ? `<button type="button" onclick="event.stopPropagation(); window._editMobileCustomerOrder('${escapeHtml(o._supabaseId)}');" class="w-6 h-6 rounded-lg bg-white/5 hover:bg-orange-500/20 border border-white/10 text-slate-300 hover:text-orange-400 flex items-center justify-center transition active:scale-95" title="កែប្រែ / លុប"><i data-lucide="pencil" class="w-3 h-3"></i></button>` : ''}
+                    <div class="font-mono text-right shrink-0 whitespace-nowrap text-xs">
+                      ${(o.thaiBaht > 0) 
+                        ? `<span class="text-slate-300 text-[10.5px]">${formatInt(o.thaiBaht)} ฿</span><span class="text-slate-500 mx-1">•</span>` 
+                        : (o.riel > 0 ? `<span class="text-slate-300 text-[10.5px]">${formatInt(o.riel)} ៛</span><span class="text-slate-500 mx-1">•</span>` : '')
+                      }
+                      <span class="text-emerald-400 font-bold">${formatUSD(o.totalAmount || o.total || 0)}</span>
                     </div>
                   </div>
 
-                  <!-- Line 2: Box qty, Seller/Delivery on Left | Interactive COD Status Dropdown on Right -->
+                  <!-- Line 2: Box qty, Seller/Delivery on Left | Static COD Status Badge on Right (View-Only) -->
                   <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/5 text-[10.5px]">
                     <div class="flex items-center gap-1.5 text-slate-400 truncate min-w-0">
                       <span class="font-mono text-orange-400 font-bold shrink-0">${o.totalBoxQty || o.boxes || 1} ប្រអប់</span>
                       ${o.deliveryMethod ? `<span>•</span><span class="truncate max-w-[80px] sm:max-w-[120px]">${o.deliveryMethod}</span>` : ''}
                       ${o.seller ? `<span>•</span><span class="truncate max-w-[80px] sm:max-w-[120px]">👤 ${o.seller}</span>` : ''}
                     </div>
-                    <select onchange="event.stopPropagation(); window._updateMobileCustomerOrderStatus('${escapeHtml(o._supabaseId || '')}', this.value, this, '${escapeHtml(o.recordId || o.orderId || '')}', ${Number(o.rowIndex || -1)});"
-                            onclick="event.stopPropagation();"
-                            style="font-size:10px;line-height:1.1;height:24px;padding:0 6px;max-width:128px;"
-                            class="cod-status-select font-semibold rounded-lg border shrink-0 outline-none cursor-pointer ${getCodStatusBadgeClass(currentStatus)}">
-                      ${statusOpts.map(st => `<option value="${escapeHtml(st)}" ${st === currentStatus ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}
-                    </select>
+                    <span class="text-[10px] font-semibold py-0.5 px-2 rounded-lg border shrink-0 ${getCodStatusBadgeClass(currentStatus)}">
+                      ${currentStatus}
+                    </span>
                   </div>
                 </div>
               `;
@@ -11586,19 +11526,21 @@ function renderCustomerViewBatch(isAppend = false, countOverride = null) {
       return;
     }
 
-    listEl.innerHTML = (typeof DataService !== 'undefined' && DataService.isLoading)
-      ? sdRenderLoadingSkeleton(5)
-      : (customerViewScopeMode === 'all'
-        ? sdRenderEmptyState({
-            icon: 'database',
-            title: 'មិនទាន់មានទិន្នន័យអតិថិជនរួមនៅឡើយទេ',
-            subtitle: 'អ្នកអាចប្តូរទៅកាន់ "ទិន្នន័យផ្ទាល់ខ្លួន" ដើម្បីពិនិត្យមើលទិន្នន័យបច្ចុប្បន្ន'
-          })
-        : sdRenderEmptyState({
-            icon: 'users',
-            title: 'មិនទាន់មានទិន្នន័យអតិថិជនផ្ទាល់ខ្លួននៅឡើយទេ',
-            subtitle: 'រាល់ការកត់ត្រាការលក់ថ្មី អតិថិជននឹងបង្ហាញនៅទីនេះដោយស្វ័យប្រវត្តិ'
-          }));
+    listEl.innerHTML = (customerViewScopeMode === 'all'
+      ? `<div class="text-center py-12 px-4 space-y-2">
+           <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/25 flex items-center justify-center mx-auto text-amber-400">
+             <i data-lucide="database" class="w-5 h-5"></i>
+           </div>
+           <p class="text-xs font-semibold text-slate-300">មិនទាន់មានទិន្នន័យអតិថិជនចាស់ក្នុង Master Data នៅឡើយទេ</p>
+           <p class="text-[11px] text-slate-500">អ្នកអាចប្តូរទៅកាន់ "Sheet ផ្ទាល់ខ្លួន" ដើម្បីពិនិត្យមើលទិន្នន័យបច្ចុប្បន្ន</p>
+         </div>`
+      : `<div class="text-center py-12 px-4 space-y-2">
+           <div class="w-11 h-11 rounded-2xl bg-blue-500/15 border border-blue-500/25 flex items-center justify-center mx-auto text-blue-400">
+             <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+           </div>
+           <p class="text-xs font-semibold text-slate-300">មិនទាន់មានទិន្នន័យអតិថិជនក្នុង Sheet ផ្ទាល់ខ្លួននៅឡើយទេ</p>
+           <p class="text-[11px] text-slate-500">រាល់ការកត់ត្រាការលក់ថ្មី អតិថិជននឹងបង្ហាញនៅទីនេះដោយស្វ័យប្រវត្តិ</p>
+         </div>`);
     customerViewRenderedCount = 0;
     if (window.lucide) window.lucide.createIcons();
     return;
@@ -11638,20 +11580,29 @@ function renderCustomerViewList(preserveCount = false) {
     }
   }
 
-  customerViewHeartbeatFilterActive = false;
+  // Update button active style
+  const followupBtn = document.getElementById('btn-customer-view-followup-toggle');
+  if (followupBtn) {
+    if (customerViewHeartbeatFilterActive) {
+      followupBtn.className = 'relative w-9 h-9 rounded-xl bg-rose-500/20 border border-rose-500/50 text-rose-300 ring-2 ring-rose-500/30 active:scale-95 flex items-center justify-center transition shadow-sm shrink-0 followup-filter-active';
+    } else {
+      followupBtn.className = 'relative w-9 h-9 rounded-xl bg-[#0F1B2E] hover:bg-[#16253D] active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center transition shadow-sm shrink-0';
+    }
+  }
+
   let customers = rawCustomers;
+
+  // Heartbeat Follow-up Filter Mode
+  if (customerViewHeartbeatFilterActive) {
+    customers = customers.filter(c => getCustomerFollowUpInfo(c).hasHeartbeat);
+  }
 
   if (q) {
     customers = customers.filter(c =>
       c.name.toLowerCase().includes(q) ||
       c.phone.toLowerCase().includes(q) ||
       c.location.toLowerCase().includes(q) ||
-      c.seller.toLowerCase().includes(q) ||
-      (Array.isArray(c.orders) && c.orders.some(o => {
-        const rStr = String(o.sheetRow || o.no || '').toLowerCase();
-        const oStr = String(o.orderId || '').toLowerCase();
-        return (rStr && (`#${rStr}`.includes(q) || rStr === q)) || (oStr && oStr.includes(q));
-      }))
+      c.seller.toLowerCase().includes(q)
     );
   }
 
@@ -11671,13 +11622,23 @@ function renderCustomerViewList(preserveCount = false) {
   const countDisplay = isEn ? `(${customers.length} Cust)` : `(${customers.length} នាក់)`;
   
   if (heading) {
-    if (customerViewScopeMode === 'all') {
+    if (customerViewHeartbeatFilterActive) {
+      heading.innerHTML = `
+        <div class="flex items-center gap-1.5 min-w-0">
+          <h1 class="font-bold text-[15.5px] text-white leading-tight brand-title truncate">តាមដានសុខភាព</h1>
+          <span class="followup-days-pill text-[11.5px] font-semibold text-rose-400 leading-tight shrink-0">(៣-៧-១៥ ថ្ងៃ)</span>
+        </div>
+        <p class="followup-subtitle text-[11.5px] text-sky-300 font-semibold leading-tight truncate">
+          អតិថិជនត្រូវតាមដាន និង សួរសុខទុក្ខ: <span class="font-mono text-white font-bold">${customers.length} នាក់</span>
+        </p>
+      `;
+    } else if (customerViewScopeMode === 'all') {
       heading.innerHTML = `
         <div class="flex items-center gap-1.5 min-w-0">
           <h1 class="font-bold text-[15.5px] text-white leading-tight brand-title truncate">${isEn ? 'All Customers' : 'អតិថិជនទាំងអស់'}</h1>
           <span class="cust-plain-scope-master text-[11.5px] font-semibold text-amber-400 leading-tight shrink-0">(Master)</span>
         </div>
-        <p class="text-[11.5px] text-amber-400 font-semibold leading-tight mt-0.5 truncate">
+        <p class="text-[11.5px] text-amber-400 font-semibold leading-tight truncate">
           ${isEn ? 'Total:' : 'ចំនួនសរុប:'} <span id="customer-view-count-text" class="font-mono text-amber-300">${countDisplay}</span>
         </p>
       `;
@@ -11685,9 +11646,9 @@ function renderCustomerViewList(preserveCount = false) {
       heading.innerHTML = `
         <div class="flex items-center gap-1.5 min-w-0">
           <h1 class="font-bold text-[15.5px] text-white leading-tight brand-title truncate">${isEn ? 'Customer List' : 'បញ្ជីអតិថិជន'}</h1>
-          <span class="cust-plain-scope text-[11.5px] font-semibold text-blue-400 leading-tight shrink-0">(ផ្ទាល់ខ្លួន)</span>
+          <span class="cust-plain-scope text-[11.5px] font-semibold text-blue-400 leading-tight shrink-0">(Sheet ផ្ទាល់ខ្លួន)</span>
         </div>
-        <p class="text-[11.5px] text-amber-400 font-semibold leading-tight mt-0.5 truncate">
+        <p class="text-[11.5px] text-amber-400 font-semibold leading-tight truncate">
           ${isEn ? 'Total:' : 'ចំនួនសរុប:'} <span id="customer-view-count-text" class="font-mono text-blue-300">${countDisplay}</span>
         </p>
       `;
@@ -15136,18 +15097,6 @@ function openPersonalSalesModal() {
 
   listEl.innerHTML = sortedSales.slice(0, 80).map(item => {
     const currentStatus = String(item.codStatus || 'បានដាក់ការកុម្ម៉ង់').trim();
-    const statusOpts = [
-      'បានដាក់ការកុម្ម៉ង់',
-      'បានរៀបចំ',
-      'ដល់អតិថិជន 1st',
-      'ដល់អតិថិជន 2nd',
-      'ដល់អតិថិជន 3rd',
-      'បានទូទាត់',
-      'មិនទាន់ទូទាត់',
-      'សុំ Canceled',
-      'ហ្វ្រី (Free)'
-    ];
-    if (!statusOpts.includes(currentStatus)) statusOpts.unshift(currentStatus);
     const formattedPhone = (typeof formatTab1PlainPhone === 'function') 
       ? formatTab1PlainPhone(item.phone) 
       : String(item.phone || '').trim();
@@ -15161,21 +15110,15 @@ function openPersonalSalesModal() {
             <span class="font-bold text-xs text-white truncate min-w-0" title="${escapeHtml(item.customer || '')}">${escapeHtml(item.customer || 'អតិថិជន')}</span>
             ${item.note && item.note.includes('[SG Pro]') ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-purple-500/25 text-purple-300 font-bold border border-purple-500/40 shrink-0">SG Pro</span>' : ''}
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="font-mono text-emerald-400 font-bold text-xs sm:text-sm whitespace-nowrap">${formatUSD(item.totalAmount)}</span>
-            ${item._supabaseId ? `<button type="button" onclick="event.stopPropagation(); window._editMobilePersonalOrder('${escapeHtml(item._supabaseId)}');" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-orange-500/20 border border-white/10 text-slate-300 hover:text-orange-400 flex items-center justify-center transition active:scale-95" title="កែប្រែ / លុប"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>` : ''}
-          </div>
+          <span class="font-mono text-emerald-400 font-bold text-xs sm:text-sm whitespace-nowrap shrink-0">${formatUSD(item.totalAmount)}</span>
         </div>
 
-        <!-- Row 2: Left: Location | Right: Compact COD Status Dropdown matching card scale -->
+        <!-- Row 2: Left: Location | Right: COD Status Badge (replacing phone) -->
         <div class="text-[11px] text-slate-400 flex items-center justify-between gap-2">
-          <span class="truncate min-w-0">📍 ${escapeHtml(item.location || '—')}</span>
-          <select onchange="event.stopPropagation(); window._updateMobileCustomerOrderStatus('${escapeHtml(item._supabaseId || '')}', this.value, this, '${escapeHtml(item.recordId || item.orderId || '')}', ${Number(item.rowIndex || -1)});"
-                  onclick="event.stopPropagation();"
-                  style="font-size:10px;line-height:1.1;height:24px;padding:0 6px;max-width:128px;"
-                  class="cod-status-select font-semibold rounded-lg border shrink-0 outline-none cursor-pointer ${getCodStatusBadgeClass(currentStatus)}">
-            ${statusOpts.map(st => `<option value="${escapeHtml(st)}" ${st === currentStatus ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}
-          </select>
+          <span class="truncate max-w-[180px] sm:max-w-[260px]">📍 ${escapeHtml(item.location || '—')}</span>
+          <span class="text-[10px] font-semibold py-0.5 px-2 rounded-lg border shrink-0 ${getCodStatusBadgeClass(currentStatus)}">
+            ${currentStatus}
+          </span>
         </div>
 
         <!-- Note Row (if any) -->
@@ -16021,10 +15964,8 @@ async function handleTab1CodStatusChange(idx, newStatus) {
   const d = DataService.data;
 
   // 1. Optimistic Local Update
-  let matchedSupabaseId = item._supabaseId || '';
   if (d && Array.isArray(d.personalSales)) {
     const saleMatch = d.personalSales.find(o => {
-      if (item._supabaseId && (o._supabaseId === item._supabaseId || o.id === item._supabaseId)) return true;
       if (item.recordId && o.recordId === item.recordId) return true;
       if (item.orderId && (o.orderId === item.orderId || o.id === item.orderId)) return true;
       if (item.no && (o.orderId === item.no || o.id === item.no)) return true;
@@ -16033,7 +15974,6 @@ async function handleTab1CodStatusChange(idx, newStatus) {
     });
     if (saleMatch) {
       saleMatch.codStatus = newStatus;
-      if (!matchedSupabaseId) matchedSupabaseId = saleMatch._supabaseId || saleMatch.id || '';
     }
   }
 
@@ -16049,17 +15989,11 @@ async function handleTab1CodStatusChange(idx, newStatus) {
   }
 
   // Immediate UI Re-render (Settled, Canceled, Free will automatically disappear from Tab 1)
-  showToastNotification('ប្តូរស្ថានភាពជោគជ័យ ✓');
+  showToastNotification(`បានកែប្រែស្ថានភាពជា «${newStatus}» ជោគជ័យ! ✅`);
   renderCodSummary();
   if (typeof renderThaiCodOrders === 'function') renderThaiCodOrders();
   if (typeof renderDashboard === 'function') renderDashboard();
   if (typeof renderHome === 'function') renderHome();
-
-  // Persist to Supabase when logged in
-  if (matchedSupabaseId && window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
-    window.SDSupabaseData.updateOrder(matchedSupabaseId, { cod_status: newStatus })
-      .catch(err => console.warn('[COD] Supabase updateOrder warn:', err));
-  }
 
   // 2. Dispatch to Webhook
   try {
@@ -16121,21 +16055,19 @@ function renderCodSummary() {
     return s.includes('បានទូទាត់') || s.includes('Canceled') || s.includes('ហ្វ្រី') || s.toLowerCase().includes('free');
   };
 
-  // 1. Bank sheet rows (pendingCodReceivables) excluding settled in Sheet OR settled in Supabase personalSales
+  // 1. Bank sheet rows (pendingCodReceivables) excluding settled
   // Also smart look up customer, seller, phone, and box count from personalSales if omitted
   const bankItems = (d.pendingCodReceivables || [])
     .filter(item => !isSettled(item.status))
     .map(item => {
-      // Find matching order in personalSales to recover customer, phone, seller, and live codStatus!
+      // Find matching order in personalSales to recover customer, phone, seller, etc.
       const match = (d.personalSales || []).find(s => {
         const dateMatch = s.date === item.date || (s.isoDate && item.date && formatToDDMMYYYY(item.date) === s.date);
         const amtMatch = Math.abs(cleanNumber(s.totalAmount) - cleanNumber(item.amount)) < 0.05;
         return dateMatch && amtMatch;
       });
-      if (match && isSettled(match.codStatus)) return null;
 
       return {
-        _supabaseId: match ? (match._supabaseId || match.id || '') : '',
         no: item.no || (match ? (match.orderId || match.id || '') : ''),
         recordId: match ? (match.recordId || '') : '',
         orderId: item.no || (match ? (match.orderId || match.id || '') : ''),
@@ -16145,12 +16077,11 @@ function renderCodSummary() {
         seller: (match && match.seller) ? match.seller : (item.carrier || 'អ្នកលក់'),
         phone: match ? (match.phone || '') : '',
         qtyBoxes: (match && match.totalBoxQty) ? `${match.totalBoxQty} ប្រអប់` : (item.qtyBoxes || '—'),
-        status: (match && match.codStatus) ? match.codStatus : (item.status || 'រង់ចាំទូទាត់'),
+        status: item.status || (match ? match.codStatus : 'រង់ចាំទូទាត់'),
         amount: cleanNumber(item.amount),
         source: 'bank'
       };
-    })
-    .filter(Boolean);
+    });
 
   // 2. Pull in orders from Personal Sales (Column Q), specifically active pending COD statuses
   // Active uncollected receivables must stay visible across month boundaries until settled
@@ -16170,7 +16101,6 @@ function renderCodSummary() {
       return true;
     })
     .map(o => ({
-      _supabaseId: o._supabaseId || o.id || '',
       no: o.orderId || o.id || '',
       recordId: o.recordId || '',
       orderId: o.orderId || o.id || '',
@@ -16599,7 +16529,7 @@ function renderThaiCodOrders() {
       if (thaiCodPhaseFilter === '2nd') {
         phaseTitle = 'ជើងទី ២ (2nd)';
         phaseIcon = '🟠';
-        phaseDesc = 'សូមរង់ចាំការទូទាត់ជុំបន្ទាប់ ឬពិនិត្យបញ្ជីដើមក្នុងទិន្នន័យផ្ទាល់ខ្លួន';
+        phaseDesc = 'សូមរង់ចាំការទូទាត់ជុំបន្ទាប់ ឬពិនិត្យបញ្ជីដើមក្នុង Google Sheet';
       } else if (thaiCodPhaseFilter === '3rd') {
         phaseTitle = 'ជើងទី ៣ (3rd)';
         phaseIcon = '🔵';
@@ -16744,7 +16674,7 @@ function handleCodStatusChange(recordId, orderId, newStatus, rowIndex, date, pho
     }
   }
 
-  showToastNotification('ប្តូរស្ថានភាពជោគជ័យ ✓');
+  showToastNotification(`បានប្តូរស្ថានភាពជា «${newStatus}» ជោគជ័យ! ✅`);
 
   // Immediate UI Re-render across all synchronized views
   if (typeof renderAllCustomersList === 'function') renderAllCustomersList();
@@ -16881,33 +16811,23 @@ function openBankModal() {
 
   listEl.innerHTML = accounts.map(acc => {
     const isZero = (acc.usd <= 0 && acc.khr <= 0);
-    const isKhrAcc = String(acc.name || '').includes('(KHR)') || (acc.khr > 0 && (!acc.usd || acc.usd === 0));
     const safeName = typeof escapeHtml === 'function' ? escapeHtml(acc.name) : acc.name;
     const brand = getBankBrandInfo(acc.name);
-    const accNo = Number(acc.no || 0);
     return `
-      <div onclick="openEditBankAccountModal(${accNo})" class="ios-glass-card flex items-center justify-between p-3 rounded-2xl border border-white/10 hover:border-blue-500/35 text-xs select-none shadow-sm cursor-pointer active:scale-[0.99] transition">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-xl ${brand.iconBoxClass} border flex items-center justify-center shrink-0 transition shadow-sm">
+      <div class="flex items-center justify-between p-3 rounded-2xl bg-black/25 border border-white/5 text-xs select-none shadow-sm cursor-default">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl ${brand.iconBoxClass} border flex items-center justify-center shrink-0 transition shadow-sm">
             <i data-lucide="${brand.icon}" class="w-4 h-4"></i>
           </div>
           <div class="min-w-0">
-            <div class="text-white font-bold text-xs sm:text-sm truncate leading-tight">${safeName}</div>
-            <div class="flex items-center gap-1.5 mt-0.5">
-              <span class="text-[10.5px] text-slate-400 font-medium">${appState.language === 'en' ? 'Account #' : 'គណនី #'}${acc.no || '—'}</span>
-              <span class="px-1.5 py-0.5 rounded-full text-[9.5px] leading-tight font-mono font-bold ${isKhrAcc ? 'bg-emerald-500/15 text-emerald-400' : 'bg-blue-500/15 text-blue-400'}">${isKhrAcc ? 'KHR' : 'USD'}</span>
-            </div>
+            <div class="text-white font-bold text-xs sm:text-sm truncate">${safeName}</div>
+            <span class="text-[10.5px] text-slate-400 font-medium">${appState.language === 'en' ? 'Bank Account #' : 'គណនីធនាគារ #'}${acc.no || '—'}</span>
           </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0 ml-2">
-          <div class="text-right font-mono">
-            ${acc.usd > 0 ? `<div class="text-white font-bold text-xs sm:text-sm">${formatUSD(acc.usd)}</div>` : ''}
-            ${acc.khr > 0 ? `<div class="text-emerald-400 font-bold text-xs sm:text-sm">${formatKHR(acc.khr)}</div>` : ''}
-            ${isZero ? `<span class="text-slate-500 text-xs">${isKhrAcc ? '0 ៛' : '$0.00'}</span>` : ''}
-          </div>
-          <button type="button" onclick="event.stopPropagation(); openEditBankAccountModal(${accNo});" class="bank-edit-btn w-8 h-8 rounded-xl bg-white/5 hover:bg-blue-500/20 border border-white/10 text-slate-300 hover:text-blue-400 flex items-center justify-center transition active:scale-90 shrink-0" title="កែប្រែសមតុល្យ">
-            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-          </button>
+        <div class="text-right font-mono shrink-0 ml-2">
+          ${acc.usd > 0 ? `<div class="text-white font-bold text-xs">${formatUSD(acc.usd)}</div>` : ''}
+          ${acc.khr > 0 ? `<div class="text-emerald-400 font-bold text-xs">${formatKHR(acc.khr)}</div>` : ''}
+          ${isZero ? `<span class="text-slate-500 text-xs">$0.00</span>` : ''}
         </div>
       </div>
     `;
@@ -16921,37 +16841,19 @@ function openBankModal() {
       }));
 
   const netCash = (d.bank && d.bank.netCashPosition) || {};
-  const pureUsd = Number((d.bank && d.bank.pureUsdTotal) || 0);
-  const pureKhr = Number((d.bank && d.bank.pureKhrTotal) || 0);
   const livePendingCod = typeof getLivePendingCodTotal === 'function' ? getLivePendingCodTotal() : (netCash.pendingCodReceivables || 0);
   const displayedPendingCod = livePendingCod > 0 ? livePendingCod : (netCash.pendingCodReceivables || 0);
   if (footer) {
     footer.innerHTML = `
-      <div class="bank-summary-card ios-glass-card rounded-2xl p-3 border border-white/10 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <span class="text-[10.5px] text-slate-400 font-medium block">សាច់ប្រាក់សរុបជាក់ស្តែង (Actual Cash)</span>
-            <span class="font-mono font-extrabold text-lg text-emerald-400 tracking-tight">${formatUSD(netCash.totalActualCash || 0)}</span>
-          </div>
-          <button type="button" onclick="toggleBankZeroAccounts()" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold flex items-center gap-1.5 transition active:scale-95 shrink-0 ${window.bankModalHideZero ? 'bg-blue-500/15 border-blue-500/30 text-blue-300' : 'bg-white/5 border-white/10 text-slate-300 hover:text-white'}">
-            <i data-lucide="${window.bankModalHideZero ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i>
-            <span>${window.bankModalHideZero ? `លាក់ ០ (${zeroAccounts.length})` : `ទាំងអស់ (${allAccounts.length})`}</span>
-          </button>
-        </div>
-        <div class="grid grid-cols-3 gap-1.5 text-center">
-          <div class="bank-summary-stat p-2 rounded-xl bg-black/25 border border-white/5">
-            <span class="text-[9.5px] text-slate-400 block truncate">ដុល្លារ (USD)</span>
-            <span class="font-mono font-bold text-xs text-blue-400">${formatUSD(pureUsd)}</span>
-          </div>
-          <div class="bank-summary-stat p-2 rounded-xl bg-black/25 border border-white/5">
-            <span class="text-[9.5px] text-slate-400 block truncate">ប្រាក់រៀល (KHR)</span>
-            <span class="font-mono font-bold text-xs text-emerald-400">${formatKHR(pureKhr)}</span>
-          </div>
-          <div class="bank-summary-stat p-2 rounded-xl bg-black/25 border border-white/5">
-            <span class="text-[9.5px] text-slate-400 block truncate">រង់ចាំ COD</span>
-            <span class="font-mono font-bold text-xs text-amber-400">${formatUSD(displayedPendingCod)}</span>
-          </div>
-        </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="toggleBankZeroAccounts()" class="px-2.5 py-1 rounded-xl border text-[11px] font-semibold flex items-center gap-1.5 transition active:scale-95 ${window.bankModalHideZero ? 'bg-blue-500/15 border-blue-500/30 text-blue-300' : 'bg-white/5 border-white/10 text-slate-300 hover:text-white'}">
+          <i data-lucide="${window.bankModalHideZero ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i>
+          <span>${window.bankModalHideZero ? `លាក់សមតុល្យ ០ (${zeroAccounts.length})` : `បង្ហាញទាំងអស់ (${allAccounts.length})`}</span>
+        </button>
+      </div>
+      <div class="flex items-center gap-1.5 font-mono font-bold text-sm text-emerald-400 text-right">
+        <span class="text-[11px] text-slate-400 font-sans font-normal">សរុបជាក់ស្តែង:</span>
+        <span>${formatUSD(netCash.totalActualCash || 0)}</span>
       </div>
     `;
   }
@@ -16968,7 +16870,7 @@ function closeBankModal() {
   setDockVisible(true);
 }
 
-function openEditBankAccountModal(no, onSaved) {
+function openEditBankAccountModal(no) {
   const d = DataService.data;
   if (!d || !d.bank || !Array.isArray(d.bank.accounts)) return;
 
@@ -16977,7 +16879,6 @@ function openEditBankAccountModal(no, onSaved) {
 
   const modal = document.getElementById('edit-bank-modal');
   if (!modal) return;
-  window._activeEditBankOnSaved = typeof onSaved === 'function' ? onSaved : null;
 
   const noInput = document.getElementById('edit-bank-no');
   const origNameInput = document.getElementById('edit-bank-orig-name');
@@ -16998,22 +16899,24 @@ function openEditBankAccountModal(no, onSaved) {
   const currBadge = document.getElementById('edit-bank-curr-badge');
   const titleEl = document.getElementById('edit-bank-title');
   const subEl = document.getElementById('edit-bank-sub');
-  const iconBox = document.getElementById('edit-bank-icon-box');
+  const brandPill = document.getElementById('edit-bank-brand-pill');
+  const brandName = document.getElementById('edit-bank-brand-name');
   const iconEl = document.getElementById('edit-bank-icon');
 
   const brand = getBankBrandInfo(acc.name);
   if (titleEl) titleEl.textContent = acc.name || 'កែប្រែសមតុល្យ';
   if (subEl) subEl.textContent = `គណនីធនាគារ #${acc.no || '—'} • រក្សាទុកដោយស្វ័យប្រវត្តិ`;
 
-  if (iconBox) {
-    iconBox.className = `w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 transition ${brand.iconBoxClass}`;
+  if (brandPill) {
+    brandPill.className = `inline-flex items-center px-2.5 py-1 rounded-xl text-xs font-bold border shrink-0 shadow-sm transition-all ${brand.pillClass}`;
   }
+  if (brandName) brandName.textContent = brand.brand;
   if (iconEl) iconEl.setAttribute('data-lucide', brand.icon);
 
   if (isKhr) {
     if (currBadge) {
       currBadge.textContent = '៛ KHR';
-      currBadge.className = 'px-2 py-0.5 rounded-full text-[9.5px] leading-tight font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0';
+      currBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0';
     }
     if (khrGroup) khrGroup.classList.remove('hidden');
     if (usdGroup) usdGroup.classList.add('hidden');
@@ -17056,7 +16959,7 @@ async function submitEditBankAccount() {
 
   if (btn) {
     btn.disabled = true;
-    btn.innerHTML = `<i data-lucide="loader" class="w-4 h-4 animate-spin"></i><span>កំពុងរក្សាទុក...</span>`;
+    btn.innerHTML = `<i data-lucide="loader" class="w-4 h-4 animate-spin"></i><span>កំពុង Sync ទៅ Sheet...</span>`;
     if (window.lucide) window.lucide.createIcons();
   }
 
@@ -17086,21 +16989,7 @@ async function submitEditBankAccount() {
     openBankModal();
   }
 
-  // 2. Save directly to Supabase bank_accounts when logged in
-  if (window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
-    try {
-      await window.SDSupabaseData.upsertBankAccount({
-        account_no: no,
-        account_name: newName,
-        balance_usd: usdRaw,
-        balance_khr: khrRaw
-      });
-    } catch (sbErr) {
-      console.warn('[Bank] Supabase upsert warning:', sbErr);
-    }
-  }
-
-  // 3. Dispatch to Google Apps Script Webhook
+  // 2. Dispatch to Google Apps Script Webhook
   const webhookUrl = (typeof getAppsScriptWebhookUrl === 'function' ? getAppsScriptWebhookUrl() : null) || (typeof DEFAULT_APPS_SCRIPT_URL !== 'undefined' ? DEFAULT_APPS_SCRIPT_URL : '');
   const safeSheetId = (typeof getSafeWebhookSheetId === 'function') ? getSafeWebhookSheetId() : '';
 
@@ -17123,21 +17012,18 @@ async function submitEditBankAccount() {
         })
       });
     }
-    showToastNotification('រក្សាទុកជោគជ័យ ✓');
-    if (typeof window._activeEditBankOnSaved === 'function') {
-      try { window._activeEditBankOnSaved(); } catch (_) {}
-      window._activeEditBankOnSaved = null;
-    }
+    showToastNotification(`បានកែប្រែសមតុល្យ ${newName} ជោគជ័យ! ✅`);
   } catch (err) {
     console.warn('Bank account sync warning:', err);
-    showToastNotification('បានរក្សាទុកក្នុងកម្មវិធី ⚠️');
+    showToastNotification(`បានរក្សាទុកក្នុង App (រង់ចាំ Sync) ⚠️`);
   } finally {
     if (btn) {
       btn.disabled = false;
-      btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>រក្សាទុក</span>`;
+      btn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>រក្សាទុកទៅ Sheet</span>`;
       if (window.lucide) window.lucide.createIcons();
     }
     closeEditBankModal();
+    // Background refresh live data from Google Sheet after 2.5s
     setTimeout(() => {
       if (DataService && typeof DataService.fetchData === 'function') {
         DataService.fetchData(true);
@@ -17185,15 +17071,6 @@ function getBoostForMonth(year, monthNum) {
   const yStr = String(year);
   const mNum = parseInt(monthNum, 10);
   const key = `${yStr}-${String(mNum).padStart(2, '0')}`;
-  const hasSb = Boolean(window.SDSupabaseData && window.SDSupabaseData.isApprovedUser());
-
-  if (hasSb) {
-    if (d && d.boostByYearMonth && d.boostByYearMonth[key] !== undefined) {
-      return Math.max(0, parseFloat(d.boostByYearMonth[key]) || 0);
-    }
-    return 0;
-  }
-
   const custom = getCustomBoosts();
 
   // 1. Check if user explicitly customized this month
@@ -17201,7 +17078,7 @@ function getBoostForMonth(year, monthNum) {
     return Math.max(0, parseFloat(custom[key]) || 0);
   }
 
-  // 2. Fallback when offline / non-Supabase
+  // 2. Google Sheet Priority (Default if not customized)
   if (yStr === '2026' && d && d.boostByMonth && d.boostByMonth[mNum] !== undefined) {
     return Math.max(0, parseFloat(d.boostByMonth[mNum]) || 0);
   }
@@ -17210,9 +17087,6 @@ function getBoostForMonth(year, monthNum) {
 }
 
 function getSheetBoostForMonth(year, monthNum) {
-  if (window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
-    return 0;
-  }
   const d = DataService.data;
   const yStr = String(year);
   const mNum = parseInt(monthNum, 10);
@@ -17223,11 +17097,6 @@ function getSheetBoostForMonth(year, monthNum) {
 }
 
 function isBoostOverridden(year, monthNum) {
-  if (window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
-    const d = DataService.data;
-    const key = `${String(year)}-${String(parseInt(monthNum, 10)).padStart(2, '0')}`;
-    return Boolean(d && d.boostByYearMonth && Number(d.boostByYearMonth[key] || 0) > 0);
-  }
   const yStr = String(year);
   const mNum = parseInt(monthNum, 10);
   const key = `${yStr}-${String(mNum).padStart(2, '0')}`;
@@ -17239,37 +17108,12 @@ function setMonthBoostAmount(year, monthNum, amount) {
   const yStr = String(year);
   const mNum = parseInt(monthNum, 10);
   const key = `${yStr}-${String(mNum).padStart(2, '0')}`;
-  const amtVal = (amount === null || amount === undefined || amount === 'reset')
-    ? 0
-    : Math.max(0, parseFloat(amount) || 0);
-
-  if (window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
-    if (DataService && DataService.data) {
-      DataService.data.boostByYearMonth = DataService.data.boostByYearMonth || {};
-      DataService.data.boostByYearMonth[key] = amtVal;
-      if (Number(year) === new Date().getFullYear()) {
-        DataService.data.boostByMonth = DataService.data.boostByMonth || {};
-        DataService.data.boostByMonth[mNum] = amtVal;
-      }
-    }
-    window.SDSupabaseData.upsertBoostSpend({
-      year: parseInt(year, 10),
-      month: mNum,
-      amountUsd: amtVal
-    }).catch((err) => {
-      console.warn('[Boost] Supabase upsert failed:', err);
-      if (typeof showToastNotification === 'function') {
-        showToastNotification('រក្សាទុក Boost មិនជោគជ័យ ⚠️');
-      }
-    });
-    return;
-  }
-
   const custom = getCustomBoosts();
+  
   if (amount === null || amount === undefined || amount === 'reset') {
     delete custom[key];
   } else {
-    custom[key] = amtVal;
+    custom[key] = Math.max(0, parseFloat(amount) || 0);
   }
   saveCustomBoosts(custom);
 }
@@ -17350,10 +17194,10 @@ function openQuickBoostEditModal(targetYear = null, targetMonth = null) {
 
   if (sourceInfo) {
     if (sheetVal > 0) {
-      sourceInfo.innerHTML = `<span>ទិន្នន័យដើម (Backup):</span> <strong class="text-rose-400 font-mono font-bold">$${sheetVal.toFixed(2)}</strong>`;
+      sourceInfo.innerHTML = `<span>ទិន្នន័យ Google Sheet:</span> <strong class="text-rose-400 font-mono font-bold">$${sheetVal.toFixed(2)}</strong>`;
       sourceInfo.classList.remove('hidden');
     } else {
-      sourceInfo.innerHTML = `<span>ប្រភព:</span> <span class="text-slate-400">រក្សាទុកផ្ទាល់ក្នុង Supabase</span>`;
+      sourceInfo.innerHTML = `<span>ប្រភព:</span> <span class="text-slate-400">កត់ត្រាផ្ទាល់ក្នុង App (Sheet គ្មានទិន្នន័យ)</span>`;
       sourceInfo.classList.remove('hidden');
     }
   }
@@ -17393,7 +17237,7 @@ function saveQuickBoostModal() {
   closeQuickBoostModal();
 
   if (typeof showToastNotification === 'function') {
-    showToastNotification('រក្សាទុកជោគជ័យ ✓');
+    showToastNotification(`🎯 បានរក្សាទុក Boost $${val.toFixed(2)} (ខែ ${quickBoostActiveMonth}/${quickBoostActiveYear})`);
   }
   
   if (typeof renderCurrentView === 'function') renderCurrentView();
@@ -17408,7 +17252,7 @@ function resetQuickBoostToSheet() {
   closeQuickBoostModal();
   const sheetVal = getSheetBoostForMonth(quickBoostActiveYear, quickBoostActiveMonth);
   if (typeof showToastNotification === 'function') {
-    showToastNotification('បានកំណត់ឡើងវិញ ✓');
+    showToastNotification(`🔄 បានត្រឡប់ទៅប្រើទិន្នន័យដើម ($${sheetVal.toFixed(2)}) វិញ`);
   }
   if (typeof renderCurrentView === 'function') renderCurrentView();
   const boostModal = document.getElementById('boost-modal');
@@ -17575,14 +17419,10 @@ function renderBoostModalList() {
     }
 
     let sourceBadge = '';
-    if (window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
-      if (val > 0) {
-        sourceBadge = '<span class="boost-source-badge text-[9.5px] text-emerald-400 font-semibold">Supabase</span>';
-      }
-    } else if (isOverridden) {
-      sourceBadge = '<span class="boost-manual-badge text-[9.5px] text-amber-400 font-semibold">កែប្រែដោយដៃ</span>';
+    if (isOverridden) {
+      sourceBadge = '<span class="text-[9.5px] text-amber-400/80 font-mono">កែប្រែដោយដៃ</span>';
     } else if (sheetVal > 0) {
-      sourceBadge = '<span class="boost-source-badge text-[9.5px] text-slate-400 font-mono">Backup</span>';
+      sourceBadge = '<span class="text-[9.5px] text-slate-500 font-mono">Google Sheet</span>';
     }
 
     const monthName = BOOST_KHMER_MONTHS[m];
@@ -17620,13 +17460,14 @@ function renderBoostModalList() {
 
         <!-- Inline Edit Panel (Revealed smoothly on touch) -->
         ${isEditing ? `
-          <div class="boost-inline-panel p-3.5 pt-0 border-t border-white/10 bg-black/30 animate-fade-in font-sans">
+          <div class="p-3.5 pt-0 border-t border-white/10 bg-black/30 animate-fade-in font-sans">
             <div class="pt-3">
               <div class="flex items-center justify-between mb-1.5 text-[11px] text-slate-400">
                 <span>កំណត់ចំនួនលុយ Boost ខែ${monthName} (${activeBoostYear}):</span>
+                ${sheetVal > 0 ? `<span class="font-mono">Sheet: $${sheetVal.toFixed(2)}</span>` : ''}
               </div>
 
-              <div class="flex items-center gap-2 mb-1">
+              <div class="flex items-center gap-2 mb-2.5">
                 <div class="relative flex-1">
                   <span class="absolute left-3 top-1/2 -translate-y-1/2 text-rose-400 font-mono font-bold text-sm">$</span>
                   <input type="number" id="inline-boost-input-${m}" step="any" min="0" 
@@ -17644,6 +17485,14 @@ function renderBoostModalList() {
                   បោះបង់
                 </button>
               </div>
+
+              ${(isOverridden && sheetVal > 0) ? `
+                <div class="pt-1 text-right">
+                  <button onclick="resetInlineMonthBoost(${m})" class="text-[10px] text-slate-400 hover:text-rose-400 underline transition">
+                    ត្រឡប់ទៅប្រើទិន្នន័យ Google Sheet ($${sheetVal.toFixed(2)}) វិញ
+                  </button>
+                </div>
+              ` : ''}
             </div>
           </div>
         ` : ''}
@@ -17695,7 +17544,7 @@ function saveInlineMonthBoost(monthNum) {
   renderBoostModal();
 
   if (typeof showToastNotification === 'function') {
-    showToastNotification('រក្សាទុកជោគជ័យ ✓');
+    showToastNotification(`🎯 បានរក្សាទុក Boost $${val.toFixed(2)} (ខែ ${monthNum}/${activeBoostYear})`);
   }
   if (typeof renderCurrentView === 'function') renderCurrentView();
 }
@@ -17707,7 +17556,7 @@ function resetInlineMonthBoost(monthNum) {
 
   const sheetVal = getSheetBoostForMonth(activeBoostYear, monthNum);
   if (typeof showToastNotification === 'function') {
-    showToastNotification('បានកំណត់ឡើងវិញ ✓');
+    showToastNotification(`🔄 បានត្រឡប់ទៅប្រើទិន្នន័យដើម ($${sheetVal.toFixed(2)})`);
   }
   if (typeof renderCurrentView === 'function') renderCurrentView();
 }
@@ -19338,7 +19187,7 @@ async function executeDeleteExpense() {
         })
       });
     }
-    showToastNotification('បានលុបរួចរាល់ ✓');
+    showToastNotification(`បានលុបចំណាយ "${exp.description || 'ទូទៅ'}" ជោគជ័យ! 🗑️`);
   } catch (err) {
     console.warn('Delete expense sync warning:', err);
     showToastNotification(`បានលុបចេញពីកម្មវិធី ⚠️`);
@@ -19361,72 +19210,17 @@ async function executeDeleteExpense() {
   }
 }
 
-function openSupabaseExpenseByModalIndex(idx) {
-  const item = currentExpensesModalListItems[idx];
-  if (!item || !window.SDSupabaseData) return;
-  window.SDSupabaseData.openExpenseEditModal(item, async () => {
-    await DataService.fetchData(false, true);
-    if (typeof filterExpensesModalList === 'function') filterExpensesModalList();
-    if (typeof renderCurrentView === 'function') renderCurrentView();
-  });
-}
-window.openSupabaseExpenseByModalIndex = openSupabaseExpenseByModalIndex;
-
-window.expensesEditMode = false;
-
-function toggleExpensesEditMode() {
-  window.expensesEditMode = !window.expensesEditMode;
-  const btn = document.getElementById('btn-expenses-edit-mode');
-  if (btn) {
-    btn.classList.toggle('is-active', window.expensesEditMode);
-    btn.title = window.expensesEditMode ? 'ចាកចេញ (Exit)' : 'កែប្រែ (Edit)';
-    btn.innerHTML = window.expensesEditMode
-      ? '<i data-lucide="x" class="w-4 h-4"></i>'
-      : '<i data-lucide="pencil" class="w-4 h-4"></i>';
-    if (window.lucide) window.lucide.createIcons();
-  }
-  const searchInput = document.getElementById('expenses-modal-search-input');
-  if (searchInput && searchInput.value.trim()) {
-    filterExpensesModalList();
-  } else {
-    renderExpensesModalRows(currentLoadedExpenses);
-  }
-}
-window.toggleExpensesEditMode = toggleExpensesEditMode;
-
-function onExpenseModalRowTap(idx) {
-  if (!window.expensesEditMode) return;
-  const item = currentExpensesModalListItems[idx];
-  if (!item) return;
-  if (window.SDSupabaseData && typeof window.SDSupabaseData.openExpenseEditModal === 'function') {
-    window.SDSupabaseData.openExpenseEditModal(item, async () => {
-      if (window.SDSupabaseData.isApprovedUser()) {
-        await DataService.fetchData(true, false);
-      }
-      const searchInput = document.getElementById('expenses-modal-search-input');
-      if (searchInput && searchInput.value.trim()) filterExpensesModalList();
-      else renderExpensesModalRows(currentLoadedExpenses);
-      if (typeof renderCurrentView === 'function') renderCurrentView();
-    });
-  }
-}
-window.onExpenseModalRowTap = onExpenseModalRowTap;
-
 function getExpenseModalRowHTML(item, idx) {
-  const isEditing = Boolean(window.expensesEditMode);
   return `
-      <div onclick="onExpenseModalRowTap(${idx})" class="p-2.5 px-3 rounded-2xl ios-glass-card border ${isEditing ? 'border-orange-500/45 ring-1 ring-orange-500/20 cursor-pointer' : 'border-white/10 hover:border-rose-500/30'} flex flex-col gap-1.5 transition select-none shadow-sm ${isEditing ? 'active:scale-[0.99]' : ''}">
-        <div class="flex items-center justify-between gap-2">
+      <div class="p-2.5 px-3 rounded-2xl ios-glass-card border border-white/10 hover:border-rose-500/30 flex flex-col gap-1.5 transition select-none shadow-sm">
+        <div class="flex items-center justify-between">
           <div class="flex items-center gap-2 min-w-0 pr-2">
-            <span class="w-6 h-6 rounded-full ${isEditing ? 'bg-orange-500/20 text-orange-400' : 'bg-rose-500/20 text-rose-400'} font-mono font-bold text-xs flex items-center justify-center shrink-0">
+            <span class="w-6 h-6 rounded-full bg-rose-500/20 text-rose-400 font-mono font-bold text-xs flex items-center justify-center shrink-0">
               ${idx + 1}
             </span>
             <span class="font-bold text-xs text-white truncate">${item.description || item.category}</span>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="font-mono text-rose-400 font-bold text-xs whitespace-nowrap">${formatUSD(item.amount)}</span>
-            ${isEditing ? '<i data-lucide="chevron-right" class="w-3.5 h-3.5 text-orange-400 shrink-0"></i>' : ''}
-          </div>
+          <span class="font-mono text-rose-400 font-bold text-xs shrink-0 whitespace-nowrap">${formatUSD(item.amount)}</span>
         </div>
         <div class="text-[10px] text-slate-400 flex items-center justify-between pt-1 border-t border-white/5">
           <div class="flex items-center gap-2">
@@ -19548,13 +19342,6 @@ function clearExpensesModalSearch() {
 
 function closeExpensesModal() {
   closeAllExpensesDropdowns();
-  window.expensesEditMode = false;
-  const editToggleBtn = document.getElementById('btn-expenses-edit-mode');
-  if (editToggleBtn) {
-    editToggleBtn.classList.remove('is-active');
-    editToggleBtn.title = 'កែប្រែ (Edit)';
-    editToggleBtn.innerHTML = '<i data-lucide="pencil" class="w-4 h-4"></i>';
-  }
   const searchContainer = document.getElementById('expenses-modal-search-container');
   const normalNav = document.getElementById('expenses-normal-nav');
   const clearBtn = document.getElementById('expenses-modal-clear-search');
@@ -19809,153 +19596,6 @@ function renderAppUpdateModalContent(serverInfo) {
   if (window.lucide) window.lucide.createIcons();
 }
 
-function openSupabaseAuthSafe(initialTab) {
-  if (window.SDSupabase && typeof window.SDSupabase.openAuthModal === 'function') {
-    window.SDSupabase.openAuthModal(initialTab);
-    return;
-  }
-  const msg = 'ប្រព័ន្ធគណនីកំពុងទាញយកថ្មី — សូមចុច "កំណែប្រព័ន្ធ" ដើម្បីអាប់ដេត និងចាប់ផ្តើមកម្មវិធីឡើងវិញ!';
-  if (typeof showToast === 'function') {
-    showToast(msg, 'info');
-  } else {
-    alert(msg);
-  }
-}
-
-function findOrderBySupabaseId(supabaseId) {
-  if (!supabaseId) return null;
-  const personal = (DataService.data && DataService.data.personalSales) || [];
-  const foundP = personal.find((o) => o && o._supabaseId === supabaseId);
-  if (foundP) return foundP;
-  const master = (DataService && DataService.masterDataSalesCache) || [];
-  return master.find((o) => o && o._supabaseId === supabaseId) || null;
-}
-
-window._editMobilePersonalOrder = function (supabaseId) {
-  const item = findOrderBySupabaseId(supabaseId);
-  if (!item) return;
-  openEditSalesOrderByObject(item, async () => {
-    if (typeof openPersonalSalesModal === 'function') {
-      const sm = document.getElementById('sales-modal');
-      if (sm && !sm.classList.contains('hidden')) openPersonalSalesModal();
-    }
-  });
-};
-
-window._editMobileCustomerOrder = function (supabaseId) {
-  const item = findOrderBySupabaseId(supabaseId);
-  if (!item) return;
-  openEditSalesOrderByObject(item, async () => {
-    if (typeof renderCustomerViewList === 'function') renderCustomerViewList();
-  });
-};
-
-window._updateMobileCustomerOrderStatus = async function (supabaseId, newStatus, selectEl, fallbackRecId = '', fallbackRowIdx = -1) {
-  if (selectEl && typeof getCodStatusBadgeClass === 'function') {
-    selectEl.className = `cod-status-select font-semibold rounded-lg border shrink-0 outline-none cursor-pointer ${getCodStatusBadgeClass(newStatus)}`;
-  }
-
-  let item = supabaseId ? findOrderBySupabaseId(supabaseId) : null;
-  if (!item && DataService && DataService.data && Array.isArray(DataService.data.personalSales)) {
-    item = DataService.data.personalSales.find(o =>
-      (fallbackRecId && (o.recordId === fallbackRecId || o.orderId === fallbackRecId || o.id === fallbackRecId)) ||
-      (fallbackRowIdx > 0 && Number(o.rowIndex) === Number(fallbackRowIdx))
-    ) || null;
-  }
-
-  if (item) {
-    item.codStatus = newStatus;
-    if (DataService.data && Array.isArray(DataService.data.pendingCodReceivables)) {
-      const bMatch = DataService.data.pendingCodReceivables.find(b => b.date === item.date && Math.abs(cleanNumber(b.amount) - cleanNumber(item.totalAmount)) < 0.05);
-      if (bMatch) bMatch.status = newStatus;
-    }
-  }
-
-  if (typeof renderCodSummary === 'function') renderCodSummary();
-  if (typeof renderThaiCodOrders === 'function') renderThaiCodOrders();
-  if (typeof renderHome === 'function') renderHome();
-  if (typeof renderDashboard === 'function') renderDashboard();
-
-  const hasSb = Boolean(window.SDSupabaseData && window.SDSupabaseData.isApprovedUser());
-  if (hasSb) {
-    try {
-      if (supabaseId) {
-        await window.SDSupabaseData.updateOrder(supabaseId, { cod_status: newStatus });
-      } else if (item) {
-        const isoDate = item.isoDate || (typeof ddmmyyyyToIso === 'function' ? ddmmyyyyToIso(item.date) : '') || new Date().toISOString().slice(0, 10);
-        const created = await window.SDSupabaseData.createOrder({
-          order_date: isoDate,
-          external_order_id: item.orderId || item.recordId || null,
-          customer_name: item.customer || 'អតិថិជន',
-          phone: item.phone || null,
-          location: item.location || null,
-          qty_yl: Number(item.qtyYL || 0),
-          qty_ylp: Number(item.qtyYLP || 0),
-          qty_kn: Number(item.qtyKN || 0),
-          qty_pdo: Number(item.qtyPDO || 0),
-          qty_emmi: Number(item.qtyEmmi || 0),
-          qty_sgp: Number(item.qtySG || item.qtySGP || 0),
-          free_qty: Number(item.freeQty || 0),
-          total_amount: Number(item.totalAmount || 0),
-          stock_cost: Number(item.stock || item.stockCost || 0),
-          shipping_fee: Number(item.shipFee || item.shippingFee || 0),
-          profit: Number(item.profit || 0),
-          cod_status: newStatus,
-          note: item.note || null,
-          sale_type: 'personal'
-        });
-        if (created && created._supabaseId) {
-          item._supabaseId = created._supabaseId;
-          item.id = created.id;
-        }
-      }
-      if (typeof showToastNotification === 'function') showToastNotification('ប្តូរស្ថានភាពជោគជ័យ ✓');
-    } catch (err) {
-      if (typeof showToastNotification === 'function') showToastNotification('បរាជ័យ៖ ' + (err.message || err));
-      return;
-    }
-  } else {
-    if (typeof showToastNotification === 'function') showToastNotification('ប្តូរស្ថានភាពជោគជ័យ ✓');
-  }
-
-  // Also sync to Sheet backup webhook if configured
-  try {
-    const webhookUrl = (typeof getAppsScriptWebhookUrl === 'function' ? getAppsScriptWebhookUrl() : null) || (typeof DEFAULT_APPS_SCRIPT_URL !== 'undefined' ? DEFAULT_APPS_SCRIPT_URL : '');
-    const safeSheetId = (typeof getSafeWebhookSheetId === 'function') ? getSafeWebhookSheetId() : '';
-    if (item && navigator.onLine && webhookUrl && webhookUrl.startsWith('http') && safeSheetId) {
-      fetch(webhookUrl, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'update_cod_status',
-          sheetId: safeSheetId,
-          data: {
-            recordId: item.recordId || fallbackRecId || '',
-            orderId: item.orderId || item.id || '',
-            date: item.date || '',
-            amount: item.totalAmount || 0,
-            customer: item.customer || '',
-            codStatus: newStatus
-          }
-        })
-      }).catch(() => {});
-    }
-  } catch (_) {}
-};
-
-window.toggleMemberInfoPrivacy = function (key) {
-  const p = getProfileData();
-  p.privacy = p.privacy || {};
-  p.privacy[key] = p.privacy[key] === false ? true : false;
-  try {
-    localStorage.setItem('sd_profile_data', JSON.stringify(p));
-  } catch (_) {}
-  renderProfileDrawerContent();
-  const body = document.getElementById('drawer-member-info-body');
-  if (body) body.classList.remove('hidden');
-};
-
 function openAppUpdateModal() {
   const modal = document.getElementById('app-update-modal');
   if (modal) {
@@ -20161,7 +19801,7 @@ function renderHonorsModalContent() {
           <div class="mt-2.5 p-2 px-3 rounded-2xl bg-cyan-500/15 border border-cyan-400/30 flex items-center gap-2 text-left">
             <i data-lucide="shield-check" class="w-4 h-4 text-cyan-300 shrink-0"></i>
             <p class="text-[10px] text-cyan-200 leading-tight">
-              <strong>ឯកជនភាព ១០០% (Personal Profile & Privacy)៖</strong> អ្នកប្រើប្រាស់ទូទៅ ឬក្រុមការងារលក់ ប្រើប្រាស់គណនីទិន្នន័យផ្ទាល់ខ្លួន មិនមានការចែករំលែកទិន្នន័យឯកជនឡើយ។
+              <strong>ឯកជនភាព ១០០% (Personal Profile & Privacy)៖</strong> អ្នកប្រើប្រាស់ទូទៅ ឬក្រុមការងារលក់ គឺប្រើដោយ Google Sheet ផ្ទាល់ខ្លួន មិនមានការចែករំលែកទិន្នន័យឯកជនឡើយ។
             </p>
           </div>
         </div>
@@ -20574,7 +20214,7 @@ function renderHonorsModalContent() {
           <span>🎙️ គន្លឹះសម្រាប់ MC ធ្វើបទបង្ហាញ (MC Script Cue)</span>
         </div>
         <p class="text-[11px] text-slate-300 leading-relaxed italic">
-          «សួស្តីបងប្អូនទាំងអស់គ្នា! BostarGroup SD Nova ត្រូវបានបង្កើតឡើងដើម្បីផ្តល់នូវភាពងាយស្រួល និងរហ័សបំផុតក្នុងការងារជាក់ស្តែង៖ សម្រាប់អ្នកប្រើប្រាស់ទូទៅ និងក្រុមលក់ គឺមានសុវត្ថិភាពឯកជនភាព ១០០% លើទិន្នន័យផ្ទាល់ខ្លួន ជួយកត់ត្រាចំណាយ គ្រប់គ្រងបញ្ជីអតិថិជនស្វ័យប្រវត្ត គណនា COD ថៃរហ័ស និងដឹងចំណេញខាតភ្លាមៗ។ ចំណែកថ្នាក់ដឹកនាំ អាចតាមដានកំណើន % MoM និង % Target ក្រុម ព្រមទាំងគ្រប់គ្រងវត្តមាន និងដាក់មេរៀនថ្មីៗបានយ៉ាងរលូន!»
+          «សួស្តីបងប្អូនទាំងអស់គ្នា! BostarGroup SD Dashboard ត្រូវបានបង្កើតឡើងដើម្បីផ្តល់នូវភាពងាយស្រួល និងរហ័សបំផុតក្នុងការងារជាក់ស្តែង៖ សម្រាប់អ្នកប្រើប្រាស់ទូទៅ និងក្រុមលក់ គឺមានសុវត្ថិភាពឯកជនភាព ១០០% តាម Google Sheet ផ្ទាល់ខ្លួន ជួយកត់ត្រាចំណាយ គ្រប់គ្រងបញ្ជីអតិថិជនស្វ័យប្រវត្ត គណនា COD ថៃរហ័ស និងដឹងចំណេញខាតភ្លាមៗ។ ចំណែកថ្នាក់ដឹកនាំ អាចតាមដានកំណើន % MoM និង % Target ក្រុម ព្រមទាំងគ្រប់គ្រងវត្តមាន និងដាក់មេរៀនថ្មីៗបានយ៉ាងរលូន!»
         </p>
       </div>
 
@@ -20809,81 +20449,93 @@ window._tutorialCountdownInterval = null;
 const TUTORIAL_CHAPTERS = [
   {
     id: 'sheet_connect',
-    title: 'ចូលប្រើគណនី',
-    titleEn: 'Account Login',
-    icon: 'shield-check',
+    title: 'ភ្ជាប់ Google Sheet',
+    titleEn: 'Connect Sheet',
+    icon: 'link-2',
     color: 'from-orange-500 to-amber-500',
     steps: [
       {
-        stepTitle: 'ចុះឈ្មោះ ឬចូលប្រើគណនី BostarGroup',
-        stepSubtitle: 'ប្រើអត្តលេខសមាជិក (B0000) និង Gmail ផ្លូវការរបស់អ្នក',
+        stepTitle: 'ចុច Make a copy Google Sheet គំរូ',
+        stepSubtitle: 'ចម្លងឯកសារគំរូថ្មីទៅ Google Drive ផ្ទាល់ខ្លួនរបស់អ្នក',
         bullets: [
-          'នៅលើផ្ទាំងចូលប្រើ ជ្រើសថេប "ចូលប្រើ" (បើមានគណនីរួច) ឬ "ចុះឈ្មោះ"',
-          'បំពេញអត្តលេខសមាជិក (ឧ. B0000) អ៊ីមែល Gmail និងពាក្យសម្ងាត់',
-          'ឈ្មោះផ្លូវការ និងតួនាទីត្រូវបានភ្ជាប់តាមរចនាសម្ព័ន្ធក្រុមដោយស្វ័យប្រវត្តិ'
+          'នៅលើទំព័រស្វាគមន៍ ចុចប៊ូតុងពណ៌ទឹកក្រូច "ចុច Make a copy Google Sheet 🚀"',
+          'ប្រព័ន្ធនឹងបើក Google Drive រួចចុច "Make a copy" ពណ៌ខៀវ',
+          'ឯកសារថ្មីនឹងត្រូវបានរក្សាទុកក្នុង Google Drive ផ្ទាល់ខ្លួនរបស់អ្នកដោយស្វ័យប្រវត្តិ'
         ],
-        proTip: '💡 គន្លឹះ៖ ទិន្នន័យផ្ទាល់ខ្លួនរបស់អ្នកត្រូវបានការពារដោយសុវត្ថិភាព ១០០% តាមគណនីនីមួយៗ។',
+        proTip: '💡 គន្លឹះ៖ ឯកសារដែលបាន Copy រួច គឺជារបស់អ្នក ១០០% គ្មាននរណាម្នាក់អាចមើលឃើញឡើយ។',
         renderSim: () => `
           <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-orange-500/40 relative overflow-hidden shadow-lg">
             <div class="flex items-center gap-2 mb-2">
               <span class="w-5 h-5 rounded-full bg-orange-500 text-white text-[10px] font-bold flex items-center justify-center">1</span>
-              <span class="text-xs font-bold text-white">ចូលប្រើប្រព័ន្ធទិន្នន័យ BostarGroup</span>
+              <span class="text-xs font-bold text-white">ចម្លងឯកសារ Google Sheet គំរូ</span>
             </div>
-            <p class="text-[10px] text-slate-400 mb-2.5">ភ្ជាប់គណនីសមាជិកដើម្បីគ្រប់គ្រងទិន្នន័យផ្ទាល់ខ្លួន និងទិន្នន័យក្រុមហ៊ុន</p>
+            <p class="text-[10px] text-slate-400 mb-2.5">បង្កើតច្បាប់ចម្លងនៃ Sheet គំរូថ្មីទៅក្នុង Google Drive របស់អ្នក</p>
             <div class="relative inline-block w-full">
               <div class="w-full py-2.5 px-3 rounded-xl bg-orange-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-orange-500/30">
-                <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
-                <span>ចូលប្រើប្រាស់ប្រព័ន្ធ 🚀</span>
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>ចុច Make a copy Google Sheet 🚀</span>
               </div>
+              <span class="absolute -top-1 -right-1 flex h-4 w-4">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-4 w-4 bg-amber-500 border border-white text-[8px] text-black font-black items-center justify-center">👆</span>
+              </span>
             </div>
           </div>
         `
       },
       {
-        stepTitle: 'ជ្រើសរើស Leader សម្រាប់គណនីថ្មី',
-        stepSubtitle: 'ភ្ជាប់ចូលរចនាសម្ព័ន្ធក្រុម BostarGroup ទាំង ៥ ថ្នាក់',
+        stepTitle: 'បើក Share សិទ្ធិ Anyone with the link',
+        stepSubtitle: 'អនុញ្ញាតឱ្យ App អាចទាញទិន្នន័យមកបង្ហាញលើ Dashboard',
         bullets: [
-          'ពេលចុះឈ្មោះថ្មី សូមបំពេញឈ្មោះខ្មែរ និងឈ្មោះឡាតាំងឱ្យបានត្រឹមត្រូវ',
-          'ជ្រើសរើស Leader ផ្ទាល់របស់អ្នកពីបញ្ជីផ្លូវការ',
-          'បន្ទាប់ពីអនុម័តរួច គណនីអាចចូលប្រើបានភ្លាមៗដោយមិនចាំបាច់រង់ចាំកូដ OTP'
+          'ក្នុង Google Sheet ដែលទើប Copy រួច ចុចប៊ូតុងពណ៌ខៀវ "Share" (ខាងស្តាំលើ)',
+          'ត្រង់ General access ចុចប្តូរពី "Restricted" ទៅជា "Anyone with the link"',
+          'រក្សាសិទ្ធិត្រឹម "Viewer" រួចចុច "Copy link"'
         ],
-        proTip: '💡 គន្លឹះ៖ បើ Gmail របស់អ្នកមានក្នុងប្រព័ន្ធរួចហើយ សូមចុចថេប "ចូលប្រើ" ដោយផ្ទាល់។',
+        proTip: '💡 គន្លឹះ៖ កុំប្តូរទៅ Editor ឡើយ! សិទ្ធិត្រឹម Viewer គឺមានសុវត្ថិភាពខ្ពស់បំផុត។',
         renderSim: () => `
           <div class="p-3.5 rounded-2xl bg-[#131F33] border border-blue-500/40 relative shadow-lg text-left">
             <div class="flex items-center justify-between pb-2 mb-2 border-b border-white/10">
-              <span class="text-xs font-bold text-white flex items-center gap-1.5"><i data-lucide="users" class="w-3.5 h-3.5 text-blue-400"></i> រចនាសម្ព័ន្ធក្រុម</span>
-              <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 text-[9px] font-mono">BostarGroup</span>
+              <span class="text-xs font-bold text-white flex items-center gap-1.5"><i data-lucide="share-2" class="w-3.5 h-3.5 text-blue-400"></i> Share with people</span>
+              <span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 text-[9px] font-mono">Google Drive</span>
             </div>
             <div class="space-y-2 text-[10px]">
               <div class="p-2 rounded-lg bg-black/30 border border-emerald-500/40 flex items-center justify-between">
                 <div class="flex items-center gap-1.5 text-emerald-300">
-                  <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-                  <span>សិទ្ធិសមាជិកផ្លូវការ</span>
+                  <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+                  <span>Anyone with the link</span>
                 </div>
-                <span class="font-bold text-white bg-white/10 px-2 py-0.5 rounded">Verified ✓</span>
+                <span class="font-bold text-white bg-white/10 px-2 py-0.5 rounded">Viewer ✓</span>
               </div>
+              <button class="w-full py-2 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow">
+                <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                <span>Copy link (រួចយកមក Paste ក្នុង App)</span>
+              </button>
             </div>
           </div>
         `
       },
       {
-        stepTitle: 'ចាប់ផ្តើមកត់ត្រា និងតាមដានទិន្នន័យ',
-        stepSubtitle: 'ទិន្នន័យ Sync ស្វ័យប្រវត្តិគ្រប់ឧបករណ៍',
+        stepTitle: 'បិទភ្ជាប់ (Paste) និងចាប់ផ្តើមប្រើប្រាស់',
+        stepSubtitle: 'ភ្ជាប់ទិន្នន័យចូលក្នុង App ត្រឹមតែប៉ុន្មានវិនាទី',
         bullets: [
-          'ពិនិត្យរបាយការណ៍លក់ ចំណូល ចំណាយ និងប្រាក់ចំណេញសុទ្ធប្រចាំវគ្គ ៤ ថ្ងៃ',
-          'កត់ត្រាការលក់ផ្ទាល់ខ្លួន និងបញ្ជូនកុម្ម៉ង់ក្រុមហ៊ុនបានរហ័ស',
-          'លើកក្រោយបើកកម្មវិធីមក ប្រព័ន្ធចងចាំគណនីរបស់អ្នកដោយស្វ័យប្រវត្តិ!'
+          'ត្រឡប់មកក្នុង App វិញ បំពេញឈ្មោះរបស់អ្នក (ឧ. Hou Yarith / Hem Chanthy)',
+          'យក Link ដែលបាន Copy មក Paste ក្នុងប្រអប់ "Link Google Sheet"',
+          'ចុចប៊ូតុង "ភ្ជាប់ និងចាប់ផ្តើមប្រើប្រាស់ 🚀" ជាការស្រេច!'
         ],
-        proTip: '💡 គន្លឹះ៖ ចូលប្រើតែម្តងប៉ុណ្ណោះ ទិន្នន័យផ្ទាល់ខ្លួននឹងរក្សាទុកយ៉ាងមានសុវត្ថិភាពលើ Cloud។',
+        proTip: '💡 គន្លឹះ៖ ភ្ជាប់តែម្តងប៉ុណ្ណោះ លើកក្រោយបើក App មកគឺចងចាំទិន្នន័យដោយស្វ័យប្រវត្តិ។',
         renderSim: () => `
           <div class="p-3 rounded-2xl bg-white/[0.04] border border-emerald-500/40 space-y-2 text-left">
             <div>
-              <span class="text-[9.5px] text-slate-400 block mb-0.5">អត្តលេខសមាជិក:</span>
-              <div class="px-2.5 py-1.5 rounded-lg bg-black/40 border border-white/10 text-xs text-white font-mono font-semibold">B0000</div>
+              <span class="text-[9.5px] text-slate-400 block mb-0.5">ឈ្មោះរបស់អ្នក:</span>
+              <div class="px-2.5 py-1.5 rounded-lg bg-black/40 border border-white/10 text-xs text-white font-semibold">Hou Yarith (Manager)</div>
+            </div>
+            <div>
+              <span class="text-[9.5px] text-slate-400 block mb-0.5">Link Google Sheet:</span>
+              <div class="px-2.5 py-1.5 rounded-lg bg-black/40 border border-emerald-500/40 text-[10px] text-emerald-400 font-mono truncate">https://docs.google.com/spreadsheets/d/1.../edit</div>
             </div>
             <button class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-lg">
               <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
-              <span>ចូលប្រើជោគជ័យ! ចាប់ផ្តើមប្រើប្រាស់ 🚀</span>
+              <span>ភ្ជាប់ជោគជ័យ! ចាប់ផ្តើមប្រើប្រាស់ 🚀</span>
             </button>
           </div>
         `
@@ -20988,7 +20640,7 @@ const TUTORIAL_CHAPTERS = [
           'ប្រព័ន្ធបានចាក់សោរឈ្មោះក្រុមជា "Bech_Nora" ស្វ័យប្រវត្តិ ១០០% មិនបាច់បារម្ភពីការជ្រើសរើសខុស',
           'ការទូទាត់ហិរញ្ញវត្ថុជាមួយក្រុមហ៊ុននឹងដំណើរការយ៉ាងត្រឹមត្រូវ និងទាន់ពេលវេលា'
         ],
-        proTip: '💡 គន្លឹះ៖ ប្រព័ន្ធនឹងរក្សាទុកក្នុងទិន្នន័យផ្ទាល់ខ្លួនរបស់អ្នកផង និងផ្ញើទៅទិន្នន័យក្រុមហ៊ុនផង!',
+        proTip: '💡 គន្លឹះ៖ ប្រព័ន្ធនឹងរក្សាទុកក្នុង Google Sheet ផ្ទាល់ខ្លួនរបស់អ្នកផង និងផ្ញើទៅក្រុមហ៊ុនផង!',
         renderSim: () => `
           <div class="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-500/15 to-teal-500/10 border border-emerald-500/30 text-left space-y-2.5">
             <div class="flex items-center justify-between">
@@ -21055,7 +20707,7 @@ const TUTORIAL_CHAPTERS = [
         bullets: [
           'មើលបញ្ជីឈ្មោះសមាជិក និងតួនាទីទទួលខុសត្រូវក្នុង Bostar Group',
           'តាមដានតារាងប្រកួតប្រជែងចំណាត់ថ្នាក់ពិន្ទុប្រអប់លក់សរុបទាំង ៦ ក្រុម',
-          'ទិន្នន័យត្រូវបាន Update ជាក់ស្តែងតាមទិន្នន័យក្រុមហ៊ុនរបស់ក្រុមការងារ'
+          'ទិន្នន័យត្រូវបាន Update ជាក់ស្តែងតាម Google Sheet របស់ក្រុមការងារ'
         ],
         proTip: '💡 គន្លឹះ៖ ការប្រកួតប្រជែងជួយជំរុញថាមពលការងារ និងបង្កើនការលក់កាន់តែខ្លាំងក្លា!',
         renderSim: () => `
@@ -22793,7 +22445,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.17';
+const CURRENT_APP_VERSION = '69.18';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -24773,16 +24425,6 @@ async function submitAttendanceLeaveRequest() {
   list.unshift(newReq);
   saveLeaveRequests(list);
 
-  // Sync leave request to Supabase attendance
-  if (window.SDSupabaseData && typeof window.SDSupabaseData.upsertAttendanceLog === 'function' && window.SDSupabaseData.isApprovedUser()) {
-    window.SDSupabaseData.upsertAttendanceLog({
-      attDate: startDate,
-      status: 'leave',
-      verifyMethod: 'leave_request',
-      leaveReason: `${leaveType}: ${reason}`
-    }).catch(e => console.warn('[Attendance] Supabase leave sync warn:', e));
-  }
-
   // Send Telegram Notification via bot
   const tgText = generateLeaveTelegramText(newReq, 'pending');
 
@@ -25921,67 +25563,6 @@ const BOSTAR_TRACK_ATTENDANCE_WEBHOOK_URL = 'https://script.google.com/macros/s/
 async function syncAttendanceHistoryFromBostarTrack() {
   if (!navigator.onLine) return;
   try {
-    const now = new Date();
-    const curYear = now.getFullYear();
-    const curMonth = now.getMonth() + 1;
-    const todayDay = now.getDate();
-
-    // 1. Primary: Load from Supabase public.attendance when logged in
-    if (window.SDSupabaseData && typeof window.SDSupabaseData.fetchAttendanceLogs === 'function' && window.SDSupabaseData.isApprovedUser()) {
-      try {
-        const sbAtt = await window.SDSupabaseData.fetchAttendanceLogs({ limit: 120 });
-        if (Array.isArray(sbAtt) && sbAtt.length > 0) {
-          const data = getAttendanceData();
-          const byDay = new Map((data.records || []).map(rec => [rec.day, rec]));
-          const fmtTime = (isoTs) => {
-            if (!isoTs) return '—';
-            try {
-              return new Date(isoTs).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-            } catch (_) { return '—'; }
-          };
-          sbAtt.forEach(row => {
-            const m = String(row.att_date || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
-            if (!m) return;
-            const y = parseInt(m[1], 10), mo = parseInt(m[2], 10), dy = parseInt(m[3], 10);
-            if (y !== curYear || mo !== curMonth) return;
-            const checkIn = fmtTime(row.check_in_at);
-            const checkOut = fmtTime(row.check_out_at);
-            const dur = (checkIn !== '—' && checkOut !== '—' && typeof calculateAttendanceDuration === 'function') ? calculateAttendanceDuration(checkIn, checkOut) : '—';
-            byDay.set(dy, {
-              day: dy,
-              date: `${String(dy).padStart(2, '0')}/${String(mo).padStart(2, '0')}/${y}`,
-              checkIn,
-              checkOut,
-              status: row.status || 'present',
-              duration: dur
-            });
-          });
-          data.records = [...byDay.values()].sort((a, b) => a.day - b.day);
-          const todayRec = byDay.get(todayDay);
-          if (todayRec && todayRec.checkIn && todayRec.checkIn !== '—') {
-            data.checkInTime = todayRec.checkIn;
-            if (todayRec.checkOut && todayRec.checkOut !== '—') {
-              data.checkOutTime = todayRec.checkOut;
-              data.todayStatus = 'checked_out';
-              data.duration = todayRec.duration;
-            } else if (data.todayStatus === 'not_checked') {
-              data.todayStatus = 'checked_in';
-            }
-            data.todayLate = (todayRec.status === 'late');
-          }
-          saveAttendanceData(data);
-          const modal = document.getElementById('attendance-modal');
-          if (modal && !modal.classList.contains('hidden')) {
-            renderAttendanceContent();
-            if (window.lucide) window.lucide.createIcons();
-          }
-          return;
-        }
-      } catch (sbAttErr) {
-        console.warn('[Attendance] Supabase fetch warning:', sbAttErr);
-      }
-    }
-
     const url = `https://docs.google.com/spreadsheets/d/${BOSTAR_TRACK_ATTENDANCE_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Check in')}&_t=${Date.now()}`;
     const resp = await fetch(url, { cache: 'no-store' });
     if (!resp || !resp.ok) return;
@@ -25993,6 +25574,10 @@ async function syncAttendanceHistoryFromBostarTrack() {
     const prof = (typeof getProfileData === 'function') ? getProfileData() : {};
     const myName = String(prof.name || '').trim().toLowerCase();
     const myId = String(prof.memberId || '').replace(/^(ID:\s*)+/i, '').trim().toLowerCase();
+    const now = new Date();
+    const curYear = now.getFullYear();
+    const curMonth = now.getMonth() + 1;
+    const todayDay = now.getDate();
 
     const matched = [];
     for (let i = 1; i < rows.length; i++) {
@@ -26087,23 +25672,6 @@ async function syncAttendanceToBostarTrack(actionType = 'in') {
         checkOutNote: actionType === 'out' ? 'ចេញទាន់ពេល / បញ្ចប់ការងារដោយរលូន' : ''
       }
     };
-
-    // 1. Primary: Persist directly to Supabase public.attendance
-    if (window.SDSupabaseData && typeof window.SDSupabaseData.upsertAttendanceLog === 'function' && window.SDSupabaseData.isApprovedUser()) {
-      try {
-        const nowIso = now.toISOString();
-        await window.SDSupabaseData.upsertAttendanceLog({
-          attDate: dateStr,
-          status: data.todayLate ? 'late' : 'present',
-          verifyMethod: (data.location && data.location.includes('Office')) ? 'office' : 'app',
-          checkInAt: actionType === 'in' ? nowIso : undefined,
-          checkOutAt: actionType === 'out' ? nowIso : undefined,
-          leaveReason: data.note || ''
-        });
-      } catch (sbAttErr) {
-        console.warn('[Attendance] Supabase upsert warning:', sbAttErr);
-      }
-    }
 
     const webhookUrl = BOSTAR_TRACK_ATTENDANCE_WEBHOOK_URL;
     if (navigator.onLine && webhookUrl && webhookUrl.startsWith('http')) {
@@ -26843,7 +26411,6 @@ function closeProfileDrawer() {
 
   window._drawerCloseTimer = setTimeout(() => {
     modal.classList.add('hidden');
-    window._drawerMemberInfoExpanded = false;
     // Auto-restore bottom dock only if no full-screen dialog modal is open
     if (!isDialogModalOpen()) {
       setDockVisible(true);
@@ -27098,11 +26665,7 @@ function renderProfileDrawerContent() {
   const drawerBadge = document.getElementById('drawer-prof-badge');
   if (drawerAvatar) drawerAvatar.src = p.avatar || 'profile.png';
   if (drawerName) drawerName.textContent = p.name || 'ស្តី ស្តើង';
-  if (drawerId) {
-    const cleanId = String(p.memberId || 'BG-001').replace(/^(ID:\s*)+/i, '').trim();
-    const latinSub = String(p.subtitle || '').trim();
-    drawerId.textContent = latinSub ? `${latinSub} • ${cleanId}` : `ID: ${cleanId}`;
-  }
+  if (drawerId) drawerId.textContent = 'ID: ' + String(p.memberId || 'BG-001').replace(/^(ID:\s*)+/i, '').trim();
 
   if (drawerBadge) {
     const profName = String(p.name || '').trim();
@@ -27138,56 +26701,40 @@ function renderProfileDrawerContent() {
     { key: 'showStatus', icon: 'heart', color: 'text-pink-400', label: 'ស្ថានភាព', val: p.status },
     { key: 'showBirth', icon: 'cake', color: 'text-purple-400', label: 'ថ្ងៃកំណើត', val: p.birthday },
     { key: 'showPhone', icon: 'phone', color: 'text-amber-400', label: 'ទូរស័ព្ទ', val: formattedProfPhone }
-  ].filter(item => item.val && String(item.val).trim() !== '');
-  const isMemberInfoOpen = Boolean(window._drawerMemberInfoExpanded);
+  ].filter(item => p.privacy[item.key] !== false && item.val && String(item.val).trim() !== '');
 
   const container = document.getElementById('profile-drawer-content');
   if (!container) return;
 
+  const visibleShortcutCount = hasAuthenticatedAccount() ? 6 : 5;
   container.innerHTML = `
-    <!-- ZONE 1: GRID SHORTCUTS (រចនាសម្ព័ន្ធលក់ + វត្តមាន + ឯកសារ និងមេរៀន) -->
+    <!-- ZONE 1: GRID SHORTCUTS (មុខងារក្នុង Dashboard) -->
     <div>
       <div class="flex items-center justify-between px-1 mb-2">
-        <span class="text-xs font-bold text-slate-300">${isEn ? 'Shortcuts' : 'មុខងារចម្បង'}</span>
-        <span class="text-[10px] text-slate-400 font-mono">3 ${isEn ? 'Items' : 'មុខងារ'}</span>
+        <span class="text-xs font-bold text-slate-300">${isEn ? 'Dashboard Shortcuts' : 'មុខងារចម្បង'}</span>
+        <span class="text-[10px] text-slate-400 font-mono">${visibleShortcutCount} ${isEn ? 'Shortcuts' : 'ផ្លូវកាត់'}</span>
       </div>
 
       <div class="grid grid-cols-2 gap-2.5">
-        <!-- 1. រចនាសម្ព័ន្ធក្រុម (Exact App Standard matching សង្ខេបការលក់ & ស្ថានភាពហិរញ្ញវត្ថុ) -->
-        <div class="col-span-2 ios-glass-card rounded-2xl p-3 border border-white/10 space-y-2.5">
-          <div onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="flex items-center gap-2.5 min-w-0 pb-2 border-b border-white/10 cursor-pointer">
-            <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
-              <i data-lucide="crown" class="w-4 h-4"></i>
+        
+        <!-- 1. បញ្ជីអតិថិជន (Customer Directory) -->
+        <div onclick="closeProfileDrawer(); openAllCustomersModal(true);" 
+             class="ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-orange-500/40">
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="w-8 h-8 rounded-xl bg-orange-500/20 text-orange-400 border border-orange-500/30 flex items-center justify-center">
+              <i data-lucide="users" class="w-4 h-4"></i>
             </div>
-            <div class="min-w-0">
-              <h3 class="font-bold text-sm text-white leading-tight truncate">${isEn ? 'Team Structure' : 'រចនាសម្ព័ន្ធក្រុម'}</h3>
-              <p class="text-[10.5px] text-slate-400 mt-0.5 font-mono truncate leading-tight">BOSTAR GROUP • ${isEn ? 'Today' : 'ថ្ងៃនេះ'} (${new Date().toLocaleDateString('en-GB')})</p>
-            </div>
+            <span class="px-1.5 py-0.5 rounded-full bg-orange-500/20 text-orange-400 font-mono font-bold text-[10px]">
+              ${customers.length} ${isEn ? 'Cust' : 'នាក់'}
+            </span>
           </div>
-          <div class="grid grid-cols-3 gap-1.5">
-            <button type="button" onclick="sessionStorage.setItem('sd_exec_role','manager'); window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="py-1.5 px-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold text-[11px] flex items-center justify-center gap-1 active:scale-95 transition">🎖️ <span>Managers</span></button>
-            <button type="button" onclick="sessionStorage.setItem('sd_exec_role','leader'); window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="py-1.5 px-2 rounded-xl bg-white/5 border border-white/10 text-slate-300 font-semibold text-[11px] flex items-center justify-center gap-1 active:scale-95 transition">🌟 <span>Leaders</span></button>
-            <button type="button" onclick="sessionStorage.setItem('sd_exec_role','member'); window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="py-1.5 px-2 rounded-xl bg-white/5 border border-white/10 text-slate-300 font-semibold text-[11px] flex items-center justify-center gap-1 active:scale-95 transition">🤝 <span>Members</span></button>
-          </div>
-          <div onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="p-2.5 rounded-xl bg-gradient-to-r from-amber-500/15 via-amber-500/10 to-transparent border border-amber-500/25 flex items-center justify-between gap-2.5 cursor-pointer active:scale-[0.99] transition">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-500/30 p-1 flex items-center justify-center shrink-0">
-                <img src="bostar-gold-crest.png" alt="BOSTAR GROUP" class="w-full h-full object-contain">
-              </div>
-              <div class="min-w-0">
-                <div class="font-black text-xs text-white tracking-wide truncate">BOSTAR GROUP</div>
-                <div class="text-[10px] text-slate-400 truncate mt-0.5">Bostar Group រីកចម្រើនជាមួយគ្នា</div>
-              </div>
-            </div>
-            <span class="font-mono font-bold text-xs text-amber-400 shrink-0">${membersCount} នាក់</span>
-          </div>
-          <div onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="flex items-center justify-between px-0.5 cursor-pointer text-[11px]">
-            <span class="font-bold text-slate-300 flex items-center gap-1.5"><span>🏆</span><span>តារាង MANAGERS (៦ ក្រុម)</span></span>
-            <span class="text-amber-400 font-semibold text-[10.5px]">ចុចមើល ❯</span>
+          <div>
+            <h3 class="font-bold text-xs text-white leading-tight">${isEn ? 'Customer Directory' : 'បញ្ជីអតិថិជន'}</h3>
+            <p class="text-[9.5px] text-slate-400 mt-0.5 card-subtitle">${isEn ? 'Contacts & phone numbers' : 'ឈ្មោះ និងលេខទូរស័ព្ទ'}</p>
           </div>
         </div>
 
-        <!-- 2. កត់ត្រាវត្តមាន (HR Attendance) -->
+        <!-- 2. កត់ត្រាវត្តមាន (HR Attendance Module - CheckinMe Enterprise) ⭐ -->
         <div onclick="closeProfileDrawer(); openAttendanceModal(true);" 
              class="ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-emerald-500/40">
           <div class="flex items-center justify-between mb-1.5">
@@ -27199,12 +26746,14 @@ function renderProfileDrawerContent() {
             </span>
           </div>
           <div>
-            <h3 class="font-bold text-xs text-white leading-tight">${isEn ? 'Attendance' : 'កត់ត្រាវត្តមាន'}</h3>
+            <h3 class="font-bold text-xs text-white leading-tight flex items-center gap-1">
+              <span>${isEn ? 'Attendance Tracking' : 'កត់ត្រាវត្តមាន'}</span>
+            </h3>
             <p class="text-[9.5px] text-slate-400 mt-0.5 card-subtitle">${attSubtitle}</p>
           </div>
         </div>
 
-        <!-- 3. ឯកសារ និងមេរៀន (Library) -->
+        <!-- 3. ឯកសារ និងមេរៀន (Documents & Study - Unified Gateway to Learning View) ⭐ -->
         <div onclick="openLearningFromProfileDrawer();" 
              class="ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-amber-500/40">
           <div class="flex items-center justify-between mb-1.5">
@@ -27220,13 +26769,67 @@ function renderProfileDrawerContent() {
             <p class="text-[9.5px] text-slate-400 mt-0.5 card-subtitle">${isEn ? 'CEO · Gynecology · English' : 'មេរៀន CEO · រោគស្ត្រី · អង់គ្លេស'}</p>
           </div>
         </div>
+
+        <!-- 4. របាយការណ៍ប្រចាំថ្ងៃ (Daily Sales Report) -->
+        <div onclick="closeProfileDrawer(); openDailyReportModal(true);" 
+             class="ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-emerald-500/40">
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
+              <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+            </div>
+            <span class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-mono font-bold text-[9px]">
+              9:00 PM
+            </span>
+          </div>
+          <div>
+            <h3 class="font-bold text-xs text-white leading-tight">${isEn ? 'Daily Report' : 'របាយការណ៍ប្រចាំថ្ងៃ'}</h3>
+            <p class="text-[9.5px] text-slate-400 mt-0.5 card-subtitle">${isEn ? 'Nightly sales summary (9 PM)' : 'សង្ខេបការលក់ ម៉ោង ៩:០០ យប់'}</p>
+          </div>
+        </div>
+
+        ${hasAuthenticatedAccount() ? `
+        <!-- 5. សមាជិកក្រុម (Team Members - បង្ហាញតែចំពោះអ្នកមានគណនី) -->
+        <div onclick="closeProfileDrawer(); openTeamMembersModal(null, true);" 
+             class="ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-blue-500/40">
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center">
+              <i data-lucide="contact-round" class="w-4 h-4"></i>
+            </div>
+            <span class="px-1.5 py-0.5 rounded-full bg-blue-500/20 text-blue-400 font-mono font-bold text-[10px]">
+              ${membersCount} ${isEn ? 'Members' : 'នាក់'}
+            </span>
+          </div>
+          <div>
+            <h3 class="font-bold text-xs text-white leading-tight">${isEn ? 'Team Members' : 'សមាជិកក្រុម'}</h3>
+            <p class="text-[9.5px] text-slate-400 mt-0.5 card-subtitle">${isEn ? 'Structure & active roles' : 'រចនាសម្ព័ន្ធ និងតួនាទីសរុប'}</p>
+          </div>
+        </div>
+        ` : ''}
+
+        <!-- 6. តារាងចំណាយមេ (Master Expenses Shortcut) -->
+        <div onclick="closeProfileDrawer(); openExpensesModal('all', true);" 
+             class="ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-rose-500/40">
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/30 flex items-center justify-center">
+              <i data-lucide="receipt" class="w-4 h-4"></i>
+            </div>
+            <span class="px-1.5 py-0.5 rounded-full bg-rose-500/20 text-rose-400 font-mono font-bold text-[10px]">
+              ${(d.expenses || []).length} ${isEn ? 'Items' : 'មុខ'}
+            </span>
+          </div>
+          <div>
+            <h3 class="font-bold text-xs text-white leading-tight">${isEn ? 'All Expenses' : 'បញ្ជីចំណាយសរុប'}</h3>
+            <p class="text-[9.5px] text-slate-400 mt-0.5 card-subtitle">${isEn ? 'Search & filter all records' : 'ស្វែងរក និងត្រងគ្រប់កាលបរិច្ឆេទ'}</p>
+          </div>
+        </div>
+
       </div>
     </div>
 
-    <!-- ZONE 2 & 3 UNIFIED: MENU ROWS (ព័ត៌មាន និង ឯកជនភាព -> គណនី -> ជំនួយ -> កិត្តិយស -> ចាកចេញ) -->
+    <!-- ZONE 2 & 3 UNIFIED: MENU ROWS (Personal Profile Row #1 -> Settings -> Privacy -> Sheet -> Support -> Honors -> Logout) -->
     <div class="settings-list-card bg-[#0F1B2E] rounded-2xl border border-white/10 overflow-hidden divide-y divide-white/5 shadow-xl">
       
-      <!-- 1. ព័ត៌មាន និង ឯកជនភាព (Unified Expandable Row with inline Show/Hide toggles) -->
+      <!-- 0. ព័ត៌មានផ្ទាល់ខ្លួន (Personal Profile - Expandable Row #1) -->
       <div>
         <div onclick="toggleDrawerMemberInfo()" 
              class="settings-row p-3 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
@@ -27235,57 +26838,78 @@ function renderProfileDrawerContent() {
               <i data-lucide="id-card" class="w-3.5 h-3.5 text-orange-400"></i>
             </div>
             <div class="min-w-0">
-              <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">${isEn ? 'Info & Privacy' : 'ព័ត៌មាន និង ឯកជនភាព'}</h4>
-              <p class="text-[9.5px] text-slate-400 mt-0.5 truncate settings-subtitle">${isEn ? 'Details & show/hide controls' : 'ចុចពន្លាដើម្បីមើល ឬបង្ហាញ/លាក់'}</p>
+              <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">${isEn ? 'Personal Profile' : 'ព័ត៌មានផ្ទាល់ខ្លួន'}</h4>
+              <p class="text-[9.5px] text-slate-400 mt-0.5 truncate settings-subtitle">${isEn ? 'Name, role & personal details' : 'ឈ្មោះ តួនាទី និងព័ត៌មានលម្អិត'}</p>
             </div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <button id="drawer-member-edit-btn" 
                     onclick="event.stopPropagation(); closeProfileDrawer(); openEditProfileModal(true);" 
-                    class="${isMemberInfoOpen ? '' : 'hidden'} text-[11px] font-bold text-orange-400 hover:underline flex items-center gap-1 px-2 py-0.5 rounded-lg bg-orange-500/10 border border-orange-500/20 active:scale-95 transition">
+                    class="hidden text-[11px] font-bold text-orange-400 hover:underline flex items-center gap-1 px-2 py-0.5 rounded-lg bg-orange-500/10 border border-orange-500/20 active:scale-95 transition">
               <i data-lucide="pencil" class="w-3 h-3"></i>
               <span>${isEn ? 'Edit' : 'កែប្រែ'}</span>
             </button>
-            <i id="drawer-member-info-chevron" data-lucide="chevron-down" style="${isMemberInfoOpen ? 'transform:rotate(180deg);' : ''}" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-300"></i>
+            <i id="drawer-member-info-chevron" data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-300"></i>
           </div>
         </div>
-        <div id="drawer-member-info-body" class="${isMemberInfoOpen ? '' : 'hidden'} px-3 pb-3 pt-1.5 space-y-1.5 border-t border-white/5 transition-all">
-          ${infoItems.map(item => {
-            const isShown = p.privacy[item.key] !== false;
-            return `
-            <div class="flex items-center justify-between gap-2 text-xs py-1.5 px-2.5 rounded-xl bg-black/20 border border-white/5">
-              <div class="flex items-center gap-2 min-w-0">
-                <i data-lucide="${item.icon}" class="w-3.5 h-3.5 ${item.color} shrink-0"></i>
-                <span class="text-slate-400 text-[10.5px] shrink-0">${item.label}:</span>
-                <span class="${isShown ? 'text-white' : 'text-slate-500 italic'} font-semibold truncate text-[11px]">${isShown ? item.val : 'បានលាក់'}</span>
-              </div>
-              <button type="button" onclick="event.stopPropagation(); window.toggleMemberInfoPrivacy('${item.key}');"
-                      title="${isShown ? 'ចុចដើម្បីលាក់' : 'ចុចដើម្បីបង្ហាញ'}"
-                      class="w-7 h-7 rounded-lg ${isShown ? 'bg-emerald-500/15 text-emerald-400' : 'bg-white/5 text-slate-400'} flex items-center justify-center shrink-0 active:scale-90 transition">
-                <i data-lucide="${isShown ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>`;
-          }).join('') || `<p class="text-xs text-slate-400 text-center py-1">${isEn ? 'No personal info' : 'មិនទាន់មានព័ត៌មាន'}</p>`}
+        <div id="drawer-member-info-body" class="hidden px-3 pb-3 pt-1.5 space-y-1.5 border-t border-white/5 transition-all">
+          ${infoItems.map(item => `
+            <div class="flex items-center gap-2 text-xs py-1 px-2 rounded-xl bg-black/20 border border-white/5">
+              <i data-lucide="${item.icon}" class="w-3.5 h-3.5 ${item.color} shrink-0"></i>
+              <span class="text-slate-400 text-[10.5px] shrink-0">${item.label}:</span>
+              <span class="text-white font-semibold truncate text-[11px]">${item.val}</span>
+            </div>
+          `).join('') || `<p class="text-xs text-slate-400 text-center py-1">${isEn ? 'No personal info shown' : 'មិនទាន់បង្ហាញព័ត៌មានផ្ទាល់ខ្លួន'}</p>`}
         </div>
       </div>
 
-      <!-- 2. គណនី (បង្រួមតែមួយ — រួមបញ្ចូលទាំងការគ្រប់គ្រងគណនី) -->
-      <button type="button" onclick="closeProfileDrawer(); openSupabaseAuthSafe();" 
-           class="settings-row w-full text-left p-3 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
+      <!-- 1. ការកំណត់ (Settings) -->
+      <div onclick="closeProfileDrawer(); switchView('settings');" 
+           class="settings-row p-3 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
         <div class="settings-row-left flex items-center gap-2.5 min-w-0">
-          <div class="settings-icon-box w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0">
-            <i data-lucide="user-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <div class="settings-icon-box w-7 h-7 rounded-lg bg-orange-500/20 border border-orange-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="settings" class="w-3.5 h-3.5 text-orange-400"></i>
           </div>
           <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">${isEn ? 'Account' : 'គណនី'}</h4>
-              ${(window.SDSupabase && window.SDSupabase.getMember && window.SDSupabase.getMember()) ? '<span class="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ភ្ជាប់រួច</span>' : ''}
-            </div>
-            <p class="text-[9.5px] text-slate-400 mt-0.5 truncate settings-subtitle">${(window.SDSupabase && window.SDSupabase.isAdminOrDirector && window.SDSupabase.isAdminOrDirector()) ? 'គណនី · Online · អនុម័តសមាជិក' : (isEn ? 'Account & Status' : 'ព័ត៌មានគណនី & ស្ថានភាព')}</p>
+            <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">${isEn ? 'Settings' : 'ការកំណត់'}</h4>
+            <p class="text-[9.5px] text-slate-400 mt-0.5 truncate settings-subtitle">${isEn ? 'Language, theme, fonts & display' : 'ភាសា ពន្លឺ ពណ៌ និងពុម្ពអក្សរ'}</p>
           </div>
         </div>
         <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
-      </button>
+      </div>
+
+      <!-- 2. ឯកជនភាព (Privacy) -->
+      <div onclick="closeProfileDrawer(); openProfileSubModal('privacy', true);" 
+           class="settings-row p-3 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
+        <div class="settings-row-left flex items-center gap-2.5 min-w-0">
+          <div class="settings-icon-box w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+          </div>
+          <div class="min-w-0">
+            <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">${isEn ? 'Privacy' : 'ឯកជនភាព'}</h4>
+            <p class="text-[9.5px] text-slate-400 mt-0.5 truncate settings-subtitle">${isEn ? 'Manage personal info visibility' : 'កំណត់ការបង្ហាញព័ត៌មានផ្ទាល់ខ្លួន'}</p>
+          </div>
+        </div>
+        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+      </div>
+
+      <!-- 1.5. ភ្ជាប់ Google Sheet ផ្ទាល់ខ្លួន (Custom Sheet Sync) -->
+      <div onclick="closeProfileDrawer(); openProfileSubModal('custom_sheet', true);" 
+           class="settings-row p-3 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
+        <div class="settings-row-left flex items-center gap-2.5 min-w-0">
+          <div class="settings-icon-box w-7 h-7 rounded-lg bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-indigo-400"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">${isEn ? 'Custom Google Sheet' : 'Google Sheet ផ្ទាល់ខ្លួន'}</h4>
+              ${(typeof DataService !== 'undefined' && DataService.isUsingCustomSheet && DataService.isUsingCustomSheet()) ? '<span class="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">ភ្ជាប់រួច</span>' : ''}
+            </div>
+            <p class="text-[9.5px] text-slate-400 mt-0.5 truncate settings-subtitle">${isEn ? 'Sync private sales records' : 'ភ្ជាប់ទិន្នន័យពីគណនីផ្ទាល់'}</p>
+          </div>
+        </div>
+        <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+      </div>
 
       <!-- 3. ជំនួយ & មតិកែលម្អ (Help & Feedback) -->
       <div onclick="closeProfileDrawer(); openProfileSubModal('feedback_support', true);" 
@@ -27353,6 +26977,9 @@ function getProfileViewHTML() {
   const d = DataService.data;
   const membersCount = BOSTAR_TEAM_SELLERS.length;
 
+  const formattedProfPhone = (typeof formatKhmerPhone === 'function' && p.phone)
+    ? formatKhmerPhone(p.phone)
+    : String(p.phone || '').replace(/\D/g, '').replace(/^(\d{3})(\d{3})(\d{3,4})$/, '$1 $2 $3');
   const infoItems = [
     { key: 'showGender', icon: 'user-check', color: 'text-amber-400', label: 'ភេទ', val: (p.gender === 'female' ? 'ស្រី' : 'ប្រុស') },
     { key: 'showWork', icon: 'briefcase', color: 'text-orange-400', label: 'ធ្វើការនៅ', val: p.work },
@@ -27361,7 +26988,7 @@ function getProfileViewHTML() {
     { key: 'showFrom', icon: 'map-pin', color: 'text-rose-400', label: 'មកពី', val: p.from },
     { key: 'showStatus', icon: 'heart', color: 'text-pink-400', label: 'ស្ថានភាព', val: p.status },
     { key: 'showBirth', icon: 'cake', color: 'text-purple-400', label: 'ថ្ងៃកំណើត', val: p.birthday },
-    { key: 'showPhone', icon: 'phone', color: 'text-amber-400', label: 'ទូរស័ព្ទ', val: p.phone }
+    { key: 'showPhone', icon: 'phone', color: 'text-amber-400', label: 'ទូរស័ព្ទ', val: formattedProfPhone }
   ].filter(item => p.privacy[item.key] !== false && item.val && String(item.val).trim() !== '');
 
   return `
@@ -27596,21 +27223,6 @@ function getProfileViewHTML() {
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
         </div>
 
-        <!-- 3. គណនី (បង្រួមតែមួយ) -->
-        <button type="button" onclick="openSupabaseAuthSafe()" 
-             class="settings-row w-full text-left p-3.5 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
-          <div class="settings-row-left flex items-center gap-3 min-w-0">
-            <div class="settings-icon-box w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0">
-              <i data-lucide="user-check" class="w-4 h-4 text-emerald-400"></i>
-            </div>
-            <div class="min-w-0">
-              <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">គណនី</h4>
-              <p id="sd-profile-auth-sub" class="text-[10px] text-slate-400 mt-0.5 truncate settings-subtitle">ព័ត៌មានគណនី & គ្រប់គ្រងសមាជិក</p>
-            </div>
-          </div>
-          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
-        </button>
-
       </div>
 
       <!-- ======================================================== -->
@@ -27689,17 +27301,6 @@ function openEditProfileModal(fromDrawer = false) {
   setVal('edit-prof-name', p.name);
   setVal('edit-prof-id', p.memberId);
   setVal('edit-prof-sub', p.subtitle);
-
-  // Strictly lock Name (Khmer), Subtitle (Latin), and Member ID — immutable for all members
-  ['edit-prof-name', 'edit-prof-id', 'edit-prof-sub'].forEach((fid) => {
-    const inp = document.getElementById(fid);
-    if (inp) {
-      inp.readOnly = true;
-      inp.disabled = true;
-      inp.style.opacity = '0.68';
-      inp.style.cursor = 'not-allowed';
-    }
-  });
 
   // Set Gender / Honorific
   const currentGender = p.gender || (p.name && (p.name.includes('ស្រី') || p.name.includes('នារី') || p.name.includes('ធីតា')) ? 'female' : 'male');
@@ -27888,18 +27489,13 @@ function saveProfileData() {
   }
 
   const isMaster = (window.DataService && typeof window.DataService.isMasterSheet === 'function' && window.DataService.isMasterSheet());
-  const sbMem = (window.SDSupabase && window.SDSupabase.getMember && window.SDSupabase.getMember()) || null;
-  const lockedName = sbMem ? sbMem.full_name : (current.name || (isMaster ? 'ស្តី ស្តើង' : 'សមាជិក Bostar'));
-  const lockedId = sbMem ? sbMem.member_code : ((current.memberId || (isMaster ? 'B3338' : 'BG-001')).replace(/^(ID:\s*)+/i, '').trim());
-  const lockedSub = sbMem ? String(sbMem.full_name_en || sbMem.role || 'BOSTARGROUP').toUpperCase() : (current.subtitle || (isMaster ? 'SDEY SDOEUNG' : 'BOSTARGROUP'));
-
   const updated = {
     ...current,
     avatar: tempAvatarDataUrl || current.avatar || (isMaster ? 'profile.png' : 'bostar-logo.png'),
-    name: lockedName,
-    memberId: lockedId,
+    name: getVal('edit-prof-name') || (isMaster ? 'ស្តី ស្តើង' : 'សមាជិក Bostar'),
+    memberId: (getVal('edit-prof-id') || (isMaster ? 'SD-0001' : 'BG-001')).replace(/^(ID:\s*)+/i, '').trim(),
     gender: getVal('edit-prof-gender') || 'male',
-    subtitle: lockedSub,
+    subtitle: getVal('edit-prof-sub') || (isMaster ? 'SDEY SDOEUNG' : 'BostarGroup Member'),
     work: getVal('edit-prof-work') || (isMaster ? current.work : 'សមាជិកក្រុម BostarGroup'),
     study: getVal('edit-prof-study') || (isMaster ? current.study : 'BostarGroup'),
     live: getVal('edit-prof-live'),
@@ -28072,7 +27668,6 @@ function toggleDrawerMemberInfo() {
   if (!body) return;
   const isHidden = body.classList.contains('hidden');
   if (isHidden) {
-    window._drawerMemberInfoExpanded = true;
     body.classList.remove('hidden');
     if (chevron) chevron.style.transform = 'rotate(180deg)';
     if (editBtn) editBtn.classList.remove('hidden');
@@ -28080,7 +27675,6 @@ function toggleDrawerMemberInfo() {
       window.lucide.createIcons();
     }
   } else {
-    window._drawerMemberInfoExpanded = false;
     body.classList.add('hidden');
     if (chevron) chevron.style.transform = 'rotate(0deg)';
     if (editBtn) editBtn.classList.add('hidden');
@@ -28547,12 +28141,12 @@ function renderAllCustomersBatch(isAppend = false, countOverride = null) {
       listEl.innerHTML = allCustomersScopeMode === 'all'
         ? sdRenderEmptyState({
             icon: 'database',
-            title: 'មិនទាន់មានទិន្នន័យអតិថិជនក្នុងទិន្នន័យរួមនៅឡើយទេ',
-            subtitle: 'អ្នកអាចប្តូរទៅកាន់ «ទិន្នន័យផ្ទាល់ខ្លួន» ដើម្បីពិនិត្យទិន្នន័យបច្ចុប្បន្ន'
+            title: 'មិនទាន់មានទិន្នន័យអតិថិជនក្នុង Master Data នៅឡើយទេ',
+            subtitle: 'អ្នកអាចប្តូរទៅកាន់ «Sheet ផ្ទាល់ខ្លួន» ដើម្បីពិនិត្យទិន្នន័យបច្ចុប្បន្ន'
           })
         : sdRenderEmptyState({
-            icon: 'users',
-            title: 'មិនទាន់មានទិន្នន័យអតិថិជនផ្ទាល់ខ្លួននៅឡើយទេ',
+            icon: 'file-spreadsheet',
+            title: 'មិនទាន់មានទិន្នន័យអតិថិជនក្នុង Sheet ផ្ទាល់ខ្លួននៅឡើយទេ',
             subtitle: 'រាល់ការកត់ត្រាការលក់ថ្មី អតិថិជននឹងបង្ហាញនៅទីនេះដោយស្វ័យប្រវត្តិ'
           });
     }
@@ -28615,7 +28209,7 @@ function renderAllCustomersList(preserveCount = false) {
     if (allCustomersScopeMode === 'all') {
       heading.innerHTML = `<span class="truncate">អតិថិជនទាំងអស់</span> <span class="cust-plain-scope-master text-xs font-semibold text-amber-400 shrink-0">(Master)</span>`;
     } else {
-      heading.innerHTML = `<span class="truncate">បញ្ជីអតិថិជន</span> <span class="cust-plain-scope text-xs font-semibold text-blue-400 shrink-0">(ទិន្នន័យផ្ទាល់ខ្លួន)</span>`;
+      heading.innerHTML = `<span class="truncate">បញ្ជីអតិថិជន</span> <span class="cust-plain-scope text-xs font-semibold text-blue-400 shrink-0">(Sheet ផ្ទាល់ខ្លួន)</span>`;
     }
     const subCountEl = document.getElementById('all-customers-count-text');
     if (subCountEl) subCountEl.textContent = countDisplayPlain;
@@ -28682,27 +28276,15 @@ function findSalesOrder(recordId, orderId, rowIndex, fallbackDate, fallbackPhone
   return null;
 }
 
-function openEditSalesOrderByObject(o, onSaved, rowIndex) {
+function openEditSalesOrder(recordId, orderId, rowIndex, fallbackDate, fallbackPhone) {
+  const o = findSalesOrder(recordId, orderId, rowIndex, fallbackDate, fallbackPhone);
   if (!o) {
-    showToastNotification('រកមិនឃើញការកុម្ម៉ង់នេះទេ');
+    showToastNotification('រកមិនឃើញការកុម្ម៉ង់នេះឡើយ!');
     return;
   }
 
   const modal = document.getElementById('edit-order-modal');
   if (!modal) return;
-
-  window._activeEditingOrderObj = o;
-  window._activeEditingOrderCallback = typeof onSaved === 'function' ? onSaved : null;
-
-  const isCompany = (o._saleType === 'company');
-  const isAdm = Boolean(window.SDSupabaseData && window.SDSupabaseData.isAdminOrDirector && window.SDSupabaseData.isAdminOrDirector());
-
-  const titleEl = document.getElementById('edit-order-modal-title');
-  const subEl = document.getElementById('edit-order-modal-subtitle');
-  const delBtn = document.getElementById('btn-delete-edit-order');
-  if (titleEl) titleEl.textContent = isCompany ? 'កែសម្រួលកុម្ម៉ង់ក្រុមហ៊ុន' : 'កែសម្រួលការលក់';
-  if (subEl) subEl.textContent = isCompany ? 'កែបានតែឈ្មោះ លេខទូរស័ព្ទ និងទីតាំង' : 'ទិន្នន័យផ្ទាល់ខ្លួន';
-  if (delBtn) delBtn.classList.toggle('hidden', isCompany && !isAdm);
 
   const recIdInput = document.getElementById('edit-order-record-id');
   const ordIdInput = document.getElementById('edit-order-id');
@@ -28711,8 +28293,8 @@ function openEditSalesOrderByObject(o, onSaved, rowIndex) {
 
   if (recIdInput) recIdInput.value = o.recordId || '';
   if (ordIdInput) ordIdInput.value = o.orderId || o.id || '';
-  if (rowIdxInput) rowIdxInput.value = (rowIndex !== undefined && rowIndex !== null) ? rowIndex : (o.rowIndex != null ? o.rowIndex : '');
-  if (refBadge) refBadge.textContent = o.orderId || o.recordId || '#REC';
+  if (rowIdxInput) rowIdxInput.value = (rowIndex !== undefined && rowIndex !== null) ? rowIndex : '';
+  if (refBadge) refBadge.textContent = o.recordId || o.orderId || '#REC';
 
   const dateInput = document.getElementById('edit-order-date');
   const custInput = document.getElementById('edit-order-customer');
@@ -28720,11 +28302,11 @@ function openEditSalesOrderByObject(o, onSaved, rowIndex) {
   const ordIdVisibleInput = document.getElementById('edit-order-order-id-input');
   const locInput = document.getElementById('edit-order-location');
 
-  if (dateInput) { dateInput.value = o.date || ''; dateInput.disabled = isCompany; }
-  if (custInput) { custInput.value = o.customer || ''; custInput.disabled = false; }
-  if (phoneInput) { phoneInput.value = (o.phone && o.phone !== '—') ? o.phone : ''; phoneInput.disabled = false; }
-  if (ordIdVisibleInput) { ordIdVisibleInput.value = o.orderId || ''; ordIdVisibleInput.disabled = isCompany; }
-  if (locInput) { locInput.value = (o.location && o.location !== '—') ? o.location : ''; locInput.disabled = false; }
+  if (dateInput) dateInput.value = o.date || '';
+  if (custInput) custInput.value = o.customer || '';
+  if (phoneInput) phoneInput.value = (o.phone && o.phone !== '—') ? o.phone : '';
+  if (ordIdVisibleInput) ordIdVisibleInput.value = o.orderId || o.id || '';
+  if (locInput) locInput.value = (o.location && o.location !== '—') ? o.location : '';
 
   const ylInput = document.getElementById('edit-order-qty-yl');
   const ylpInput = document.getElementById('edit-order-qty-ylp');
@@ -28734,47 +28316,38 @@ function openEditSalesOrderByObject(o, onSaved, rowIndex) {
   const sgInput = document.getElementById('edit-order-qty-sg');
   const freeInput = document.getElementById('edit-order-qty-free');
 
-  if (ylInput) { ylInput.value = o.qtyYL || ''; ylInput.disabled = isCompany; }
-  if (ylpInput) { ylpInput.value = o.qtyYLP || ''; ylpInput.disabled = isCompany; }
-  if (knInput) { knInput.value = o.qtyKN || ''; knInput.disabled = isCompany; }
-  if (pdoInput) { pdoInput.value = o.qtyPDO || ''; pdoInput.disabled = isCompany; }
-  if (emmiInput) { emmiInput.value = o.qtyEmmi || ''; emmiInput.disabled = isCompany; }
-  if (sgInput) { sgInput.value = o.qtySG || o.qtySGP || ''; sgInput.disabled = isCompany; }
-  if (freeInput) { freeInput.value = o.freeQty || ''; freeInput.disabled = isCompany; }
+  if (ylInput) ylInput.value = o.qtyYL || '';
+  if (ylpInput) ylpInput.value = o.qtyYLP || '';
+  if (knInput) knInput.value = o.qtyKN || '';
+  if (pdoInput) pdoInput.value = o.qtyPDO || '';
+  if (emmiInput) emmiInput.value = o.qtyEmmi || '';
+  if (sgInput) sgInput.value = o.qtySG || o.qtySGP || '';
+  if (freeInput) freeInput.value = o.freeQty || '';
 
   const amtInput = document.getElementById('edit-order-total-amount');
   const bahtInput = document.getElementById('edit-order-thai-baht');
   const shipInput = document.getElementById('edit-order-ship-fee');
-  const shipVal = (o.shipFee !== undefined && o.shipFee !== null) ? o.shipFee : (o.shippingFee !== undefined && o.shippingFee !== null ? o.shippingFee : 2.50);
-  if (amtInput) { amtInput.value = (o.totalAmount !== undefined && o.totalAmount !== null) ? Number(o.totalAmount).toFixed(2) : ''; amtInput.disabled = isCompany; }
-  if (bahtInput) { bahtInput.value = (o.thaiBaht > 0) ? Number(o.thaiBaht) : ''; bahtInput.disabled = isCompany; }
-  if (shipInput) { shipInput.value = Number(shipVal).toFixed(2); shipInput.disabled = isCompany; }
+  if (amtInput) amtInput.value = (o.totalAmount !== undefined && o.totalAmount !== null) ? Number(o.totalAmount).toFixed(2) : '';
+  if (bahtInput) bahtInput.value = (o.thaiBaht > 0) ? Number(o.thaiBaht) : '';
+  if (shipInput) shipInput.value = (o.shipFee !== undefined && o.shipFee !== null) ? Number(o.shipFee).toFixed(2) : '2.50';
 
   const delivSel = document.getElementById('edit-order-delivery');
-  const delivBtn = document.getElementById('edit-order-delivery-btn');
-  const delivLbl = document.getElementById('edit-order-delivery-label');
   if (delivSel) {
     const val = o.delivery || o.deliveryMethod || 'VET (COD)';
+    delivSel.value = val;
     if (!Array.from(delivSel.options).some(opt => opt.value === val)) {
       const opt = document.createElement('option');
       opt.value = val;
       opt.textContent = val;
       delivSel.appendChild(opt);
+      delivSel.value = val;
     }
-    delivSel.value = val;
-    if (delivLbl) delivLbl.textContent = val;
-  }
-  if (delivBtn) {
-    delivBtn.disabled = isCompany;
-    delivBtn.style.opacity = isCompany ? '0.5' : '';
-    delivBtn.style.pointerEvents = isCompany ? 'none' : '';
   }
 
   const codSel = document.getElementById('edit-order-cod-status');
-  const codBtn = document.getElementById('edit-order-cod-status-btn');
-  const codLbl = document.getElementById('edit-order-cod-status-label');
   if (codSel) {
     const stVal = o.codStatus || 'បានដាក់ការកុម្ម៉ង់';
+    codSel.value = stVal;
     if (!Array.from(codSel.options).some(opt => opt.value === stVal)) {
       const matchOpt = Array.from(codSel.options).find(opt => opt.value.replace(/៉/g, '') === stVal.replace(/៉/g, ''));
       if (matchOpt) {
@@ -28786,34 +28359,17 @@ function openEditSalesOrderByObject(o, onSaved, rowIndex) {
         codSel.appendChild(opt);
         codSel.value = stVal;
       }
-    } else {
-      codSel.value = stVal;
     }
-    if (codLbl) codLbl.textContent = codSel.value;
-  }
-  if (codBtn) {
-    codBtn.disabled = isCompany;
-    codBtn.style.opacity = isCompany ? '0.5' : '';
-    codBtn.style.pointerEvents = isCompany ? 'none' : '';
   }
 
   const noteInput = document.getElementById('edit-order-note');
-  if (noteInput) { noteInput.value = o.note || ''; noteInput.disabled = isCompany; }
+  if (noteInput) noteInput.value = o.note || '';
 
   calculateEditOrderFinancials();
 
   modal.classList.remove('hidden');
   setDockVisible(false);
   if (window.lucide) window.lucide.createIcons();
-}
-
-function openEditSalesOrder(recordId, orderId, rowIndex, fallbackDate, fallbackPhone) {
-  const o = findSalesOrder(recordId, orderId, rowIndex, fallbackDate, fallbackPhone);
-  if (!o) {
-    showToastNotification('រកមិនឃើញការកុម្ម៉ង់នេះទេ');
-    return;
-  }
-  openEditSalesOrderByObject(o, null, rowIndex);
 }
 
 function onEditOrderBahtInput() {
@@ -28855,62 +28411,8 @@ function calculateEditOrderFinancials() {
 function closeEditSalesOrderModal() {
   const modal = document.getElementById('edit-order-modal');
   if (modal) modal.classList.add('hidden');
-  window._activeEditingOrderObj = null;
   if (!isDialogModalOpen()) {
     setDockVisible(true);
-  }
-}
-
-async function deleteActiveEditSalesOrder() {
-  const o = window._activeEditingOrderObj;
-  if (!o) return;
-  const isCompany = (o._saleType === 'company');
-  const isAdm = Boolean(window.SDSupabaseData && window.SDSupabaseData.isAdminOrDirector && window.SDSupabaseData.isAdminOrDirector());
-  if (isCompany && !isAdm) {
-    showToastNotification('លុបកុម្ម៉ង់ក្រុមហ៊ុនបានតែ Admin ប៉ុណ្ណោះ');
-    return;
-  }
-  const label = o.customer || 'អតិថិជន';
-  const promptMsg = isCompany
-    ? `លុបជួរកុម្ម៉ង់ Canceled របស់ "${label}" មែនទេ?`
-    : `លុបការលក់របស់ "${label}" មែនទេ?`;
-  if (!confirm(promptMsg)) return;
-
-  try {
-    if (o._supabaseId && window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
-      await window.SDSupabaseData.deleteOrder(o._supabaseId, { customer: label, sale_type: o._saleType, totalAmount: o.totalAmount });
-    }
-    if (DataService.data && Array.isArray(DataService.data.personalSales)) {
-      const idx = DataService.data.personalSales.indexOf(o);
-      if (idx >= 0) DataService.data.personalSales.splice(idx, 1);
-    }
-    if (DataService && Array.isArray(DataService.masterDataSalesCache)) {
-      const mIdx = DataService.masterDataSalesCache.indexOf(o);
-      if (mIdx >= 0) DataService.masterDataSalesCache.splice(mIdx, 1);
-    }
-    try {
-      const localOrders = JSON.parse(localStorage.getItem('sd_local_orders') || '[]');
-      if (Array.isArray(localOrders) && localOrders.length > 0) {
-        const filtered = localOrders.filter(x => x && x._supabaseId !== o._supabaseId && x.recordId !== o.recordId);
-        localStorage.setItem('sd_local_orders', JSON.stringify(filtered));
-      }
-    } catch (_) {}
-
-    const cb = window._activeEditingOrderCallback;
-    window._activeEditingOrderCallback = null;
-    closeEditSalesOrderModal();
-    showToastNotification('បានលុបរួចរាល់ ✓');
-
-    if (typeof renderCustomerViewList === 'function') renderCustomerViewList();
-    if (typeof renderAllCustomersList === 'function') renderAllCustomersList();
-    if (typeof openPersonalSalesModal === 'function') {
-      const sm = document.getElementById('sales-modal');
-      if (sm && !sm.classList.contains('hidden')) openPersonalSalesModal();
-    }
-    if (typeof renderCurrentView === 'function') renderCurrentView();
-    if (typeof cb === 'function') await cb('delete');
-  } catch (err) {
-    showToastNotification('បរាជ័យ៖ ' + (err.message || err));
   }
 }
 
@@ -28919,183 +28421,135 @@ async function submitEditSalesOrder() {
   const orderId = document.getElementById('edit-order-order-id-input')?.value || document.getElementById('edit-order-id')?.value || '';
   const rowIndex = parseInt(document.getElementById('edit-order-row-index')?.value || '-1', 10);
 
-  const o = window._activeEditingOrderObj || findSalesOrder(recordId, orderId, rowIndex);
+  const o = findSalesOrder(recordId, orderId, rowIndex);
   if (!o) {
-    showToastNotification('រកមិនឃើញការកុម្ម៉ង់នេះទេ');
+    showToastNotification('រកមិនឃើញការកុម្ម៉ង់ដើម្បីកែប្រែឡើយ!');
     return;
   }
 
-  const isCompany = (o._saleType === 'company');
-  const prevSnapshot = { customer: o.customer, phone: o.phone, location: o.location, totalAmount: o.totalAmount };
-
+  const date = document.getElementById('edit-order-date')?.value?.trim() || o.date;
   const customer = document.getElementById('edit-order-customer')?.value?.trim() || o.customer;
   const phone = document.getElementById('edit-order-phone')?.value?.trim() || o.phone;
   const location = document.getElementById('edit-order-location')?.value?.trim() || o.location;
 
-  const saveBtn = document.getElementById('btn-save-edit-order');
-  if (saveBtn) saveBtn.disabled = true;
+  const qtyYL = Number(document.getElementById('edit-order-qty-yl')?.value || 0);
+  const qtyYLP = Number(document.getElementById('edit-order-qty-ylp')?.value || 0);
+  const qtyKN = Number(document.getElementById('edit-order-qty-kn')?.value || 0);
+  const qtyPDO = Number(document.getElementById('edit-order-qty-pdo')?.value || 0);
+  const qtyEmmi = Number(document.getElementById('edit-order-qty-emmi')?.value || 0);
+  const qtySG = Number(document.getElementById('edit-order-qty-sg')?.value || 0);
+  const freeQty = Number(document.getElementById('edit-order-qty-free')?.value || 0);
+  const totalBoxes = qtyYL + qtyYLP + qtyKN + qtyPDO + qtyEmmi + qtySG + freeQty;
+
+  const totalAmount = Number(document.getElementById('edit-order-total-amount')?.value || 0);
+  const thaiBaht = Number(document.getElementById('edit-order-thai-baht')?.value || 0);
+  const shipFee = Number(document.getElementById('edit-order-ship-fee')?.value || 0);
+  const delivery = document.getElementById('edit-order-delivery')?.value || o.delivery;
+  const codStatus = document.getElementById('edit-order-cod-status')?.value || o.codStatus;
+  const note = document.getElementById('edit-order-note')?.value?.trim() || '';
+
+  const stdBoxesEdit = qtyYL + qtyYLP + qtyKN + qtyPDO + qtySG;
+  const stockCost = (stdBoxesEdit * 24.0) + (qtyEmmi * 19.0);
+  const profit = Math.max(0, totalAmount - stockCost - shipFee);
+
+  // 1. Optimistic Local Update
+  o.date = date;
+  o.customer = customer;
+  o.phone = phone;
+  o.orderId = orderId;
+  o.location = location;
+  const isThaiEdit = (location && (location.includes('ថៃ') || location.toLowerCase().includes('thai'))) ||
+                     (delivery && delivery.toLowerCase().includes('thai')) ||
+                     (thaiBaht > 0);
+  const finalThaiBaht = isThaiEdit ? (thaiBaht > 0 ? thaiBaht : '') : '';
+  const finalPrice = isThaiEdit ? finalThaiBaht : '';
+
+  o.qtyYL = qtyYL;
+  o.qtyYLP = qtyYLP;
+  o.qtyKN = qtyKN;
+  o.qtyPDO = qtyPDO;
+  o.qtyEmmi = qtyEmmi;
+  o.qtySG = qtySG;
+  o.qtySGP = qtySG;
+  o.freeQty = freeQty;
+  o.totalBoxQty = totalBoxes;
+  o.totalAmount = totalAmount;
+  o.thaiBaht = finalThaiBaht;
+  o.price = finalPrice;
+  o.shipFee = shipFee;
+  o.delivery = delivery;
+  o.deliveryMethod = delivery;
+  o.codStatus = codStatus;
+  o.note = note;
+  o.stockCost = stockCost;
+  o.profit = profit;
+
+  // Refresh UI
+  if (typeof renderAllCustomersList === 'function') renderAllCustomersList();
+  if (typeof openPersonalSalesModal === 'function') {
+    const sm = document.getElementById('sales-modal');
+    if (sm && !sm.classList.contains('hidden')) openPersonalSalesModal();
+  }
+  if (typeof renderThaiCodOrders === 'function') {
+    const cm = document.getElementById('cod-modal');
+    if (cm && !cm.classList.contains('hidden')) renderThaiCodOrders();
+  }
+  if (typeof renderCurrentView === 'function') renderCurrentView();
+
+  closeEditSalesOrderModal();
+  showToastNotification(`បានកែសម្រួល Order «${customer}» ជោគជ័យ! ✅`);
+
+  // 2. Sync to Google Apps Script Webhook
+  const payloadData = {
+    recordId: recordId,
+    orderId: orderId,
+    rowIndex: rowIndex,
+    date: date,
+    customer: customer,
+    phone: phone,
+    location: location,
+    qtyYL: qtyYL,
+    qtyYLP: qtyYLP,
+    qtyKN: qtyKN,
+    qtyPDO: qtyPDO,
+    qtyEmmi: qtyEmmi,
+    qtySGP: qtySG,
+    qtySG: qtySG,
+    freeQty: freeQty,
+    totalBoxQty: totalBoxes,
+    totalAmount: totalAmount,
+    thaiBaht: finalThaiBaht,
+    price: finalPrice,
+    shipFee: shipFee,
+    delivery: delivery,
+    codStatus: codStatus,
+    note: note,
+    stockCost: stockCost,
+    profit: profit
+  };
 
   try {
-    if (isCompany) {
-      // Rule 4: Company Order edits ONLY customer name, phone, location (except quantities)
-      if (o._supabaseId && window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
-        await window.SDSupabaseData.updateOrder(o._supabaseId, {
-          customer_name: customer,
-          phone: phone,
-          location: location
-        }, prevSnapshot);
-      }
-      o.customer = customer;
-      o.phone = phone;
-      o.location = location;
-    } else {
-      const date = document.getElementById('edit-order-date')?.value?.trim() || o.date;
-      const isoDate = (typeof ddmmyyyyToIso === 'function' ? ddmmyyyyToIso(date) : '') || o.isoDate || new Date().toISOString().slice(0, 10);
-
-      const qtyYL = Number(document.getElementById('edit-order-qty-yl')?.value || 0);
-      const qtyYLP = Number(document.getElementById('edit-order-qty-ylp')?.value || 0);
-      const qtyKN = Number(document.getElementById('edit-order-qty-kn')?.value || 0);
-      const qtyPDO = Number(document.getElementById('edit-order-qty-pdo')?.value || 0);
-      const qtyEmmi = Number(document.getElementById('edit-order-qty-emmi')?.value || 0);
-      const qtySG = Number(document.getElementById('edit-order-qty-sg')?.value || 0);
-      const freeQty = Number(document.getElementById('edit-order-qty-free')?.value || 0);
-      const totalBoxes = qtyYL + qtyYLP + qtyKN + qtyPDO + qtyEmmi + qtySG + freeQty;
-
-      const totalAmount = Number(document.getElementById('edit-order-total-amount')?.value || 0);
-      const thaiBaht = Number(document.getElementById('edit-order-thai-baht')?.value || 0);
-      const shipFee = Number(document.getElementById('edit-order-ship-fee')?.value || 0);
-      const delivery = document.getElementById('edit-order-delivery')?.value || o.delivery;
-      const codStatus = document.getElementById('edit-order-cod-status')?.value || o.codStatus;
-      const note = document.getElementById('edit-order-note')?.value?.trim() || '';
-
-      const stdBoxesEdit = qtyYL + qtyYLP + qtyKN + qtyPDO + qtySG;
-      const stockCost = (stdBoxesEdit * 24.0) + (qtyEmmi * 19.0);
-      const profit = Math.max(0, totalAmount - stockCost - shipFee);
-
-      if (o._supabaseId && window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
-        await window.SDSupabaseData.updateOrder(o._supabaseId, {
-          order_date: isoDate,
-          external_order_id: orderId || null,
-          customer_name: customer,
-          phone: phone,
-          location: location,
-          qty_yl: qtyYL,
-          qty_ylp: qtyYLP,
-          qty_kn: qtyKN,
-          qty_pdo: qtyPDO,
-          qty_emmi: qtyEmmi,
-          qty_sgp: qtySG,
-          free_qty: freeQty,
-          total_amount: totalAmount,
-          stock_cost: stockCost,
-          shipping_fee: shipFee,
-          profit: profit,
-          cod_status: codStatus,
-          note: note || null
-        }, prevSnapshot);
-      }
-
-      const prodParts = [];
-      if (qtySG > 0) prodParts.push(qtySG > 1 ? `SG Pro (${qtySG})` : 'SG Pro');
-      if (qtyEmmi > 0) prodParts.push(qtyEmmi > 1 ? `Emmi (${qtyEmmi})` : 'Emmi');
-      if (qtyKN > 0) prodParts.push(qtyKN > 1 ? `KN (${qtyKN})` : 'KN');
-      if (qtyPDO > 0) prodParts.push(qtyPDO > 1 ? `PDO (${qtyPDO})` : 'PDO');
-      if (qtyYL > 0) prodParts.push(qtyYL > 1 ? `YL (${qtyYL})` : 'YL');
-      if (qtyYLP > 0) prodParts.push(qtyYLP > 1 ? `YLP (${qtyYLP})` : 'YLP');
-      if (freeQty > 0) prodParts.push(`Free (${freeQty})`);
-
-      o.date = date;
-      o.isoDate = isoDate;
-      o.customer = customer;
-      o.phone = phone;
-      o.orderId = orderId;
-      o.location = location;
-      const isThaiEdit = (location && (location.includes('ថៃ') || location.toLowerCase().includes('thai'))) ||
-                         (delivery && delivery.toLowerCase().includes('thai')) ||
-                         (thaiBaht > 0);
-      const finalThaiBaht = isThaiEdit ? (thaiBaht > 0 ? thaiBaht : '') : '';
-      const finalPrice = isThaiEdit ? finalThaiBaht : '';
-
-      o.qtyYL = qtyYL;
-      o.qtyYLP = qtyYLP;
-      o.qtyKN = qtyKN;
-      o.qtyPDO = qtyPDO;
-      o.qtyEmmi = qtyEmmi;
-      o.qtySG = qtySG;
-      o.qtySGP = qtySG;
-      o.freeQty = freeQty;
-      o.totalBoxes = totalBoxes;
-      o.totalBoxQty = totalBoxes;
-      if (prodParts.length > 0) o.product = prodParts.join(', ');
-      o.totalAmount = totalAmount;
-      o.thaiBaht = finalThaiBaht;
-      o.price = finalPrice;
-      o.shipFee = shipFee;
-      o.shippingFee = shipFee;
-      o.delivery = delivery;
-      o.deliveryMethod = delivery;
-      o.codStatus = codStatus;
-      o.note = note;
-      o.stockCost = stockCost;
-      o.profit = profit;
-
-      // Optional Legacy Apps Script Webhook sync (only if personal sheet is linked)
-      try {
-        const webhookUrl = getAppsScriptWebhookUrl();
-        const safeSheetId = (typeof getSafeWebhookSheetId === 'function') ? getSafeWebhookSheetId() : '';
-        if (webhookUrl && safeSheetId) {
-          fetch(webhookUrl, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              action: 'update_order',
-              sheetId: safeSheetId,
-              syncToBostarTrack: true,
-              data: {
-                recordId, orderId, rowIndex, date, customer, phone, location,
-                qtyYL, qtyYLP, qtyKN, qtyPDO, qtyEmmi, qtySGP: qtySG, qtySG, freeQty,
-                totalBoxQty: totalBoxes, totalAmount, thaiBaht: finalThaiBaht, price: finalPrice,
-                shipFee, delivery, codStatus, note, stockCost, profit
-              }
-            })
-          }).catch(err => console.warn('Sync update_order warn:', err));
-        }
-      } catch (_) {}
+    const webhookUrl = getAppsScriptWebhookUrl();
+    const safeSheetId = (typeof getSafeWebhookSheetId === 'function') ? getSafeWebhookSheetId() : '';
+    if (webhookUrl && safeSheetId) {
+      fetch(webhookUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'update_order',
+          sheetId: safeSheetId,
+          syncToBostarTrack: true,
+          data: payloadData
+        })
+      }).catch(err => console.warn('Sync update_order warn:', err));
     }
-
-    const cb = window._activeEditingOrderCallback;
-    window._activeEditingOrderCallback = null;
-
-    if (typeof renderCustomerViewList === 'function') renderCustomerViewList();
-    if (typeof renderAllCustomersList === 'function') renderAllCustomersList();
-    if (typeof openPersonalSalesModal === 'function') {
-      const sm = document.getElementById('sales-modal');
-      if (sm && !sm.classList.contains('hidden')) openPersonalSalesModal();
-    }
-    if (typeof renderThaiCodOrders === 'function') {
-      const cm = document.getElementById('cod-modal');
-      if (cm && !cm.classList.contains('hidden')) renderThaiCodOrders();
-    }
-    if (typeof renderStock2027VerifyList === 'function') {
-      const vm = document.getElementById('stock-2027-verify-modal');
-      if (vm && !vm.classList.contains('hidden')) renderStock2027VerifyList();
-    }
-    if (typeof renderCurrentView === 'function') renderCurrentView();
-
-    closeEditSalesOrderModal();
-    showToastNotification('រក្សាទុកជោគជ័យ ✓');
-    if (typeof cb === 'function') await cb('update');
-  } catch (err) {
-    showToastNotification('បរាជ័យ៖ ' + (err.message || err));
-  } finally {
-    if (saveBtn) saveBtn.disabled = false;
+  } catch (e) {
+    console.warn('Sync update_order error:', e);
   }
 }
 
 window.openEditSalesOrder = openEditSalesOrder;
-window.openEditSalesOrderByObject = openEditSalesOrderByObject;
-window.deleteActiveEditSalesOrder = deleteActiveEditSalesOrder;
 window.closeEditSalesOrderModal = closeEditSalesOrderModal;
 window.calculateEditOrderFinancials = calculateEditOrderFinancials;
 window.submitEditSalesOrder = submitEditSalesOrder;
@@ -29174,7 +28628,7 @@ async function saveCustomGoogleSheetId() {
   const statusEl = document.getElementById('custom-sheet-status-box');
   
   if (!val) {
-    showToastNotification('សូមបញ្ចូលលេខសម្គាល់ ឬតំណទិន្នន័យ');
+    showToastNotification('សូមបញ្ចូល Google Sheet ID ឬ Link');
     return;
   }
   
@@ -29185,7 +28639,7 @@ async function saveCustomGoogleSheetId() {
   
   try {
     await DataService.setCustomSheetId(val);
-    showToastNotification('បានភ្ជាប់ទិន្នន័យផ្ទាល់ខ្លួនជោគជ័យ! 🎉');
+    showToastNotification('បានភ្ជាប់ទៅ Google Sheet ផ្ទាល់ខ្លួនជោគជ័យ! 🎉');
     if (typeof renderCurrentView === 'function') renderCurrentView();
     renderProfileDrawerContent();
     openProfileSubModal('custom_sheet');
@@ -29203,7 +28657,7 @@ async function testCustomGoogleSheetConnection() {
   const statusEl = document.getElementById('custom-sheet-status-box');
   
   if (!val) {
-    showToastNotification('សូមបញ្ចូលតំណទិន្នន័យដើម្បីតេស្ត');
+    showToastNotification('សូមបញ្ចូល Google Sheet ID ឬ Link ដើម្បីតេស្ត');
     return;
   }
   
@@ -29361,7 +28815,7 @@ async function submitMemberLogin() {
 
   if (!url) {
     if (statusBox) {
-      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> សូមបញ្ចូលតំណទិន្នន័យផ្ទាល់ខ្លួនរបស់អ្នក</span>';
+      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> សូមបញ្ចូលតំណភ្ជាប់ Google Sheet របស់អ្នក</span>';
       if (window.lucide) window.lucide.createIcons();
     }
     urlInput?.focus();
@@ -29406,11 +28860,11 @@ async function submitMemberLogin() {
     return;
   }
 
-  // 2. Verify Data Connection
+  // 2. Verify Google Sheet Connection
   const cleanId = (typeof extractSheetId === 'function') ? extractSheetId(url) : (url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/) ? url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/)[1] : url);
   if (!cleanId || cleanId.length < 15) {
     if (statusBox) {
-      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> តំណទិន្នន័យមិនត្រឹមត្រូវឡើយ</span>';
+      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> តំណភ្ជាប់ Google Sheet មិនត្រឹមត្រូវឡើយ</span>';
       if (window.lucide) window.lucide.createIcons();
     }
     urlInput?.focus();
@@ -29425,7 +28879,7 @@ async function submitMemberLogin() {
                                  (verifiedSellerNameCheck && (verifiedSellerNameCheck.includes('ស្ដី') || verifiedSellerNameCheck.includes('ស្តី')));
   if (cleanId === TEMPLATE_SHEET_REF) {
     if (statusBox) {
-      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-start gap-1.5 leading-snug"><i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i> <span>នេះជាឯកសារគំរូដើម! សូមចម្លងទុកក្នុង Drive ផ្ទាល់ខ្លួនសិន រួចយកតំណថ្មីមកភ្ជាប់។</span></span>';
+      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-start gap-1.5 leading-snug"><i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i> <span>នេះជា Sheet គំរូដើម! សូមចុច "Make a copy" (ចម្លងទុកក្នុង Google Drive ផ្ទាល់ខ្លួន) រួចយក Link នៃ Sheet ថ្មីរបស់អ្នកមកភ្ជាប់។</span></span>';
       if (window.lucide) window.lucide.createIcons();
     }
     urlInput?.focus();
@@ -29433,7 +28887,7 @@ async function submitMemberLogin() {
   }
   if (cleanId === BOSTAR_MASTER_SHEET_REF || (cleanId === MASTER_ADMIN_SHEET_REF && !isAllowedMasterAccount)) {
     if (statusBox) {
-      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-start gap-1.5 leading-snug"><i data-lucide="shield-alert" class="w-4 h-4 shrink-0 mt-0.5"></i> <span>មិនអនុញ្ញាត! នេះជាទិន្នន័យក្រុមហ៊ុន ឬម្ចាស់ប្រព័ន្ធ។ សូមភ្ជាប់តំណទិន្នន័យផ្ទាល់ខ្លួនរបស់អ្នកវិញ។</span></span>';
+      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-start gap-1.5 leading-snug"><i data-lucide="shield-alert" class="w-4 h-4 shrink-0 mt-0.5"></i> <span>ហាមដាច់ខាត! នេះជា Google Sheet របស់ប្រព័ន្ធ ឬម្ចាស់ប្រព័ន្ធ។ សូមភ្ជាប់ Link Google Sheet ផ្ទាល់ខ្លួនរបស់អ្នកវិញ។</span></span>';
       if (window.lucide) window.lucide.createIcons();
     }
     urlInput?.focus();
@@ -29441,7 +28895,7 @@ async function submitMemberLogin() {
   }
 
   if (statusBox) {
-    statusBox.innerHTML = '<span class="text-sky-400 text-xs font-medium flex items-center gap-1.5"><i data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i> ផ្ទៀងផ្ទាត់ជោគជ័យ! កំពុងភ្ជាប់ទិន្នន័យ...</span>';
+    statusBox.innerHTML = '<span class="text-sky-400 text-xs font-medium flex items-center gap-1.5"><i data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i> ផ្ទៀងផ្ទាត់ជោគជ័យ! កំពុងភ្ជាប់ទៅកាន់ Google Sheet...</span>';
     if (window.lucide) window.lucide.createIcons();
   }
 
@@ -29543,7 +28997,7 @@ async function submitMemberLogin() {
     }, 150);
   } catch (err) {
     if (statusBox) {
-      statusBox.innerHTML = `<span class="text-rose-400 text-xs font-semibold flex items-start gap-1.5"><i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i> <span>${err.message || 'មិនអាចភ្ជាប់ទិន្នន័យបានទេ សូមពិនិត្យសិទ្ធិចែករំលែក'}</span></span>`;
+      statusBox.innerHTML = `<span class="text-rose-400 text-xs font-semibold flex items-start gap-1.5"><i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i> <span>${err.message || 'មិនអាចភ្ជាប់បានទេ សូមពិនិត្យសិទ្ធិចែករំលែក Google Sheet'}</span></span>`;
       if (window.lucide) window.lucide.createIcons();
     }
   }
@@ -29569,7 +29023,7 @@ async function submitNewAccount() {
 
   if (!url) {
     if (statusBox) {
-      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> សូមបញ្ចូលតំណទិន្នន័យផ្ទាល់ខ្លួនរបស់អ្នក</span>';
+      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> សូមបញ្ចូលតំណភ្ជាប់ Google Sheet របស់អ្នក</span>';
       if (window.lucide) window.lucide.createIcons();
     }
     urlInput?.focus();
@@ -29579,7 +29033,7 @@ async function submitNewAccount() {
   const cleanId = (typeof extractSheetId === 'function') ? extractSheetId(url) : (url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/) ? url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/)[1] : url);
   if (!cleanId || cleanId.length < 15) {
     if (statusBox) {
-      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> តំណទិន្នន័យមិនត្រឹមត្រូវឡើយ</span>';
+      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> តំណភ្ជាប់ Google Sheet មិនត្រឹមត្រូវឡើយ</span>';
       if (window.lucide) window.lucide.createIcons();
     }
     urlInput?.focus();
@@ -29591,7 +29045,7 @@ async function submitNewAccount() {
   const BOSTAR_MASTER_SHEET_REF = '1yTLq_EepGZfxv_lR8cmTeWWVULgP6ADUkB6uZX2eNA4';
   if (cleanId === TEMPLATE_SHEET_REF) {
     if (statusBox) {
-      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-start gap-1.5 leading-snug"><i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i> <span>នេះជាឯកសារគំរូដើម! សូមចម្លងទុកក្នុង Drive ផ្ទាល់ខ្លួនសិន រួចយកតំណថ្មីមកភ្ជាប់។</span></span>';
+      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-start gap-1.5 leading-snug"><i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i> <span>នេះជា Sheet គំរូដើម! សូមចុច "Make a copy" (ចម្លងទុកក្នុង Google Drive ផ្ទាល់ខ្លួន) រួចយក Link នៃ Sheet ថ្មីរបស់អ្នកមកភ្ជាប់។</span></span>';
       if (window.lucide) window.lucide.createIcons();
     }
     urlInput?.focus();
@@ -29599,7 +29053,7 @@ async function submitNewAccount() {
   }
   if (cleanId === MASTER_ADMIN_SHEET_REF || cleanId === BOSTAR_MASTER_SHEET_REF) {
     if (statusBox) {
-      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-start gap-1.5 leading-snug"><i data-lucide="shield-alert" class="w-4 h-4 shrink-0 mt-0.5"></i> <span>មិនអនុញ្ញាត! នេះជាទិន្នន័យក្រុមហ៊ុន ឬម្ចាស់ប្រព័ន្ធ។ សូមភ្ជាប់តំណទិន្នន័យផ្ទាល់ខ្លួនរបស់អ្នកវិញ។</span></span>';
+      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-start gap-1.5 leading-snug"><i data-lucide="shield-alert" class="w-4 h-4 shrink-0 mt-0.5"></i> <span>ហាមដាច់ខាត! នេះជា Google Sheet របស់ប្រព័ន្ធ ឬម្ចាស់ប្រព័ន្ធ។ សូមភ្ជាប់ Link Google Sheet ផ្ទាល់ខ្លួនរបស់អ្នកវិញ។</span></span>';
       if (window.lucide) window.lucide.createIcons();
     }
     urlInput?.focus();
@@ -29607,7 +29061,7 @@ async function submitNewAccount() {
   }
 
   if (statusBox) {
-    statusBox.innerHTML = '<span class="text-sky-400 text-xs font-medium flex items-center gap-1.5"><i data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i> កំពុងពិនិត្យតំណទិន្នន័យ...</span>';
+    statusBox.innerHTML = '<span class="text-sky-400 text-xs font-medium flex items-center gap-1.5"><i data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i> កំពុងពិនិត្យតំណភ្ជាប់ Google Sheet...</span>';
     if (window.lucide) window.lucide.createIcons();
   }
 
@@ -29665,7 +29119,7 @@ async function submitNewAccount() {
     }, 150);
   } catch (err) {
     if (statusBox) {
-      statusBox.innerHTML = `<span class="text-rose-400 text-xs font-semibold flex items-start gap-1.5"><i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i> <span>${err.message || 'មិនអាចភ្ជាប់ទិន្នន័យបានទេ សូមពិនិត្យសិទ្ធិចែករំលែក'}</span></span>`;
+      statusBox.innerHTML = `<span class="text-rose-400 text-xs font-semibold flex items-start gap-1.5"><i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i> <span>${err.message || 'មិនអាចភ្ជាប់បានទេ សូមពិនិត្យសិទ្ធិចែករំលែក Google Sheet'}</span></span>`;
       if (window.lucide) window.lucide.createIcons();
     }
   }
@@ -29958,9 +29412,9 @@ function openProfileSubModal(type, fromDrawer = true) {
     const isCustom = !isDemo && !isMaster && Boolean(localStorage.getItem('sd_custom_sheet_id'));
     const currentId = isDemo ? '' : ((typeof DataService !== 'undefined' && DataService.getActiveSheetId) ? DataService.getActiveSheetId() : '');
     const savedCustomId = isDemo ? '' : (localStorage.getItem('sd_custom_sheet_id') || '');
-    title = 'ទិន្នន័យផ្ទាល់ខ្លួន (Data Sync)';
+    title = 'Google Sheet ផ្ទាល់ខ្លួន (Sheet Sync)';
     sub = 'ដំណើរការ Dashboard ដោយប្រើប្រាស់ទិន្នន័យផ្ទាល់ខ្លួនរបស់អ្នក';
-    icon = 'database';
+    icon = 'file-spreadsheet';
 
     contentHTML = `
       <div class="space-y-3 select-none">
@@ -29969,7 +29423,7 @@ function openProfileSubModal(type, fromDrawer = true) {
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">ស្ថានភាពទិន្នន័យបច្ចុប្បន្ន</span>
             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold font-mono ${isCustom ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : (isMaster ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' : (isDemo ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-slate-500/20 text-slate-400 border border-slate-500/30'))}">
-              ${isMaster ? '🏢 ទិន្នន័យមេ (ស្តី ស្តើង)' : (isDemo ? '✨ របៀបសាកល្បង (Demo Mode)' : (isCustom ? '✅ ទិន្នន័យផ្ទាល់ខ្លួន (Custom)' : '⚠️ មិនទាន់ភ្ជាប់'))}
+              ${isMaster ? '🏢 Master Sheet (ស្តី ស្តើង)' : (isDemo ? '✨ របៀបសាកល្បង (Demo Mode)' : (isCustom ? '✅ Sheet ផ្ទាល់ខ្លួន (Custom)' : '⚠️ មិនទាន់ភ្ជាប់'))}
             </span>
           </div>
           ${isDemo ? `
@@ -29987,7 +29441,7 @@ function openProfileSubModal(type, fromDrawer = true) {
             </p>
           ` : `
             <p class="text-xs text-slate-400 pt-0.5">
-              ស្ថានភាព៖ ប្រើប្រាស់ប្រព័ន្ធទិន្នន័យគណនីផ្ទាល់ខ្លួន
+              ស្ថានភាព៖ មិនទាន់ភ្ជាប់ Sheet ផ្ទាល់ខ្លួនឡើយ
             </p>
           `))}
         </div>
@@ -29995,7 +29449,7 @@ function openProfileSubModal(type, fromDrawer = true) {
         <!-- Input Box -->
         <div class="space-y-2 p-3.5 rounded-2xl bg-black/40 border border-white/10">
           <label class="block text-xs font-bold text-white">
-            បិទភ្ជាប់លេខសម្គាល់ ឬតំណទិន្នន័យផ្ទាល់ខ្លួន៖
+            បិទភ្ជាប់ Google Sheet ID ឬ Link របស់អ្នក៖
           </label>
           <div class="relative">
             <input type="text" id="custom-sheet-input" value="${savedCustomId}" 
@@ -30024,7 +29478,7 @@ function openProfileSubModal(type, fromDrawer = true) {
             <button onclick="disconnectCustomSheet()" 
                     class="w-full mt-2 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5">
               <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-              <span>ផ្តាច់តំណទិន្នន័យ (Disconnect)</span>
+              <span>ផ្តាច់ការតភ្ជាប់ Sheet (Disconnect)</span>
             </button>
           ` : (isMaster ? `
             <button onclick="disconnectCustomSheet()" 
@@ -30033,26 +29487,18 @@ function openProfileSubModal(type, fromDrawer = true) {
               <span>ចាកចេញពី Master Admin (Logout)</span>
             </button>
           ` : '')}
-          ${(window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) ? `
-            <button type="button" id="btn-run-full-sb-backup" onclick="window.runFullSupabaseBackup()"
-                    class="w-full mt-2 py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/35 text-emerald-300 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5">
-              <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
-              <span>Back up ទិន្នន័យទាំងអស់ចូល Supabase</span>
-            </button>
-            <div id="sb-backup-progress-text" class="text-[11px] text-slate-400 text-center hidden"></div>
-          ` : ''}
         </div>
 
         <!-- Guide for Members (Step by Step) -->
         <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2 text-xs">
           <h4 class="font-bold text-amber-400 flex items-center gap-1.5">
             <i data-lucide="info" class="w-4 h-4"></i>
-            <span>របៀបភ្ជាប់ទិន្នន័យបម្រុងផ្ទាល់ខ្លួនសម្រាប់សមាជិក៖</span>
+            <span>របៀបបង្កើត Google Sheet ផ្ទាល់ខ្លួនសម្រាប់កូនក្រុម៖</span>
           </h4>
           <ol class="space-y-1.5 text-slate-300 text-[11px] list-decimal list-inside leading-relaxed pl-1">
-            <li>ចុចបង្កើតច្បាប់ចម្លង <strong>Make a copy</strong> ពីឯកសារគំរូ (Template) ទៅកាន់ Google Drive ផ្ទាល់ខ្លួនរបស់អ្នក។</li>
+            <li>ចុចបង្កើតច្បាប់ចម្លង <strong>Make a copy</strong> ពី Sheet គំរូ (Template) ទៅកាន់ Google Drive ផ្ទាល់ខ្លួនរបស់អ្នក។</li>
             <li>ចុចប៊ូតុង <strong>Share (ចែករំលែក)</strong> ខាងលើស្តាំ ➔ ប្តូរទៅជា <strong>«Anyone with the link can view (អ្នកមានតំណភ្ជាប់អាចមើលបាន)»</strong>។</li>
-            <li>ចម្លងយកតំណនោះ មកបិទភ្ជាប់ក្នុងប្រអប់ខាងលើ រួចចុច <strong>«រក្សាទុក & ភ្ជាប់»</strong> ជាការស្រេច!</li>
+            <li>ចម្លងយក Link នៃ Sheet នោះ មកបិទភ្ជាប់ក្នុងប្រអប់ខាងលើ រួចចុច <strong>«រក្សាទុក & ភ្ជាប់»</strong> ជាការស្រេច!</li>
           </ol>
         </div>
       </div>
@@ -30385,7 +29831,7 @@ function openProfileSubModal(type, fromDrawer = true) {
             <span>ជម្រះទិន្នន័យទាំងអស់ (Clean Logout)</span>
           </div>
           <p class="text-[11px] text-slate-300 leading-relaxed">
-            មុខងារនេះនឹងលុបសម្អាត Cache, LocalStorage, គណនី Profile និងទិន្នន័យ Offline ទាំងអស់ចេញពីឧបករណ៍នេះ ដើម្បីឱ្យកម្មវិធីក្លាយជាទំព័រថ្មីស្រឡាង សម្រាប់ឱ្យសមាជិកក្រុមផ្សេងអាចចូលប្រើគណនីរបស់គេវិញដោយសុវត្ថិភាព។
+            មុខងារនេះនឹងលុបសម្អាត Cache, LocalStorage, Google Sheet ID, Profile និងទិន្នន័យ Offline ទាំងអស់ចេញពីឧបករណ៍នេះ ដើម្បីឱ្យកម្មវិធីក្លាយជាទំព័រថ្មីស្រឡាង សម្រាប់ឱ្យសមាជិកក្រុមផ្សេងអាច Login ភ្ជាប់ Google Sheet របស់គេវិញដោយសុវត្ថិភាព។
           </p>
         </div>
         <div class="space-y-2 pt-1">
@@ -30792,36 +30238,6 @@ function clearTeamMembersSearch() {
     renderTeamMembersList();
   }
 }
-
-window.runFullSupabaseBackup = async function () {
-  if (!window.SDSupabaseData || !window.SDSupabaseData.isApprovedUser() || typeof window.SDSupabaseData.backupAllSheetDataToSupabase !== 'function') {
-    showToastNotification('សូមចូលគណនី Supabase ជាមុនសិន');
-    return;
-  }
-  const btn = document.getElementById('btn-run-full-sb-backup');
-  const progEl = document.getElementById('sb-backup-progress-text');
-  if (btn) btn.disabled = true;
-  if (progEl) {
-    progEl.classList.remove('hidden');
-    progEl.textContent = 'កំពុងរៀបចំ Back up ទិន្នន័យ...';
-  }
-  try {
-    const res = await window.SDSupabaseData.backupAllSheetDataToSupabase(DataService && DataService.data, (msg) => {
-      if (progEl) progEl.textContent = msg;
-    });
-    const summary = `លក់ផ្ទាល់ខ្លួន +${res.personalSales}, ចំណាយ +${res.expenses}, ធនាគារ ${res.banks}, Boost +${res.boosts}`;
-    if (progEl) progEl.textContent = `រួចរាល់៖ ${summary}`;
-    showToastNotification('Back up ជោគជ័យ ✓');
-    if (DataService && typeof DataService.fetchData === 'function') {
-      await DataService.fetchData(true, false);
-    }
-  } catch (err) {
-    if (progEl) progEl.textContent = 'បរាជ័យ៖ ' + (err.message || err);
-    showToastNotification('Back up មិនជោគជ័យ ⚠️');
-  } finally {
-    if (btn) btn.disabled = false;
-  }
-};
 
 function openTeamMembersModal(memberNameToOpen = null, fromDrawer = false) {
   if (typeof hasAuthenticatedAccount === 'function' && !hasAuthenticatedAccount()) {
@@ -31447,20 +30863,15 @@ function openMemberDetailCard(sellerKmName) {
 }
 
 function performCleanLogout() {
-  const confirmed = confirm('⚠️ តើអ្នកពិតជាចង់ចាកចេញ (Log Out) និងជម្រះទិន្នន័យទាំងអស់មែនទេ?\n\nរាល់គណនី, ទិន្នន័យ Offline, និង Profile នឹងត្រូវលុបសម្អាតដើម្បីឱ្យសមាជិកផ្សេងអាចចូលប្រើបាន។');
+  const confirmed = confirm('⚠️ តើអ្នកពិតជាចង់ចាកចេញ (Log Out) និងជម្រះទិន្នន័យទាំងអស់មែនទេ?\n\nរាល់ Google Sheet ID, ទិន្នន័យ Offline, និង Profile នឹងត្រូវលុបសម្អាតដើម្បីឱ្យសមាជិកផ្សេងអាចចូលប្រើបាន។');
   if (!confirmed) return;
-  if (window.SDSupabase && typeof window.SDSupabase.logout === 'function') {
-    showToastNotification('កំពុងចាកចេញ និងជម្រះទិន្នន័យ... 👋');
-    window.SDSupabase.logout(true);
-    return;
-  }
   try {
     localStorage.clear();
     sessionStorage.clear();
   } catch (e) {
     console.warn('Logout clear error:', e);
   }
-  showToastNotification('បានចាកចេញរួចរាល់ ✓');
+  showToastNotification('បានចាកចេញ និងជម្រះទិន្នន័យជោគជ័យ! 👋');
   setTimeout(() => {
     window.location.reload();
   }, 400);
@@ -32408,30 +31819,6 @@ async function syncDailyReportToGoogleSheet(options = {}) {
       });
 
       console.log('[DailyReport] Sync request successfully dispatched!');
-    }
-
-    // Also persist own 9PM Daily Report directly to Supabase (editable by every member for their own rows)
-    if (window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
-      try {
-        const parts = String(report.date || '').split('/');
-        const isoDate = (parts.length === 3 && parts[2].length === 4)
-          ? `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`
-          : new Date().toISOString().slice(0, 10);
-        await window.SDSupabaseData.upsertMyDailyReport({
-          reportDate: isoDate,
-          totalBoxes: Number(report.totalBoxes || 0),
-          totalOrders: Number(report.totalOrders || report.totalBoxes || 0),
-          totalRevenue: Number(report.totalRevenue || 0),
-          boostSpend: Number(report.boostSpend || 0),
-          pagesJson: [report],
-          note: report.challenges || null
-        });
-      } catch (sbRepErr) {
-        console.warn('[DailyReport] Supabase upsert warning:', sbRepErr);
-      }
-    }
-
-    if (true) {
 
       // Save locally into history cache
       try {
@@ -32489,7 +31876,7 @@ async function copyDailyReportText() {
     }
   } catch (_) {}
 
-  showToastNotification('កំពុងរក្សាទុក...');
+  showToastNotification('កំពុងចម្លង & រក្សាទុករបាយការណ៍... ⏳');
 
   if (typeof showAchievementPopup === 'function') {
     showAchievementPopup('daily_report', {
@@ -32498,12 +31885,12 @@ async function copyDailyReportText() {
     });
   }
 
-  // Seamless sync
+  // Seamless sync to Google Sheet
   const ok = await syncDailyReportToGoogleSheet({ source: 'copy' });
   if (ok) {
-    showToastNotification('បានចម្លង & រក្សាទុក ✓');
+    showToastNotification('បានចម្លង & រក្សាទុករបាយការណ៍ជោគជ័យ!');
   } else {
-    showToastNotification('បានចម្លង ✓');
+    showToastNotification('បានចម្លងរបាយការណ៍ជោគជ័យ! 📋');
   }
 }
 
@@ -32528,10 +31915,10 @@ async function shareDailyReportToTelegram() {
   // 2. Seamless background sync to Google Sheet (Deduplication prevents double entries)
   syncDailyReportToGoogleSheet({ source: 'telegram' });
 
-  showToastNotification('កំពុងផ្ញើ...');
+  showToastNotification('កំពុងផ្ញើទៅ Telegram & រក្សាទុករបាយការណ៍... ⏳');
   const botSuccess = await sendDailyReportViaTelegramBot(text);
   if (botSuccess) {
-    showToastNotification('រក្សាទុកជោគជ័យ ✓');
+    showToastNotification('បានផ្ញើ & រក្សាទុករបាយការណ៍ជោគជ័យ!');
     if (navigator.vibrate) try { navigator.vibrate([40, 60, 40]); } catch(_) {}
   } else {
     const savedGroup = getReportTelegramGroupUrl();
@@ -33164,12 +32551,12 @@ async function refreshDailyReportData() {
     btn.classList.add('animate-spin');
     setTimeout(() => { if (btn) btn.classList.remove('animate-spin'); }, 1200);
   }
-  showToastNotification('កំពុងទាញទិន្នន័យ...');
+  showToastNotification('កំពុងទាញទិន្នន័យ... ⏳');
   if (window.DataService && typeof window.DataService.fetchData === 'function') {
     await window.DataService.fetchData(true);
   }
   renderDailyReportModal();
-  showToastNotification('បានអាប់ដេត ✓');
+  showToastNotification('ទិន្នន័យរបាយការណ៍ Pages ត្រូវបាន Update រួចរាល់! ✅');
 }
 
 function renderDailyReportHeaderTabs() {
@@ -33624,110 +33011,10 @@ function renderPagesReportDetailSection(entries = []) {
   `;
 }
 
-function canEditOwnDailyReportEntry(e) {
-  if (!e) return false;
-  if (window.SDSupabase && typeof window.SDSupabase.isAdminOrDirector === 'function' && window.SDSupabase.isAdminOrDirector()) {
-    return true;
-  }
-  const sbMember = (window.SDSupabase && typeof window.SDSupabase.getMember === 'function') ? window.SDSupabase.getMember() : null;
-  if (sbMember) {
-    if (e._memberId && e._memberId === sbMember.id) return true;
-    if (e._memberCode && e._memberCode === sbMember.member_code) return true;
-    const myNorm = normalizeSellerName(sbMember.full_name || '');
-    const repNorm = normalizeSellerName(mapSellerNameToKhmer(e.reporter || '') || e.reporter || '');
-    return Boolean(myNorm && repNorm && myNorm === repNorm);
-  }
-  const p = (typeof getProfileData === 'function') ? getProfileData() : null;
-  if (p && p.name) {
-    return normalizeSellerName(p.name) === normalizeSellerName(mapSellerNameToKhmer(e.reporter || '') || e.reporter || '');
-  }
-  return false;
-}
-
-window.openEditDailyReportEntry = function(encodedJson) {
-  try {
-    const e = JSON.parse(decodeURIComponent(encodedJson));
-    if (!e || !canEditOwnDailyReportEntry(e)) {
-      showToastNotification('កែបានតែរបាយការណ៍ខ្លួនឯង');
-      return;
-    }
-    pagesReportState.currentTab = 'entry';
-    renderDailyReportModal();
-    const setVal = (id, val) => {
-      const el = document.getElementById(id);
-      if (el) el.value = String(val != null ? val : 0);
-      const disp = document.getElementById(`${id}-disp`);
-      if (disp) disp.textContent = String(val != null ? val : 0);
-    };
-    const dateInp = document.getElementById('rep-field-date');
-    if (dateInp && e.ddmmyyyy) dateInp.value = e.ddmmyyyy;
-    const pageInp = document.getElementById('rep-field-page');
-    if (pageInp && e.page) pageInp.value = e.page;
-    const staffInp = document.getElementById('rep-field-staff');
-    if (staffInp && e.reporter) staffInp.value = mapSellerNameToKhmer(e.reporter) || e.reporter;
-
-    setVal('rep-field-chat-target', Number(e.chatTarget || 0));
-    setVal('rep-field-chat-mistake', Number(e.chatMistake || 0));
-    setVal('rep-field-chat-total', Number(e.chatTotal || 0));
-    setVal('rep-field-call-direct', Number(e.callDirect || 0));
-    setVal('rep-buy-new-p', Number(e.buyNewP || 0));
-    setVal('rep-buy-new-b', Number(e.buyNewB || 0));
-    setVal('rep-buy-old-p', Number(e.buyOldP || 0));
-    setVal('rep-buy-old-b', Number(e.buyOldB || 0));
-    setVal('rep-buy-follow-p', Number(e.buyFollowP || 0));
-    setVal('rep-buy-follow-b', Number(e.buyFollowB || 0));
-    if (typeof calculateDailyReportMetrics === 'function') calculateDailyReportMetrics();
-    showToastNotification('បើកកែប្រែ ✓');
-  } catch (err) {
-    console.warn('[DailyReport] openEditDailyReportEntry error:', err);
-  }
-};
-
-window.saveDailyReportOnly = async function() {
-  const report = getDailyReportData();
-  await syncDailyReportToGoogleSheet({ source: 'edit' });
-  const d = (window.DataService && window.DataService.data) ? window.DataService.data : null;
-  if (d && Array.isArray(d.dailyReportEntries)) {
-    const parts = String(report.date || '').split('/');
-    const iso = (parts.length === 3 && parts[2].length === 4)
-      ? `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`
-      : new Date().toISOString().slice(0, 10);
-    const entryObj = {
-      ...report,
-      rawDate: report.date,
-      ddmmyyyy: report.date,
-      isoDate: iso
-    };
-    const k = `${iso}|${String(report.page || '').trim().toLowerCase()}|${normalizeSellerName(report.reporter || '')}`;
-    const idx = d.dailyReportEntries.findIndex(x => `${x.isoDate}|${String(x.page || '').trim().toLowerCase()}|${normalizeSellerName(x.reporter || '')}` === k);
-    if (idx >= 0) d.dailyReportEntries[idx] = { ...d.dailyReportEntries[idx], ...entryObj };
-    else d.dailyReportEntries.unshift(entryObj);
-  }
-  showToastNotification('រក្សាទុកជោគជ័យ ✓');
-};
-
 function renderSingleCompactPageReportCard(e) {
   const isEn = appState.language === 'en';
   const reporterKm = mapSellerNameToKhmer(e.reporter);
   const boxes = Number(e.totalBoxes) || 0;
-  const canEdit = canEditOwnDailyReportEntry(e);
-  const encodedEntry = canEdit ? encodeURIComponent(JSON.stringify({
-    _memberId: e._memberId || '',
-    _memberCode: e._memberCode || '',
-    ddmmyyyy: e.ddmmyyyy || '',
-    page: e.page || '',
-    reporter: reporterKm || e.reporter || '',
-    chatTarget: e.chatTarget || 0,
-    chatMistake: e.chatMistake || 0,
-    chatTotal: e.chatTotal || 0,
-    callDirect: e.callDirect || 0,
-    buyNewP: e.buyNewP || 0,
-    buyNewB: e.buyNewB || 0,
-    buyOldP: e.buyOldP || 0,
-    buyOldB: e.buyOldB || 0,
-    buyFollowP: e.buyFollowP || 0,
-    buyFollowB: e.buyFollowB || 0
-  })) : '';
 
   // Dynamic Box Badge Coloring: 0 (slate), 1-4 (sky), 5+ (emerald gold)
   let boxBadgeStyle = 'text-slate-400 bg-white/5 border border-white/10 box-badge-muted';
@@ -33759,17 +33046,10 @@ function renderSingleCompactPageReportCard(e) {
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 shrink-0">
+        <div class="text-right shrink-0">
           <span class="px-2.5 py-1 rounded-xl font-mono text-xs font-bold ${boxBadgeStyle}">
             ${boxes} ${isEn ? 'Boxes' : 'ប្រអប់'} 🏆
           </span>
-          ${canEdit ? `
-            <button type="button" onclick="window.openEditDailyReportEntry('${encodedEntry}')"
-                    class="w-7 h-7 rounded-xl bg-white/5 hover:bg-emerald-500/20 border border-white/10 text-slate-300 hover:text-emerald-400 flex items-center justify-center transition active:scale-95"
-                    title="កែប្រែរបាយការណ៍ 9PM">
-              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-            </button>
-          ` : ''}
         </div>
       </div>
 
@@ -34002,18 +33282,14 @@ function renderDailyReportModal() {
       </div>
 
       <!-- Action Buttons Footer in Scroll View -->
-      <div class="pt-2 pb-1 grid grid-cols-3 gap-2">
-        <button type="button" onclick="window.saveDailyReportOnly()" class="py-3 rounded-2xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition shadow-sm">
-          <i data-lucide="save" class="w-4 h-4"></i>
-          <span>រក្សាទុក ✓</span>
-        </button>
-        <button type="button" onclick="copyDailyReportText()" class="py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition shadow-sm">
+      <div class="pt-2 pb-1 flex items-center gap-2">
+        <button type="button" onclick="copyDailyReportText()" class="flex-1 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition shadow-sm">
           <i data-lucide="copy" class="w-4 h-4 text-amber-400"></i>
-          <span>ចម្លង 📋</span>
+          <span>ចម្លងរបាយការណ៍ 📋</span>
         </button>
-        <button type="button" onclick="shareDailyReportToTelegram()" class="py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition shadow-lg shadow-emerald-500/25">
+        <button type="button" onclick="shareDailyReportToTelegram()" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition shadow-lg shadow-emerald-500/25">
           <i data-lucide="send" class="w-4 h-4"></i>
-          <span>Telegram 🚀</span>
+          <span>ផ្ញើទៅ Telegram 🚀</span>
         </button>
       </div>
     </div>
@@ -35716,19 +34992,14 @@ function openNewOrderModal(mode = 'dock') {
     }
     updateTelegramAppsAssistantUI();
 
-    if (pasteBox) {
-      pasteBox.hidden = false;
-      pasteBox.classList.remove('hidden');
-    }
+    if (pasteBox) pasteBox.classList.remove('hidden');
     if (btnHeaderPass) btnHeaderPass.classList.remove('hidden');
     if (card3in1) {
-      card3in1.hidden = true;
       card3in1.classList.add('hidden');
       card3in1.style.setProperty('display', 'none', 'important');
     }
     if (syncToggle) syncToggle.checked = false; // Strictly OFF for telegram mode by default!
     if (orderTypeCard) {
-      orderTypeCard.hidden = false;
       orderTypeCard.classList.remove('hidden');
       orderTypeCard.style.setProperty('display', 'block', 'important');
     }
@@ -35761,19 +35032,14 @@ function openNewOrderModal(mode = 'dock') {
     // Dock Mode (បញ្ចូលការកុម្ម៉ង់ថ្មី): Slide to Submit
     if (modalTitle) modalTitle.textContent = 'បញ្ចូលការកុម្ម៉ង់ថ្មី';
     if (modalSubtitle) modalSubtitle.textContent = 'Sync ផ្ទាល់ខ្លួន & ក្រុមហ៊ុន';
-    if (pasteBox) {
-      pasteBox.hidden = true;
-      pasteBox.classList.add('hidden');
-    }
+    if (pasteBox) pasteBox.classList.add('hidden');
     if (btnHeaderPass) btnHeaderPass.classList.add('hidden');
     if (card3in1) {
-      card3in1.hidden = true;
       card3in1.classList.add('hidden');
       card3in1.style.setProperty('display', 'none', 'important');
     }
     if (syncToggle) syncToggle.checked = true; // Auto-sync active for 3-in-1 in background
     if (orderTypeCard) {
-      orderTypeCard.hidden = true;
       orderTypeCard.classList.add('hidden');
       orderTypeCard.style.setProperty('display', 'none', 'important');
     }
@@ -37492,9 +36758,8 @@ async function submitNewOrder() {
         false
       )
     : '';
-  const hasSupabaseOrderAuth = Boolean(window.SDSupabaseData && window.SDSupabaseData.isApprovedUser());
-  if (!isDockOrderPrecheck && !isAssistantPrecheck && !precheckPersonalSheetId && !hasSupabaseOrderAuth) {
-    alert('⚠️ សូមចូលគណនី (គណនី BostarGroup) ជាមុនសិន ដើម្បីកត់ត្រាការកុម្ម៉ង់ផ្ទាល់ខ្លួន។');
+  if (!isDockOrderPrecheck && !isAssistantPrecheck && !precheckPersonalSheetId) {
+    alert('⚠️ មិនអាចកត់ត្រាពី Telegram បានទេ! សូមភ្ជាប់ Google Sheet ផ្ទាល់ខ្លួនរបស់អ្នកជាមុនសិន ក្នុងទំព័រ Profile / Settings (Master Data ទទួលតែពីការកុម្ម៉ង់ថ្មីប៉ុណ្ណោះ)។');
     if (typeof resetOrderSubmitSlider === 'function') resetOrderSubmitSlider();
     return;
   }
@@ -37651,63 +36916,6 @@ async function submitNewOrder() {
 
   const syncTasks = [];
 
-  // 3-SB: Direct Supabase Persistence (Dual Row: #**** Company Row + B*** App Order ID)
-  if (!isDemoMode && window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
-    syncTasks.push((async () => {
-      try {
-        const sbPayloadBase = {
-          order_date: newRecord.isoDate,
-          external_order_id: newRecord.orderId || null,
-          seller_code: newRecord.seller,
-          leader_code: newRecord.team || null,
-          customer_name: newRecord.customer,
-          phone: newRecord.phone,
-          location: newRecord.location,
-          qty_yl: newRecord.qtyYL || 0,
-          qty_ylp: newRecord.qtyYLP || 0,
-          qty_kn: newRecord.qtyKN || 0,
-          qty_pdo: newRecord.qtyPDO || 0,
-          qty_emmi: newRecord.qtyEmmi || 0,
-          qty_sgp: newRecord.qtySGP || 0,
-          free_qty: newRecord.freeQty || 0,
-          total_amount: newRecord.totalAmount || 0,
-          stock_cost: newRecord.stockCost || 0,
-          shipping_fee: newRecord.shipFee || 0,
-          profit: newRecord.profit || 0,
-          cod_status: newRecord.codStatus || 'បានដាក់ការកុម្ម៉ង់',
-          note: newRecord.note || null
-        };
-        let assignedCompanyRowNo = null;
-        if (isDockOrder || isAssistantEntry) {
-          const createdCompany = await window.SDSupabaseData.createOrder({
-            ...sbPayloadBase,
-            sale_type: 'company'
-          });
-          if (createdCompany) {
-            assignedCompanyRowNo = createdCompany._legacyRowNo || createdCompany.sheetRow || null;
-            if (assignedCompanyRowNo) {
-              newRecord.sheetRow = assignedCompanyRowNo;
-              newRecord.no = assignedCompanyRowNo;
-            }
-          }
-        }
-        if (!isAssistantEntry) {
-          const createdPersonal = await window.SDSupabaseData.createOrder({
-            ...sbPayloadBase,
-            sale_type: 'personal',
-            legacy_row_no: assignedCompanyRowNo
-          });
-          if (createdPersonal && createdPersonal._supabaseId) {
-            newRecord._supabaseId = createdPersonal._supabaseId;
-          }
-        }
-        syncSuccess = true;
-      } catch (sbOrdErr) {
-        console.warn('[Order] Supabase createOrder warning:', sbOrdErr);
-      }
-    })());
-  }
-
   // កំណត់ស្ថានភាព Sheet ផ្ទាល់ខ្លួនរបស់អ្នកលក់ (Strictly isolated)
   const isMasterAdmin = (typeof isMasterAdminUser === 'function') && isMasterAdminUser();
   const customSheetId = (typeof DataService !== 'undefined' && DataService.getCustomSheetId) ? DataService.getCustomSheetId() : '';
@@ -37808,6 +37016,15 @@ async function submitNewOrder() {
       
       // Auto-Copy text with member's OWN Leader to system clipboard in background
       await copyTextToSystemClipboard(tgOrderText);
+
+      // Auto-Send to Accounting Telegram Group bot if enabled (Blocked in Demo Mode)
+      if (!isDemoMode && typeof isAccountingTelegramAutoShare === 'function' && isAccountingTelegramAutoShare()) {
+        sendOrderViaTelegramBot(tgOrderText).then(sent => {
+          if (sent) {
+            showToastNotification('✅ បានផ្ញើសារចូលគ្រុបគណនេយ្យអូតូជោគជ័យ! 🚀');
+          }
+        });
+      }
 
       dismissOrderTelegramToast();
     }
@@ -38594,7 +37811,7 @@ function openEditExpenseModal(expOrIdx) {
   const btnAddRow = document.getElementById('btn-add-expense-row');
 
   if (titleEl) titleEl.textContent = 'កែប្រែចំណាយ';
-  if (subEl) subEl.textContent = `កែប្រែទិន្នន័យចំណាយ #${exp.rowIndex || ''} • ទិន្នន័យផ្ទាល់ខ្លួន`;
+  if (subEl) subEl.textContent = `កែប្រែទិន្នន័យចំណាយ #${exp.rowIndex || ''} • Sync ទៅ Sheet`;
   if (submitBtnText) submitBtnText.textContent = 'កែប្រែ & រក្សាទុក';
 
   if (editModeInput) editModeInput.value = 'true';
@@ -38781,7 +37998,7 @@ async function submitNewExpense() {
       }
     }
 
-    showToastNotification('កែប្រែជោគជ័យ ✓');
+    showToastNotification(`បានកែប្រែចំណាយ "${desc}" ($${finalUsd.toFixed(2)}) ជោគជ័យ! ✏️`);
     closeNewExpenseModal();
     renderCurrentView();
 
@@ -38833,10 +38050,8 @@ async function submitNewExpense() {
 
   // សុវត្ថិភាពខ្ពស់បំផុត៖ ទាមទារ Sheet ID ផ្ទាល់ខ្លួនជាដាច់ខាត ហាមកត់ត្រាចូល BostarTrack, Sheet គំរូ ឬគ្មាន Sheet ID
   const TEMPLATE_EXP_REF = '1a7aqCSKWRGKuBiV8BoaNlJFT9Uarfx9ijoV5hLH-Beg';
-  const hasSupabaseExpAuth = Boolean(window.SDSupabaseData && window.SDSupabaseData.isApprovedUser());
-  const hasValidLegacyExpSheet = Boolean(activeSheetId && activeSheetId !== 'DEMO_MODE' && activeSheetId.length >= 15 && activeSheetId !== BOSTAR_TRACK_ATTENDANCE_SHEET_ID && activeSheetId !== TEMPLATE_EXP_REF);
-  if (!hasSupabaseExpAuth && !hasValidLegacyExpSheet) {
-    alert('⚠️ សូមចូលគណនី (គណនី BostarGroup) ជាមុនសិន ដើម្បីកត់ត្រាចំណាយផ្ទាល់ខ្លួន។');
+  if (!activeSheetId || activeSheetId === 'DEMO_MODE' || activeSheetId.length < 15 || activeSheetId === BOSTAR_TRACK_ATTENDANCE_SHEET_ID || activeSheetId === TEMPLATE_EXP_REF) {
+    alert('⚠️ មិនអាចកត់ត្រាចំណាយបានទេ! សូមភ្ជាប់ Google Sheet ផ្ទាល់ខ្លួនរបស់អ្នកជាមុនសិន ក្នុងទំព័រ Profile / Settings ដើម្បីការពារកុំឱ្យច្រឡំទិន្នន័យ (ហាមដាច់ខាតមិនឱ្យប្រើប្រាស់ Sheet គំរូដើម)។');
     if (btn) {
       btn.disabled = false;
       btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>រក្សាទុកចំណាយ 💸</span>`;
@@ -38891,32 +38106,10 @@ async function submitNewExpense() {
     } catch (_) {}
   }
 
-  // 3. Persist to Supabase (Primary) & Legacy Apps Script Webhook (if personal sheet exists)
+  // 3. Send to Google Apps Script Webhook (Parallel sync with fast 1.8s timeout guard)
   let expSyncSuccess = false;
   const isDemoMode = checkIsDemoMode();
-  if (!isDemoMode && hasSupabaseExpAuth) {
-    try {
-      await Promise.all(createdExpenses.map(async (exp) => {
-        const created = await window.SDSupabaseData.createExpense({
-          expense_date: exp.isoDate,
-          expense_time: exp.time,
-          description: exp.description,
-          category: exp.category,
-          currency: 'USD',
-          amount_original: exp.amount,
-          amount_usd: exp.amount,
-          note: exp.note
-        });
-        if (created && created._supabaseId) {
-          exp._supabaseId = created._supabaseId;
-        }
-      }));
-      expSyncSuccess = true;
-    } catch (sbExpErr) {
-      console.warn('[Expense] Supabase createExpense warning:', sbExpErr);
-    }
-  }
-  if (!isDemoMode && hasValidLegacyExpSheet && navigator.onLine && webhookUrl && webhookUrl.startsWith('http')) {
+  if (!isDemoMode && navigator.onLine && webhookUrl && webhookUrl.startsWith('http')) {
     try {
       const expSyncTasks = createdExpenses.map(exp => 
         fetch(webhookUrl, {
@@ -38958,9 +38151,9 @@ async function submitNewExpense() {
       });
     }
     if (createdExpenses.length === 1) {
-      showToastNotification('រក្សាទុកជោគជ័យ ✓');
+      showToastNotification(`កត់ត្រាចំណាយ "${createdExpenses[0].description}" ($${createdExpenses[0].amount.toFixed(2)}) ជោគជ័យ! 💸`);
     } else {
-      showToastNotification('រក្សាទុកជោគជ័យ ✓');
+      showToastNotification(`កត់ត្រាចំណាយ ${createdExpenses.length} មុខ (សរុប $${totalAmountUsd.toFixed(2)}) ជោគជ័យ! 💸`);
     }
   } else {
     for (const exp of createdExpenses) {
@@ -40566,8 +39759,175 @@ function closeAchievementPopup() {
   }, 180);
 }
 
-function showAchievementPopup() {}
-function replayAchievementPopupFromNotif() {}
+function showAchievementPopup(type = 'daily_report', data = {}) {
+  clearAchievementPopupTimers();
+  const isFromHistory = !!(data && data.fromHistory);
+  achievementPopupState = {
+    remainingMs: ACHIEVEMENT_AUTO_CLOSE_MS,
+    paused: false,
+    staticMode: isFromHistory,
+    startedAt: 0,
+    lastTouchEndTs: 0,
+    touchDownX: 0,
+    touchDownY: 0,
+    wasRunningOnTouchStart: false
+  };
+
+  const isLight = document.documentElement.classList.contains('light-theme') || document.body.classList.contains('light-theme') || document.documentElement.classList.contains('light-mode') || document.body.classList.contains('light-mode');
+  const memberName = resolveAchievementMemberName(data.name);
+  const boxes = Math.max(0, Number(data.boxes ?? 0) || 0);
+
+  let badgeLabel = '✨ ការលើកទឹកចិត្តប្រចាំថ្ងៃ';
+  let emojiIcon = '🌟';
+  let mainMessageHtml = '';
+  let bonusBannerHtml = '';
+
+  const nameHighlightClass = isLight
+    ? 'text-emerald-700 font-extrabold underline decoration-amber-400/80 decoration-2 underline-offset-4'
+    : 'text-amber-300 font-extrabold';
+  const boxHighlightClass = isLight
+    ? 'inline-flex items-center px-2 py-0.5 mx-0.5 rounded-lg bg-amber-100 text-amber-800 border border-amber-300 font-extrabold'
+    : 'inline-flex items-center px-2 py-0.5 mx-0.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/40 font-extrabold';
+
+  if (type === 'daily_report') {
+    if (boxes > 0) {
+      badgeLabel = '🕘 របាយការណ៍លក់ប្រចាំថ្ងៃ • ការលើកទឹកចិត្ត';
+      emojiIcon = '🌟';
+      mainMessageHtml = `«🌟 អស្ចារ្យណាស់ <span class="${nameHighlightClass}">${memberName}</span>! អរគុណសម្រាប់ការខិតខំប្រឹងប្រែងពេញមួយថ្ងៃនេះ! ថ្ងៃនេះអ្នកលក់បាន <span class="${boxHighlightClass}">${boxes} ប្រអប់</span> — រាល់ការព្យាយាមរបស់អ្នកគឺជាមោទនភាពរបស់ក្រុមយើង!»`;
+
+      if (boxes >= 5) {
+        bonusBannerHtml = `
+          <div class="mt-3.5 p-3 rounded-2xl flex items-center gap-2.5 text-left transition-all"
+               style="${isLight
+                 ? 'background: linear-gradient(135deg, #FEF3C7 0%, #ECFDF5 100%); border: 1.5px solid #F59E0B; box-shadow: 0 6px 16px rgba(245, 158, 11, 0.14);'
+                 : 'background: linear-gradient(135deg, rgba(245, 158, 11, 0.18) 0%, rgba(16, 185, 129, 0.16) 100%); border: 1px solid rgba(251, 191, 36, 0.45); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);'}">
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-lg"
+                 style="${isLight
+                   ? 'background: linear-gradient(135deg, #F59E0B, #10B981); color: #fff;'
+                   : 'background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), rgba(16, 185, 129, 0.3)); border: 1px solid rgba(251, 191, 36, 0.5);'}">
+              🎁
+            </div>
+            <div class="text-[12.5px] leading-[1.6] font-extrabold ${isLight ? 'text-amber-900' : 'text-amber-200'}">
+              🎁 កុំភ្លេចចូលបើករង្វាន់ ៥ ថែម ១ នៅទំព័រដើមថ្ងៃស្អែកណា!
+            </div>
+          </div>
+        `;
+      }
+    } else {
+      badgeLabel = '🕘 របាយការណ៍លក់ប្រចាំថ្ងៃ • កម្លាំងចិត្ត';
+      emojiIcon = '💪';
+      mainMessageHtml = `«💪 កុំបាក់ទឹកចិត្តណា <span class="${nameHighlightClass}">${memberName}</span>! ការលក់មានថ្ងៃឡើងថ្ងៃចុះ តែឱ្យតែអ្នកនៅតែតស៊ូតបឆាត និងតាមដានភ្ញៀវចាស់ ថ្ងៃស្អែកលទ្ធផលល្អនឹងមកដល់ជាក់ជាមិនខាន! សម្រាកឱ្យស្រួលណា!»`;
+    }
+  } else if (type === 'telegram_order') {
+    badgeLabel = '📋 កត់ត្រាការលក់ពី Telegram • ការសរសើរ';
+    emojiIcon = '👏';
+    mainMessageHtml = `«👏 សូមសរសើរដោយស្មោះ <span class="${nameHighlightClass}">${memberName}</span>! អ្នកជាសមាជិកសម័យថ្មីដ៏វៃឆ្លាត ដែលចេះប្រើមុខងារកត់ត្រាពី Telegram ជួយឱ្យដឹងប្រាក់ចំណេញ តាមដានលុយ COD និងរំលឹកសួរសុខទុក្ខភ្ញៀវ (៣-៧-១៥ ថ្ងៃ) ដោយស្វ័យប្រវត្តិ!»`;
+  } else if (type === 'daily_expense') {
+    badgeLabel = '💸 ចំណាយប្រចាំថ្ងៃ • វិន័យហិរញ្ញវត្ថុ';
+    emojiIcon = '🛡️';
+    mainMessageHtml = `«🛡️ វិន័យល្អឥតខ្ចោះ <span class="${nameHighlightClass}">${memberName}</span>! ការកត់ត្រាចំណាយទៀងទាត់ គឺជាទម្លាប់របស់បុគ្គលជោគជ័យ និងអ្នកគ្រប់គ្រងហិរញ្ញវត្ថុដ៏ឆ្នើម។»`;
+  }
+
+  let modal = document.getElementById('achievement-celebration-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'achievement-celebration-modal';
+    document.body.appendChild(modal);
+  }
+
+  const cardBgStyle = isLight
+    ? 'background: linear-gradient(160deg, #FFFFFF 0%, #F0FDF4 52%, #FFFBEB 100%); border: 1.5px solid rgba(245, 158, 11, 0.55); box-shadow: 0 25px 60px -12px rgba(16, 185, 129, 0.25), 0 0 0 1px rgba(245, 158, 11, 0.2);'
+    : 'background: linear-gradient(160deg, rgba(13, 33, 28, 0.98) 0%, rgba(9, 16, 22, 0.99) 52%, rgba(36, 26, 10, 0.98) 100%); border: 1.5px solid rgba(245, 158, 11, 0.48); box-shadow: 0 28px 65px -10px rgba(0, 0, 0, 0.88), 0 0 40px rgba(16, 185, 129, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.2);';
+
+  const messageBoxStyle = isLight
+    ? 'background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(16, 185, 129, 0.25); box-shadow: inset 0 1px 2px rgba(0,0,0,0.03);'
+    : 'background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);';
+
+  modal.className = 'fixed inset-0 z-[130] flex flex-col items-center justify-center p-5 bg-black/70 backdrop-blur-md transition-opacity duration-200 opacity-100';
+  modal.setAttribute('onclick', 'closeAchievementPopup()');
+
+  modal.innerHTML = `
+    <div id="achievement-celebration-card"
+         onclick="toggleAchievementPopupPause(event)"
+         ontouchstart="handleAchievementCardTouchStart(event)"
+         ontouchend="handleAchievementCardTouchEnd(event)"
+         class="relative w-full max-w-[360px] rounded-[28px] p-5 text-center overflow-hidden transition-all duration-200 cursor-pointer"
+         style="${cardBgStyle}; transform: scale(1) translateY(0);">
+      
+      <!-- Top Gold & Emerald Ambient Shimmer -->
+      <div class="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 w-56 h-32 rounded-full blur-2xl opacity-60"
+           style="background: radial-gradient(circle, rgba(245, 158, 11, 0.55) 0%, rgba(16, 185, 129, 0.45) 60%, transparent 100%);"></div>
+
+      <!-- Top Gold Accent Line -->
+      <div class="pointer-events-none absolute top-0 left-8 right-8 h-[2px] rounded-full"
+           style="background: linear-gradient(90deg, transparent, #F59E0B, #10B981, #F59E0B, transparent);"></div>
+
+      <!-- Floating Luxury Medallion Icon -->
+      <div class="relative mx-auto mb-3 w-16 h-16 rounded-2xl flex items-center justify-center text-[32px] select-none"
+           style="${isLight
+             ? 'background: linear-gradient(135deg, #FEF3C7 0%, #D1FAE5 100%); border: 2px solid #F59E0B; box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.35);'
+             : 'background: linear-gradient(135deg, rgba(245, 158, 11, 0.25) 0%, rgba(16, 185, 129, 0.25) 100%); border: 1.5px solid rgba(251, 191, 36, 0.65); box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.35), inset 0 1px 0 rgba(255,255,255,0.25);'}">
+        <span>${emojiIcon}</span>
+      </div>
+
+      <!-- Category Pill Badge -->
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wide mb-3.5"
+           style="${isLight
+             ? 'background: linear-gradient(90deg, #ECFDF5, #FEF3C7); color: #065F46; border: 1px solid rgba(16, 185, 129, 0.35);'
+             : 'background: linear-gradient(90deg, rgba(16, 185, 129, 0.18), rgba(245, 158, 11, 0.18)); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.35);'}">
+        <span>${badgeLabel}</span>
+      </div>
+
+      <!-- Main Khmer Message Box -->
+      <div class="rounded-2xl p-4 text-[14px] leading-[1.85] font-semibold ${isLight ? 'text-slate-800' : 'text-slate-100'}"
+           style="${messageBoxStyle}">
+        ${mainMessageHtml}
+      </div>
+
+      ${bonusBannerHtml}
+
+      <!-- Primary Dismiss Button: យល់ព្រម ✨ (with live 5s countdown) -->
+      <button type="button"
+              onclick="event.stopPropagation(); closeAchievementPopup()"
+              class="mt-4 w-full py-3.5 px-5 rounded-2xl font-extrabold text-[15px] text-slate-950 flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer select-none"
+              style="background: linear-gradient(135deg, #FBBF24 0%, #10B981 55%, #F59E0B 100%); box-shadow: 0 10px 24px -6px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);">
+        <span id="achievement-approve-label">${isFromHistory ? 'យល់ព្រម ✨' : 'យល់ព្រម ✨ (5s)'}</span>
+      </button>
+
+      <!-- Touch-to-Pause Hint + Thin Running Auto-Close Progress Bar -->
+      <p id="achievement-pause-hint" class="mt-2 text-[10.5px] font-semibold select-none ${isLight ? 'text-slate-500' : 'text-slate-400'}">
+        ${isFromHistory ? '📌 កំពុងមើលឡើងវិញ • ចុច «យល់ព្រម» ដើម្បីបិទ' : '👆 ប៉ះលើកាតដើម្បីផ្អាកអានបន្ថែម'}
+      </p>
+      <div class="mt-2 h-[3px] w-full rounded-full overflow-hidden ${isLight ? 'bg-slate-200/80' : 'bg-white/10'} ${isFromHistory ? 'hidden' : ''}">
+        <div id="achievement-progress-bar"
+             class="h-full rounded-full"
+             style="width: 100%; background: linear-gradient(90deg, #FBBF24, #10B981);"></div>
+      </div>
+    </div>
+  `;
+
+  if (!isFromHistory) {
+    startAchievementCountdown();
+  } else {
+    renderAchievementCountdownUI();
+  }
+
+  if (navigator.vibrate) {
+    try { navigator.vibrate([25, 40, 25]); } catch (_) {}
+  }
+}
+
+function replayAchievementPopupFromNotif(notifId) {
+  const list = typeof getStoredNotifications === 'function' ? getStoredNotifications() : [];
+  const item = list.find(n => n.id === notifId);
+  if (!item || !item.popupMeta || !item.popupMeta.type) return;
+  showAchievementPopup(item.popupMeta.type, {
+    name: item.popupMeta.name,
+    boxes: item.popupMeta.boxes,
+    fromHistory: true
+  });
+}
+
 window.showAchievementPopup = showAchievementPopup;
 window.closeAchievementPopup = closeAchievementPopup;
 window.toggleAchievementPopupPause = toggleAchievementPopupPause;
@@ -40601,8 +39961,122 @@ function closePioneerVipHonorPopup() {
   }, 180);
 }
 
-function showPioneerVipHonorPopup() {}
-function maybeShowPioneerOneTimeHonorPopup() {}
+function showPioneerVipHonorPopup(nameOverride = null, isPreviewOnly = false) {
+  const isLight = document.documentElement.classList.contains('light-theme') || document.body.classList.contains('light-theme') || document.documentElement.classList.contains('light-mode') || document.body.classList.contains('light-mode');
+  const rawName = nameOverride || resolveAchievementMemberName();
+  const memberName = String(rawName || '').trim() || 'សមាជិក Bostar';
+
+  if (!isPreviewOnly) {
+    try {
+      localStorage.setItem(getPioneerHonorSeenKey(memberName), '1');
+    } catch (_) {}
+    if (typeof addAppNotification === 'function') {
+      try {
+        addAppNotification({
+          type: 'honor',
+          title: '🎖️ សូមអបអរសាទរ សមាជិកគំរូប្រចាំ Bostar!',
+          content: `សួស្ដី ${memberName}! បងសង្កេតឃើញថា ${memberName} ជាមនុស្សចូលចិត្តអភិវឌ្ឍខ្លួន និងប្រើប្រាស់ Bostar App បានល្អមុនគេ!`,
+          tag: 'VIP Blue Tick ✓',
+          color: 'sky',
+          icon: 'award'
+        });
+      } catch (_) {}
+    }
+  }
+
+  let modal = document.getElementById('pioneer-vip-honor-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'pioneer-vip-honor-modal';
+    document.body.appendChild(modal);
+  }
+
+  const cardBgStyle = isLight
+    ? 'background: linear-gradient(160deg, #FFFFFF 0%, #F0F9FF 52%, #FFFBEB 100%); border: 1.5px solid rgba(14, 165, 233, 0.45); box-shadow: 0 25px 60px -12px rgba(14, 165, 233, 0.22), 0 0 0 1px rgba(245, 158, 11, 0.18);'
+    : 'background: linear-gradient(160deg, rgba(11, 25, 44, 0.98) 0%, rgba(9, 16, 28, 0.99) 55%, rgba(36, 26, 10, 0.98) 100%); border: 1.5px solid rgba(56, 189, 248, 0.45); box-shadow: 0 28px 65px -10px rgba(0, 0, 0, 0.9), 0 0 42px rgba(56, 189, 248, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.2);';
+
+  const messageBoxStyle = isLight
+    ? 'background: rgba(255, 255, 255, 0.88); border: 1px solid rgba(14, 165, 233, 0.25); box-shadow: inset 0 1px 2px rgba(0,0,0,0.03);'
+    : 'background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);';
+
+  const nameHighlightClass = isLight
+    ? 'text-sky-700 font-extrabold underline decoration-amber-400/80 decoration-2 underline-offset-4'
+    : 'text-amber-300 font-extrabold';
+
+  modal.className = 'fixed inset-0 z-[135] flex flex-col items-center justify-center p-5 bg-black/70 backdrop-blur-md transition-opacity duration-200 opacity-100';
+  modal.setAttribute('onclick', 'closePioneerVipHonorPopup()');
+
+  modal.innerHTML = `
+    <div id="pioneer-vip-honor-card"
+         onclick="event.stopPropagation()"
+         class="relative w-full max-w-[360px] rounded-[28px] p-5 text-center overflow-hidden transition-all duration-200"
+         style="${cardBgStyle}; transform: scale(1) translateY(0);">
+
+      <!-- Top Sky & Gold Ambient Shimmer -->
+      <div class="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 w-56 h-32 rounded-full blur-2xl opacity-60"
+           style="background: radial-gradient(circle, rgba(56, 189, 248, 0.5) 0%, rgba(245, 158, 11, 0.4) 60%, transparent 100%);"></div>
+
+      <!-- Top Accent Line -->
+      <div class="pointer-events-none absolute top-0 left-8 right-8 h-[2px] rounded-full"
+           style="background: linear-gradient(90deg, transparent, #38BDF8, #F59E0B, #38BDF8, transparent);"></div>
+
+      <!-- Animated Blue Tick Medallion -->
+      <div class="relative mx-auto mb-3 w-16 h-16 rounded-2xl flex items-center justify-center select-none"
+           style="${isLight
+             ? 'background: linear-gradient(135deg, #E0F2FE 0%, #FEF3C7 100%); border: 2px solid #38BDF8; box-shadow: 0 10px 25px -5px rgba(14, 165, 233, 0.28);'
+             : 'background: linear-gradient(135deg, rgba(56, 189, 248, 0.22) 0%, rgba(245, 158, 11, 0.2) 100%); border: 1.5px solid rgba(56, 189, 248, 0.6); box-shadow: 0 10px 25px -5px rgba(56, 189, 248, 0.3), inset 0 1px 0 rgba(255,255,255,0.25);'}">
+        <img src="blue-tick.png" alt="Verified" class="w-9 h-9 object-contain verified-tick-animated">
+      </div>
+
+      <!-- Approved Header Pill -->
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wide mb-3.5"
+           style="${isLight
+             ? 'background: linear-gradient(90deg, #E0F2FE, #FEF3C7); color: #0369A1; border: 1px solid rgba(14, 165, 233, 0.35);'
+             : 'background: linear-gradient(90deg, rgba(56, 189, 248, 0.18), rgba(245, 158, 11, 0.18)); color: #7DD3FC; border: 1px solid rgba(56, 189, 248, 0.35);'}">
+        <span>🎖️ សូមអបអរសាទរ សមាជិកគំរូប្រចាំ Bostar!</span>
+      </div>
+
+      <!-- Approved Exact Message (Only this wording) -->
+      <div class="rounded-2xl p-4 text-[14.5px] leading-[1.9] font-semibold ${isLight ? 'text-slate-800' : 'text-slate-100'}"
+           style="${messageBoxStyle}">
+        «សួស្ដី <span class="${nameHighlightClass}">${memberName}</span>! បងសង្កេតឃើញថា <span class="${nameHighlightClass}">${memberName}</span> ជាមនុស្សចូលចិត្តអភិវឌ្ឍខ្លួន និងប្រើប្រាស់ Bostar App បានល្អមុនគេ!»
+      </div>
+
+      <!-- Single Dismiss Button -->
+      <button type="button"
+              onclick="closePioneerVipHonorPopup()"
+              class="mt-4 w-full py-3.5 px-5 rounded-2xl font-extrabold text-[15px] text-white flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer select-none"
+              style="background: linear-gradient(135deg, #0284C7 0%, #0EA5E9 50%, #F59E0B 100%); box-shadow: 0 10px 24px -6px rgba(14, 165, 233, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);">
+        <span>ទទួលយកកិត្តិយស ✨</span>
+      </button>
+    </div>
+  `;
+
+  if (navigator.vibrate) {
+    try { navigator.vibrate([25, 40, 25]); } catch (_) {}
+  }
+}
+
+function maybeShowPioneerOneTimeHonorPopup() {
+  if (typeof document === 'undefined' || typeof window === 'undefined') return;
+  const gate = document.getElementById('onboarding-gate');
+  if (gate && !gate.classList.contains('hidden')) return;
+
+  const p = (typeof getProfileData === 'function') ? getProfileData() : {};
+  const profName = String(p?.name || localStorage.getItem('sd_verified_seller_km') || localStorage.getItem('sd_user_name') || '').trim();
+  if (!profName || typeof isPioneerVerifiedMember !== 'function' || !isPioneerVerifiedMember(profName)) return;
+
+  // Never show to Bech Nora or Sdey Sdoeung
+  if (profName.includes('ប៊ិច នោរ៉ា') || profName.includes('ស្ដី ស្ដើង') || profName.includes('ស្តី ស្តើង')) return;
+
+  try {
+    const key = getPioneerHonorSeenKey(profName);
+    if (localStorage.getItem(key) === '1') return;
+  } catch (_) {}
+
+  showPioneerVipHonorPopup(profName, false);
+}
+
 window.showPioneerVipHonorPopup = showPioneerVipHonorPopup;
 window.closePioneerVipHonorPopup = closePioneerVipHonorPopup;
 window.maybeShowPioneerOneTimeHonorPopup = maybeShowPioneerOneTimeHonorPopup;
@@ -41821,7 +41295,7 @@ function extractGoogleSheetIdFromInput(input) {
 function promptConfigureTeam27Sheet() {
   const currentId = getStock2027SheetId();
   const val = prompt(
-    'សូមបញ្ចូលតំណ ឬលេខសម្គាល់តារាងទូទាត់ផ្ទាល់ខ្លួនរបស់អ្នក (Tab "Team 27")៖\n(ទុកទំនេរដើម្បីប្រើទិន្នន័យលំនាំដើម)',
+    'សូមបញ្ចូល Link Google Sheet ឬ Sheet ID ផ្ទាល់ខ្លួនរបស់អ្នក (ដែលមាន Tab "Team 27")៖\n(ទុកទំនេរដើម្បីប្រើ Sheet តេស្ដលំនាំដើម)',
     currentId
   );
   if (val === null) return;
@@ -41933,12 +41407,12 @@ async function fetchTeam27PaymentsFromSheet() {
     stock2027State.team27Loaded = true;
     stock2027State.team27Error = '';
     if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
-    if (statusEl) statusEl.textContent = `តារាងទូទាត់ (Team 27): ភ្ជាប់ជោគជ័យ (${parsed.length} ជួរ)`;
+    if (statusEl) statusEl.textContent = `Sheet ទូទាត់ (Team 27): ភ្ជាប់ជោគជ័យ (${parsed.length} ជួរ)`;
   } catch (err) {
     stock2027State.team27Loaded = false;
     stock2027State.team27Error = err.message || 'Fetch error';
     if (dotEl) dotEl.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
-    if (statusEl) statusEl.textContent = 'តារាងទូទាត់ (Team 27): មិនទាន់អានបាន';
+    if (statusEl) statusEl.textContent = 'Sheet ទូទាត់ (Team 27): មិនទាន់អានបាន';
   }
 }
 
@@ -43331,16 +42805,14 @@ function getDashboardCurrentCycleStockCost() {
       : null;
 
     if (!masterSales) {
-      // Defer heavy Master Data load by 1.2s so initial Mobile startup paints in <100ms
+      // Trigger background load of Master Data once so Box 4 updates to exact team/personal cycle cost
       if (!window._dashboardCycleStockFetching && window.DataService && typeof window.DataService.getMasterDataSales === 'function') {
         window._dashboardCycleStockFetching = true;
-        setTimeout(() => {
-          window.DataService.getMasterDataSales(false).then(() => {
-            window._dashboardCycleStockFetching = false;
-            const el = document.getElementById('dashboard-cycle-stock-payable');
-            if (el) el.textContent = formatUSD(getDashboardCurrentCycleStockCost());
-          }).catch(() => { window._dashboardCycleStockFetching = false; });
-        }, 1200);
+        window.DataService.getMasterDataSales(false).then(() => {
+          window._dashboardCycleStockFetching = false;
+          const el = document.getElementById('dashboard-cycle-stock-payable');
+          if (el) el.textContent = formatUSD(getDashboardCurrentCycleStockCost());
+        }).catch(() => { window._dashboardCycleStockFetching = false; });
       }
       // Fallback for Member/Leader while Master Data loads: use personalSales for current 4-day cycle
       const pSales = (window.DataService && window.DataService.data && Array.isArray(window.DataService.data.personalSales))

@@ -38,7 +38,6 @@ console.log('=== 1. SD Nova 4.1 JS Syntax & Build Artifacts ===');
 const novaJsFiles = [
   'app.js', 'app.min.js', 'dataService.js',
   'shared/bostarCore.js', 'shared/gynecologyBook.js',
-  'shared/supabase.min.js', 'shared/supabaseAuth.js', 'shared/supabaseData.js',
   'desktop/js/app.js', 'desktop/js/state.js', 'desktop/js/unifiedPickers.js',
   'desktop/js/views/dashboard.js', 'desktop/js/views/stock2027.js',
   'desktop/js/views/learning.js', 'desktop/js/views/dailyReport.js',
@@ -116,9 +115,6 @@ check(novaApp.includes("const DEFAULT_ACCOUNTING_TG_BOT_TOKEN = '';"), 'Unused A
   const bootOrder = [
     'shared/bostarCore.js',
     'shared/gynecologyBook.js',
-    'shared/supabase.min.js',
-    'shared/supabaseAuth.js',
-    'shared/supabaseData.js',
     'dataService.js',
     'app.min.js'
   ];

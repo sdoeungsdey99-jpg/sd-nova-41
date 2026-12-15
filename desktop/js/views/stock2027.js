@@ -491,7 +491,7 @@
     toggleMember: (m) => { if (s27.expandedMembers.has(m)) s27.expandedMembers.delete(m); else s27.expandedMembers.add(m); renderCurrentView(); },
     configureSheet: () => {
       const cur = getSheetId();
-      const val = prompt('សូមបញ្ចូលតំណ ឬលេខសម្គាល់តារាងទូទាត់ (Tab "Team 27")៖', cur);
+      const val = prompt('សូមបញ្ចូល Link Google Sheet ឬ Sheet ID (Tab "Team 27")៖', cur);
       if (val === null) return;
       const m = String(val).match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
       localStorage.setItem('sd_team27_sheet_id', (m ? m[1] : val.trim()) || DEFAULT_SHEET_ID);

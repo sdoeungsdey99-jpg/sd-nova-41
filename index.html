@@ -83,7 +83,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Bokor&family=Freehand&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@300;400;500;600;700&family=Koh+Santepheap:wght@400;700&family=Koulen&family=Noto+Sans+Khmer:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Siemreap&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=69.17">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.18">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -998,6 +998,15 @@
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
     }
+    #customer-view-header #btn-customer-view-followup-toggle.followup-filter-active {
+      background-color: rgba(244, 63, 94, 0.2) !important;
+      border-color: rgba(244, 63, 94, 0.5) !important;
+      box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.3) !important;
+    }
+    #customer-view-header #btn-customer-view-followup-toggle.followup-filter-active svg {
+      color: #FDA4AF !important;
+      stroke: #FDA4AF !important;
+    }
     html.light-theme #top-header button,
     body.light-theme #top-header button,
     html.light-theme #customer-view-header button,
@@ -1010,6 +1019,28 @@
       box-shadow: none !important;
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
+    }
+    html.light-theme #customer-view-header #btn-customer-view-followup-toggle svg,
+    body.light-theme #customer-view-header #btn-customer-view-followup-toggle svg {
+      color: #D97706 !important;
+      stroke: #D97706 !important;
+    }
+    html.light-theme #customer-view-header #btn-customer-view-followup-toggle.followup-filter-active,
+    body.light-theme #customer-view-header #btn-customer-view-followup-toggle.followup-filter-active {
+      background-color: #FFE4E6 !important;
+      border-color: #FB7185 !important;
+      box-shadow: 0 0 0 2px rgba(251, 113, 133, 0.25) !important;
+    }
+    html.light-theme #customer-view-header #btn-customer-view-followup-toggle.followup-filter-active svg,
+    body.light-theme #customer-view-header #btn-customer-view-followup-toggle.followup-filter-active svg {
+      color: #E11D48 !important;
+      stroke: #E11D48 !important;
+    }
+    html.light-theme #customer-view-followup-badge,
+    body.light-theme #customer-view-followup-badge {
+      background-color: #E11D48 !important;
+      color: #FFFFFF !important;
+      border-color: #FFFFFF !important;
     }
     html.light-theme #top-header [data-lucide="bell"],
     body.light-theme #top-header [data-lucide="bell"],
@@ -1031,11 +1062,22 @@
     body.light-theme #customer-view-title-heading h1 {
       color: #0F172A !important;
     }
+    html.light-theme #customer-view-title-heading .followup-days-pill,
+    body.light-theme #customer-view-title-heading .followup-days-pill {
+      background-color: transparent !important;
+      color: #E11D48 !important;
+      border: none !important;
+      font-weight: 700 !important;
+    }
     .light-theme .cust-plain-scope {
       color: #2563EB !important;
     }
     .light-theme .cust-plain-scope-master {
       color: #D97706 !important;
+    }
+    html.light-theme #customer-view-title-heading .followup-subtitle,
+    body.light-theme #customer-view-title-heading .followup-subtitle {
+      color: #0369A1 !important;
     }
     html.light-theme #customer-header-title-block .customer-header-icon-box,
     body.light-theme #customer-header-title-block .customer-header-icon-box {
@@ -1648,79 +1690,6 @@
       backdrop-filter: blur(18px) !important;
       -webkit-backdrop-filter: blur(18px) !important;
     }
-    /* Boost Modal & Quick Boost Light Theme */
-    .light-theme #boost-modal-summary {
-      background-color: #F8FAFC !important;
-      border-bottom-color: #E2E8F0 !important;
-    }
-    .light-theme #boost-modal-summary > div {
-      background-color: #FFFFFF !important;
-      border-color: #E2E8F0 !important;
-    }
-    .light-theme #boost-modal-list > div {
-      background-color: #FFFFFF !important;
-      border-color: #E2E8F0 !important;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
-    }
-    .light-theme #boost-modal-list .boost-manual-badge {
-      color: #B45309 !important;
-      font-weight: 700 !important;
-    }
-    .light-theme #boost-modal-list .boost-source-badge {
-      color: #64748B !important;
-    }
-    .light-theme #boost-modal-list .boost-inline-panel {
-      background-color: #F8FAFC !important;
-      border-top-color: #E2E8F0 !important;
-    }
-    .light-theme #boost-modal #boost-year-btn {
-      background-color: #F1F5F9 !important;
-      border-color: #E2E8F0 !important;
-      color: #0F172A !important;
-    }
-    .light-theme #quick-boost-modal {
-      background-color: rgba(241, 245, 249, 0.72) !important;
-      backdrop-filter: blur(16px) !important;
-      -webkit-backdrop-filter: blur(16px) !important;
-    }
-    .light-theme #quick-boost-modal > div {
-      background-color: #FFFFFF !important;
-      border-color: #E2E8F0 !important;
-      box-shadow: 0 20px 45px -10px rgba(15, 23, 42, 0.14) !important;
-    }
-    .light-theme #quick-boost-modal .text-white {
-      color: #0F172A !important;
-    }
-    .light-theme #quick-boost-modal #quick-boost-source-info {
-      background-color: #F8FAFC !important;
-      border-color: #E2E8F0 !important;
-      color: #334155 !important;
-    }
-    .light-theme #quick-boost-modal button:first-child {
-      background-color: #F1F5F9 !important;
-      border-color: #E2E8F0 !important;
-      color: #334155 !important;
-    }
-    .light-theme #bank-modal-footer {
-      background-color: #F8FAFC !important;
-      border-bottom-color: #E2E8F0 !important;
-    }
-    .light-theme #bank-modal-footer button {
-      background-color: #FFFFFF !important;
-      border-color: #CBD5E1 !important;
-      color: #334155 !important;
-    }
-    #btn-expenses-edit-mode.is-active {
-      background-color: rgba(249, 115, 22, 0.22) !important;
-      border-color: rgba(249, 115, 22, 0.55) !important;
-      color: #FB923C !important;
-      box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.22) !important;
-    }
-    .light-theme #btn-expenses-edit-mode.is-active {
-      background-color: #FFF7ED !important;
-      border-color: #FB923C !important;
-      color: #EA580C !important;
-    }
     .light-theme #about-modal-card,
     .light-theme #app-update-modal-card {
       background-color: #FFFFFF !important;
@@ -2140,75 +2109,6 @@
     .light-theme #edit-order-modal .bg-black\/30 {
       background-color: #F1F5F9 !important;
       border-color: #E2E8F0 !important;
-    }
-    .light-theme #edit-order-modal .sd-unified-trigger {
-      background-color: #F8FAFC !important;
-      border-color: #CBD5E1 !important;
-      color: #0F172A !important;
-    }
-
-    /* Edit Bank Balance Modal - Light Theme Standard */
-    .light-theme #edit-bank-modal {
-      background-color: rgba(15, 23, 42, 0.38) !important;
-    }
-    .light-theme #edit-bank-modal > div {
-      background-color: #FFFFFF !important;
-      border-color: #E2E8F0 !important;
-      color: #0F172A !important;
-      box-shadow: 0 24px 50px -12px rgba(15, 23, 42, 0.22) !important;
-    }
-    .light-theme #edit-bank-modal #edit-bank-header {
-      background-color: #FFFFFF !important;
-      border-bottom-color: #E2E8F0 !important;
-    }
-    .light-theme #edit-bank-modal #edit-bank-header button {
-      background-color: #F1F5F9 !important;
-      border-color: #E2E8F0 !important;
-      color: #475569 !important;
-    }
-    .light-theme #edit-bank-modal #edit-bank-icon-box {
-      background-color: #EFF6FF !important;
-      border-color: #BFDBFE !important;
-      color: #1D4ED8 !important;
-    }
-    .light-theme #edit-bank-modal #edit-bank-title,
-    .light-theme #edit-bank-modal input {
-      color: #0F172A !important;
-    }
-    .light-theme #edit-bank-modal #edit-bank-sub,
-    .light-theme #edit-bank-modal label {
-      color: #475569 !important;
-    }
-    .light-theme #edit-bank-modal #edit-bank-curr-badge {
-      background-color: #DBEAFE !important;
-      border-color: #93C5FD !important;
-      color: #1D4ED8 !important;
-    }
-    .light-theme #edit-bank-modal .bg-black\/35 {
-      background-color: #F8FAFC !important;
-      border-color: #CBD5E1 !important;
-    }
-    .light-theme #edit-bank-modal #edit-bank-usd-group {
-      background: #EFF6FF !important;
-      border-color: #93C5FD !important;
-    }
-    .light-theme #edit-bank-modal #edit-bank-usd-group label,
-    .light-theme #edit-bank-modal #edit-bank-usd-group .text-blue-400 {
-      color: #1D4ED8 !important;
-    }
-    .light-theme #edit-bank-modal #edit-bank-khr-group {
-      background: #ECFDF5 !important;
-      border-color: #6EE7B7 !important;
-    }
-    .light-theme #edit-bank-modal #edit-bank-khr-group label,
-    .light-theme #edit-bank-modal #edit-bank-khr-group .text-emerald-400,
-    .light-theme #edit-bank-modal #edit-bank-khr-group p {
-      color: #047857 !important;
-    }
-    .light-theme #edit-bank-modal .bg-white\/5 {
-      background-color: #F1F5F9 !important;
-      border-color: #CBD5E1 !important;
-      color: #334155 !important;
     }
 
     /* Seller Reward Modal - Light Theme Standard */
@@ -3678,53 +3578,6 @@
       border-color: #CBD5E1 !important;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06) !important;
     }
-    /* Light Mode Expanded Customer Order Cards, Profile Info & Hierarchy Role Switcher */
-    .light-theme .cust-expand-order-card {
-      background-color: #F8FAFC !important;
-      border-color: #E2E8F0 !important;
-    }
-    .light-theme .cust-expand-order-card .text-white {
-      color: #0F172A !important;
-    }
-    .light-theme .cust-expand-order-card .text-slate-300,
-    .light-theme .cust-expand-order-card .text-slate-400 {
-      color: #475569 !important;
-    }
-    .light-theme .cust-expand-order-card .border-white\/5 {
-      border-color: #E2E8F0 !important;
-    }
-    .light-theme .cust-expand-order-card button {
-      background-color: #FFFFFF !important;
-      border-color: #CBD5E1 !important;
-      color: #475569 !important;
-    }
-    .light-theme #drawer-member-info-body {
-      background-color: #F8FAFC !important;
-      border-color: #E2E8F0 !important;
-    }
-    .light-theme #drawer-member-info-body .text-white {
-      color: #0F172A !important;
-    }
-    .light-theme #drawer-member-info-body .text-slate-400 {
-      color: #64748B !important;
-    }
-    .light-theme #drawer-member-info-body .border-white\/5 {
-      border-color: #E2E8F0 !important;
-    }
-    .light-theme #drawer-member-info-body button {
-      background-color: #FFFFFF !important;
-      border-color: #CBD5E1 !important;
-      color: #475569 !important;
-    }
-    .light-theme #exec-modal-role-switcher > div {
-      background-color: #F1F5F9 !important;
-      border-color: #CBD5E1 !important;
-    }
-    .light-theme #exec-modal-role-switcher button:not(.from-amber-500) {
-      background-color: #FFFFFF !important;
-      border-color: #E2E8F0 !important;
-      color: #334155 !important;
-    }
     /* Light Mode Avatar Online Dots, Badges & Camera Button */
     .light-theme [class*="border-[#070D18]"].rounded-full,
     .light-theme [class*="border-[#09111D]"].rounded-full {
@@ -4552,30 +4405,7 @@
       border-color: transparent !important;
     }
     .light-theme #expenses-modal-search-container .bg-white\/10 {
-      background-color: #FFFFFF !important;
-      border-color: #CBD5E1 !important;
-      color: #0F172A !important;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06) !important;
-    }
-    .light-theme #expenses-modal-search-container input {
-      color: #0F172A !important;
-    }
-    .light-theme #expenses-modal-search-container input::placeholder {
-      color: #94A3B8 !important;
-    }
-    .light-theme #expenses-modal-search-container .ios-search-close-btn,
-    .light-theme #expenses-modal-search-container .ios-search-clear-btn {
       background-color: #F1F5F9 !important;
-      border-color: #CBD5E1 !important;
-      color: #334155 !important;
-    }
-    .light-theme .cust-expand-order-card {
-      background-color: #F8FAFC !important;
-      border-color: #E2E8F0 !important;
-      color: #0F172A !important;
-    }
-    .light-theme .cust-expand-order-card select {
-      background-color: #FFFFFF !important;
       border-color: #CBD5E1 !important;
       color: #0F172A !important;
     }
@@ -5042,53 +4872,10 @@
     .light-theme #bank-modal > div {
       background-color: #F8FAFC !important;
     }
-    .light-theme #bank-modal .modal-header-safe {
-      background-color: rgba(255, 255, 255, 0.92) !important;
-      border-bottom-color: #E2E8F0 !important;
-    }
-    .light-theme #bank-modal .modal-header-safe h3 {
-      color: #0F172A !important;
-    }
-    .light-theme #bank-modal .modal-header-safe p {
-      color: #64748B !important;
-    }
-    .light-theme #bank-modal #modal-menu-bank {
-      background-color: #FFFFFF !important;
-      border-color: #E2E8F0 !important;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14) !important;
-    }
-    .light-theme #bank-modal #modal-menu-bank button {
-      color: #1E293B !important;
-    }
-    .light-theme #bank-modal #bank-modal-footer {
-      background-color: #F8FAFC !important;
-      border-bottom-color: transparent !important;
-    }
-    .light-theme #bank-modal #bank-modal-footer .bank-summary-card {
-      background-color: #FFFFFF !important;
-      border-color: #E2E8F0 !important;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
-    }
-    .light-theme #bank-modal #bank-modal-footer .bank-summary-stat {
-      background-color: #F8FAFC !important;
-      border-color: #E2E8F0 !important;
-    }
-    .light-theme #bank-modal #bank-modal-footer .text-white {
-      color: #0F172A !important;
-    }
-    .light-theme #bank-modal #bank-modal-footer .text-emerald-400 {
-      color: #047857 !important;
-    }
-    .light-theme #bank-modal #bank-modal-footer .text-blue-400 {
-      color: #1D4ED8 !important;
-    }
-    .light-theme #bank-modal #bank-modal-footer .text-amber-400 {
-      color: #B45309 !important;
-    }
     .light-theme #bank-modal #bank-modal-list > div {
       background-color: #FFFFFF !important;
       border: 1px solid #E2E8F0 !important;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04) !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
     }
     .light-theme #bank-modal #bank-modal-list > div:hover {
       border-color: #93C5FD !important;
@@ -5098,17 +4885,8 @@
       color: #0F172A !important;
       font-weight: 700 !important;
     }
-    .light-theme #bank-modal #bank-modal-list .text-emerald-400 {
-      color: #047857 !important;
-    }
-    .light-theme #bank-modal #bank-modal-list .text-slate-400,
-    .light-theme #bank-modal #bank-modal-list .text-slate-500 {
+    .light-theme #bank-modal #bank-modal-list .text-slate-400 {
       color: #64748B !important;
-    }
-    .light-theme #bank-modal #bank-modal-list .bank-edit-btn {
-      background-color: #F1F5F9 !important;
-      border-color: #E2E8F0 !important;
-      color: #475569 !important;
     }
     .light-theme #bank-modal [class*="bg-[#00577B]"] {
       background-color: #E0F2FE !important;
@@ -6217,19 +5995,187 @@
   <!-- ======================================================== -->
   <!-- 0.1 ONBOARDING / GOOGLE SHEET CONNECTION GATE             -->
   <!-- ======================================================== -->
-  <div id="onboarding-gate" class="hidden fixed inset-0 z-[80] bg-[#070D18] flex flex-col items-center justify-start px-5 pb-8 overflow-y-auto no-scrollbar select-none" style="padding-top: max(calc(env(safe-area-inset-top, 0px) + 28px), 40px);">
+  <div id="onboarding-gate" class="hidden fixed inset-0 z-[80] bg-[#070D18] flex flex-col items-center justify-between p-5 overflow-y-auto no-scrollbar select-none">
 
-    <div class="w-full max-w-sm relative z-10 flex flex-col items-center">
-      <!-- App Brand Logo & Title (Top-locked so switching tabs never jumps vertically) -->
-      <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-500/25 to-yellow-500/15 p-1 shadow-2xl shadow-amber-500/15 mb-3 flex items-center justify-center border border-amber-500/30 shrink-0">
-        <img src="bostar-logo.png" alt="BostarGroup" class="w-13 h-13 object-contain drop-shadow-md">
+    <div class="w-full max-w-sm my-auto py-6 relative z-10 flex flex-col items-center">
+      <!-- App Brand Logo & Title -->
+      <div class="w-20 h-20 rounded-2xl bg-gradient-to-tr from-amber-500/30 to-yellow-500/20 p-1 shadow-2xl shadow-amber-500/20 mb-3 flex items-center justify-center border border-amber-500/30">
+        <img src="bostar-logo.png" alt="BostarGroup" class="w-16 h-16 object-contain drop-shadow-md">
       </div>
       
-      <h1 class="text-lg font-black text-white text-center brand-title tracking-wide mb-0.5 shrink-0">BostarGroup</h1>
-      <p class="text-[11px] text-slate-400 text-center mb-5 shrink-0">ប្រព័ន្ធគ្រប់គ្រងការលក់ និងហិរញ្ញវត្ថុ</p>
+      <h1 class="text-xl font-black text-white text-center brand-title tracking-wide mb-1">BostarGroup Dashboard</h1>
+      <p class="text-xs text-slate-400 text-center mb-6">ប្រព័ន្ធគ្រប់គ្រងការលក់ និងចំណាយ BostarGroup</p>
 
-      <!-- Clean Inline Login / Register Form (Zero extra clutter) -->
-      <div id="sd-onboarding-auth-mount" class="w-full shrink-0"></div>
+      <!-- Card 1: ផ្ទាំងចូលប្រើប្រាស់ និងចុះឈ្មោះគណនី (Onboarding / Authentication) -->
+      <div class="w-full p-4 rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur-xl mb-3 shadow-lg">
+        
+        <!-- Step 1: Make a Copy (សម្រាប់ទាំងអ្នកចាស់ និងអ្នកថ្មី អាចចម្លង Sheet គំរូបាន) -->
+        <div class="p-3 rounded-xl bg-white/[0.03] border border-white/5 mb-3.5">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="w-4 h-4 rounded-full bg-orange-500/20 border border-orange-500/40 text-orange-400 text-[10px] font-bold flex items-center justify-center">1</span>
+            <span class="text-[11px] font-bold text-slate-200">ចម្លងឯកសារ Google Sheet គំរូ</span>
+          </div>
+          <p class="text-[10.5px] text-slate-400 mb-2.5 leading-relaxed">
+            ចុចប៊ូតុងខាងក្រោមដើម្បីបង្កើតច្បាប់ចម្លងនៃ Sheet គំរូថ្មី ទៅក្នុង Google Drive ផ្ទាល់ខ្លួនរបស់អ្នក។
+          </p>
+          <a href="https://docs.google.com/spreadsheets/d/1a7aqCSKWRGKuBiV8BoaNlJFT9Uarfx9ijoV5hLH-Beg/copy" target="_blank" rel="noopener noreferrer" 
+             class="w-full py-2.5 px-3 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 active:scale-95 border border-orange-500/30 text-orange-400 text-xs font-bold flex items-center justify-center gap-2 transition">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span>ចម្លងឯកសារ Google Sheet គំរូ</span>
+            <i data-lucide="external-link" class="w-3 h-3 text-orange-400/70"></i>
+          </a>
+        </div>
+
+        <!-- Step 2: Segmented Switcher (ចូលប្រើប្រាស់ vs បង្កើតគណនីថ្មី) -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="w-4 h-4 rounded-full bg-orange-500/20 border border-orange-500/40 text-orange-400 text-[10px] font-bold flex items-center justify-center">2</span>
+            <span class="text-[11px] font-bold text-slate-200">ជ្រើសរើសជម្រើសចូលប្រើប្រាស់</span>
+          </div>
+
+          <!-- Segmented Tab Buttons -->
+          <div class="flex items-center p-1 rounded-xl bg-white/5 border border-white/10 gap-1">
+            <button id="tab-btn-signin" type="button" onclick="switchAuthTab('signin')" 
+                    class="flex-1 py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-orange-500 text-white shadow-md shadow-orange-500/25">
+              <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+              <span>ចូលប្រើប្រាស់</span>
+            </button>
+            <button id="tab-btn-signup" type="button" onclick="switchAuthTab('signup')" 
+                    class="flex-1 py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-white">
+              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+              <span>បង្កើតគណនីថ្មី</span>
+            </button>
+          </div>
+
+          <!-- Pane 1: ចូលប្រើប្រាស់ (សម្រាប់សមាជិកចាស់) -->
+          <div id="auth-signin-pane" class="space-y-2.5">
+            <p class="text-[10px] text-slate-400">សម្រាប់សមាជិកដែលមានឈ្មោះ និងលេខសម្គាល់ក្នុងប្រព័ន្ធរួចហើយ</p>
+
+            <div>
+              <label class="block text-[11px] font-medium text-slate-300 mb-1">ឈ្មោះអ្នកលក់ <span class="text-rose-400">*</span></label>
+              <input id="signin-member-name" type="text" placeholder="ឧ. វន ស្រីនិច / ជាន ស្រីនិច / ..." 
+                     class="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-orange-500/50 transition">
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-medium text-slate-300 mb-1">លេខសម្គាល់សមាជិក (កូដសម្គាល់) <span class="text-rose-400">*</span></label>
+              <input id="signin-member-code" type="text" placeholder="ឧ. VN01 / JN02 / ..." 
+                     class="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-orange-500/50 uppercase transition">
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-medium text-slate-300 mb-1">តំណភ្ជាប់ Google Sheet ផ្ទាល់ខ្លួន <span class="text-rose-400">*</span></label>
+              <input id="signin-sheet-url" type="text" placeholder="បិទភ្ជាប់តំណ Google Sheet នៅទីនេះ..." 
+                     class="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-orange-500/50 transition">
+            </div>
+
+            <div id="signin-status-box" class="min-h-[16px]"></div>
+
+            <button type="button" onclick="submitMemberLogin()" 
+                    class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 active:scale-95 text-white font-bold text-xs shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2 transition">
+              <i data-lucide="log-in" class="w-4 h-4"></i>
+              <span>ចូលប្រើប្រាស់គណនី</span>
+            </button>
+
+            <div class="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-300 text-[10.5px] leading-relaxed flex items-start gap-1.5">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0 mt-0.5 text-blue-400"></i>
+              <span>ផ្ទៀងផ្ទាត់ឈ្មោះ និងលេខសម្គាល់ ដើម្បីបង្ហាញទិន្នន័យអតិថិជនចាស់របស់អ្នកដោយសុវត្ថិភាព។</span>
+            </div>
+          </div>
+
+          <!-- Pane 2: បង្កើតគណនីថ្មី (សម្រាប់អ្នកចាប់ផ្តើមថ្មី) -->
+          <div id="auth-signup-pane" class="space-y-2.5 hidden">
+            <p class="text-[10px] text-slate-400">សម្រាប់អ្នកទើបចាប់ផ្តើមដំបូង ដោយមិនទាមទារលេខសម្គាល់ចាស់ឡើយ</p>
+
+            <div>
+              <label class="block text-[11px] font-medium text-slate-300 mb-1">ឈ្មោះអ្នកលក់ <span class="text-rose-400">*</span></label>
+              <input id="signup-member-name" type="text" placeholder="ឧ. ឈ្មោះរបស់អ្នក..." 
+                     class="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-orange-500/50 transition">
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-medium text-slate-300 mb-1">តំណភ្ជាប់ Google Sheet ផ្ទាល់ខ្លួន <span class="text-rose-400">*</span></label>
+              <input id="signup-sheet-url" type="text" placeholder="បិទភ្ជាប់តំណ Google Sheet នៅទីនេះ..." 
+                     class="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-orange-500/50 transition">
+            </div>
+
+            <div id="signup-status-box" class="min-h-[16px]"></div>
+
+            <button type="button" onclick="submitNewAccount()" 
+                    class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 active:scale-95 text-white font-bold text-xs shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2 transition">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>បង្កើតគណនី និងចាប់ផ្តើម</span>
+            </button>
+
+            <!-- Safe Zero Data Notice -->
+            <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-[10.5px] leading-relaxed flex items-start gap-1.5">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0 mt-0.5 text-emerald-400"></i>
+              <span><strong>បញ្ជាក់សុវត្ថិភាព៖</strong> គណនីថ្មីរបស់អ្នកនឹងចាប់ផ្តើមពីទំព័រទទេស្អាត ($0.00 គ្មានទិន្នន័យចាស់ឡើយ)។ ទិន្នន័យនឹងកើនឡើងនៅពេលអ្នកកត់ត្រាការលក់ ឬចំណាយដោយខ្លួនឯងផ្ទាល់។</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: ផ្ទាំងសាកល្បង (ចូលមើល App សាកល្បង) -->
+      <div class="w-full p-4 rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur-xl mb-3 shadow-lg">
+        <div class="flex items-center gap-2 mb-1.5">
+          <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+          <h3 class="text-xs font-bold text-white">សាកល្បងមើលកម្មវិធី (ទិន្នន័យគំរូ)</h3>
+        </div>
+        <p class="text-[11px] text-slate-400 mb-3 leading-relaxed">
+          បង្ហាញទិន្នន័យគំរូ ២ ទៅ ៣ ជួរ ដើម្បីស្វែងយល់ពីរបៀបដំណើរការផ្ទាំងព័ត៌មាន ក្រាហ្វិក និងតារាង (គ្មានទិន្នន័យពិតប្រាកដ ឬតំណភ្ជាប់របស់នរណាម្នាក់ឡើយ)។
+        </p>
+        <button onclick="enterTestMode()" 
+                class="w-full py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 hover:text-white text-xs font-semibold flex items-center justify-center gap-2 transition shadow-sm">
+          <i data-lucide="play" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span>✨ ចូលសាកល្បងមើលកម្មវិធី (បង្ហាញ ២-៣ ជួរ)</span>
+        </button>
+      </div>
+
+      <!-- Instructions on Share Permission -->
+      <div class="w-full p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-slate-300 text-[11px] leading-relaxed space-y-1.5 mb-3 shadow-sm">
+        <div class="flex items-center gap-1.5 text-amber-400 font-bold text-xs">
+          <i data-lucide="info" class="w-3.5 h-3.5 shrink-0"></i>
+          <span>របៀបបើកសិទ្ធិចែករំលែក Google Sheet</span>
+        </div>
+        <p class="text-[10.5px] text-slate-300">១. ចុចប៊ូតុង <strong>Share</strong> (ខាងស្តាំលើនៃ Google Sheet)</p>
+        <p class="text-[10.5px] text-slate-300">២. ត្រង់ General access ប្តូរទៅជា <strong>Anyone with the link</strong> (សិទ្ធិ Viewer)</p>
+        <p class="text-[10.5px] text-slate-300">៣. ចុច <strong>Copy link</strong> រួចយកមកបិទភ្ជាប់ក្នុងប្រអប់ខាងលើជាការស្រេច!</p>
+      </div>
+
+      <!-- App Benefits Card (អត្ថប្រយោជន៍នៃកម្មវិធីសម្រាប់សមាជិក) -->
+      <button type="button" onclick="openHonorsModal('benefits')" class="w-full p-3.5 rounded-2xl bg-gradient-to-r from-blue-600/15 via-indigo-600/15 to-emerald-600/10 border border-blue-500/30 hover:border-blue-400/50 text-left active:scale-[0.98] transition mb-2.5 shadow-lg shadow-blue-500/10 group flex items-center justify-between">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-500/25 to-indigo-500/20 border border-blue-500/40 flex items-center justify-center shrink-0 shadow-inner">
+            <i data-lucide="sparkles" class="w-5 h-5 text-blue-400"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 mb-0.5">
+              <h4 class="text-xs font-bold text-white group-hover:text-blue-300 transition truncate">អត្ថប្រយោជន៍នៃកម្មវិធី</h4>
+              <span class="px-1.5 py-0.5 rounded-full bg-blue-500/25 border border-blue-500/40 text-[9px] font-bold text-blue-300 whitespace-nowrap">សម្រាប់សមាជិក</span>
+            </div>
+            <p class="text-[10px] text-slate-300 truncate">ងាយស្រួលប្រើ • គ្រប់គ្រងការលក់ • រហ័ស និងសុវត្ថិភាព</p>
+          </div>
+        </div>
+        <i data-lucide="chevron-right" class="w-4 h-4 text-blue-400/70 group-hover:translate-x-0.5 transition shrink-0"></i>
+      </button>
+
+      <!-- Honors & Dedication Quick Banner (កាតកិត្តិយស & ការដឹងគុណ) -->
+      <button type="button" onclick="openHonorsModal('honors')" class="w-full p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-yellow-500/10 border border-amber-500/30 hover:border-amber-400/45 text-left active:scale-[0.98] transition mb-3 shadow-md group flex items-center justify-between">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center shrink-0">
+            <i data-lucide="award" class="w-5 h-5 text-amber-400"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 mb-0.5">
+              <h4 class="text-xs font-bold text-amber-300 truncate">🌟 កាតកិត្តិយស & ការដឹងគុណ</h4>
+              <span class="px-1.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/35 text-[9px] font-bold text-amber-300 whitespace-nowrap">Bostar Leadership</span>
+            </div>
+            <p class="text-[10px] text-slate-300 truncate">ស្ថាបនិក • គណៈគ្រប់គ្រង • អ្នករៀបចំប្រព័ន្ធ</p>
+          </div>
+        </div>
+        <i data-lucide="chevron-right" class="w-4 h-4 text-amber-400/70 group-hover:translate-x-0.5 transition shrink-0"></i>
+      </button>
     </div>
   </div>
 
@@ -6364,8 +6310,16 @@
       </div>
     </header>
 
-    <!-- Demo Mode Notice Capsule Bar removed for pure Cloud Account flow -->
-    <div id="demo-mode-indicator-bar" class="hidden"></div>
+    <!-- Demo Mode Notice Capsule Bar (Placed cleanly below Top Header to eliminate iOS Status Bar color bleeding) -->
+    <div id="demo-mode-indicator-bar" class="hidden w-full px-3.5 py-1.5 flex items-center justify-between text-[11px] z-20 shrink-0 select-none">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+        <span class="truncate font-semibold">របៀបសាកល្បង (ទិន្នន័យគំរូ ២-៣ ជួរ)</span>
+      </div>
+      <button type="button" onclick="disconnectCustomSheet()" class="px-2.5 py-0.5 rounded-full bg-amber-500/25 hover:bg-amber-500/35 border border-amber-500/40 text-amber-200 font-bold text-[10px] active:scale-95 transition shrink-0 ml-2">
+        ភ្ជាប់ Sheet ផ្ទាល់ខ្លួន ➔
+      </button>
+    </div>
 
     <!-- ======================================================== -->
     <!-- iOS Settings Style Search Modal (Profile Dashboard & Settings) -->
@@ -6673,7 +6627,7 @@
 
       <div id="quick-boost-reset-container" class="mt-3 text-center hidden">
         <button onclick="resetQuickBoostToSheet()" class="text-[11px] text-slate-400 hover:text-rose-400 underline transition">
-          ត្រឡប់ទៅប្រើទិន្នន័យដើម (Backup) វិញ
+          ត្រឡប់ទៅប្រើទិន្នន័យ Google Sheet ដើមវិញ
         </button>
       </div>
     </div>
@@ -6686,7 +6640,7 @@
       <div onclick="closeAllModalContextMenus()" class="modal-context-backdrop hidden absolute inset-0 z-40 bg-black/50 backdrop-blur-sm transition-all duration-200"></div>
 
       <div onclick="handleHeaderScrollToTop(event, 'expenses-modal-list')" class="modal-header-safe relative z-50 p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 cursor-pointer">
-        <div id="expenses-normal-nav" class="w-full h-9 flex items-center justify-between gap-2 min-w-0">
+        <div id="expenses-normal-nav" class="w-full flex items-center justify-between gap-2 min-w-0">
           <div class="flex items-center gap-2.5 min-w-0">
             <button onclick="closeExpensesModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
               <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
@@ -6707,11 +6661,11 @@
               <i data-lucide="search" class="w-4 h-4"></i>
             </button>
 
-            <!-- Edit Mode Toggle Button (Replaces New Expense icon per standard) -->
-            <button type="button" id="btn-expenses-edit-mode" onclick="toggleExpensesEditMode()" 
-                    class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 flex items-center justify-center active:scale-95 transition shrink-0" 
-                    title="កែប្រែចំណាយ">
-              <i data-lucide="pencil" class="w-4 h-4"></i>
+            <!-- New Expense Icon Button -->
+            <button onclick="openNewExpenseModal()" 
+                    class="w-8 h-8 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30 flex items-center justify-center active:scale-95 transition shrink-0" 
+                    title="កត់ត្រាចំណាយថ្មី">
+              <i data-lucide="pencil-line" class="w-4 h-4"></i>
             </button>
 
             <!-- Context Menu Button -->
@@ -6738,7 +6692,7 @@
         </div>
 
         <!-- Unified In-Header Capsule Search Bar (Fixed h-9 = 0px height jump) -->
-        <div id="expenses-modal-search-container" class="hidden w-full h-9 flex items-center gap-2.5 min-w-0" onclick="event.stopPropagation();">
+        <div id="expenses-modal-search-container" class="hidden w-full h-9 flex items-center gap-2 min-w-0 animate-fade-in" onclick="event.stopPropagation();">
           <div class="flex-1 min-w-0 flex items-center gap-2 px-3.5 h-[34px] rounded-full bg-white/10 border border-white/15 text-white focus-within:border-orange-500/60 focus-within:bg-white/15 transition-all">
             <svg class="w-4 h-4 text-orange-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="11" cy="11" r="8"></circle>
@@ -7068,96 +7022,12 @@
           </div>
         </div>
       </div>
-      <!-- Total Summary Card at TOP (12px gap from header, fintech layout) -->
-      <div id="bank-modal-footer" class="px-3 pt-3 pb-2 shrink-0">
+      <!-- Total Summary Row at TOP (លើកមកលើកុំឲបាំង Dock) -->
+      <div id="bank-modal-footer" class="px-3 py-2 border-b border-white/10 bg-black/40 flex items-center justify-between text-xs shrink-0">
         <!-- Injected dynamically -->
       </div>
-      <div class="px-3 pb-36 overflow-y-auto flex-1 no-scrollbar space-y-2" id="bank-modal-list">
+      <div class="p-3 pb-36 overflow-y-auto flex-1 no-scrollbar space-y-1.5" id="bank-modal-list">
         <!-- Populated dynamically -->
-      </div>
-    </div>
-  </div>
-
-  <!-- Edit Bank Account Balance Modal (Rule 2: w-8 h-8 icon box, 12px top gap, Light/Dark standard) -->
-  <div id="edit-bank-modal" onclick="closeEditBankModal(event)" 
-       class="fixed inset-0 z-[85] bg-black/70 backdrop-blur-md hidden flex items-end sm:items-center justify-center p-3 sm:p-4 transition-all duration-200">
-    <div onclick="event.stopPropagation()" 
-         class="w-full max-w-sm bg-[#0D1526] border border-white/15 rounded-3xl overflow-hidden shadow-[0_24px_50px_-12px_rgba(0,0,0,0.75)] relative text-left select-none font-kantumruy">
-      
-      <!-- Header (Rule 2 standard: icon box w-8 h-8 + Title text-sm + Subtitle text-[11px]) -->
-      <div id="edit-bank-header" class="p-3 border-b border-white/10 bg-[#0B1528]/95 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0 flex-1">
-          <div id="edit-bank-icon-box" class="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center shrink-0">
-            <i id="edit-bank-icon" data-lucide="building-2" class="w-4 h-4"></i>
-          </div>
-          <div class="min-w-0 flex-1">
-            <h3 id="edit-bank-title" class="font-bold text-sm text-white truncate leading-tight">កែប្រែសមតុល្យ</h3>
-            <p id="edit-bank-sub" class="text-[11px] text-slate-400 truncate leading-tight mt-0.5">គណនីធនាគារ • រក្សាទុកស្វ័យប្រវត្តិ</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <span id="edit-bank-curr-badge" class="px-2 py-0.5 rounded-full text-[9.5px] leading-tight font-mono font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30 shrink-0">$ USD</span>
-          <button type="button" onclick="closeEditBankModal()" 
-                  class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center shrink-0 border border-white/10 active:scale-95 transition" 
-                  title="បិទ">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
-        </div>
-      </div>
-
-      <input type="hidden" id="edit-bank-no" value="">
-      <input type="hidden" id="edit-bank-orig-name" value="">
-
-      <!-- Body (Exact 12px gap p-3 space-y-3) -->
-      <div class="p-3 space-y-3">
-        <!-- Account Name Card -->
-        <div class="p-3 rounded-2xl bg-black/35 border border-white/10 focus-within:border-blue-500/50 transition">
-          <label class="block text-slate-400 font-semibold mb-1.5 text-[11px]">ឈ្មោះគណនី</label>
-          <input type="text" id="edit-bank-name" class="w-full h-9 bg-transparent text-white text-xs sm:text-sm font-semibold focus:outline-none">
-        </div>
-
-        <!-- USD Balance Group -->
-        <div id="edit-bank-usd-group" class="p-3 rounded-2xl bg-gradient-to-br from-blue-950/30 to-black/40 border border-blue-500/30 focus-within:border-blue-400 transition shadow-inner">
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="block text-blue-300 font-bold text-xs">សមតុល្យសាច់ប្រាក់ ($ USD)</label>
-            <button type="button" onclick="document.getElementById('edit-bank-usd').value='0'; document.getElementById('edit-bank-usd').focus();" class="text-[10px] font-bold text-slate-400 hover:text-rose-400 bg-white/5 px-2 py-0.5 rounded-lg border border-white/10 transition active:scale-95">
-              កំណត់ ០
-            </button>
-          </div>
-          <div class="relative flex items-center">
-            <span class="text-xl font-bold font-mono text-blue-400 mr-2">$</span>
-            <input type="number" step="any" id="edit-bank-usd" placeholder="0.00" class="w-full bg-transparent text-white text-xl font-mono font-bold focus:outline-none tracking-tight">
-          </div>
-        </div>
-
-        <!-- KHR Balance Group -->
-        <div id="edit-bank-khr-group" class="p-3 rounded-2xl bg-gradient-to-br from-emerald-950/30 to-black/40 border border-emerald-500/30 focus-within:border-emerald-400 transition shadow-inner">
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="block text-emerald-300 font-bold text-xs">សមតុល្យប្រាក់រៀល (៛ KHR)</label>
-            <button type="button" onclick="document.getElementById('edit-bank-khr').value='0'; document.getElementById('edit-bank-khr').focus();" class="text-[10px] font-bold text-slate-400 hover:text-rose-400 bg-white/5 px-2 py-0.5 rounded-lg border border-white/10 transition active:scale-95">
-              កំណត់ ០
-            </button>
-          </div>
-          <div class="relative flex items-center">
-            <span class="text-xl font-bold font-mono text-emerald-400 mr-2">៛</span>
-            <input type="number" step="100" id="edit-bank-khr" placeholder="0" class="w-full bg-transparent text-white text-xl font-mono font-bold focus:outline-none tracking-tight">
-          </div>
-          <p class="text-[10px] text-slate-400 mt-1.5 font-mono flex items-center gap-1">
-            <i data-lucide="info" class="w-3 h-3 text-emerald-400"></i>
-            <span>អត្រាបំប្លែង 4,100 ៛/$</span>
-          </p>
-        </div>
-
-        <!-- Action Buttons -->
-        <div class="flex items-center gap-2.5 pt-0.5">
-          <button type="button" onclick="closeEditBankModal()" class="flex-1 h-10 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 font-bold text-xs active:scale-95 transition text-center">
-            បោះបង់
-          </button>
-          <button type="button" id="btn-save-bank-account" onclick="submitEditBankAccount()" class="flex-1 h-10 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition shadow-lg shadow-blue-500/25">
-            <i data-lucide="check" class="w-4 h-4"></i>
-            <span>រក្សាទុក</span>
-          </button>
-        </div>
       </div>
     </div>
   </div>
@@ -7436,7 +7306,7 @@
               <div class="min-w-0 flex-1 truncate">
                 <h3 id="all-customers-title-heading" class="font-bold text-sm text-white truncate flex items-center gap-1.5 leading-tight">
                   <span class="truncate">បញ្ជីអតិថិជន</span>
-                  <span class="cust-plain-scope text-xs font-semibold text-blue-400 shrink-0">(ទិន្នន័យផ្ទាល់ខ្លួន)</span>
+                  <span class="cust-plain-scope text-xs font-semibold text-blue-400 shrink-0">(Sheet ផ្ទាល់ខ្លួន)</span>
                 </h3>
                 <p class="text-[11px] text-slate-400 leading-tight truncate mt-0.5">ឈ្មោះ លេខទូរស័ព្ទ & ប្រវត្តិទិញ • <span id="all-customers-count-text" class="font-mono text-blue-400 font-semibold">0 នាក់</span></p>
               </div>
@@ -7500,8 +7370,8 @@
                     <button id="btn-cust-scope-personal" onclick="setCustomersScope('personal'); toggleCustomersSortMenu();" 
                             class="w-full text-left px-3 py-2 text-xs text-white hover:bg-white/10 rounded-xl flex items-center justify-between transition group">
                       <span class="flex items-center gap-2">
-                        <i data-lucide="user-check" class="w-3.5 h-3.5 text-blue-400 group-hover:scale-110 transition"></i>
-                        <span class="font-medium text-slate-200">ទិន្នន័យផ្ទាល់ខ្លួន</span>
+                        <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-blue-400 group-hover:scale-110 transition"></i>
+                        <span class="font-medium text-slate-200">Sheet ផ្ទាល់ខ្លួន</span>
                       </span>
                       <span id="cust-check-scope-personal" class="text-orange-400 shrink-0"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
                     </button>
@@ -7570,33 +7440,24 @@
   <!-- ======================================================== -->
   <div id="edit-order-modal" class="fixed inset-0 z-[80] bg-[#070D18] hidden flex flex-col overflow-hidden font-kantumruy">
     <div class="w-full max-w-md mx-auto flex flex-col h-full overflow-hidden">
-      <!-- Top Bar (Standard modal-header-safe) -->
+      <!-- Top Bar (Tap empty area to Scroll to Top) -->
       <div onclick="handleHeaderScrollToTop(event, 'edit-order-modal-body')" 
-           class="modal-header-safe relative z-30 p-3 border-b border-white/10 bg-[#0B1528]/95 backdrop-blur-xl shrink-0 flex items-center justify-between gap-2.5 cursor-pointer select-none"
-           title="ប៉ះកន្លែងទំនេរដើម្បីឡើងលើបង្អស់">
-        <div class="flex items-center gap-2.5 min-w-0 flex-1">
-          <button type="button" onclick="closeEditSalesOrderModal()" 
-                  class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition"
-                  title="ត្រឡប់">
-            <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
-          </button>
-          <div class="w-8 h-8 rounded-xl bg-orange-500/20 text-orange-400 border border-orange-500/30 flex items-center justify-center shrink-0">
-            <i data-lucide="pencil" class="w-4 h-4"></i>
-          </div>
-          <div class="min-w-0 truncate">
-            <h3 id="edit-order-modal-title" class="font-bold text-sm text-white truncate leading-tight">
-              កែសម្រួលការលក់
-            </h3>
-            <p id="edit-order-modal-subtitle" class="text-[11px] text-slate-400 truncate leading-tight mt-0.5">
-              ទិន្នន័យផ្ទាល់ខ្លួន
-            </p>
-          </div>
-        </div>
-        <button type="button" id="btn-delete-edit-order" onclick="event.stopPropagation(); deleteActiveEditSalesOrder();"
-                class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 active:scale-95 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0 transition"
-                title="លុប">
-          <i data-lucide="trash-2" class="w-4 h-4"></i>
+           class="relative z-30 px-3.5 pt-3 pb-2.5 border-b border-white/10 bg-[#0B1528]/95 backdrop-blur-xl shrink-0 flex items-center justify-between gap-2 cursor-pointer select-none"
+           title="ប៉ះកន្លែងទំនេរដើម្បីឡើងលើបង្អស់ (Scroll to Top)">
+        <button onclick="closeEditSalesOrderModal()" 
+                class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition"
+                title="ត្រឡប់">
+          <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
         </button>
+        <div class="min-w-0 flex-1 text-center">
+          <h3 id="edit-order-modal-title" class="font-bold text-xs sm:text-sm text-white truncate leading-tight">
+            កែសម្រួលការកុម្ម៉ង់ (Edit Order)
+          </h3>
+          <p id="edit-order-modal-subtitle" class="text-[10px] text-orange-400 font-mono font-medium truncate mt-0.5">
+            Sync ផ្ទាល់ខ្លួន & Google Sheets
+          </p>
+        </div>
+        <div class="w-8 shrink-0"></div>
       </div>
 
       <!-- Scrollable Form Body -->
@@ -7817,29 +7678,29 @@
       <!-- Top Sticky Bar -->
       <div onclick="handleHeaderScrollToTop(event, 'executive-hierarchy-scroll-body')" 
            class="modal-header-safe relative z-30 p-3 border-b border-white/10 bg-[#0B1528]/95 backdrop-blur-xl shrink-0 space-y-2 cursor-pointer select-none">
-        <div id="exec-hierarchy-normal-nav" class="h-9 flex items-center justify-between gap-2.5">
-          <div class="flex items-center gap-2.5 min-w-0 flex-1">
-            <!-- Minimalist Back Button (Standard 32x32) -->
-            <button onclick="closeExecutiveHierarchyModal()" 
-                    class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition"
-                    title="ត្រឡប់">
-              <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
-            </button>
+        <div id="exec-hierarchy-normal-nav" class="flex items-center justify-between gap-2">
+          <!-- Minimalist Back Button -->
+          <button onclick="closeExecutiveHierarchyModal()" 
+                  class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition"
+                  title="ត្រឡប់">
+            <i data-lucide="chevron-left" class="w-4 h-4 text-amber-400"></i>
+          </button>
 
-            <!-- Standard Icon + Title + Subtitle -->
+          <!-- Title Bar -->
+          <div class="flex items-center gap-2.5 min-w-0 flex-1 truncate">
             <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
               <i data-lucide="crown" class="w-4 h-4"></i>
             </div>
             <div class="min-w-0 truncate">
               <h3 class="font-bold text-sm text-white truncate leading-tight">រចនាសម្ព័ន្ធក្រុម</h3>
-              <p class="text-[11px] text-slate-400 truncate leading-tight mt-0.5">តារាងសមាជិក និងគោលដៅក្រុម</p>
+              <p class="text-[11px] text-slate-400 leading-tight truncate mt-0.5">តារាងសមាជិក និងគោលដៅក្រុម</p>
             </div>
           </div>
 
-          <!-- Search Button -->
-          <button type="button" onclick="toggleExecutiveHierarchySearch()" 
-                  class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-90 border border-white/10 text-orange-400 flex items-center justify-center transition shrink-0" 
-                  title="ស្វែងរកសមាជិក ឬក្រុម">
+          <!-- Search Toggle Button -->
+          <button type="button" onclick="event.stopPropagation(); toggleExecutiveHierarchySearch();" 
+                  class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-orange-400 flex items-center justify-center transition shrink-0" 
+                  title="ស្វែងរកសមាជិក">
             <i data-lucide="search" class="w-4 h-4"></i>
           </button>
         </div>
@@ -7853,7 +7714,9 @@
                    class="w-full bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none min-w-0 font-medium [&::-webkit-search-cancel-button]:hidden">
           </div>
           <button type="button" onclick="toggleExecutiveHierarchySearch()"
-                  class="ios-search-close-btn w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center shrink-0 border border-white/15 transition-all" title="បិទ">✕</button>
+                  class="ios-search-close-btn w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center shrink-0 border border-white/15" title="បិទ">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
         </div>
 
         <!-- Role Switcher Segmented Bar (Dynamic) -->
@@ -9117,19 +8980,23 @@
             </div>
 
             <span id="label-step-1" class="stepper-label-text text-[11px] font-semibold mt-1.5 leading-tight transition-colors">
-              ទិន្នន័យផ្ទាល់ខ្លួន
+              Sheet ផ្ទាល់ខ្លួន
             </span>
           </div>
 
-          <!-- ─── CONNECTOR 1 (---) ─── -->
+          <!-- ─── ARROW 1 ───> ─── -->
           <div class="flex-1 pt-4 px-1 flex items-center justify-center relative">
             <svg class="w-full h-3.5 overflow-visible" viewBox="0 0 50 14" preserveAspectRatio="none">
-              <line class="arrow-base-line" x1="2" y1="7" x2="48" y2="7" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4"/>
-              <line id="laser-line-1" class="laser-beam-transition" x1="2" y1="7" x2="48" y2="7" stroke="#0284C7" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="50" stroke-dashoffset="50"/>
+              <line class="arrow-base-line" x1="2" y1="7" x2="44" y2="7" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
+              <path class="arrow-base-head" d="M38 3L45 7L38 11" stroke="#334155" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              
+              <!-- Active laser flow line -->
+              <line id="laser-line-1" class="laser-beam-transition" x1="2" y1="7" x2="44" y2="7" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="50" stroke-dashoffset="50"/>
+              <path id="laser-head-1" class="hidden" d="M38 3L45 7L38 11" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </div>
 
-          <!-- ─── 2. DATABASE (ទិន្នន័យក្រុមហ៊ុន: 2.0s ➔ 4.0s) ─── -->
+          <!-- ─── 2. DATABASE (Sheet ក្រុមហ៊ុន: 2.0s ➔ 4.0s) ─── -->
           <div class="flex flex-col items-center text-center w-20 sm:w-22 shrink-0 transition-opacity duration-300 opacity-50" id="step-col-2">
             <div id="step-box-2" class="relative w-10 h-10 flex items-center justify-center transition-all duration-300">
               
@@ -9154,15 +9021,19 @@
             </div>
 
             <span id="label-step-2" class="stepper-label-text text-[11px] font-semibold mt-1.5 leading-tight transition-colors">
-              ទិន្នន័យក្រុមហ៊ុន
+              Sheet ក្រុមហ៊ុន
             </span>
           </div>
 
-          <!-- ─── CONNECTOR 2 (---) ─── -->
+          <!-- ─── ARROW 2 ───> ─── -->
           <div class="flex-1 pt-4 px-1 flex items-center justify-center relative">
             <svg class="w-full h-3.5 overflow-visible" viewBox="0 0 50 14" preserveAspectRatio="none">
-              <line class="arrow-base-line" x1="2" y1="7" x2="48" y2="7" stroke="#334155" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4"/>
-              <line id="laser-line-2" class="laser-beam-transition" x1="2" y1="7" x2="48" y2="7" stroke="#0284C7" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="50" stroke-dashoffset="50"/>
+              <line class="arrow-base-line" x1="2" y1="7" x2="44" y2="7" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/>
+              <path class="arrow-base-head" d="M38 3L45 7L38 11" stroke="#334155" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- Active laser flow line -->
+              <line id="laser-line-2" class="laser-beam-transition" x1="2" y1="7" x2="44" y2="7" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="50" stroke-dashoffset="50"/>
+              <path id="laser-head-2" class="hidden" d="M38 3L45 7L38 11" stroke="#0284C7" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
           </div>
 
@@ -9199,7 +9070,7 @@
             </div>
 
             <span id="telegram-label-text" class="stepper-label-text text-[11px] font-semibold mt-1.5 leading-tight transition-colors">
-              ពិនិត្យតេលេក្រាម
+              ពិនិត្យ Telegram
             </span>
           </div>
 
@@ -9211,7 +9082,7 @@
       <div class="p-3 pb-36 overflow-y-auto flex-1 no-scrollbar space-y-2.5 transition-opacity duration-300" id="new-order-modal-body" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;">
         
         <!-- Telegram Smart Paste Box (Hidden in Dock mode with [hidden] so space-y-2.5 keeps exact 12px p-3 top gap) -->
-        <div id="order-paste-box" hidden class="hidden p-2.5 rounded-2xl bg-black/30 border border-white/10 space-y-1.5 transition-all duration-300">
+        <div id="order-paste-box" hidden class="p-2.5 rounded-2xl bg-black/30 border border-white/10 space-y-1.5 transition-all duration-300">
           <div class="flex items-center justify-between">
             <label id="order-label-paste-prompt" class="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
               <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
@@ -9234,7 +9105,7 @@
                 <span class="text-xs font-bold text-white leading-tight">យុទ្ធសាស្ត្រ 3 in 1</span>
                 <span class="px-1.5 py-0.5 rounded-md bg-orange-500/25 text-orange-400 text-[10px] font-mono font-bold border border-orange-500/30">Bech_Nora</span>
               </div>
-              <p class="text-[10px] text-slate-400 truncate mt-0.5">Sync ចូលទិន្នន័យក្រុមហ៊ុនស្វ័យប្រវត្តិ</p>
+              <p class="text-[10px] text-slate-400 truncate mt-0.5">Sync ចូល Google Form & Sheet ក្រុមហ៊ុនស្វ័យប្រវត្តិ</p>
             </div>
           </div>
           <label class="relative inline-flex items-center cursor-pointer shrink-0 ml-2">
@@ -11057,15 +10928,7 @@
 
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="shared/supabase.min.js?v=69.17"></script>
-  <script>
-    if (!window.supabase) {
-      document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');
-    }
-  </script>
-  <script src="shared/supabaseAuth.js?v=69.17"></script>
-  <script src="shared/supabaseData.js?v=69.17"></script>
-  <script src="dataService.js?v=69.17"></script>
-  <script src="app.min.js?v=69.17"></script>
+  <script src="dataService.js?v=68.61"></script>
+  <script src="app.min.js?v=69.18"></script>
 </body>
 </html>

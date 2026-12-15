@@ -24,8 +24,7 @@ const TAB_GIDS = {
 const KEYS = {
   CUSTOM_SHEET: 'sd_custom_sheet_id',
   CACHE_MASTER: 'sd_offline_master_data',
-  CACHE_CUSTOM: 'sd_offline_custom_data',
-  CACHE_SUPABASE: 'sd_offline_supabase_data'
+  CACHE_CUSTOM: 'sd_offline_custom_data'
 };
 
 function extractSheetId(input) {
@@ -37,16 +36,12 @@ function extractSheetId(input) {
 
 function getActiveSheetId() {
   try {
-    const isMasterAdminAuthed = (typeof localStorage !== 'undefined' && localStorage.getItem('sd_master_admin_authenticated') === 'true');
     const custom = (typeof localStorage !== 'undefined') ? localStorage.getItem(KEYS.CUSTOM_SHEET) : null;
-    if (custom && custom.trim().length > 15 && custom.trim() !== TEMPLATE_SHEET_ID && custom.trim() !== TEAM_HIERARCHY_SHEET_ID && (custom.trim() !== MASTER_SDOEUNG_SHEET_ID || isMasterAdminAuthed)) {
+    if (custom && custom.trim().length > 15 && custom.trim() !== TEMPLATE_SHEET_ID && custom.trim() !== TEAM_HIERARCHY_SHEET_ID) {
       return custom.trim();
     }
-    if (isMasterAdminAuthed) {
-      return MASTER_SDOEUNG_SHEET_ID;
-    }
   } catch (_) {}
-  return '';
+  return MASTER_SDOEUNG_SHEET_ID;
 }
 
 function cleanNumber(val) {
@@ -279,16 +274,7 @@ function getEmptyData() {
 
 function loadCachedData() {
   try {
-    if (typeof localStorage !== 'undefined' && localStorage.getItem('sd_supabase_member_code')) {
-      const sbRaw = localStorage.getItem(KEYS.CACHE_SUPABASE);
-      if (sbRaw) {
-        const parsed = JSON.parse(sbRaw);
-        if (parsed && Array.isArray(parsed.personalSales)) return parsed;
-      }
-    }
-    const activeId = getActiveSheetId();
-    if (!activeId) return null;
-    const key = activeId === MASTER_SDOEUNG_SHEET_ID ? KEYS.CACHE_MASTER : KEYS.CACHE_CUSTOM;
+    const key = getActiveSheetId() === MASTER_SDOEUNG_SHEET_ID ? KEYS.CACHE_MASTER : KEYS.CACHE_CUSTOM;
     const raw = localStorage.getItem(key);
     if (raw) {
       const parsed = JSON.parse(raw);
@@ -334,7 +320,7 @@ window.DataService = {
 
   async testSheetConnection(input) {
     const id = extractSheetId(input);
-    if (!id || id.length < 15) throw new Error('សូមបញ្ចូលតំណ ឬលេខសម្គាល់ទិន្នន័យឱ្យបានត្រឹមត្រូវ');
+    if (!id || id.length < 15) throw new Error('សូមបញ្ចូល Google Sheet URL ឬ Sheet ID ឱ្យបានត្រឹមត្រូវ');
     const gviz = await fetchGVizJson('Personal Sales', 'Personal Sales', id, true);
     const rows = (gviz && gviz.table && gviz.table.rows) ? Math.max(0, gviz.table.rows.length - 1) : 0;
     return { ok: true, sheetId: id, rowCount: rows };
@@ -342,12 +328,12 @@ window.DataService = {
 
   async setCustomSheetId(input) {
     const id = extractSheetId(input);
-    if (!id || id.length < 15) throw new Error('លេខសម្គាល់ទិន្នន័យមិនត្រឹមត្រូវ');
+    if (!id || id.length < 15) throw new Error('Sheet ID មិនត្រឹមត្រូវ');
     if (id === TEMPLATE_SHEET_ID) {
       throw new Error('នេះជាឯកសារគំរូដើម! សូមចុច Make a Copy ទុកក្នុង Google Drive ផ្ទាល់ខ្លួនជាមុនសិន។');
     }
     if (id === TEAM_HIERARCHY_SHEET_ID) {
-      throw new Error('នេះជាទិន្នន័យក្រុមហ៊ុន! សូមបញ្ចូលតំណទិន្នន័យផ្ទាល់ខ្លួនរបស់អ្នក។');
+      throw new Error('នេះជា Company Official Sheet! សូមបញ្ចូល Link Personal Sheet ផ្ទាល់ខ្លួនរបស់អ្នក។');
     }
     localStorage.setItem(KEYS.CUSTOM_SHEET, id);
     localStorage.removeItem(KEYS.CACHE_CUSTOM);
@@ -360,24 +346,6 @@ window.DataService = {
   },
 
   async fetchData(silent = false, forceRefresh = false) {
-    const hasSupabase = Boolean(typeof window !== 'undefined' && window.SDSupabaseData && window.SDSupabaseData.isApprovedUser());
-    const activeId = getActiveSheetId();
-    if (!activeId && !hasSupabase) {
-      const hasCachedSbSession = Boolean(typeof localStorage !== 'undefined' && localStorage.getItem('sd_supabase_member_code'));
-      this.isLoading = false;
-      if (!hasCachedSbSession || !this.data) {
-        this.data = getEmptyData();
-      }
-      this.error = null;
-      this.notify();
-      return this.data;
-    }
-
-    if (forceRefresh) {
-      this.masterDataSalesCache = null;
-      this.teamNameCodesCache = null;
-    }
-
     if (!silent) {
       this.isLoading = true;
       this.error = null;
@@ -385,26 +353,13 @@ window.DataService = {
     }
 
     try {
+      const activeId = getActiveSheetId();
       const isMaster = activeId === MASTER_SDOEUNG_SHEET_ID;
       let personalErr = null;
 
-      // Parallel fetch: Supabase + Company Official Sheet tabs (+ optional Personal Sheet if linked)
-      const sbPromise = hasSupabase
-        ? Promise.all([
-            window.SDSupabaseData.fetchExpenses(),
-            window.SDSupabaseData.fetchOrders({ saleType: 'personal' }),
-            window.SDSupabaseData.fetchBankAccounts ? window.SDSupabaseData.fetchBankAccounts() : Promise.resolve([]),
-            window.SDSupabaseData.fetchMonthlyTargets ? window.SDSupabaseData.fetchMonthlyTargets() : Promise.resolve([]),
-            window.SDSupabaseData.fetchDailyReports ? window.SDSupabaseData.fetchDailyReports({ limit: 300 }) : Promise.resolve([]),
-            window.SDSupabaseData.fetchBoostSpends ? window.SDSupabaseData.fetchBoostSpends() : Promise.resolve([])
-          ]).catch(sbErr => {
-            console.warn('[Desktop DataService] Supabase parallel fetch warning:', sbErr);
-            return null;
-          })
-        : Promise.resolve(null);
-
-      let [
-        sbBundle,
+      // Parallel fetch matching SD Dashboard 100%:
+      // Personal Sheet tabs (activeId) + Company Official Sheet tabs (TEAM_HIERARCHY_SHEET_ID)
+      const [
         psGviz,
         expRows,
         bankRows,
@@ -415,11 +370,10 @@ window.DataService = {
         reportRows,
         attendanceRows
       ] = await Promise.all([
-        sbPromise,
-        (!activeId || hasSupabase) ? Promise.resolve(null) : fetchGVizJson(isMaster ? TAB_GIDS.PERSONAL_SALES : 'Personal Sales', 'Personal Sales', activeId, forceRefresh).catch(e => { personalErr = e; return null; }),
-        (!activeId || hasSupabase) ? Promise.resolve([]) : fetchGVizCsv(isMaster ? TAB_GIDS.DAILY_EXPENSES : 'Daily Expenses', 'Daily Expenses', activeId, forceRefresh).catch(e => { if (!personalErr) personalErr = e; return []; }),
-        (!activeId) ? Promise.resolve([]) : fetchGVizCsv(TAB_GIDS.BANK_BALANCE, 'Bank & Cash Balance', activeId, forceRefresh).catch(() => []),
-        (!activeId) ? Promise.resolve([]) : fetchGVizCsv(TAB_GIDS.TEAM_SALES, 'Team Sales', activeId, forceRefresh).catch(() => []),
+        fetchGVizJson(isMaster ? TAB_GIDS.PERSONAL_SALES : 'Personal Sales', 'Personal Sales', activeId, forceRefresh).catch(e => { personalErr = e; return null; }),
+        fetchGVizCsv(isMaster ? TAB_GIDS.DAILY_EXPENSES : 'Daily Expenses', 'Daily Expenses', activeId, forceRefresh).catch(e => { if (!personalErr) personalErr = e; return []; }),
+        fetchGVizCsv(TAB_GIDS.BANK_BALANCE, 'Bank & Cash Balance', activeId, forceRefresh).catch(() => []),
+        fetchGVizCsv(TAB_GIDS.TEAM_SALES, 'Team Sales', activeId, forceRefresh).catch(() => []),
         fetchGVizCsv(TAB_GIDS.TEAM_HIERARCHY, 'Team Hierarchy', TEAM_HIERARCHY_SHEET_ID, forceRefresh).catch(() => []),
         fetchGVizCsv(TAB_GIDS.BOSTAR_TRACK, 'BostarTrack', TEAM_HIERARCHY_SHEET_ID, forceRefresh).catch(() => []),
         fetchGVizCsv('Monthly Targets', 'Monthly Targets', TEAM_HIERARCHY_SHEET_ID, forceRefresh).catch(() => []),
@@ -427,25 +381,12 @@ window.DataService = {
         fetchGVizCsv('Check in', 'Check in', TEAM_HIERARCHY_SHEET_ID, forceRefresh).catch(() => [])
       ]);
 
-      if (hasSupabase && activeId && Array.isArray(sbBundle)) {
-        const needPsFallback = !Array.isArray(sbBundle[1]) || sbBundle[1].length === 0;
-        const needExpFallback = !Array.isArray(sbBundle[0]) || sbBundle[0].length === 0;
-        if (needPsFallback || needExpFallback) {
-          const [fbPs, fbExp] = await Promise.all([
-            needPsFallback ? fetchGVizJson(isMaster ? TAB_GIDS.PERSONAL_SALES : 'Personal Sales', 'Personal Sales', activeId, forceRefresh).catch(() => null) : Promise.resolve(psGviz),
-            needExpFallback ? fetchGVizCsv(isMaster ? TAB_GIDS.DAILY_EXPENSES : 'Daily Expenses', 'Daily Expenses', activeId, forceRefresh).catch(() => []) : Promise.resolve(expRows)
-          ]);
-          psGviz = fbPs;
-          expRows = fbExp;
-        }
-      }
-
       const isFileProtocol = (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:');
-      if (!hasSupabase && !psGviz && expRows.length === 0 && reportRows.length === 0) {
+      if (!psGviz && expRows.length === 0 && reportRows.length === 0) {
         throw new Error(
           isFileProtocol
             ? 'Browser បិទទិន្នន័យលើ file:// — សូមបើកតាម http://localhost:8090'
-            : ((personalErr && personalErr.message) || 'បរាជ័យក្នុងការ Sync ទិន្នន័យ')
+            : ((personalErr && personalErr.message) || 'បរាជ័យក្នុងការ Sync ទិន្នន័យ: Failed to fetch')
         );
       }
 
@@ -784,94 +725,8 @@ window.DataService = {
         });
       }
 
-      let finalSales = (hasSupabase && Array.isArray(sbBundle)) ? [] : (personalSales.length > 0 ? personalSales : (this.data.personalSales || []));
-      let finalExpenses = (hasSupabase && Array.isArray(sbBundle)) ? [] : (expenses.length > 0 ? expenses : (this.data.expenses || []));
-      const boostByYearMonth = {};
-      if (Array.isArray(sbBundle)) {
-        try {
-          const [sbExpenses, sbPersonal, sbBanks, sbTargets, sbReports, sbBoosts] = sbBundle;
-          const sheetBackupBoost = { ...boostByMonth };
-          if (hasSupabase) {
-            const curY = String(new Date().getFullYear());
-            Object.keys(sheetBackupBoost).forEach(mKey => {
-              const mNum = parseInt(mKey, 10);
-              const val = Math.max(0, Number(sheetBackupBoost[mKey] || 0));
-              if (mNum >= 1 && mNum <= 12 && val > 0) {
-                const ym = `${curY}-${String(mNum).padStart(2, '0')}`;
-                boostByYearMonth[ym] = val;
-              }
-            });
-          }
-          if (Array.isArray(sbBoosts)) {
-            const curY = String(new Date().getFullYear());
-            sbBoosts.forEach(b => {
-              if (!b || !b.year_month) return;
-              const ym = String(b.year_month).trim();
-              const amt = Math.max(0, Number(b.amount_usd || 0));
-              boostByYearMonth[ym] = amt;
-              if (ym.startsWith(curY + '-')) {
-                const mNum = parseInt(ym.split('-')[1], 10);
-                if (mNum >= 1 && mNum <= 12) boostByMonth[mNum] = amt;
-              }
-            });
-          }
-          if (Array.isArray(sbExpenses)) finalExpenses = (sbExpenses.length > 0 || !activeId) ? sbExpenses : expenses;
-          if (Array.isArray(sbPersonal)) finalSales = (sbPersonal.length > 0 || !activeId) ? sbPersonal : personalSales;
-          if (Array.isArray(sbTargets) && sbTargets.length > 0) {
-            const now = new Date();
-            const curY = now.getFullYear();
-            const curM = now.getMonth() + 1;
-            monthlyTargets._byMonth = monthlyTargets._byMonth || {};
-            sbTargets.forEach((t) => {
-              if (!t || !t.full_name) return;
-              const boxes = Number(t.target_boxes || 0);
-              if (boxes <= 0) return;
-              const ym = `${t.target_year}-${String(t.target_month).padStart(2, '0')}`;
-              const cleanKm = String(t.full_name).replace('លោក ', '').replace('អ្នកគ្រូ ', '').trim();
-              monthlyTargets._byMonth[`${cleanKm}|${ym}`] = boxes;
-              if (Number(t.target_year) === curY && Number(t.target_month) === curM) {
-                monthlyTargets[t.full_name] = boxes;
-                monthlyTargets[cleanKm] = boxes;
-              }
-            });
-          }
-          if (Array.isArray(sbReports) && sbReports.length > 0 && window.SDSupabaseData.mapDailyReportsToAppEntries) {
-            const mappedReports = window.SDSupabaseData.mapDailyReportsToAppEntries(sbReports);
-            const repKey = (e) => `${e.isoDate}|${String(e.page || '').trim().toLowerCase()}|${String(e.reporter || '').replace('លោក ', '').replace('អ្នកគ្រូ ', '').trim().toLowerCase()}`;
-            const repMap = new Map();
-            dailyReportEntries.forEach((e) => repMap.set(repKey(e), e));
-            mappedReports.forEach((e) => repMap.set(repKey(e), e));
-            dailyReportEntries.length = 0;
-            repMap.forEach((v) => dailyReportEntries.push(v));
-          }
-          if (Array.isArray(sbBanks)) {
-            if (accounts.length === 0) {
-              defaultBankNames.forEach((nm, idx) => {
-                accounts.push({ no: idx + 1, name: nm, usd: 0, khr: 0 });
-              });
-            }
-            sbBanks.forEach(sb => {
-              const existing = accounts.find(a => a.no === sb.no);
-              if (existing) {
-                existing.name = sb.name || existing.name;
-                existing.usd = sb.usd;
-                existing.khr = sb.khr;
-                existing._supabaseId = sb._supabaseId;
-              } else {
-                accounts.push(sb);
-              }
-            });
-            accounts.sort((a, b) => (a.no || 0) - (b.no || 0));
-            pureUsdTotal = accounts.reduce((s, a) => s + (!String(a.name || '').includes('(KHR)') ? (Number(a.usd) || 0) : 0), 0);
-            pureKhrTotal = accounts.reduce((s, a) => s + (String(a.name || '').includes('(KHR)') ? (Number(a.khr) || 0) : 0), 0);
-            if (netCashPosition) {
-              netCashPosition.totalActualCash = pureUsdTotal + Math.round((pureKhrTotal / 4100) * 100) / 100;
-            }
-          }
-        } catch (sbErr) {
-          console.warn('[Desktop DataService] Supabase fetch warning:', sbErr);
-        }
-      }
+      const finalSales = personalSales.length > 0 ? personalSales : (this.data.personalSales || []);
+      const finalExpenses = expenses.length > 0 ? expenses : (this.data.expenses || []);
       if (!netCashPosition.totalAccountsPayable && payables.length > 0) {
         netCashPosition.totalAccountsPayable = payables.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
       }
@@ -891,8 +746,6 @@ window.DataService = {
         teamHierarchy: { members: teamMembers, leaders: teamLeadersList, managers: teamManagersList, directors: teamDirectorsList },
         targetsByMonth,
         boostByMonth,
-        boostByYearMonth,
-        boostByMonth,
         recentBoostEntries: [],
         meta: {
           totalSalesCount: finalSales.length,
@@ -902,12 +755,7 @@ window.DataService = {
       };
 
       try {
-        const lightCache = { ...this.data, bostarTrackSales: [] };
-        if (hasSupabase) {
-          localStorage.setItem(KEYS.CACHE_SUPABASE, JSON.stringify(lightCache));
-        } else if (activeId) {
-          localStorage.setItem(isMaster ? KEYS.CACHE_MASTER : KEYS.CACHE_CUSTOM, JSON.stringify(lightCache));
-        }
+        localStorage.setItem(isMaster ? KEYS.CACHE_MASTER : KEYS.CACHE_CUSTOM, JSON.stringify(this.data));
       } catch (_) {}
 
       this.lastFetched = new Date();
@@ -928,11 +776,7 @@ window.DataService = {
     if (!forceRefresh && this.masterDataSalesCache && Array.isArray(this.masterDataSalesCache) && this.masterDataSalesCache.length > 0) {
       return this.masterDataSalesCache;
     }
-    const hasSb = Boolean(typeof window !== 'undefined' && window.SDSupabaseData && window.SDSupabaseData.isApprovedUser());
-    const [rows, sbOrders] = await Promise.all([
-      fetchGVizCsv('0', 'Master Data', TEAM_HIERARCHY_SHEET_ID, forceRefresh).catch(() => []),
-      hasSb ? window.SDSupabaseData.fetchOrders({ saleType: 'company' }).catch(() => []) : Promise.resolve([])
-    ]);
+    const rows = await fetchGVizCsv('0', 'Master Data', TEAM_HIERARCHY_SHEET_ID, forceRefresh);
     const sales = [];
     if (Array.isArray(rows) && rows.length > 1) {
       const hdrRow = rows[0].map(h => String(h || '').trim().toLowerCase());
@@ -956,12 +800,9 @@ window.DataService = {
         const freeQty = is26Col ? cleanNumber(r[13]) : cleanNumber(r[11]);
 
         sales.push({
-          _saleType: 'company',
           rowIndex: i,
           sheetRow: i + 1,
-          no: String(r[1] || i),
-          customer: String(r[2] || 'អតិថិជនទូទៅ').trim(),
-          orderId: String(r[4] || `#${i}`).trim(),
+          orderId: String(r[1] || '').trim(),
           date: ddmmyyyy,
           isoDate,
           seller: String(r[3] || '').trim(),
@@ -976,39 +817,6 @@ window.DataService = {
           freeQty
         });
       }
-    }
-    if (Array.isArray(sbOrders) && sbOrders.length > 0) {
-      if (sales.length === 0) {
-        this.masterDataSalesCache = sbOrders;
-        return sbOrders;
-      }
-      const byRowNo = new Map();
-      const byBostarId = new Map();
-      sales.forEach((s, idx) => {
-        byRowNo.set(Number(s.sheetRow) - 1, idx);
-        byRowNo.set(Number(s.sheetRow), idx);
-        if (s.orderId && /^#?B\d+/i.test(s.orderId)) {
-          byBostarId.set(s.orderId.replace(/^#/, '').toUpperCase(), idx);
-        }
-      });
-      sbOrders.forEach((sbo) => {
-        const cleanOid = String(sbo.orderId || '').replace(/^#/, '').toUpperCase();
-        let matchIdx = (cleanOid && byBostarId.has(cleanOid)) ? byBostarId.get(cleanOid) : undefined;
-        if (matchIdx === undefined && sbo._legacyRowNo != null && byRowNo.has(Number(sbo._legacyRowNo))) {
-          matchIdx = byRowNo.get(Number(sbo._legacyRowNo));
-        }
-        if (matchIdx !== undefined) {
-          const target = sales[matchIdx];
-          target._supabaseId = sbo._supabaseId;
-          if (sbo.source === 'app' || sbo._updatedBy) {
-            if (sbo.customer) target.customer = sbo.customer;
-            if (sbo.phone) target.phone = sbo.phone;
-            if (sbo.location) target.location = sbo.location;
-          }
-        } else if (sbo.source === 'app') {
-          sales.push({ ...sbo, _saleType: 'company' });
-        }
-      });
     }
     if (sales.length > 0) this.masterDataSalesCache = sales;
     return sales;

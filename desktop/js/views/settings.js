@@ -12,7 +12,7 @@ window.testSheetSyncConnection = async function () {
   const val = input ? input.value.trim() : '';
   if (!statusBox) return;
 
-  statusBox.innerHTML = `<div class="badge gold">កំពុងសាកល្បងតភ្ជាប់ទិន្នន័យផ្ទាល់ខ្លួន...</div>`;
+  statusBox.innerHTML = `<div class="badge gold">កំពុងសាកល្បងតភ្ជាប់ទៅ Google Sheet...</div>`;
   try {
     const res = await DataService.testSheetConnection(val || DataService.getActiveSheetId());
     statusBox.innerHTML = `<div class="badge emerald">✓ តភ្ជាប់ជោគជ័យ! រកឃើញទិន្នន័យ Personal Sales ចំនួន ${ERP.fmtInt(res.rowCount)} ជួរ</div>`;
@@ -25,12 +25,12 @@ window.saveCustomSheetConnection = async function () {
   const input = document.getElementById('settings-sheet-input');
   const val = input ? input.value.trim() : '';
   if (!val) {
-    ERP.showToast('សូមបញ្ចូលតំណ ឬលេខសម្គាល់ទិន្នន័យជាមុនសិន', 'error');
+    ERP.showToast('សូមបញ្ចូល Google Sheet URL ឬ ID ជាមុនសិន', 'error');
     return;
   }
   try {
     await DataService.setCustomSheetId(val);
-    ERP.showToast('បានរក្សាទុក និង Sync ទិន្នន័យជោគជ័យ ✓', 'success');
+    ERP.showToast('បានរក្សាទុក និង Sync Google Sheet ជោគជ័យ ✓', 'success');
     renderCurrentView();
   } catch (err) {
     ERP.showToast(err.message, 'error');
@@ -39,7 +39,7 @@ window.saveCustomSheetConnection = async function () {
 
 window.resetMasterSheetConnection = async function () {
   await DataService.resetToMasterSheet();
-  ERP.showToast('បានត្រឡប់ទៅប្រើទិន្នន័យមេវិញ', 'success');
+  ERP.showToast('បានត្រឡប់ទៅប្រើ Master Google Sheet វិញ', 'success');
   renderCurrentView();
 };
 
@@ -77,9 +77,9 @@ window.Views.settings = function () {
           <div>
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
               <span class="badge indigo">DATA INTEGRATION</span>
-              <span class="badge ${isMaster ? 'emerald' : 'orange'}">${isMaster ? 'ទិន្នន័យមេសកម្ម' : 'ទិន្នន័យផ្ទាល់ខ្លួនសកម្ម'}</span>
+              <span class="badge ${isMaster ? 'emerald' : 'orange'}">${isMaster ? 'Master Sheet Active' : 'Custom Sheet Active'}</span>
             </div>
-            <h2 style="font-size:1.25rem;font-weight:800;">ប្រព័ន្ធទិន្នន័យផ្ទាល់ខ្លួន &amp; ការកំណត់ប្រព័ន្ធ</h2>
+            <h2 style="font-size:1.25rem;font-weight:800;">ភ្ជាប់ Google Sheet ផ្ទាល់ខ្លួន &amp; ការកំណត់ប្រព័ន្ធ</h2>
             <p style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">គ្រប់គ្រងការ Sync ទិន្នន័យការលក់ និងចំណាយដោយផ្ទាល់ពី Google Drive របស់អ្នក</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -109,13 +109,13 @@ window.Views.settings = function () {
         </div>
 
         <p style="font-size:13px;color:var(--text-secondary);line-height:1.65;">
-          កំហុស <strong style="color:var(--text-primary);">«Failed to fetch»</strong> កើតឡើងដោយសារតែឯកសារទិន្នន័យរបស់អ្នកស្ថិតក្នុងស្ថានភាព
-          <span class="badge rose mono">«Restricted (កម្រិត)»</span> ធ្វើឱ្យប្រព័ន្ធមិនអាចទាញទិន្នន័យបាន។
+          កំហុស <strong style="color:var(--text-primary);">«Failed to fetch»</strong> កើតឡើងដោយសារតែ Google Sheet របស់អ្នកស្ថិតក្នុងស្ថានភាព
+          <span class="badge rose mono">«Restricted (កម្រិត)»</span> ធ្វើឱ្យ Google បិទមិនឱ្យកម្មវិធីទាញទិន្នន័យបាន។
         </p>
 
         <div style="padding:16px;border-radius:12px;background:var(--bg-surface);border:1px solid var(--border-subtle);font-size:12.5px;line-height:1.85;">
           <div style="font-weight:800;color:var(--gold-text);margin-bottom:6px;">💡 របៀបដោះស្រាយក្នុងរយៈពេល ១០ វិនាទី៖</div>
-          <div>១. បើកឯកសារទិន្នន័យផ្ទាល់ខ្លួនរបស់អ្នក</div>
+          <div>១. បើកឯកសារ Google Sheet របស់អ្នក</div>
           <div>២. ចុចប៊ូតុង <span class="badge neutral" style="font-weight:800;">Share (ចែករំលែក)</span> នៅជ្រុងស្តាំខាងលើ</div>
           <div>៣. ត្រង់កន្លែង General access ប្តូរពី <span class="badge rose">«Restricted»</span> មកជា <span class="badge emerald">«Anyone with the link»</span> <span style="color:var(--text-muted);">(អ្នកណាដែលមានតំណភ្ជាប់)</span></div>
           <div>៤. កំណត់សិទ្ធិជា <span class="badge emerald">«Viewer (អ្នកមើល)»</span> រួចចុច Done</div>
@@ -127,7 +127,7 @@ window.Views.settings = function () {
         <div class="card card-lift">
           <span class="badge orange mono" style="margin-bottom:10px;">01</span>
           <h4 style="font-size:13.5px;font-weight:800;margin-bottom:6px;">Make a Copy Template</h4>
-          <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">ចម្លងឯកសារទិន្នន័យគំរូផ្លូវការរបស់ BostarGroup ទៅកាន់ Google Drive ផ្ទាល់ខ្លួន។</p>
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">ចម្លងឯកសារ Google Sheet គំរូផ្លូវការរបស់ BostarGroup ទៅកាន់ Google Drive ផ្ទាល់ខ្លួន។</p>
           <a href="https://docs.google.com/spreadsheets/d/${DataService.TEMPLATE_SHEET_ID}/copy" target="_blank" style="font-size:12.5px;font-weight:700;color:var(--orange-text);">
             ចុច Make a Copy ➔
           </a>
@@ -142,15 +142,15 @@ window.Views.settings = function () {
         <div class="card card-lift">
           <span class="badge blue mono" style="margin-bottom:10px;">03</span>
           <h4 style="font-size:13.5px;font-weight:800;margin-bottom:6px;">បិទភ្ជាប់ Link &amp; Sync</h4>
-          <p style="font-size:12px;color:var(--text-muted);">ចម្លងតំណភ្ជាប់ (Link) ឬលេខសម្គាល់ទិន្នន័យ មកបិទភ្ជាប់ក្នុងប្រអប់ខាងក្រោម រួចចុច រក្សាទុក។</p>
+          <p style="font-size:12px;color:var(--text-muted);">ចម្លងតំណភ្ជាប់ (Link) ឬ Sheet ID មកបិទភ្ជាប់ក្នុងប្រអប់ខាងក្រោម រួចចុច រក្សាទុក។</p>
         </div>
       </div>
 
       <!-- Live Connection Box -->
       <div class="card" style="display:flex;flex-direction:column;gap:14px;">
-        <div class="card-title"><i data-lucide="link-2" style="color:var(--indigo);"></i> កំណត់តំណទិន្នន័យផ្ទាល់ខ្លួនរបស់អ្នក</div>
+        <div class="card-title"><i data-lucide="link-2" style="color:var(--indigo);"></i> កំណត់តំណភ្ជាប់ Google Sheet របស់អ្នក</div>
         <div>
-          <label class="form-label">តំណទិន្នន័យ ឬលេខសម្គាល់ (បច្ចុប្បន្នកំពុងប្រើ៖ <span class="mono">${ERP.escapeHtml(activeId)}</span>)</label>
+          <label class="form-label">Google Sheet URL ឬ Sheet ID (បច្ចុប្បន្នកំពុងប្រើ៖ <span class="mono">${ERP.escapeHtml(activeId)}</span>)</label>
           <input type="text" id="settings-sheet-input" class="form-input mono"
                  value="${ERP.escapeHtml(customId)}"
                  placeholder="https://docs.google.com/spreadsheets/d/.../edit">
@@ -165,7 +165,7 @@ window.Views.settings = function () {
           </button>
           ${!isMaster ? `
             <button type="button" class="header-btn" onclick="resetMasterSheetConnection()">
-              <i data-lucide="rotate-ccw"></i> ត្រឡប់ទៅទិន្នន័យមេ
+              <i data-lucide="rotate-ccw"></i> ត្រឡប់ទៅ Master Sheet
             </button>
           ` : ''}
         </div>

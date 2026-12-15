@@ -15,7 +15,7 @@ const VIEW_TITLES = {
   hierarchy: { km: 'រចនាសម្ព័ន្ធក្រុម BostarGroup', en: 'Executive Team Hierarchy' },
   learning: { km: 'ឯកសារ និងមេរៀន', en: 'Documents & Lessons' },
   honors: { km: 'កាតកិត្តិយស & ការដឹងគុណ', en: 'Honors & Gratitude' },
-  settings: { km: 'ការកំណត់ប្រព័ន្ធ', en: 'System Settings' }
+  settings: { km: 'ការកំណត់ & Google Sheet', en: 'Settings & Sheet Sync' }
 };
 
 window.isDesktopManagerOrAbove = function () {
@@ -521,7 +521,7 @@ function updateSyncIndicator(ds) {
 
   if (ds.isLoading) {
     if (dot) dot.className = 'sync-dot loading';
-    if (txt) txt.textContent = 'កំពុងទាញទិន្នន័យ...';
+    if (txt) txt.textContent = 'កំពុងទាញទិន្នន័យពី Google Sheet...';
     if (icon) icon.classList.add('spin');
   } else if (ds.error) {
     if (dot) dot.className = 'sync-dot error';
@@ -539,7 +539,7 @@ function updateSyncIndicator(ds) {
 window.triggerGlobalSync = async function () {
   await DataService.fetchData(false, true);
   if (!DataService.error) {
-    ERP.showToast('បានអាប់ដេតទិន្នន័យ ✓', 'success');
+    ERP.showToast('បានទាញទិន្នន័យថ្មីពី Google Sheet រួចរាល់ ✓', 'success');
   } else {
     ERP.showToast(DataService.error, 'error');
   }
@@ -827,15 +827,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   switchView('dashboard');
   DataService.fetchData(false, false);
-  setTimeout(() => {
-    if (window.SDSupabaseData && typeof window.SDSupabaseData.initRealtimeSync === 'function' && window.SDSupabaseData.isApprovedUser()) {
-      window.SDSupabaseData.initRealtimeSync(() => {
-        if (window.DataService && navigator.onLine && !window.DataService.isLoading) {
-          DataService.fetchData(true, false);
-        }
-      });
-    }
-  }, 1500);
 
   // Desktop Offline / Online Status Indicator
   let netHideTimer = null;
