@@ -1,5 +1,5 @@
 {
-  "version": "69.33",
+  "version": "69.34",
   "released": "2026-12-15",
-  "notes": "v69.33: សម្អាតកូដមិនប្រើចេញទាំងស្រុង (លុបផ្ទាំង #expense-action-sheet, #expense-delete-modal, #edit-order-modal និង openEditBankAccountModal រួមទាំងដកកន្លែងចុចកែ/លុបចំណាយក្នុងថេបបែងចែកតាមផ្នែក ដើម្បីឲ្យកម្មវិធីស្រាល និងការពារកុំឲ្យសមាជិកយល់ច្រឡំ)។"
+  "notes": "v69.34: កំណត់មាត្រដ្ឋាន រាង (Rounded) និងគម្លាត (Spacing) ស្តង់ដា Apple iOS Concentric 4-Tier តាមគម្រូផ្ទាំង «វិភាគ» ទូទាំងកម្មវិធី (កាតមេធំៗ rounded-3xl p-4 គម្លាត space-y-2.5 ក្នុង p-3, ប្រអប់កូនខាងក្នុង និងរបារបញ្ជីទិន្នន័យ rounded-2xl p-3 គម្លាត space-y-1.5)។"
 }

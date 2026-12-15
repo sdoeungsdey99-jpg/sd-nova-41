@@ -8205,7 +8205,7 @@ function getDashboardViewHTML() {
 
   const cardPerformance = `
     <!-- UNIFIED SALES & EXPENSES PERFORMANCE CARD -->
-    <div class="ios-glass-card rounded-2xl p-3.5 border border-white/10 relative overflow-hidden">
+    <div class="ios-glass-card rounded-3xl p-4 border border-white/10 relative overflow-hidden">
       
       <!-- Top Card Header: Title with Seller Reward Button -->
       <div class="flex items-center justify-between mb-3">
@@ -8232,7 +8232,7 @@ function getDashboardViewHTML() {
         
         <!-- Box 1: Total Box Qty (With View / មើល > Button) -->
         <div onclick="openPersonalSalesModal()" 
-             class="p-2.5 rounded-xl bg-black/25 border border-white/5 cursor-pointer hover:border-orange-500/30 transition ios-touch-item group flex flex-col justify-between">
+             class="p-3 rounded-2xl bg-black/25 border border-white/5 cursor-pointer hover:border-orange-500/30 transition ios-touch-item group flex flex-col justify-between">
           <div class="flex items-center justify-between mb-1">
             <span class="text-slate-400 text-[10px] leading-tight">
               ${t('totalBoxes')}:
@@ -8251,7 +8251,7 @@ function getDashboardViewHTML() {
         </div>
 
         <!-- Box 2: Total Revenue -->
-        <div class="p-2.5 rounded-xl bg-black/25 border border-white/5 flex flex-col justify-between">
+        <div class="p-3 rounded-2xl bg-black/25 border border-white/5 flex flex-col justify-between">
           <span class="text-slate-400 text-[10px] block leading-tight mb-1">
             ${t('revenue')}:
           </span>
@@ -8260,7 +8260,7 @@ function getDashboardViewHTML() {
 
         <!-- Box 3: Gross / Net Profit (ចុចប្តូរពេលរើស ១ ខែ ឬ ១ ឆ្នាំ) -->
         <div ${canToggleProfit ? 'onclick="toggleProfitNetBoost()"' : ''}
-             class="p-2.5 rounded-xl bg-black/25 border border-white/5 flex flex-col justify-between ${canToggleProfit ? 'cursor-pointer hover:border-blue-500/30 active:scale-95 transition' : ''}"
+             class="p-3 rounded-2xl bg-black/25 border border-white/5 flex flex-col justify-between ${canToggleProfit ? 'cursor-pointer hover:border-blue-500/30 active:scale-95 transition' : ''}"
              title="${canToggleProfit ? (isNetProfit ? 'ចុចដើម្បីបង្ហាញចំណេញដុល' : 'ចុចដើម្បីបង្ហាញចំណេញសុទ្ធ (ដក Boost)') : ''}">
           <span class="text-slate-400 text-[10px] block leading-tight mb-1">
             ${profitTitle}
@@ -8270,7 +8270,7 @@ function getDashboardViewHTML() {
 
         <!-- Box 4: Boost Expense (ចំនួនលុយ Boost - Single Tap to View Modal, Double Tap to Edit) -->
         <div onclick="handleBoostBoxClick(event)" ondblclick="handleBoostBoxDblClick(event)"
-             class="p-2.5 rounded-xl bg-black/25 border border-white/5 flex flex-col justify-between cursor-pointer hover:border-rose-500/30 active:scale-95 transition ios-touch-item group"
+             class="p-3 rounded-2xl bg-black/25 border border-white/5 flex flex-col justify-between cursor-pointer hover:border-rose-500/30 active:scale-95 transition ios-touch-item group"
              title="ចុច ១ ដងដើម្បីមើលតារាង Boost & ផែនការ | ចុច ២ ដងដើម្បីកែប្រែខែនេះ">
           <span class="text-slate-400 text-[10px] block leading-tight mb-1">
             ${isEn ? 'Boost Amount:' : 'ចំនួនលុយ Boost:'}
@@ -8287,7 +8287,7 @@ function getDashboardViewHTML() {
   const cardNetCash = `
     <!-- CARD B: NET CASH POSITION (iOS Standard Header: Emerald Icon Box + Pure White Title) -->
     <!-- ======================================================== -->
-    <div class="ios-glass-card rounded-2xl p-3.5 border border-white/10">
+    <div class="ios-glass-card rounded-3xl p-4 border border-white/10">
       
       <!-- Top Title (2 lines) and Right-Aligned Cash Health Badge -->
       <div class="flex items-center justify-between mb-3">
@@ -8311,7 +8311,7 @@ function getDashboardViewHTML() {
         <!-- Box 1: Actual Cash (Touch to view Bank Accounts Modal) -->
         <div onclick="openBankModal()" 
              title="ចុចដើម្បីមើលកុងធនាគារទាំងអស់"
-             class="p-2.5 rounded-xl bg-black/25 border border-white/5 cursor-pointer hover:border-emerald-500/30 transition ios-touch-item flex flex-col justify-between select-none">
+             class="p-3 rounded-2xl bg-black/25 border border-white/5 cursor-pointer hover:border-emerald-500/30 transition ios-touch-item flex flex-col justify-between select-none">
           <span class="text-slate-400 text-[10px] block leading-tight mb-1">${t('actualCash')}:</span>
           <span class="font-mono text-white font-bold text-base tracking-tight mt-0.5">${formatUSD(netCash.totalActualCash || 0)}</span>
         </div>
@@ -8319,13 +8319,13 @@ function getDashboardViewHTML() {
         <!-- Box 2: Pending COD (Touch to view Pending COD Modal) -->
         <div onclick="openCodModal()" 
              title="ចុចដើម្បីមើលតារាង COD ទាំងអស់"
-             class="p-2.5 rounded-xl bg-black/25 border border-white/5 cursor-pointer hover:border-amber-500/30 transition ios-touch-item flex flex-col justify-between select-none">
+             class="p-3 rounded-2xl bg-black/25 border border-white/5 cursor-pointer hover:border-amber-500/30 transition ios-touch-item flex flex-col justify-between select-none">
           <span class="text-slate-400 text-[10px] block leading-tight mb-1">${t('pendingCod')}:</span>
           <span class="font-mono text-amber-400 font-bold text-base tracking-tight mt-0.5">${formatUSD(displayedPendingCod)}</span>
         </div>
 
         <!-- Box 3: Liquid Assets -->
-        <div class="p-2.5 rounded-xl bg-black/25 border border-white/5 flex flex-col justify-between select-none">
+        <div class="p-3 rounded-2xl bg-black/25 border border-white/5 flex flex-col justify-between select-none">
           <span class="text-slate-400 text-[10px] block leading-tight mb-1">${t('liquidAssets')}:</span>
           <span class="font-mono text-blue-400 font-bold text-base tracking-tight mt-auto">${formatUSD(netCash.totalLiquidAssets || 0)}</span>
         </div>
@@ -8333,12 +8333,12 @@ function getDashboardViewHTML() {
         <!-- Box 4: ថ្លៃដើមត្រូវទូទាត់ (Live Current 4-Day Cycle Stock Cost by Role) -->
         <div onclick="openPayablesModal()" 
              title="ចុចដើម្បីមើលថ្លៃដើមត្រូវទូទាត់តាមវគ្គ"
-             class="p-2.5 rounded-xl bg-black/25 border border-white/5 cursor-pointer hover:border-rose-500/30 transition ios-touch-item flex flex-col justify-between select-none">
+             class="p-3 rounded-2xl bg-black/25 border border-white/5 cursor-pointer hover:border-rose-500/30 transition ios-touch-item flex flex-col justify-between select-none">
           <span class="text-slate-400 text-[10px] block leading-tight mb-1">${t('payablesTotal')}:</span>
           <span id="dashboard-cycle-stock-payable" class="font-mono text-rose-400 font-bold text-base tracking-tight mt-0.5">${formatUSD(typeof getDashboardCurrentCycleStockCost === 'function' ? getDashboardCurrentCycleStockCost() : (netCash.totalAccountsPayable || 0))}</span>
         </div>
       </div>
-      <div class="mt-2 p-2.5 rounded-xl bg-gradient-to-r from-emerald-950/40 to-blue-950/40 border border-emerald-500/20 flex items-center justify-between">
+      <div class="mt-2.5 p-2.5 rounded-2xl bg-gradient-to-r from-emerald-950/40 to-blue-950/40 border border-emerald-500/20 flex items-center justify-between">
         <span class="text-xs text-white font-semibold">${t('finalNetCash')}</span>
         <span class="text-base font-bold font-mono text-emerald-400">${formatUSD(netCash.netCashPositionFinal || netCash.totalNetCash || 0)}</span>
       </div>
@@ -8352,7 +8352,7 @@ function getDashboardViewHTML() {
     <!-- ======================================================== -->
     <div onclick="openExpensesModal()" 
          title="ប៉ះលើកាតដើម្បីបង្ហាញ ${dynamicExpenseTitle}"
-         class="ios-glass-card rounded-2xl p-3.5 border border-white/10 cursor-pointer select-none active:scale-[0.99] transition-all">
+         class="ios-glass-card rounded-3xl p-4 border border-white/10 cursor-pointer select-none active:scale-[0.99] transition-all">
       <div class="flex items-center justify-between mb-3">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center border border-rose-500/30 shrink-0">
@@ -8375,7 +8375,7 @@ function getDashboardViewHTML() {
       </div>
 
       <!-- Expenses List (Sorted latest 31 ➔ 01 / Month 12 ➔ 01) -->
-      <div class="space-y-2 max-h-52 overflow-y-auto no-scrollbar">
+      <div class="space-y-1.5 max-h-52 overflow-y-auto no-scrollbar">
         ${sortedFilteredExpenses.slice(0, 15).map((e, idx) => `
           <div class="p-2.5 rounded-2xl bg-black/25 border border-white/5 flex items-center justify-between text-xs transition select-none">
             <div class="flex items-center gap-2.5 min-w-0 pr-2">
@@ -8405,7 +8405,7 @@ function getDashboardViewHTML() {
       </div>
 
       <!-- Transferred Monthly Expense Budget Bar (កំណត់ចំណាយ ${monthlyBudgetGoal}$/ខែ) -->
-      <div class="mt-2.5 p-2.5 rounded-xl bg-gradient-to-r from-rose-950/40 via-black/30 to-emerald-950/40 border border-white/10 flex items-center justify-between transition">
+      <div class="mt-2.5 p-2.5 rounded-2xl bg-gradient-to-r from-rose-950/40 via-black/30 to-emerald-950/40 border border-white/10 flex items-center justify-between transition">
         <div onclick="event.stopPropagation(); openEditBudgetModal()" 
              title="ចុចដើម្បីកែប្រែគោលដៅចំណាយប្រចាំខែ"
              class="flex items-center gap-1.5 cursor-pointer hover:opacity-80 active:scale-95 transition py-0.5">
@@ -8970,7 +8970,7 @@ function getDashboardViewHTML() {
 
   const cardTools = `
     <!-- AI & TOOLS SECTION (Clean iPhone Home Screen Style - Scaled for iPhone 16/17 Pro) -->
-    <div class="ios-glass-card rounded-2xl p-3.5 border border-white/10">
+    <div class="ios-glass-card rounded-3xl p-4 border border-white/10">
       <div class="flex items-center justify-between mb-4">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center border border-purple-500/30 shrink-0">
@@ -9936,7 +9936,7 @@ function getAnalyticsViewHTML() {
 
     if (currentTab === 'all') {
       detailListHtml = `
-        <div class="ios-glass-card rounded-3xl p-4 sm:p-5 border border-white/10">
+        <div class="ios-glass-card rounded-3xl p-4 border border-white/10">
           <div id="analytics-detail-header" class="flex items-center justify-between mb-3 cursor-pointer select-none" onclick="toggleAnalyticsDetailTable()">
             <div class="flex items-center gap-2.5">
               <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30 shrink-0">
@@ -9966,7 +9966,7 @@ function getAnalyticsViewHTML() {
       `;
     } else if (currentTab === 'business') {
       detailListHtml = `
-        <div class="ios-glass-card rounded-3xl p-4 sm:p-5 border border-white/10">
+        <div class="ios-glass-card rounded-3xl p-4 border border-white/10">
           <div id="analytics-detail-header" class="flex items-center justify-between mb-3 cursor-pointer select-none" onclick="toggleAnalyticsDetailTable()">
             <div class="flex items-center gap-2.5">
               <div class="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center border border-blue-500/30 shrink-0">
@@ -9997,7 +9997,7 @@ function getAnalyticsViewHTML() {
     } else {
       // expenses
       detailListHtml = `
-        <div class="ios-glass-card rounded-3xl p-4 sm:p-5 border border-white/10">
+        <div class="ios-glass-card rounded-3xl p-4 border border-white/10">
           <div id="analytics-detail-header" class="flex items-center justify-between mb-3 cursor-pointer select-none" onclick="toggleAnalyticsDetailTable()">
             <div class="flex items-center gap-2.5">
               <div class="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center border border-rose-500/30 shrink-0">
@@ -10178,7 +10178,7 @@ function getAnalyticsViewHTML() {
 
               <div class="space-y-1.5 max-h-56 overflow-y-auto no-scrollbar">
                 ${selectedCatObj.items.map((item, iIdx) => `
-                  <div class="p-2.5 rounded-xl bg-black/40 border border-white/5 flex items-center justify-between text-xs select-none">
+                  <div class="p-2.5 rounded-2xl bg-black/40 border border-white/5 flex items-center justify-between text-xs select-none">
                     <div class="flex items-center gap-2 min-w-0 pr-2">
                       <span class="w-5 h-5 rounded-md bg-white/5 text-slate-400 font-mono text-[10px] font-bold flex items-center justify-center shrink-0">
                         ${iIdx + 1}
@@ -10276,7 +10276,7 @@ function getAnalyticsViewHTML() {
         <!-- Month Hero Card -->
         <div onclick="cycleAnalyticsPerspective(event)" 
              title="ចុចកន្លែងទំនេរដើម្បីឆ្លាស់ទិដ្ឋភាព (ទិដ្ឋភាពរួម • អាជីវកម្ម • ចំណាយផ្ទាល់ខ្លួន)"
-             class="ios-glass-card rounded-3xl p-4 sm:p-5 border border-white/10 relative overflow-hidden cursor-pointer select-none">
+             class="ios-glass-card rounded-3xl p-4 border border-white/10 relative overflow-hidden cursor-pointer select-none">
           <div class="flex items-center justify-between mb-3 gap-1.5">
             <div class="flex items-center gap-2 min-w-0 flex-1">
               <div class="w-8 h-8 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center border border-orange-500/30 shrink-0">
@@ -10422,9 +10422,9 @@ function getAnalyticsViewHTML() {
   let annualBottomBannerHtml = '';
   if (currentTab === 'all') {
     annualKpiHtml = `
-      <div class="grid grid-cols-2 gap-2 sm:gap-2.5 mb-2.5">
+      <div class="grid grid-cols-2 gap-2 mb-2.5">
         <!-- Widget 1: Inflows & Profit -->
-        <div class="rounded-2xl sm:rounded-3xl bg-black/35 border border-white/10 p-3 sm:p-3.5 shadow-lg flex flex-col justify-between">
+        <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-1">
               <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">ចំណូលលក់សរុប</span>
@@ -10447,7 +10447,7 @@ function getAnalyticsViewHTML() {
         </div>
 
         <!-- Widget 2: Boost & Expenses -->
-        <div class="rounded-2xl sm:rounded-3xl bg-black/35 border border-white/10 p-3 sm:p-3.5 shadow-lg flex flex-col justify-between">
+        <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
           <div onclick="openBoostModal(${currentActiveYear})" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចដើម្បីមើលតារាង Boost & ផែនការ">
             <div class="flex items-center justify-between mb-1">
               <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">${isEn ? 'Boost Amount' : 'ចំនួនលុយ Boost'}</span>
@@ -10482,9 +10482,9 @@ function getAnalyticsViewHTML() {
     `;
   } else if (currentTab === 'business') {
     annualKpiHtml = `
-      <div class="grid grid-cols-2 gap-2 sm:gap-2.5 mb-2.5">
+      <div class="grid grid-cols-2 gap-2 mb-2.5">
         <!-- Widget 1: Revenue & Profit -->
-        <div class="rounded-2xl sm:rounded-3xl bg-black/35 border border-white/10 p-3 sm:p-3.5 shadow-lg flex flex-col justify-between">
+        <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-1">
               <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">ចំណូលលក់សរុប</span>
@@ -10507,7 +10507,7 @@ function getAnalyticsViewHTML() {
         </div>
 
         <!-- Widget 2: Boost & Business Net -->
-        <div class="rounded-2xl sm:rounded-3xl bg-black/35 border border-white/10 p-3 sm:p-3.5 shadow-lg flex flex-col justify-between">
+        <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
           <div onclick="openBoostModal(${currentActiveYear})" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចដើម្បីមើលតារាង Boost & ផែនការ">
             <div class="flex items-center justify-between mb-1">
               <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">${isEn ? 'Boost Amount' : 'ចំនួនលុយ Boost'}</span>
@@ -10545,9 +10545,9 @@ function getAnalyticsViewHTML() {
     const maxExpMonthKey = displayMonths.reduce((maxM, m) => (monthlyStats[m]?.expense || 0) > (monthlyStats[maxM]?.expense || 0) ? m : maxM, displayMonths[0] || '');
     const maxExpMonthName = maxExpMonthKey ? `ខែ ${maxExpMonthKey.split('-')[1]}` : '—';
     annualKpiHtml = `
-      <div class="grid grid-cols-2 gap-2 sm:gap-2.5 mb-2.5">
+      <div class="grid grid-cols-2 gap-2 mb-2.5">
         <!-- Widget 1: Total & Count -->
-        <div class="rounded-2xl sm:rounded-3xl bg-black/35 border border-white/10 p-3 sm:p-3.5 shadow-lg flex flex-col justify-between">
+        <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-1">
               <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">ចំណាយសរុប</span>
@@ -10570,7 +10570,7 @@ function getAnalyticsViewHTML() {
         </div>
 
         <!-- Widget 2: Monthly Avg & Max Month -->
-        <div class="rounded-2xl sm:rounded-3xl bg-black/35 border border-white/10 p-3 sm:p-3.5 shadow-lg flex flex-col justify-between">
+        <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-1">
               <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">មធ្យមភាគ/ខែ</span>
@@ -10687,7 +10687,7 @@ function getAnalyticsViewHTML() {
     const parts = m.split('-');
     const stat = monthlyStats[m];
     return `
-      <div onclick="setAnalyticsMonth('${m}')" class="flex items-center justify-between p-2.5 rounded-xl bg-black/25 border border-white/5 hover:border-orange-500/30 cursor-pointer transition">
+      <div onclick="setAnalyticsMonth('${m}')" class="flex items-center justify-between p-2.5 rounded-2xl bg-black/25 border border-white/5 hover:border-orange-500/30 cursor-pointer transition">
         <div>
           <span class="text-xs font-semibold text-white block">ខែ ${parts[1]} (${parts[0]})</span>
           <span class="text-[10px] text-slate-400 font-mono">${stat.qty} ${t('boxUnit')}</span>
@@ -10708,7 +10708,7 @@ function getAnalyticsViewHTML() {
     const stat = monthlyStats[m];
     const mNetProf = stat.profit - stat.boost;
     return `
-      <div onclick="setAnalyticsMonth('${m}')" class="flex items-center justify-between p-2.5 rounded-xl bg-black/25 border border-white/5 hover:border-orange-500/30 cursor-pointer transition">
+      <div onclick="setAnalyticsMonth('${m}')" class="flex items-center justify-between p-2.5 rounded-2xl bg-black/25 border border-white/5 hover:border-orange-500/30 cursor-pointer transition">
         <div>
           <span class="text-xs font-semibold text-white block">ខែ ${parts[1]} (${parts[0]})</span>
           <span class="text-[10px] text-slate-400 font-mono">${stat.qty} ${t('boxUnit')} • ${stat.salesCount || 0} orders</span>
@@ -10728,7 +10728,7 @@ function getAnalyticsViewHTML() {
     const parts = m.split('-');
     const stat = monthlyStats[m];
     return `
-      <div onclick="setAnalyticsMonth('${m}')" class="flex items-center justify-between p-2.5 rounded-xl bg-black/25 border border-white/5 hover:border-rose-500/30 cursor-pointer transition">
+      <div onclick="setAnalyticsMonth('${m}')" class="flex items-center justify-between p-2.5 rounded-2xl bg-black/25 border border-white/5 hover:border-rose-500/30 cursor-pointer transition">
         <div>
           <span class="text-xs font-semibold text-white block">ខែ ${parts[1]} (${parts[0]})</span>
           <span class="text-[10px] text-slate-400 font-mono">${stat.expCount || 0} ប្រតិបត្តិការចំណាយ</span>
@@ -10742,7 +10742,7 @@ function getAnalyticsViewHTML() {
 
   if (currentTab === 'all') {
     annualTableHtml = `
-      <div class="ios-glass-card rounded-3xl p-4 sm:p-5 border border-white/10">
+      <div class="ios-glass-card rounded-3xl p-4 border border-white/10">
         <div class="flex items-center justify-between mb-3 cursor-pointer select-none" onclick="toggleAnalyticsAnnualTable()">
           <div class="flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center border border-blue-500/30 shrink-0">
@@ -10762,7 +10762,7 @@ function getAnalyticsViewHTML() {
         </div>
         ${firstMonthKey ? renderMonthAllRow(firstMonthKey) : sdRenderEmptyState({ icon: 'calendar-x', title: 'មិនមានទិន្នន័យប្រចាំខែក្នុងឆ្នាំនេះទេ', compact: true })}
         ${remainingMonthKeys.length > 0 ? `
-          <div id="analytics-annual-table-content" class="${isTableMinimized ? 'hidden' : 'space-y-2 mt-2'}">
+          <div id="analytics-annual-table-content" class="${isTableMinimized ? 'hidden' : 'space-y-1.5 mt-1.5'}">
             ${remainingMonthKeys.map(renderMonthAllRow).join('')}
           </div>
         ` : ''}
@@ -10770,7 +10770,7 @@ function getAnalyticsViewHTML() {
     `;
   } else if (currentTab === 'business') {
     annualTableHtml = `
-      <div class="ios-glass-card rounded-3xl p-4 sm:p-5 border border-white/10">
+      <div class="ios-glass-card rounded-3xl p-4 border border-white/10">
         <div class="flex items-center justify-between mb-3 cursor-pointer select-none" onclick="toggleAnalyticsAnnualTable()">
           <div class="flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 flex items-center justify-center border border-blue-500/30 shrink-0">
@@ -10790,7 +10790,7 @@ function getAnalyticsViewHTML() {
         </div>
         ${firstMonthKey ? renderMonthBizRow(firstMonthKey) : sdRenderEmptyState({ icon: 'calendar-x', title: 'មិនមានទិន្នន័យអាជីវកម្មក្នុងឆ្នាំនេះទេ', compact: true })}
         ${remainingMonthKeys.length > 0 ? `
-          <div id="analytics-annual-table-content" class="${isTableMinimized ? 'hidden' : 'space-y-2 mt-2'}">
+          <div id="analytics-annual-table-content" class="${isTableMinimized ? 'hidden' : 'space-y-1.5 mt-1.5'}">
             ${remainingMonthKeys.map(renderMonthBizRow).join('')}
           </div>
         ` : ''}
@@ -10799,7 +10799,7 @@ function getAnalyticsViewHTML() {
   } else {
     // expenses
     annualTableHtml = `
-      <div class="ios-glass-card rounded-3xl p-4 sm:p-5 border border-white/10">
+      <div class="ios-glass-card rounded-3xl p-4 border border-white/10">
         <div class="flex items-center justify-between mb-3 cursor-pointer select-none" onclick="toggleAnalyticsAnnualTable()">
           <div class="flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center border border-rose-500/30 shrink-0">
@@ -10819,7 +10819,7 @@ function getAnalyticsViewHTML() {
         </div>
         ${firstMonthKey ? renderMonthExpRow(firstMonthKey) : '<div class="py-6 text-center text-slate-400 text-xs">មិនមានការចំណាយឡើយ</div>'}
         ${remainingMonthKeys.length > 0 ? `
-          <div id="analytics-annual-table-content" class="${isTableMinimized ? 'hidden' : 'space-y-2 mt-2'}">
+          <div id="analytics-annual-table-content" class="${isTableMinimized ? 'hidden' : 'space-y-1.5 mt-1.5'}">
             ${remainingMonthKeys.map(renderMonthExpRow).join('')}
           </div>
         ` : ''}
@@ -10835,7 +10835,7 @@ function getAnalyticsViewHTML() {
       <!-- Year Hero Card -->
       <div onclick="cycleAnalyticsPerspective(event)" 
            title="ចុចកន្លែងទំនេរដើម្បីឆ្លាស់ទិដ្ឋភាព (ទិដ្ឋភាពរួម • អាជីវកម្ម • ចំណាយផ្ទាល់ខ្លួន)"
-           class="ios-glass-card rounded-3xl p-4 sm:p-5 border border-white/10 relative overflow-hidden cursor-pointer select-none">
+           class="ios-glass-card rounded-3xl p-4 border border-white/10 relative overflow-hidden cursor-pointer select-none">
         <div class="flex items-center justify-between mb-3.5">
           <div class="flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center border border-orange-500/30 shrink-0">
@@ -11741,7 +11741,7 @@ function setStudyTab(tab) {
           </button>
         </div>
       </div>
-      <div id="study-tab-content-area" class="px-3.5 pt-1 space-y-2.5">
+      <div id="study-tab-content-area" class="p-3 pt-1 space-y-2.5">
         ${tab === 'sales_reset' ? renderSalesResetContent() : ''}
         ${tab === 'quotes' ? renderSalesQuotesContent() : ''}
         ${tab === 'english' ? renderEnglishWordsContent() : ''}
@@ -19828,7 +19828,7 @@ function renderHonorsModalContent() {
       </div>
 
       <!-- 1. អ្នកបណ្តុះបណ្តាល៖ លោកអគ្គនាយក វណ្ណ ស៊ីថា (Corporate Coach & CEO) -->
-      <div class="w-full p-3.5 sm:p-4 rounded-3xl bg-gradient-to-br from-amber-500/15 via-white/[0.03] to-transparent border border-amber-500/35 relative overflow-hidden shadow-xl text-left">
+      <div class="w-full p-4 rounded-3xl bg-gradient-to-br from-amber-500/15 via-white/[0.03] to-transparent border border-amber-500/35 relative overflow-hidden shadow-xl text-left">
         <div class="flex items-center justify-between mb-2.5">
           <span class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 font-black text-[10.5px] uppercase tracking-wider flex items-center gap-1.5">
             <span>🎓</span>
@@ -19855,7 +19855,7 @@ function renderHonorsModalContent() {
       </div>
 
       <!-- 2. អ្នកផ្តើមគំនិតបង្កើត App៖ លោក ប៊ិច នោរ៉ា -->
-      <div class="w-full p-3.5 sm:p-4 rounded-3xl bg-gradient-to-br from-orange-500/15 via-white/[0.03] to-transparent border border-orange-500/35 relative overflow-hidden shadow-xl text-left">
+      <div class="w-full p-4 rounded-3xl bg-gradient-to-br from-orange-500/15 via-white/[0.03] to-transparent border border-orange-500/35 relative overflow-hidden shadow-xl text-left">
         <div class="flex items-center justify-between mb-2.5">
           <span class="px-3 py-1 rounded-full bg-orange-500/20 border border-orange-500/40 text-orange-300 font-black text-[10.5px] uppercase tracking-wider flex items-center gap-1.5">
             <span>💡</span>
@@ -21997,7 +21997,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.33';
+const CURRENT_APP_VERSION = '69.34';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -25707,7 +25707,7 @@ function renderAttendanceContent() {
     </div>
 
     <!-- Card 2: Today's Timeline Stats (2x2 Grid) -->
-    <div class="grid grid-cols-2 gap-2.5">
+    <div class="grid grid-cols-2 gap-2">
       <div class="ios-glass-card rounded-2xl p-3 border border-white/10 flex items-center gap-2.5">
         <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0">
           <i data-lucide="log-in" class="w-4 h-4"></i>
@@ -25798,7 +25798,7 @@ function renderAttendanceContent() {
     </div>
 
     <!-- Card 2.5: DAILY MOTIVATIONAL LEADERSHIP CAPSULE -->
-    <div class="ios-glass-card rounded-2xl p-3.5 border border-amber-500/20 bg-gradient-to-r from-amber-500/10 via-[#0B1528] to-emerald-500/10 space-y-1.5 shadow-md">
+    <div class="ios-glass-card rounded-2xl p-3 border border-amber-500/20 bg-gradient-to-r from-amber-500/10 via-[#0B1528] to-emerald-500/10 space-y-1.5 shadow-md">
       <div class="flex items-center justify-between">
         <span class="text-[10px] font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
           <i data-lucide="sparkles" class="w-3 h-3 text-amber-400"></i>
@@ -28713,9 +28713,9 @@ function openProfileSubModal(type, fromDrawer) {
     iconBoxClass = 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
 
     contentHTML = `
-      <div class="space-y-3 select-none">
+      <div class="space-y-2.5 select-none">
         <!-- Status Card -->
-        <div class="ios-glass-card p-3.5 rounded-2xl ${statusCardTone} space-y-1.5">
+        <div class="ios-glass-card p-4 rounded-3xl ${statusCardTone} space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">ស្ថានភាពទិន្នន័យបច្ចុប្បន្ន</span>
             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono ${isCustom ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : (isMaster ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' : (isDemo ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-slate-500/20 text-slate-400 border border-slate-500/30'))}">
@@ -28743,7 +28743,7 @@ function openProfileSubModal(type, fromDrawer) {
         </div>
 
         <!-- Input Box -->
-        <div class="submodal-surface-card ios-glass-card space-y-2.5 p-3.5 rounded-2xl bg-[#0F1B2E] border border-white/10">
+        <div class="submodal-surface-card ios-glass-card space-y-2.5 p-4 rounded-3xl bg-[#0F1B2E] border border-white/10">
           <label class="block text-xs font-bold text-white">
             បិទភ្ជាប់ Google Sheet ID ឬតំណភ្ជាប់របស់អ្នក៖
           </label>
@@ -28786,7 +28786,7 @@ function openProfileSubModal(type, fromDrawer) {
         </div>
 
         <!-- Guide for Members (Step by Step) -->
-        <div class="submodal-surface-card ios-glass-card p-3.5 rounded-2xl bg-[#0F1B2E] border border-white/10 space-y-2 text-xs">
+        <div class="submodal-surface-card ios-glass-card p-4 rounded-3xl bg-[#0F1B2E] border border-white/10 space-y-2 text-xs">
           <h4 class="font-bold text-amber-400 flex items-center gap-1.5">
             <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
             <span>របៀបបង្កើត Google Sheet ផ្ទាល់ខ្លួនសម្រាប់សមាជិក៖</span>
@@ -29007,9 +29007,9 @@ function openProfileSubModal(type, fromDrawer) {
     icon = 'message-square-heart';
     iconBoxClass = 'bg-sky-500/20 text-sky-400 border-sky-500/30';
     contentHTML = `
-      <div class="space-y-3 select-none text-xs">
+      <div class="space-y-2.5 select-none text-xs">
         <!-- Telegram Contact Card (Highlight Telegram ជំនួយការ/បងស្តើង) -->
-        <div class="submodal-telegram-card ios-glass-card p-3.5 rounded-2xl bg-gradient-to-r from-sky-500/15 via-blue-500/10 to-indigo-500/15 border border-sky-500/30 space-y-2.5">
+        <div class="submodal-telegram-card ios-glass-card p-4 rounded-3xl bg-gradient-to-r from-sky-500/15 via-blue-500/10 to-indigo-500/15 border border-sky-500/30 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
               <div class="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center border border-sky-500/30 shrink-0">
@@ -29101,7 +29101,7 @@ function openProfileSubModal(type, fromDrawer) {
         </div>
 
         <!-- Feedback Form Box -->
-        <div class="submodal-surface-card ios-glass-card p-3.5 rounded-2xl bg-[#0F1B2E] border border-white/10 space-y-2.5">
+        <div class="submodal-surface-card ios-glass-card p-4 rounded-3xl bg-[#0F1B2E] border border-white/10 space-y-2.5">
           <label class="block text-xs font-bold text-white flex items-center gap-1.5">
             <i data-lucide="message-square" class="w-3.5 h-3.5 text-amber-400"></i>
             <span>ផ្ញើសារមតិយោបល់ ឬសំណូមពរ៖</span>
@@ -29153,7 +29153,7 @@ function openProfileSubModal(type, fromDrawer) {
       card.className = 'w-full max-w-lg mx-auto flex flex-col h-full overflow-hidden relative';
     }
     header.className = 'modal-header-safe p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 cursor-pointer select-none';
-    body.className = 'flex-1 overflow-y-auto no-scrollbar p-3 space-y-3 pb-28';
+    body.className = 'flex-1 overflow-y-auto no-scrollbar p-3 space-y-2.5 pb-28';
 
     header.innerHTML = `
       <div class="flex items-center gap-2.5 min-w-0">
@@ -31967,7 +31967,7 @@ function renderPagesReportViewContent() {
   }
 
   return `
-    <div class="space-y-3 select-none">
+    <div class="space-y-2.5 select-none">
       
       <!-- Top Time Filter Pills (Day | Week | Month) -->
       <div class="p-2.5 rounded-2xl bg-black/40 border border-white/10 space-y-2.5 theme-light-card">
@@ -32043,7 +32043,7 @@ function renderPagesReportViewContent() {
       </div>
 
       <!-- Macro Summary Badge (Boxes, Chat, Calls) -->
-      <div class="p-3.5 rounded-2xl bg-gradient-to-br from-[#0E1C38] to-[#0A1325] border border-emerald-500/30 space-y-2.5 shadow-lg theme-light-card">
+      <div class="p-4 rounded-3xl bg-gradient-to-br from-[#0E1C38] to-[#0A1325] border border-emerald-500/30 space-y-2.5 shadow-lg theme-light-card">
         <div class="flex items-center justify-between">
           <span class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5 theme-light-text">
             <i data-lucide="award" class="w-4 h-4 text-emerald-400"></i>
@@ -32147,7 +32147,7 @@ function renderPagesReportDetailSection(entries = []) {
   // 1. Day Mode with SubView 'pages' -> Compact Page Cards
   if (pagesReportState.timeFilter === 'day' && pagesReportState.subView === 'pages') {
     return `
-      <div class="space-y-2.5">
+      <div class="space-y-1.5">
         ${entries.map(e => renderSingleCompactPageReportCard(e)).join('')}
       </div>
     `;
@@ -32176,7 +32176,7 @@ function renderPagesReportDetailSection(entries = []) {
     const sortedPages = Object.values(pageGroups).sort((a, b) => b.boxes - a.boxes);
 
     return `
-      <div class="space-y-2.5">
+      <div class="space-y-1.5">
         ${sortedPages.map((g, idx) => {
           let boxBadgeClass = 'text-slate-400 bg-white/5 border border-white/10 box-badge-muted';
           if (g.boxes >= 5) {
@@ -32439,9 +32439,9 @@ function renderDailyReportModal() {
   const savedStaff = localStorage.getItem('sd_report_staff') || p.name || 'សមាជិក Bostar';
 
   container.innerHTML = `
-    <div class="space-y-3 text-xs select-none">
+    <div class="space-y-2.5 text-xs select-none">
       <!-- Card 1: Meta Information -->
-      <div class="p-3 rounded-2xl bg-black/40 border border-white/10 space-y-2.5">
+      <div class="p-4 rounded-3xl bg-black/40 border border-white/10 space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="text-xs sm:text-sm text-emerald-400 font-bold uppercase tracking-wider flex items-center gap-2">
             <i data-lucide="calendar" class="w-4 h-4"></i>
@@ -32513,7 +32513,7 @@ function renderDailyReportModal() {
       </div>
 
       <!-- Card 2: Section 1 - 📥 ទិន្នន័យឆាត & ខល -->
-      <div class="p-3.5 rounded-2xl bg-black/40 border border-white/10 space-y-2.5">
+      <div class="p-4 rounded-3xl bg-black/40 border border-white/10 space-y-2.5">
         <div class="flex items-center justify-between">
           <span class="text-xs sm:text-sm text-sky-400 font-bold uppercase tracking-wider flex items-center gap-2">
             <i data-lucide="inbox" class="w-4 h-4"></i>
@@ -32529,7 +32529,7 @@ function renderDailyReportModal() {
       </div>
 
       <!-- Card 3: Section 2 - 📦 លទ្ធផលនៃការលក់ជាក់ស្តែង -->
-      <div class="p-3.5 rounded-2xl bg-black/40 border border-white/10 space-y-3">
+      <div class="p-4 rounded-3xl bg-black/40 border border-white/10 space-y-3">
         <div class="flex items-center justify-between">
           <span class="text-xs sm:text-sm text-emerald-400 font-bold uppercase tracking-wider flex items-center gap-2">
             <i data-lucide="package" class="w-4 h-4"></i>
