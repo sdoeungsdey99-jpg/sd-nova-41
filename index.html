@@ -83,7 +83,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Bokor&family=Freehand&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@300;400;500;600;700&family=Koh+Santepheap:wght@400;700&family=Koulen&family=Noto+Sans+Khmer:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Siemreap&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=69.21">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.22">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -1684,6 +1684,13 @@
     .light-theme #change-pin-modal > div,
     .light-theme #about-modal {
       background-color: rgba(15, 23, 42, 0.45) !important;
+    }
+    .light-theme #boost-modal-list .boost-manual-badge {
+      color: #B45309 !important;
+      font-weight: 700 !important;
+    }
+    .light-theme #boost-modal-list .boost-source-badge {
+      color: #475569 !important;
     }
     .light-theme #app-update-modal {
       background-color: rgba(241, 245, 249, 0.72) !important;
@@ -8537,14 +8544,14 @@
         <div class="p-3.5 rounded-2xl bg-black/30 border border-white/10 space-y-3 text-xs">
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-xs text-slate-300 mb-1.5 font-semibold">ឈ្មោះបង្ហាញ</label>
-              <input type="text" id="edit-prof-name" placeholder="ឧ. សមាជិក Bostar" 
-                     class="w-full h-10 px-3 text-xs sm:text-sm bg-black/50 border border-white/10 rounded-xl text-white focus:outline-none focus:border-orange-500 transition">
+              <label class="block text-xs text-slate-300 mb-1.5 font-semibold">ឈ្មោះបង្ហាញ (ចាក់សោរ)</label>
+              <input type="text" id="edit-prof-name" readonly title="ឈ្មោះផ្លូវការយកតាម Team Hierarchy"
+                     class="w-full h-10 px-3 text-xs sm:text-sm bg-black/50 border border-white/10 rounded-xl text-slate-400 opacity-70 cursor-not-allowed focus:outline-none transition">
             </div>
             <div>
-              <label class="block text-xs text-slate-300 mb-1.5 font-semibold">អត្តលេខ</label>
-              <input type="text" id="edit-prof-id" placeholder="BG-001" 
-                     class="w-full h-10 px-3 text-xs sm:text-sm font-mono bg-black/50 border border-white/10 rounded-xl text-white focus:outline-none focus:border-orange-500 transition">
+              <label class="block text-xs text-slate-300 mb-1.5 font-semibold">អត្តលេខ (ចាក់សោរ)</label>
+              <input type="text" id="edit-prof-id" readonly title="អត្តលេខផ្លូវការ"
+                     class="w-full h-10 px-3 text-xs sm:text-sm font-mono bg-black/50 border border-white/10 rounded-xl text-slate-400 opacity-70 cursor-not-allowed focus:outline-none transition">
             </div>
           </div>
 
@@ -8570,9 +8577,9 @@
           </div>
 
           <div>
-            <label class="block text-xs text-slate-300 mb-1.5 font-semibold">ឈ្មោះឡាតាំង / តួនាទី</label>
-            <input type="text" id="edit-prof-sub" placeholder="សមាជិក BostarGroup" 
-                   class="w-full h-10 px-3 text-xs sm:text-sm bg-black/50 border border-white/10 rounded-xl text-white focus:outline-none focus:border-orange-500 transition">
+            <label class="block text-xs text-slate-300 mb-1.5 font-semibold">ឈ្មោះឡាតាំង / តួនាទី (ចាក់សោរ)</label>
+            <input type="text" id="edit-prof-sub" readonly title="ឈ្មោះឡាតាំងផ្លូវការយកតាម Team Hierarchy"
+                   class="w-full h-10 px-3 text-xs sm:text-sm bg-black/50 border border-white/10 rounded-xl text-slate-400 opacity-70 cursor-not-allowed focus:outline-none transition">
           </div>
         </div>
 
@@ -10873,6 +10880,6 @@
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.min.js?v=69.21"></script>
+  <script src="app.min.js?v=69.22"></script>
 </body>
 </html>

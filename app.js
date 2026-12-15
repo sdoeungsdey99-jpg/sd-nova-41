@@ -8196,7 +8196,7 @@ function getDashboardViewHTML() {
 
   const cardPerformance = `
     <!-- UNIFIED SALES & EXPENSES PERFORMANCE CARD -->
-    <div class="ios-glass-card rounded-3xl p-4 border border-white/10 relative overflow-hidden">
+    <div class="ios-glass-card rounded-2xl p-4 border border-white/10 relative overflow-hidden">
       
       <!-- Top Card Header: Title with Seller Reward Button -->
       <div class="flex items-center justify-between mb-3">
@@ -8278,7 +8278,7 @@ function getDashboardViewHTML() {
   const cardNetCash = `
     <!-- CARD B: NET CASH POSITION (iOS Standard Header: Emerald Icon Box + Pure White Title) -->
     <!-- ======================================================== -->
-    <div class="ios-glass-card rounded-3xl p-4 border border-white/10">
+    <div class="ios-glass-card rounded-2xl p-4 border border-white/10">
       
       <!-- Top Title (2 lines) and Right-Aligned Cash Health Badge -->
       <div class="flex items-center justify-between mb-3">
@@ -8343,7 +8343,7 @@ function getDashboardViewHTML() {
     <!-- ======================================================== -->
     <div onclick="openExpensesModal()" 
          title="ប៉ះលើកាតដើម្បីបង្ហាញ ${dynamicExpenseTitle}"
-         class="ios-glass-card rounded-3xl p-4 border border-white/10 cursor-pointer select-none active:scale-[0.99] transition-all">
+         class="ios-glass-card rounded-2xl p-4 border border-white/10 cursor-pointer select-none active:scale-[0.99] transition-all">
       <div class="flex items-center justify-between mb-3">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center border border-rose-500/30 shrink-0">
@@ -9051,7 +9051,7 @@ function getDashboardViewHTML() {
     { key: 'performance', show: showPerformance, html: cardPerformance },
     { key: 'netCash', show: true, html: cardNetCash },
     { key: 'expenses', show: showExpenses, html: cardExpenses },
-    { key: 'teamSales', show: showTeamSales, html: cardTeamSales },
+    { key: 'teamSales', show: false, html: cardTeamSales },
     { key: 'tools', show: showTools, html: cardTools }
   ];
 
@@ -14653,7 +14653,7 @@ function getSettingsViewHTML() {
           <span class="text-[10px] text-slate-500 font-mono">${isKm ? '៣ ជម្រើស' : '3 Options'}</span>
         </div>
 
-        <div class="settings-list-card bg-[#0F1B2E] rounded-3xl border border-white/10 overflow-hidden divide-y divide-white/5 shadow-xl">
+        <div class="settings-list-card bg-[#0F1B2E] rounded-2xl border border-white/10 overflow-hidden divide-y divide-white/5 shadow-xl">
           <!-- 1. អំពីខ្ញុំ (About Me - រំកិលមកលើគេបង្អស់) -->
           <div onclick="openAboutModal()" 
                class="settings-row p-3.5 flex items-center justify-between cursor-pointer hover:bg-white/5 transition-all duration-150 select-none">
@@ -14727,7 +14727,7 @@ function getSettingsViewHTML() {
           <span class="text-[10px] text-slate-500 font-mono">${isKm ? '៦ ជម្រើស' : '6 Options'}</span>
         </div>
 
-        <div class="settings-list-card bg-[#0F1B2E] rounded-3xl border border-white/10 overflow-hidden divide-y divide-white/5 shadow-xl">
+        <div class="settings-list-card bg-[#0F1B2E] rounded-2xl border border-white/10 overflow-hidden divide-y divide-white/5 shadow-xl">
           
           <!-- 1. ភាសា (Language) -->
           <div class="settings-row p-3.5 flex items-center justify-between select-none transition-all duration-150">
@@ -17420,9 +17420,9 @@ function renderBoostModalList() {
 
     let sourceBadge = '';
     if (isOverridden) {
-      sourceBadge = '<span class="text-[9.5px] text-amber-400/80 font-mono">កែប្រែដោយដៃ</span>';
+      sourceBadge = '<span class="boost-manual-badge text-[9.5px] text-amber-400 font-semibold">កែប្រែដោយដៃ</span>';
     } else if (sheetVal > 0) {
-      sourceBadge = '<span class="text-[9.5px] text-slate-500 font-mono">Google Sheet</span>';
+      sourceBadge = '<span class="boost-source-badge text-[9.5px] text-slate-400 font-mono">Backup</span>';
     }
 
     const monthName = BOOST_KHMER_MONTHS[m];
@@ -17464,10 +17464,9 @@ function renderBoostModalList() {
             <div class="pt-3">
               <div class="flex items-center justify-between mb-1.5 text-[11px] text-slate-400">
                 <span>កំណត់ចំនួនលុយ Boost ខែ${monthName} (${activeBoostYear}):</span>
-                ${sheetVal > 0 ? `<span class="font-mono">Sheet: $${sheetVal.toFixed(2)}</span>` : ''}
               </div>
 
-              <div class="flex items-center gap-2 mb-2.5">
+              <div class="flex items-center gap-2 mb-1">
                 <div class="relative flex-1">
                   <span class="absolute left-3 top-1/2 -translate-y-1/2 text-rose-400 font-mono font-bold text-sm">$</span>
                   <input type="number" id="inline-boost-input-${m}" step="any" min="0" 
@@ -17485,14 +17484,6 @@ function renderBoostModalList() {
                   បោះបង់
                 </button>
               </div>
-
-              ${(isOverridden && sheetVal > 0) ? `
-                <div class="pt-1 text-right">
-                  <button onclick="resetInlineMonthBoost(${m})" class="text-[10px] text-slate-400 hover:text-rose-400 underline transition">
-                    ត្រឡប់ទៅប្រើទិន្នន័យ Google Sheet ($${sheetVal.toFixed(2)}) វិញ
-                  </button>
-                </div>
-              ` : ''}
             </div>
           </div>
         ` : ''}
@@ -22445,7 +22436,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.21';
+const CURRENT_APP_VERSION = '69.22';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -26724,7 +26715,7 @@ function renderProfileDrawerContent() {
             </div>
             <div class="min-w-0">
               <h3 class="font-bold text-sm text-white leading-tight truncate">${isEn ? 'Team Structure' : 'រចនាសម្ព័ន្ធក្រុម'}</h3>
-              <p class="text-[10.5px] text-slate-400 mt-0.5 font-mono truncate leading-tight">BOSTAR GROUP • ${isEn ? 'Today' : 'ថ្ងៃនេះ'} (${new Date().toLocaleDateString('en-GB')})</p>
+              <p class="text-[10.5px] text-slate-400 mt-0.5 font-mono truncate leading-tight">${isEn ? 'Today' : 'ថ្ងៃនេះ'} (${new Date().toLocaleDateString('en-GB')})</p>
             </div>
           </div>
           <div class="grid grid-cols-3 gap-1.5">
@@ -26743,10 +26734,6 @@ function renderProfileDrawerContent() {
               </div>
             </div>
             <span class="font-mono font-bold text-xs text-amber-400 shrink-0">${membersCount} នាក់</span>
-          </div>
-          <div onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="flex items-center justify-between px-0.5 cursor-pointer text-[11px]">
-            <span class="font-bold text-slate-300 flex items-center gap-1.5"><span>🏆</span><span>តារាង MANAGERS (៦ ក្រុម)</span></span>
-            <span class="text-amber-400 font-semibold text-[10.5px]">ចុចមើល ❯</span>
           </div>
         </div>
 
@@ -27115,7 +27102,7 @@ function getProfileViewHTML() {
       <!-- ======================================================== -->
       <!-- ZONE 3: BOTTOM MENU ROWS (Settings, Privacy, Feedback, Support) -->
       <!-- ======================================================== -->
-      <div class="settings-list-card bg-[#0F1B2E] rounded-3xl border border-white/10 overflow-hidden divide-y divide-white/5 shadow-xl">
+      <div class="settings-list-card bg-[#0F1B2E] rounded-2xl border border-white/10 overflow-hidden divide-y divide-white/5 shadow-xl">
         
         <!-- 0. ការកំណត់ (Settings - ពណ៌, ពុម្ពអក្សរ, ទំហំអក្សរ, សុវត្ថិភាព) -->
         <div onclick="switchView('settings')" 
@@ -27431,10 +27418,10 @@ function saveProfileData() {
   const updated = {
     ...current,
     avatar: tempAvatarDataUrl || current.avatar || (isMaster ? 'profile.png' : 'bostar-logo.png'),
-    name: getVal('edit-prof-name') || (isMaster ? 'ស្តី ស្តើង' : 'សមាជិក Bostar'),
-    memberId: (getVal('edit-prof-id') || (isMaster ? 'SD-0001' : 'BG-001')).replace(/^(ID:\s*)+/i, '').trim(),
+    name: current.name || getVal('edit-prof-name') || (isMaster ? 'ស្តី ស្តើង' : 'សមាជិក Bostar'),
+    memberId: (current.memberId || getVal('edit-prof-id') || (isMaster ? 'SD-0001' : 'BG-001')).replace(/^(ID:\s*)+/i, '').trim(),
     gender: getVal('edit-prof-gender') || 'male',
-    subtitle: getVal('edit-prof-sub') || (isMaster ? 'SDEY SDOEUNG' : 'BostarGroup Member'),
+    subtitle: current.subtitle || getVal('edit-prof-sub') || (isMaster ? 'SDEY SDOEUNG' : 'BostarGroup Member'),
     work: getVal('edit-prof-work') || (isMaster ? current.work : 'សមាជិកក្រុម BostarGroup'),
     study: getVal('edit-prof-study') || (isMaster ? current.study : 'BostarGroup'),
     live: getVal('edit-prof-live'),
