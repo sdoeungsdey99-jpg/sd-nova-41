@@ -5972,6 +5972,15 @@ function openExecutiveHierarchyModal() {
 
 function closeExecutiveHierarchyModal() {
   closeAllExecDropdowns();
+  const nav = document.getElementById('exec-hierarchy-normal-nav');
+  const bar = document.getElementById('exec-hierarchy-search-bar');
+  const inp = document.getElementById('exec-hierarchy-search-input');
+  if (bar) bar.classList.add('hidden');
+  if (nav) nav.classList.remove('invisible', 'pointer-events-none', 'hidden');
+  if (inp && inp.value) {
+    inp.value = '';
+    filterExecutiveHierarchyList();
+  }
   const modal = document.getElementById('executive-hierarchy-modal');
   if (modal) modal.classList.add('hidden');
 
@@ -6006,10 +6015,12 @@ function toggleExecutiveHierarchySearch() {
   const inp = document.getElementById('exec-hierarchy-search-input');
   if (!nav || !bar) return;
   const isOpening = bar.classList.contains('hidden');
-  nav.classList.toggle('hidden', isOpening);
+  nav.classList.toggle('invisible', isOpening);
+  nav.classList.toggle('pointer-events-none', isOpening);
+  nav.classList.remove('hidden');
   bar.classList.toggle('hidden', !isOpening);
   if (isOpening && inp) {
-    setTimeout(() => inp.focus(), 60);
+    try { inp.focus({ preventScroll: true }); } catch (_) { inp.focus(); }
   } else if (inp) {
     inp.value = '';
     filterExecutiveHierarchyList();
@@ -8196,7 +8207,7 @@ function getDashboardViewHTML() {
 
   const cardPerformance = `
     <!-- UNIFIED SALES & EXPENSES PERFORMANCE CARD -->
-    <div class="ios-glass-card rounded-2xl p-4 border border-white/10 relative overflow-hidden">
+    <div class="ios-glass-card rounded-2xl p-3 border border-white/10 relative overflow-hidden">
       
       <!-- Top Card Header: Title with Seller Reward Button -->
       <div class="flex items-center justify-between mb-3">
@@ -8278,7 +8289,7 @@ function getDashboardViewHTML() {
   const cardNetCash = `
     <!-- CARD B: NET CASH POSITION (iOS Standard Header: Emerald Icon Box + Pure White Title) -->
     <!-- ======================================================== -->
-    <div class="ios-glass-card rounded-2xl p-4 border border-white/10">
+    <div class="ios-glass-card rounded-2xl p-3 border border-white/10">
       
       <!-- Top Title (2 lines) and Right-Aligned Cash Health Badge -->
       <div class="flex items-center justify-between mb-3">
@@ -8343,7 +8354,7 @@ function getDashboardViewHTML() {
     <!-- ======================================================== -->
     <div onclick="openExpensesModal()" 
          title="ប៉ះលើកាតដើម្បីបង្ហាញ ${dynamicExpenseTitle}"
-         class="ios-glass-card rounded-2xl p-4 border border-white/10 cursor-pointer select-none active:scale-[0.99] transition-all">
+         class="ios-glass-card rounded-2xl p-3 border border-white/10 cursor-pointer select-none active:scale-[0.99] transition-all">
       <div class="flex items-center justify-between mb-3">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center border border-rose-500/30 shrink-0">
@@ -8356,12 +8367,12 @@ function getDashboardViewHTML() {
             <p class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5 card-subtitle">Expenses (${sortedFilteredExpenses.length} មុខ)</p>
           </div>
         </div>
-        <!-- Top-Right Button: Frameless Quick Expense Direct Entry Icon -->
+        <!-- Top-Right Button: Subordinate w-6 h-6 Quick Expense Button (matches Grid ចំនួនលក់សរុប standard) -->
         <button onclick="event.stopPropagation(); openNewExpenseModal();" 
                 oncontextmenu="event.stopPropagation(); openExpenseShortcut();"
                 title="កត់ត្រាចំណាយថ្មី (Quick Expense)"
-                class="w-8 h-8 text-rose-400 hover:text-rose-300 flex items-center justify-center active:scale-95 transition shrink-0">
-          <i data-lucide="pencil-line" class="w-4 h-4"></i>
+                class="w-6 h-6 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 hover:text-white flex items-center justify-center active:scale-95 transition shadow-sm shrink-0">
+          <i data-lucide="pencil-line" class="w-3.5 h-3.5"></i>
         </button>
       </div>
 
@@ -17430,30 +17441,30 @@ function renderBoostModalList() {
     html += `
       <div class="rounded-xl bg-white/5 border ${isCur ? 'border-orange-500/40 bg-orange-500/5' : (isEditing ? 'border-rose-500/40' : 'border-white/5')} transition overflow-hidden">
         
-        <!-- Touch Item Row: Compact proportional height matching 2-line text -->
+        <!-- Touch Item Row: Ultra-compact height matching 2-line text -->
         <div onclick="toggleInlineMonthBoost(${m})" 
-             class="py-2.5 px-3 flex items-center justify-between cursor-pointer hover:bg-white/5 active:scale-[0.99] transition ios-touch-item">
+             class="py-1.5 px-2.5 flex items-center justify-between cursor-pointer hover:bg-white/5 active:scale-[0.99] transition ios-touch-item">
           
-          <div class="flex items-center gap-2.5 min-w-0">
-            <div class="w-7 h-7 rounded-lg ${isCur ? 'bg-orange-500/20 text-orange-400 border border-orange-500/30' : (isFuture ? 'bg-blue-500/15 text-blue-400 border border-blue-500/25' : 'bg-white/5 text-slate-300')} flex items-center justify-center font-bold text-[11px] shrink-0 font-mono">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-6 h-6 rounded-md ${isCur ? 'bg-orange-500/20 text-orange-400 border border-orange-500/30' : (isFuture ? 'bg-blue-500/15 text-blue-400 border border-blue-500/25' : 'bg-white/5 text-slate-300')} flex items-center justify-center font-bold text-[10.5px] shrink-0 font-mono">
               ${m < 10 ? '0' + m : m}
             </div>
             
-            <div class="min-w-0">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-bold text-xs text-white">ខែ${monthName}</span>
+            <div class="min-w-0 leading-tight">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-bold text-xs text-white leading-tight">ខែ${monthName}</span>
                 ${statusBadge}
               </div>
-              <div class="flex items-center gap-2 mt-0.5">
-                <span class="text-[10px] text-slate-400 font-mono">Month ${m}</span>
-                ${sourceBadge ? `<span class="text-slate-600">•</span>` + sourceBadge : ''}
+              <div class="flex items-center gap-1.5 mt-0.5">
+                <span class="text-[9.5px] text-slate-400 font-mono leading-none">Month ${m}</span>
+                ${sourceBadge ? `<span class="text-slate-600 text-[9px] leading-none">•</span>` + sourceBadge : ''}
               </div>
             </div>
           </div>
 
-          <div class="text-right shrink-0">
-            <span class="font-mono font-bold text-sm ${val > 0 ? 'text-rose-400' : 'text-slate-400'}">${formatUSD(val)}</span>
-            <span class="text-[9.5px] text-slate-500 block">ចុចកែប្រែ</span>
+          <div class="text-right shrink-0 flex items-center gap-1.5">
+            <span class="font-mono font-bold text-xs sm:text-sm ${val > 0 ? 'text-rose-400' : 'text-slate-400'}">${formatUSD(val)}</span>
+            <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-500"></i>
           </div>
 
         </div>
@@ -18075,16 +18086,19 @@ function toggleExpensesSearch() {
 
   const isHidden = container.classList.contains('hidden');
   if (isHidden) {
-    if (normalNav) normalNav.classList.add('hidden');
+    if (normalNav) {
+      normalNav.classList.add('invisible', 'pointer-events-none');
+      normalNav.classList.remove('hidden');
+    }
     container.classList.remove('hidden');
     expensesFilterState.isSearchOpen = true;
     if (clearBtn) clearBtn.classList.toggle('hidden', !(input && input.value.trim()));
     if (input) {
-      input.focus();
+      try { input.focus({ preventScroll: true }); } catch (_) { input.focus(); }
     }
   } else {
     container.classList.add('hidden');
-    if (normalNav) normalNav.classList.remove('hidden');
+    if (normalNav) normalNav.classList.remove('invisible', 'pointer-events-none', 'hidden');
     expensesFilterState.isSearchOpen = false;
     if (toggleBtn) {
       toggleBtn.classList.remove('bg-orange-500/20', 'text-white', 'border-orange-500/40');
@@ -19337,7 +19351,7 @@ function closeExpensesModal() {
   const normalNav = document.getElementById('expenses-normal-nav');
   const clearBtn = document.getElementById('expenses-modal-clear-search');
   if (searchContainer) searchContainer.classList.add('hidden');
-  if (normalNav) normalNav.classList.remove('hidden');
+  if (normalNav) normalNav.classList.remove('invisible', 'pointer-events-none', 'hidden');
   if (clearBtn) clearBtn.classList.add('hidden');
   const searchToggleBtn = document.getElementById('expenses-modal-search-toggle-btn');
   if (searchToggleBtn) {
@@ -22436,7 +22450,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.24';
+const CURRENT_APP_VERSION = '69.25';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -26714,16 +26728,23 @@ function renderProfileDrawerContent() {
       </div>
 
       <div class="grid grid-cols-2 gap-2.5">
-        <!-- 1. រចនាសម្ព័ន្ធក្រុម (Crisp p-2.5 edge spacing matching compact Drawer cards) -->
+        <!-- 1. រចនាសម្ព័ន្ធក្រុម (Crisp p-2.5 edge spacing + Image 1 top-right expand pill) -->
         <div class="col-span-2 ios-glass-card rounded-2xl p-2.5 border border-white/10 space-y-2">
-          <div onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="flex items-center gap-2.5 min-w-0 pb-2 border-b border-white/10 cursor-pointer">
-            <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
-              <i data-lucide="crown" class="w-4 h-4"></i>
+          <div onclick="window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="flex items-center justify-between gap-2 pb-2 border-b border-white/10 cursor-pointer">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
+                <i data-lucide="crown" class="w-4 h-4"></i>
+              </div>
+              <div class="min-w-0">
+                <h3 class="font-bold text-sm text-white leading-tight truncate">${isEn ? 'Team Structure' : 'រចនាសម្ព័ន្ធក្រុម'}</h3>
+                <p class="text-[10.5px] text-slate-400 mt-0.5 font-mono truncate leading-tight">${isEn ? 'Today' : 'ថ្ងៃនេះ'} (${new Date().toLocaleDateString('en-GB')})</p>
+              </div>
             </div>
-            <div class="min-w-0">
-              <h3 class="font-bold text-sm text-white leading-tight truncate">${isEn ? 'Team Structure' : 'រចនាសម្ព័ន្ធក្រុម'}</h3>
-              <p class="text-[10.5px] text-slate-400 mt-0.5 font-mono truncate leading-tight">${isEn ? 'Today' : 'ថ្ងៃនេះ'} (${new Date().toLocaleDateString('en-GB')})</p>
-            </div>
+            <button type="button" onclick="event.stopPropagation(); window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();"
+                    title="បើកពេញអេក្រង់"
+                    class="h-6 px-2.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0 active:scale-95 transition">
+              <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+            </button>
           </div>
           <div class="grid grid-cols-3 gap-1.5">
             <button type="button" onclick="sessionStorage.setItem('sd_exec_role','manager'); window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal();" class="py-1.5 px-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold text-[11px] flex items-center justify-center gap-1 active:scale-95 transition">🎖️ <span>Managers</span></button>
@@ -37439,7 +37460,7 @@ function renderExpenseItemRows(highlightIdx = -1) {
           <button type="button" 
                   onclick="toggleRowCurrency(${idx})" 
                   title="ចុចដើម្បីប្តូរ ($ ឬ ៛)"
-                  class="absolute left-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg text-rose-400 hover:text-white hover:bg-rose-500/20 active:scale-90 font-bold font-mono text-sm transition flex items-center justify-center border border-transparent hover:border-rose-500/30">
+                  class="expense-curr-inline-btn absolute left-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 hover:text-white active:scale-90 font-bold font-mono text-xs transition flex items-center justify-center shadow-sm">
             ${sym}
           </button>
           <input type="number" 

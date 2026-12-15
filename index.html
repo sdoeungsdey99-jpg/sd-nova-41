@@ -83,7 +83,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Bokor&family=Freehand&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@300;400;500;600;700&family=Koh+Santepheap:wght@400;700&family=Koulen&family=Noto+Sans+Khmer:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Siemreap&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=69.24">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.25">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -1709,6 +1709,11 @@
       background-color: #FEF3C7 !important;
       border-color: #FCD34D !important;
       color: #B45309 !important;
+    }
+    .light-theme .expense-curr-inline-btn {
+      background-color: #FFF1F2 !important;
+      border-color: #FDA4AF !important;
+      color: #E11D48 !important;
     }
     .light-theme #app-update-modal {
       background-color: rgba(241, 245, 249, 0.72) !important;
@@ -6550,7 +6555,7 @@
       </div>
 
       <!-- Scrollable Month List -->
-      <div class="p-3 pb-28 overflow-y-auto flex-1 no-scrollbar space-y-1.5" id="boost-modal-list" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;">
+      <div class="p-3 pb-28 overflow-y-auto flex-1 no-scrollbar space-y-1" id="boost-modal-list" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;">
         <!-- Rendered dynamically -->
       </div>
     </div>
@@ -6609,7 +6614,8 @@
       <div onclick="closeAllModalContextMenus()" class="modal-context-backdrop hidden absolute inset-0 z-40 bg-black/50 backdrop-blur-sm transition-all duration-200"></div>
 
       <div onclick="handleHeaderScrollToTop(event, 'expenses-modal-list')" class="modal-header-safe relative z-50 p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 cursor-pointer">
-        <div id="expenses-normal-nav" class="w-full flex items-center justify-between gap-2 min-w-0">
+        <div class="relative w-full flex items-center">
+          <div id="expenses-normal-nav" class="w-full flex items-center justify-between gap-2 min-w-0">
           <div class="flex items-center gap-2.5 min-w-0">
             <button onclick="closeExpensesModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
               <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
@@ -6660,8 +6666,8 @@
           </div>
         </div>
 
-        <!-- Unified In-Header Capsule Search Bar (Exact 34px height = 0px jump) -->
-        <div id="expenses-modal-search-container" class="hidden w-full h-[34px] flex items-center gap-2 min-w-0 animate-fade-in" onclick="event.stopPropagation();">
+          <!-- Unified In-Header Capsule Search Bar (Absolute overlay = guaranteed 0.00px height jump) -->
+          <div id="expenses-modal-search-container" class="hidden absolute inset-0 flex items-center gap-2 min-w-0" onclick="event.stopPropagation();">
           <div class="flex-1 min-w-0 flex items-center gap-2 px-3.5 h-[34px] rounded-full bg-white/10 border border-white/15 text-white focus-within:border-orange-500/60 focus-within:bg-white/15 transition-all">
             <svg class="w-4 h-4 text-orange-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="11" cy="11" r="8"></circle>
@@ -6684,6 +6690,7 @@
               <path d="m6 6 12 12"></path>
             </svg>
           </button>
+          </div>
         </div>
       </div>
 
@@ -7647,8 +7654,8 @@
       <!-- Top Sticky Bar -->
       <div onclick="handleHeaderScrollToTop(event, 'executive-hierarchy-scroll-body')" 
            class="modal-header-safe relative z-30 p-3 border-b border-white/10 bg-[#0B1528]/95 backdrop-blur-xl shrink-0 space-y-2 cursor-pointer select-none">
-        <!-- Single 34px Top Row Wrapper (Isolates Normal Nav & Search Bar from space-y-2 so Search never jumps down!) -->
-        <div class="w-full min-h-[34px] flex items-center">
+        <!-- Single Top Row Wrapper (Normal Nav stays in layout; Search overlays absolute inset-0 = 0.00px jump) -->
+        <div class="relative w-full flex items-center">
           <div id="exec-hierarchy-normal-nav" class="w-full flex items-center justify-between gap-2">
             <!-- Minimalist Back Button -->
             <button onclick="closeExecutiveHierarchyModal()" 
@@ -7676,8 +7683,8 @@
             </button>
           </div>
 
-          <!-- Capsule Search Bar for Executive Hierarchy (Exact 34px = 0px height jump) -->
-          <div id="exec-hierarchy-search-bar" class="hidden w-full h-[34px] flex items-center gap-2 min-w-0" onclick="event.stopPropagation();">
+          <!-- Capsule Search Bar for Executive Hierarchy (Absolute overlay = 0.00px height jump) -->
+          <div id="exec-hierarchy-search-bar" class="hidden absolute inset-0 flex items-center gap-2 min-w-0" onclick="event.stopPropagation();">
             <div class="flex-1 min-w-0 flex items-center gap-2 px-3.5 h-[34px] rounded-full bg-white/10 border border-white/15 text-white focus-within:border-orange-500/60 transition-all">
               <i data-lucide="search" class="w-3.5 h-3.5 text-orange-400 shrink-0"></i>
               <input type="search" id="exec-hierarchy-search-input" oninput="filterExecutiveHierarchyList()"
@@ -10894,6 +10901,6 @@
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.min.js?v=69.24"></script>
+  <script src="app.min.js?v=69.25"></script>
 </body>
 </html>
