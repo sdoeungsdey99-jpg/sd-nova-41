@@ -9,6 +9,16 @@
     if (/\/desktop$/.test(window.location.pathname)) {
       window.location.replace(window.location.pathname + '/' + window.location.search + window.location.hash);
     }
+    (function () {
+      try {
+        var customId = (localStorage.getItem('sd_custom_sheet_id') || '').trim();
+        var isMaster = localStorage.getItem('sd_master_admin_authenticated') === 'true';
+        if (!customId && !isMaster) {
+          var rootPath = window.location.pathname.replace(/\/desktop\/?(index\.html)?$/i, '/');
+          window.location.replace(rootPath + '?return=desktop');
+        }
+      } catch (e) {}
+    })();
   </script>
   <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
   <link rel="stylesheet" href="css/fonts.css">

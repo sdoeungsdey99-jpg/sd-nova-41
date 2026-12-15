@@ -24,14 +24,18 @@
           var cleanUrl = window.location.pathname + (cleanQ ? '?' + cleanQ : '') + window.location.hash;
           window.history.replaceState(null, '', cleanUrl);
         } else if (sessionStorage.getItem('sd_prefer_mobile') !== '1') {
+          var hasAuth = Boolean((localStorage.getItem('sd_custom_sheet_id') || '').trim())
+            || localStorage.getItem('sd_master_admin_authenticated') === 'true';
           var ua = navigator.userAgent || '';
           var isMobileUA = /Android|iPhone|iPad|iPod|Mobile|BlackBerry|IEMobile|Opera Mini/i.test(ua)
             || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
           var isStandalone = (window.navigator && window.navigator.standalone) || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
           var isFinePointerDesktop = window.innerWidth >= 1024 && window.matchMedia && window.matchMedia('(pointer: fine)').matches;
-          if (!isMobileUA && !isStandalone && isFinePointerDesktop) {
+          if (hasAuth && (params.get('return') === 'desktop' || (!isMobileUA && !isStandalone && isFinePointerDesktop))) {
+            params.delete('return');
+            var qStr = params.toString();
             var base = window.location.pathname.replace(/\/index\.html$/i, '').replace(/\/+$/, '');
-            window.location.replace(base + '/desktop/' + window.location.search + window.location.hash);
+            window.location.replace(base + '/desktop/' + (qStr ? '?' + qStr : '') + window.location.hash);
             return;
           }
         }
@@ -83,7 +87,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Bokor&family=Freehand&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@300;400;500;600;700&family=Koh+Santepheap:wght@400;700&family=Koulen&family=Noto+Sans+Khmer:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Siemreap&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=69.26">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.27">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -1733,6 +1737,9 @@
     .light-theme #onboarding-gate .onb-tabs {
       background-color: #F1F5F9 !important;
       border-color: #E2E8F0 !important;
+    }
+    .light-theme #onboarding-gate .onb-tabs button.text-slate-400 {
+      color: #64748B !important;
     }
     .light-theme #onboarding-gate label { color: #334155 !important; }
     .light-theme #onboarding-gate input {
@@ -5299,10 +5306,26 @@
       border: 1px solid #E2E8F0 !important;
     }
     .light-theme #thai-cod-stat-rate {
-      color: #475569 !important;
+      color: #334155 !important;
     }
     .light-theme #thai-cod-stat-rate:hover {
       color: #0F172A !important;
+    }
+    .light-theme #thai-cod-stat-parcels {
+      color: #0F172A !important;
+    }
+    .light-theme #thai-cod-stat-boxes,
+    .light-theme #thai-cod-stat-baht {
+      color: #EA580C !important;
+    }
+    .light-theme #thai-cod-stat-ship {
+      color: #E11D48 !important;
+    }
+    .light-theme #thai-cod-stat-usd {
+      color: #059669 !important;
+    }
+    .light-theme #cod-thai-view .text-slate-400 {
+      color: #64748B !important;
     }
     .light-theme #cod-thai-view button[onclick*="copyThaiCodTelegramStatement"] {
       background-color: #ECFDF5 !important;
@@ -6048,22 +6071,22 @@
   <div id="onboarding-gate" class="hidden fixed inset-0 z-[80] bg-[#070D18] flex flex-col items-center justify-start px-5 pb-8 overflow-y-auto no-scrollbar select-none" style="padding-top: max(calc(env(safe-area-inset-top, 0px) + 28px), 40px);">
 
     <div class="w-full max-w-sm relative z-10 flex flex-col items-center">
-      <!-- Unframed Clean Gold Crest Logo (Larger, zero border/box, crisp drop-shadow) -->
-      <img src="bostar-crest-clean.png" alt="BostarGroup" class="w-28 h-28 object-contain mb-3 drop-shadow-[0_8px_22px_rgba(245,158,11,0.3)] shrink-0">
+      <!-- Unframed Clean Gold Crest Logo (Larger, zero border/box, 5-tap Master Admin PIN) -->
+      <img src="bostar-crest-clean.png" alt="BostarGroup" onclick="handleOnboardingLogoTap()" class="w-28 h-28 object-contain mb-3 drop-shadow-[0_8px_22px_rgba(245,158,11,0.3)] shrink-0 cursor-pointer">
       
       <h1 class="text-lg font-black text-white text-center brand-title tracking-wide mb-0.5 shrink-0">BostarGroup</h1>
       <p class="text-[11px] text-slate-400 text-center mb-5 shrink-0">ប្រព័ន្ធគ្រប់គ្រងការលក់ និងហិរញ្ញវត្ថុ</p>
 
       <!-- Symmetric Auth Card (Exact 4-Row Parity between Login & Register = 0px Jump) -->
       <div class="onb-card w-full p-4 rounded-2xl bg-[#0F1B2E]/90 border border-white/10 backdrop-blur-xl shadow-2xl space-y-3">
-        <!-- Segmented Tab Buttons (Fixed h-9) -->
-        <div class="onb-tabs flex items-center h-9 p-1 rounded-xl bg-white/5 border border-white/10 gap-1">
+        <!-- Segmented Tab Buttons (Exact 4px uniform inset on all 4 sides & concentric rounded-[9px]) -->
+        <div class="onb-tabs flex items-center h-10 p-1 rounded-xl bg-white/5 border border-white/10 gap-1">
           <button id="tab-btn-signin" type="button" onclick="switchAuthTab('signin')" 
-                  class="flex-1 h-full rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-orange-500 text-white shadow-md shadow-orange-500/25">
+                  class="flex-1 h-full rounded-[9px] text-xs font-bold transition flex items-center justify-center gap-1.5 bg-orange-500 text-white shadow-sm">
             <span>ចូលប្រើ</span>
           </button>
           <button id="tab-btn-signup" type="button" onclick="switchAuthTab('signup')" 
-                  class="flex-1 h-full rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-white">
+                  class="flex-1 h-full rounded-[9px] text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-white">
             <span>ចុះឈ្មោះ</span>
           </button>
         </div>
@@ -6921,20 +6944,25 @@
           </div>
 
           <div class="p-2.5 rounded-xl bg-black/40 border border-white/10 space-y-2 text-xs">
-            <div class="flex items-center justify-between">
-              <div class="space-y-0.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="space-y-0.5 min-w-0">
                 <span class="text-slate-400 text-[10.5px] block">ចំនួនលុយសរុប៖</span>
-                <span id="thai-cod-stat-baht" class="font-mono font-bold text-orange-400 text-sm">0 THB</span>
+                <span id="thai-cod-stat-baht" class="font-mono font-bold text-orange-400 text-sm whitespace-nowrap">0 THB</span>
               </div>
-              <div class="flex items-center gap-2">
-                <div class="text-right">
-                  <div class="flex items-center justify-end flex-wrap gap-x-1.5 text-[11px]">
-                    <span class="text-[10px] text-slate-400 font-sans">ហាងឆេង៖</span>
-                    <span id="thai-cod-stat-rate" onclick="promptChangeThaiExchangeRate()" class="font-mono font-semibold text-slate-300 hover:text-white cursor-pointer hover:underline transition" title="ចុចដើម្បីកែប្រែហាងឆេង">1$ = 36.70 B</span>
-                    <span class="text-slate-600 text-[10px]">•</span>
-                    <span class="text-[10px] text-amber-400/90 font-sans">ថ្លៃដឹក <strong class="font-mono">$5.5</strong></span>
+
+              <!-- Center Column: Total Multiplied Shipping Fee ($5.5 x Parcels) -->
+              <div class="text-center space-y-0.5 px-1.5 shrink-0">
+                <span class="text-slate-400 text-[10.5px] block">ថ្លៃដឹកសរុប៖</span>
+                <span id="thai-cod-stat-ship" class="font-mono font-bold text-rose-400 text-xs whitespace-nowrap">$0.00</span>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <div class="text-right space-y-0.5">
+                  <div class="flex items-center justify-end text-[11px]">
+                    <span class="text-[10px] text-slate-400 font-sans mr-1">ហាងឆេង៖</span>
+                    <span id="thai-cod-stat-rate" onclick="promptChangeThaiExchangeRate()" class="font-mono font-semibold text-slate-300 hover:text-white cursor-pointer hover:underline transition whitespace-nowrap" title="ចុចដើម្បីកែប្រែហាងឆេង">1$ = 36.70 B</span>
                   </div>
-                  <div class="font-mono font-bold text-emerald-400 text-xs mt-0.5">
+                  <div class="font-mono font-bold text-emerald-400 text-xs whitespace-nowrap">
                     <span class="text-[10px] text-slate-400 font-sans font-normal">ស្មើនឹងលុយ $៖ </span>
                     <span id="thai-cod-stat-usd">$0.00</span>
                   </div>
@@ -10903,6 +10931,6 @@
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.min.js?v=69.26"></script>
+  <script src="app.min.js?v=69.27"></script>
 </body>
 </html>

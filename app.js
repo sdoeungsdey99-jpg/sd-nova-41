@@ -16500,6 +16500,7 @@ function renderThaiCodOrders() {
   const statParcelsEl = document.getElementById('thai-cod-stat-parcels');
   const statBoxesEl = document.getElementById('thai-cod-stat-boxes');
   const statBahtEl = document.getElementById('thai-cod-stat-baht');
+  const statShipEl = document.getElementById('thai-cod-stat-ship');
   const statRateEl = document.getElementById('thai-cod-stat-rate');
   const statUsdEl = document.getElementById('thai-cod-stat-usd');
   const rateLabelEl = document.getElementById('thai-cod-rate-label');
@@ -16508,6 +16509,7 @@ function renderThaiCodOrders() {
   if (statParcelsEl) statParcelsEl.textContent = isEn ? `${orders.length} Parcels` : `${orders.length} កញ្ចប់`;
   if (statBoxesEl) statBoxesEl.textContent = isEn ? `${totalBoxes} Boxes` : `${totalBoxes} ប្រអប់`;
   if (statBahtEl) statBahtEl.textContent = `${formatInt(totalBaht)} THB`;
+  if (statShipEl) statShipEl.textContent = formatUSD(shippingFeeUSD);
   if (statRateEl) statRateEl.textContent = `1$ = ${rate.toFixed(2)} B`;
   if (statUsdEl) statUsdEl.textContent = formatUSD(totalUSD);
 
@@ -22455,7 +22457,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.26';
+const CURRENT_APP_VERSION = '69.27';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -28735,23 +28737,17 @@ function switchAuthTab(tab) {
   const signupBtn = document.getElementById('tab-btn-signup');
   const signinPane = document.getElementById('auth-signin-pane');
   const signupPane = document.getElementById('auth-signup-pane');
+  const activeTabCls = 'flex-1 h-full rounded-[9px] text-xs font-bold transition flex items-center justify-center gap-1.5 bg-orange-500 text-white shadow-sm';
+  const inactiveTabCls = 'flex-1 h-full rounded-[9px] text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-white';
 
   if (tab === 'signup') {
-    if (signinBtn) {
-      signinBtn.className = 'flex-1 py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-white';
-    }
-    if (signupBtn) {
-      signupBtn.className = 'flex-1 py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-orange-500 text-white shadow-md shadow-orange-500/25';
-    }
+    if (signinBtn) signinBtn.className = inactiveTabCls;
+    if (signupBtn) signupBtn.className = activeTabCls;
     if (signinPane) signinPane.classList.add('hidden');
     if (signupPane) signupPane.classList.remove('hidden');
   } else {
-    if (signinBtn) {
-      signinBtn.className = 'flex-1 py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-orange-500 text-white shadow-md shadow-orange-500/25';
-    }
-    if (signupBtn) {
-      signupBtn.className = 'flex-1 py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-white';
-    }
+    if (signinBtn) signinBtn.className = activeTabCls;
+    if (signupBtn) signupBtn.className = inactiveTabCls;
     if (signinPane) signinPane.classList.remove('hidden');
     if (signupPane) signupPane.classList.add('hidden');
   }
@@ -29109,6 +29105,20 @@ async function submitNewAccount() {
 window.submitNewAccount = submitNewAccount;
 window.submitOnboardingConnection = submitMemberLogin;
 
+let _onbLogoTapCount = 0;
+let _onbLogoTapTimer = null;
+function handleOnboardingLogoTap() {
+  _onbLogoTapCount += 1;
+  clearTimeout(_onbLogoTapTimer);
+  if (_onbLogoTapCount >= 5) {
+    _onbLogoTapCount = 0;
+    openMasterAdminPinModal();
+  } else {
+    _onbLogoTapTimer = setTimeout(() => { _onbLogoTapCount = 0; }, 1600);
+  }
+}
+window.handleOnboardingLogoTap = handleOnboardingLogoTap;
+
 function openMasterAdminPinModal() {
   const m = document.getElementById('master-pin-modal');
   const input = document.getElementById('master-pin-input');
@@ -29184,6 +29194,14 @@ async function submitMasterPin() {
     syncHeaderProfileUI();
     checkOnboardingGate();
     showToastNotification('🔓 ស្វាគមន៍ការចូលប្រើប្រាស់ជា Master Admin (ស្ដី ស្តើង)');
+    const params = new URLSearchParams(window.location.search || '');
+    const isDesktopReturn = params.get('return') === 'desktop'
+      || (sessionStorage.getItem('sd_prefer_mobile') !== '1' && window.innerWidth >= 1024 && window.matchMedia && window.matchMedia('(pointer: fine)').matches);
+    if (isDesktopReturn) {
+      const base = window.location.pathname.replace(/\/index\.html$/i, '').replace(/\/+$/, '');
+      setTimeout(() => { window.location.replace(base + '/desktop/'); }, 150);
+      return;
+    }
     await DataService.fetchData(false);
     renderCurrentView();
   } else {

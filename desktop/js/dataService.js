@@ -40,8 +40,11 @@ function getActiveSheetId() {
     if (custom && custom.trim().length > 15 && custom.trim() !== TEMPLATE_SHEET_ID && custom.trim() !== TEAM_HIERARCHY_SHEET_ID) {
       return custom.trim();
     }
+    if (typeof localStorage !== 'undefined' && localStorage.getItem('sd_master_admin_authenticated') === 'true') {
+      return MASTER_SDOEUNG_SHEET_ID;
+    }
   } catch (_) {}
-  return MASTER_SDOEUNG_SHEET_ID;
+  return '';
 }
 
 function cleanNumber(val) {
@@ -354,6 +357,11 @@ window.DataService = {
 
     try {
       const activeId = getActiveSheetId();
+      if (!activeId) {
+        this.isLoading = false;
+        this.notify();
+        return this.data;
+      }
       const isMaster = activeId === MASTER_SDOEUNG_SHEET_ID;
       let personalErr = null;
 
