@@ -87,7 +87,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Bokor&family=Freehand&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@300;400;500;600;700&family=Koh+Santepheap:wght@400;700&family=Koulen&family=Noto+Sans+Khmer:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Siemreap&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=69.32">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.33">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -1729,10 +1729,7 @@
     .light-theme #thai-cod-schedule-modal,
     .light-theme #quick-boost-modal,
     .light-theme #shortcut-modal,
-    .light-theme #edit-bank-modal,
     .light-theme #seller-reward-modal,
-    .light-theme #expense-action-sheet,
-    .light-theme #expense-delete-modal,
     .light-theme #bostargift-voucher-modal,
     .light-theme #birthday-celebration-modal,
     .light-theme #pioneer-vip-honor-modal {
@@ -2213,38 +2210,6 @@
     }
     .light-theme #all-customers-list .ios-glass-card span.text-slate-200 {
       color: #0F172A !important;
-    }
-
-    .light-theme #edit-order-modal {
-      background-color: #F8FAFC !important;
-      color: #0F172A !important;
-    }
-    .light-theme #edit-order-modal .bg-\[\#0B1528\]\/95,
-    .light-theme #edit-order-modal [class*="bg-[#0B1528]"] {
-      background-color: #FFFFFF !important;
-      border-color: #E2E8F0 !important;
-    }
-    .light-theme #edit-order-modal .ios-glass-card {
-      background-color: #FFFFFF !important;
-      border-color: #E2E8F0 !important;
-      box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.05) !important;
-    }
-    .light-theme #edit-order-modal input,
-    .light-theme #edit-order-modal textarea,
-    .light-theme #edit-order-modal select {
-      background-color: #F8FAFC !important;
-      border-color: #CBD5E1 !important;
-      color: #0F172A !important;
-    }
-    .light-theme #edit-order-modal .border-white\/10,
-    .light-theme #edit-order-modal .border-white\/5 {
-      border-color: #E2E8F0 !important;
-    }
-    .light-theme #edit-order-modal .bg-black\/40,
-    .light-theme #edit-order-modal .bg-black\/50,
-    .light-theme #edit-order-modal .bg-black\/30 {
-      background-color: #F1F5F9 !important;
-      border-color: #E2E8F0 !important;
     }
 
     /* Seller Reward Modal - Light Theme Standard */
@@ -3639,7 +3604,6 @@
     .light-theme #daily-report-modal,
     .light-theme #new-order-modal,
     .light-theme #new-expense-modal,
-    .light-theme #edit-order-modal,
     .light-theme #edit-profile-modal,
     .light-theme #profile-drawer-panel,
     .light-theme #notif-modal,
@@ -3838,12 +3802,6 @@
     .light-theme #expense-currency-switch {
       background-color: #F1F5F9 !important;
       border-color: #E2E8F0 !important;
-    }
-    .light-theme #expense-action-sheet > div,
-    .light-theme #expense-delete-modal > div {
-      background-color: #FFFFFF !important;
-      border-color: #E2E8F0 !important;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.16) !important;
     }
 
     /* 8. Tables & Sticky Table Headers across all Modals */
@@ -7625,238 +7583,6 @@
   </div>
 
   <!-- ======================================================== -->
-  <!-- FULL-SCREEN EDIT SALES ORDER MODAL (100% SCREEN)         -->
-  <!-- ======================================================== -->
-  <div id="edit-order-modal" class="fixed inset-0 z-[80] bg-[#070D18] hidden flex flex-col overflow-hidden font-kantumruy">
-    <div class="w-full max-w-md mx-auto flex flex-col h-full overflow-hidden">
-      <!-- Top Bar (Tap empty area to Scroll to Top) -->
-      <div onclick="handleHeaderScrollToTop(event, 'edit-order-modal-body')" 
-           class="relative z-30 px-3.5 pt-3 pb-2.5 border-b border-white/10 bg-[#0B1528]/95 backdrop-blur-xl shrink-0 flex items-center justify-between gap-2 cursor-pointer select-none"
-           title="ប៉ះកន្លែងទំនេរដើម្បីឡើងលើបង្អស់ (Scroll to Top)">
-        <button onclick="closeEditSalesOrderModal()" 
-                class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition"
-                title="ត្រឡប់">
-          <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
-        </button>
-        <div class="min-w-0 flex-1 text-center">
-          <h3 id="edit-order-modal-title" class="font-bold text-xs sm:text-sm text-white truncate leading-tight">
-            កែសម្រួលការកុម្ម៉ង់ (Edit Order)
-          </h3>
-          <p id="edit-order-modal-subtitle" class="text-[10px] text-orange-400 font-mono font-medium truncate mt-0.5">
-            Sync ផ្ទាល់ខ្លួន & Google Sheets
-          </p>
-        </div>
-        <div class="w-8 shrink-0"></div>
-      </div>
-
-      <!-- Scrollable Form Body -->
-      <input type="hidden" id="edit-order-record-id">
-      <input type="hidden" id="edit-order-id">
-      <input type="hidden" id="edit-order-row-index">
-      <div id="edit-order-modal-body" class="flex-1 overflow-y-auto no-scrollbar p-3 space-y-3 pb-32">
-
-        <!-- Card: Date & Customer Identity -->
-        <div class="ios-glass-card rounded-2xl p-3 border border-white/10 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-white flex items-center gap-1.5">
-              <i data-lucide="calendar" class="w-3.5 h-3.5 text-orange-400"></i>
-              កាលបរិច្ឆេទ & អតិថិជន
-            </span>
-            <span id="edit-order-ref-badge" class="font-mono text-[10px] px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 font-bold border border-orange-500/30">
-              #REC
-            </span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="text-[10px] text-slate-400 block mb-1">📅 ថ្ងៃខែកុម្ម៉ង់ (DD/MM/YYYY)</label>
-              <input type="text" id="edit-order-date" placeholder="DD/MM/YYYY" 
-                     class="w-full bg-black/40 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-orange-500">
-            </div>
-            <div>
-              <label class="text-[10px] text-slate-400 block mb-1">👤 ឈ្មោះ / FB Name</label>
-              <input type="text" id="edit-order-customer" placeholder="ឈ្មោះអតិថិជន" 
-                     class="w-full bg-black/40 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-orange-500">
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="text-[10px] text-slate-400 block mb-1">📞 លេខទូរស័ព្ទ</label>
-              <input type="tel" id="edit-order-phone" placeholder="0** *** ****" 
-                     class="w-full bg-black/40 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-orange-500">
-            </div>
-            <div>
-              <label class="text-[10px] text-slate-400 block mb-1">🏷️ Order ID</label>
-              <input type="text" id="edit-order-order-id-input" placeholder="#" 
-                     class="w-full bg-black/40 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-orange-500">
-            </div>
-          </div>
-
-          <div>
-            <label class="text-[10px] text-slate-400 block mb-1">📍 ទីតាំងដឹកជញ្ជូន</label>
-            <textarea id="edit-order-location" rows="2" placeholder="ខេត្ត/ក្រុង, ស្រុក, ឃុំ..." 
-                      class="w-full bg-black/40 border border-white/10 rounded-xl p-2 text-xs text-white focus:outline-none focus:border-orange-500 resize-none"></textarea>
-          </div>
-        </div>
-
-        <!-- Card: Product Quantities -->
-        <div class="ios-glass-card rounded-2xl p-3 border border-white/10 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-white flex items-center gap-1.5">
-              <i data-lucide="package" class="w-3.5 h-3.5 text-orange-400"></i>
-              បរិមាណទំនិញ (ប្រអប់)
-            </span>
-            <span class="text-[10px] text-slate-400">
-              សរុប: <strong id="edit-order-total-boxes-display" class="text-orange-400 font-mono font-bold">0</strong> ប្រអប់
-            </span>
-          </div>
-
-          <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
-            <div class="p-2 rounded-xl bg-black/30 border border-white/5 text-center">
-              <span class="text-[10px] text-slate-400 block mb-1">YL (លឿង)</span>
-              <input type="number" min="0" id="edit-order-qty-yl" oninput="calculateEditOrderFinancials()" 
-                     class="w-full bg-black/50 border border-white/10 rounded-lg p-1 text-center text-xs text-white font-mono focus:outline-none focus:border-orange-500">
-            </div>
-            <div class="p-2 rounded-xl bg-black/30 border border-white/5 text-center">
-              <span class="text-[10px] text-slate-400 block mb-1">YLP (បៃតង)</span>
-              <input type="number" min="0" id="edit-order-qty-ylp" oninput="calculateEditOrderFinancials()" 
-                     class="w-full bg-black/50 border border-white/10 rounded-lg p-1 text-center text-xs text-white font-mono focus:outline-none focus:border-orange-500">
-            </div>
-            <div class="p-2 rounded-xl bg-black/30 border border-white/5 text-center">
-              <span class="text-[10px] text-slate-400 block mb-1">KN (ក្រហម)</span>
-              <input type="number" min="0" id="edit-order-qty-kn" oninput="calculateEditOrderFinancials()" 
-                     class="w-full bg-black/50 border border-white/10 rounded-lg p-1 text-center text-xs text-white font-mono focus:outline-none focus:border-orange-500">
-            </div>
-            <div class="p-2 rounded-xl bg-black/30 border border-white/5 text-center">
-              <span class="text-[10px] text-slate-400 block mb-1">P D.O</span>
-              <input type="number" min="0" id="edit-order-qty-pdo" oninput="calculateEditOrderFinancials()" 
-                     class="w-full bg-black/50 border border-white/10 rounded-lg p-1 text-center text-xs text-white font-mono focus:outline-none focus:border-orange-500">
-            </div>
-            <div class="p-2 rounded-xl bg-black/30 border border-white/5 text-center">
-              <span class="text-[10px] text-cyan-300 block mb-1">Emmi</span>
-              <input type="number" min="0" id="edit-order-qty-emmi" oninput="calculateEditOrderFinancials()" 
-                     class="w-full bg-black/50 border border-cyan-500/20 rounded-lg p-1 text-center text-xs text-cyan-300 font-mono focus:outline-none focus:border-cyan-400">
-            </div>
-            <div class="p-2 rounded-xl bg-black/30 border border-white/5 text-center">
-              <span class="text-[10px] text-purple-300 block mb-1">S.G</span>
-              <input type="number" min="0" id="edit-order-qty-sg" oninput="calculateEditOrderFinancials()" 
-                     class="w-full bg-black/50 border border-purple-500/20 rounded-lg p-1 text-center text-xs text-purple-300 font-mono focus:outline-none focus:border-purple-400">
-            </div>
-            <div class="p-2 rounded-xl bg-black/30 border border-white/5 text-center col-span-1 sm:col-span-2">
-              <span class="text-[10px] text-slate-400 block mb-1">Free (ថែម)</span>
-              <input type="number" min="0" id="edit-order-qty-free" oninput="calculateEditOrderFinancials()" 
-                     class="w-full bg-black/50 border border-white/10 rounded-lg p-1 text-center text-xs text-emerald-400 font-mono focus:outline-none focus:border-orange-500">
-            </div>
-          </div>
-        </div>
-
-        <!-- Card: Pricing, Shipping & Financials -->
-        <div class="ios-glass-card rounded-2xl p-3 border border-white/10 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-white flex items-center gap-1.5">
-              <i data-lucide="dollar-sign" class="w-3.5 h-3.5 text-emerald-400"></i>
-              តម្លៃ & ថ្លៃដឹកជញ្ជូន
-            </span>
-          </div>
-
-          <div class="grid grid-cols-3 gap-2">
-            <div>
-              <label class="text-[10px] text-slate-400 block mb-1">💵 សរុប ($)</label>
-              <input type="number" step="0.01" id="edit-order-total-amount" oninput="calculateEditOrderFinancials()" 
-                     class="w-full bg-black/40 border border-white/10 rounded-xl px-2 py-1.5 text-xs text-emerald-400 font-bold font-mono focus:outline-none focus:border-orange-500">
-            </div>
-            <div>
-              <label class="text-[10px] text-slate-400 block mb-1">🪙 បាត (THB ฿)</label>
-              <input type="number" step="1" id="edit-order-thai-baht" oninput="onEditOrderBahtInput()" 
-                     class="w-full bg-black/40 border border-white/10 rounded-xl px-2 py-1.5 text-xs text-orange-400 font-bold font-mono focus:outline-none focus:border-orange-500">
-            </div>
-            <div>
-              <label class="text-[10px] text-slate-400 block mb-1">🚚 ថ្លៃដឹក ($)</label>
-              <input type="number" step="0.25" id="edit-order-ship-fee" oninput="calculateEditOrderFinancials()" 
-                     class="w-full bg-black/40 border border-white/10 rounded-xl px-2 py-1.5 text-xs text-white font-mono focus:outline-none focus:border-orange-500">
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2 pt-1 border-t border-white/5 text-[10px]">
-            <div class="text-slate-400">
-              ថ្លៃដើមស្តុក: <strong id="edit-order-stock-cost-display" class="text-slate-200 font-mono">$0.00</strong>
-            </div>
-            <div class="text-right text-slate-400">
-              ចំណេញសុទ្ធ: <strong id="edit-order-profit-display" class="text-emerald-400 font-mono font-bold">$0.00</strong>
-            </div>
-          </div>
-        </div>
-
-        <!-- Card: Delivery & COD Status -->
-        <div class="ios-glass-card rounded-2xl p-3 border border-white/10 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-white flex items-center gap-1.5">
-              <i data-lucide="truck" class="w-3.5 h-3.5 text-blue-400"></i>
-              សេវាដឹក & ស្ថានភាព COD
-            </span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="text-[10px] text-slate-400 block mb-1">🚚 សេវាដឹក (Delivery)</label>
-              <button type="button" id="edit-order-delivery-btn" onclick="toggleUnifiedSelectDropdown('edit-order-delivery', 'edit-order-delivery-btn', event)"
-                      class="sd-unified-trigger w-full h-9 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white flex items-center justify-between gap-1.5 text-left transition">
-                <span id="edit-order-delivery-label" class="truncate">VET (COD)</span>
-                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform duration-200"></i>
-              </button>
-              <select id="edit-order-delivery" class="hidden">
-                <option value="VET Express">VET Express</option>
-                <option value="VET (COD)">VET (COD)</option>
-                <option value="J&T Cambodia">J&T Cambodia</option>
-                <option value="J&T (COD)">J&T (COD)</option>
-                <option value="Motor ក្រុមហ៊ុន">Motor ក្រុមហ៊ុន</option>
-                <option value="Thai ✅COD">Thai ✅COD</option>
-                <option value="Thai ❌COD">Thai ❌COD</option>
-                <option value="Grab / Moto">Grab / Moto</option>
-              </select>
-            </div>
-            <div>
-              <label class="text-[10px] text-slate-400 block mb-1">🟡 ស្ថានភាព COD Status</label>
-              <button type="button" id="edit-order-cod-status-btn" onclick="toggleUnifiedSelectDropdown('edit-order-cod-status', 'edit-order-cod-status-btn', event)"
-                      class="sd-unified-trigger w-full h-9 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white flex items-center justify-between gap-1.5 text-left transition">
-                <span id="edit-order-cod-status-label" class="truncate">បានដាក់ការកុម្ម៉ង់</span>
-                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0 transition-transform duration-200"></i>
-              </button>
-              <select id="edit-order-cod-status" class="hidden">
-                <option value="បានដាក់ការកុម្ម៉ង់">បានដាក់ការកុម្ម៉ង់</option>
-                <option value="បានរៀបចំ">បានរៀបចំ</option>
-                <option value="ដល់អតិថិជន 1st">ដល់អតិថិជន 1st</option>
-                <option value="ដល់អតិថិជន 2nd">ដល់អតិថិជន 2nd</option>
-                <option value="ដល់អតិថិជន 3rd">ដល់អតិថិជន 3rd</option>
-                <option value="បានទូទាត់">បានទូទាត់</option>
-                <option value="មិនទាន់ទូទាត់">មិនទាន់ទូទាត់</option>
-                <option value="សុំ Canceled">សុំ Canceled</option>
-                <option value="ហ្វ្រី (Free)">ហ្វ្រី (Free)</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label class="text-[10px] text-slate-400 block mb-1">📝 សម្គាល់ (Note)</label>
-            <input type="text" id="edit-order-note" placeholder="សម្គាល់បន្ថែម..." 
-                   class="w-full bg-black/40 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-orange-500">
-          </div>
-        </div>
-      </div>
-
-      <!-- Floating iOS Dock-style Action Footer (Centered Pill Capsule, Always Visible / Static) -->
-      <div class="p-3.5 pb-5 border-t border-white/5 bg-gradient-to-t from-[#070D18] via-[#070D18]/90 to-transparent backdrop-blur-md flex items-center justify-center shrink-0">
-        <button type="button" id="btn-save-edit-order" onclick="submitEditSalesOrder()" 
-                class="w-full max-w-xs mx-auto py-3 px-6 rounded-full bg-gradient-to-r from-orange-500 via-amber-500 to-orange-500 hover:from-orange-400 hover:to-amber-400 active:scale-95 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_8px_25px_rgba(249,115,22,0.35)] border border-orange-400/30 transition-all cursor-pointer">
-          <i data-lucide="check" class="w-4 h-4 stroke-[2.5]"></i>
-          <span>រក្សាទុកការកែប្រែ</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ======================================================== -->
   <!-- FULL-SCREEN EXECUTIVE LEADERSHIP & HIERARCHY MODAL (100% SCREEN) -->
   <!-- ======================================================== -->
   <div id="executive-hierarchy-modal" class="fixed inset-0 z-[75] bg-[#070D18] hidden flex flex-col overflow-hidden font-kantumruy">
@@ -9984,12 +9710,6 @@
         </div>
       </div>
 
-      <!-- Hidden edit-state inputs (kept outside space-y body so first card sits exactly 12px under header) -->
-      <input type="hidden" id="expense-edit-mode" value="false">
-      <input type="hidden" id="expense-edit-row-index" value="">
-      <input type="hidden" id="expense-edit-orig-desc" value="">
-      <input type="hidden" id="expense-edit-orig-amt" value="">
-
       <!-- Scrollable Modal Body -->
       <div class="p-3 pb-32 sm:pb-36 overflow-y-auto flex-1 no-scrollbar space-y-3" id="new-expense-modal-body" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;">
 
@@ -10143,74 +9863,6 @@
 
       </div>
 
-    </div>
-  </div>
-
-  <!-- iOS Expense Action Sheet (Long-Press / Swipe Quick Action) -->
-  <div id="expense-action-sheet" onclick="closeExpenseActionSheet(event)"
-       class="fixed inset-0 z-[105] bg-[#070D18]/85 backdrop-blur-xl hidden flex items-end sm:items-center justify-center p-0 sm:p-4 transition-all duration-300">
-    <div onclick="event.stopPropagation()"
-         class="w-full max-w-sm bg-[#0F1B2E] border-t sm:border border-white/15 rounded-t-3xl sm:rounded-2xl p-5 pb-8 sm:pb-5 shadow-[0_-12px_45px_rgba(0,0,0,0.85)] relative animate-slide-up text-left select-none font-kantumruy">
-      
-      <!-- Item Preview Header -->
-      <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 mb-4 flex items-center justify-between">
-        <div class="min-w-0 pr-2">
-          <p id="expense-action-desc" class="font-bold text-sm text-white truncate">មុខចំណាយ</p>
-          <div class="flex items-center gap-2 text-[10px] text-slate-400 mt-0.5">
-            <span id="expense-action-date">កាលបរិច្ឆេទ</span>
-            <span id="expense-action-cat" class="text-slate-300">• ប្រភេទ</span>
-          </div>
-        </div>
-        <div class="flex items-center gap-2.5 shrink-0">
-          <div id="expense-action-amt" class="font-mono text-base font-bold text-rose-400">$0.00</div>
-          <button type="button" onclick="closeExpenseActionSheet()" 
-                  class="w-7 h-7 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center shrink-0 border border-white/10 active:scale-95 transition"
-                  title="បិទ (Close)">
-            <i data-lucide="x" class="w-3.5 h-3.5"></i>
-          </button>
-        </div>
-      </div>
-
-      <!-- Action Buttons: Edit, Delete, Cancel -->
-      <div class="space-y-2">
-        <button type="button" onclick="triggerEditFromActionSheet()" class="w-full py-3 px-4 rounded-2xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/30 text-blue-300 font-bold text-xs flex items-center justify-center gap-2.5 active:scale-95 transition shadow-sm">
-          <i data-lucide="pencil" class="w-4 h-4 text-blue-400"></i>
-          <span>កែប្រែចំណាយនេះ (Edit Expense)</span>
-        </button>
-
-        <button type="button" onclick="triggerDeleteFromActionSheet()" class="w-full py-3 px-4 rounded-2xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/30 text-rose-300 font-bold text-xs flex items-center justify-center gap-2.5 active:scale-95 transition shadow-sm">
-          <i data-lucide="trash-2" class="w-4 h-4 text-rose-400"></i>
-          <span>លុបចំណាយនេះចេញ (Delete Expense)</span>
-        </button>
-
-        <button type="button" onclick="closeExpenseActionSheet()" class="w-full py-2.5 px-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 font-bold text-xs text-center active:scale-95 transition mt-2">
-          បោះបង់
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- iOS Expense Delete Confirmation Dialog -->
-  <div id="expense-delete-modal" onclick="closeExpenseDeleteModal(event)"
-       class="fixed inset-0 z-[110] bg-[#070D18]/85 backdrop-blur-xl hidden flex items-center justify-center p-4 transition-all duration-300">
-    <div onclick="event.stopPropagation()"
-         class="w-full max-w-xs bg-[#0F1B2E] border border-white/15 rounded-2xl p-5 shadow-2xl relative animate-scale-up text-center select-none font-kantumruy">
-      <div class="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-400 border border-rose-500/30 flex items-center justify-center mx-auto mb-3 shadow-md">
-        <i data-lucide="trash-2" class="w-6 h-6"></i>
-      </div>
-      <h3 class="font-bold text-base text-white mb-1">លុបប្រតិបត្តិការចំណាយ?</h3>
-      <p id="expense-delete-msg" class="text-xs text-slate-400 mb-5 leading-relaxed">
-        តើបងពិតជាចង់លុបចំណាយនេះចេញពីប្រព័ន្ធមែនទេ?
-      </p>
-      <div class="flex items-center gap-2.5">
-        <button type="button" onclick="closeExpenseDeleteModal()" class="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 font-bold text-xs active:scale-95 transition">
-          បោះបង់
-        </button>
-        <button type="button" id="btn-confirm-delete-expense" onclick="executeDeleteExpense()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition shadow-lg shadow-rose-500/25">
-          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-          <span>លុបចេញ</span>
-        </button>
-      </div>
     </div>
   </div>
 
@@ -11114,6 +10766,6 @@
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.min.js?v=69.32"></script>
+  <script src="app.min.js?v=69.33"></script>
 </body>
 </html>

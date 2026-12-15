@@ -1936,11 +1936,6 @@ function handleBackNavigation() {
     if (navigator.vibrate) navigator.vibrate(15);
     return true;
   }
-  if (!document.getElementById('edit-order-modal')?.classList?.contains('hidden')) {
-    closeEditSalesOrderModal();
-    if (navigator.vibrate) navigator.vibrate(15);
-    return true;
-  }
 
   // 1d. Close Profile Drawer itself if open -> returns to Home!
   const profDrawer = document.getElementById('profile-drawer-modal');
@@ -1952,8 +1947,8 @@ function handleBackNavigation() {
 
   // 1e. Close any other open modal if visible
   const openModals = [
-    'bostargift-modal', 'quick-boost-modal', 'thai-cod-schedule-modal', 'master-customer-auth-modal', 'edit-order-modal', 'birthday-celebration-modal', 'tutorial-modal', 'honors-modal', 'team-members-modal', 'all-customers-modal', 'attendance-modal', 'new-order-modal', 'new-expense-modal', 'global-search-modal', 'profile-settings-search-modal', 'sales-modal', 'payables-modal', 'expenses-modal', 'boost-modal',
-    'cod-modal', 'bank-modal', 'edit-bank-modal', 'team-sets-modal', 'notif-modal', 'about-modal', 'change-pin-modal', 'shortcut-modal', 'seller-reward-modal'
+    'bostargift-modal', 'quick-boost-modal', 'thai-cod-schedule-modal', 'master-customer-auth-modal', 'birthday-celebration-modal', 'tutorial-modal', 'honors-modal', 'team-members-modal', 'all-customers-modal', 'attendance-modal', 'new-order-modal', 'new-expense-modal', 'global-search-modal', 'profile-settings-search-modal', 'sales-modal', 'payables-modal', 'expenses-modal', 'boost-modal',
+    'cod-modal', 'bank-modal', 'team-sets-modal', 'notif-modal', 'about-modal', 'change-pin-modal', 'shortcut-modal', 'seller-reward-modal'
   ];
   for (const id of openModals) {
     const el = document.getElementById(id);
@@ -2035,13 +2030,13 @@ function handleBackNavigation() {
 
 function isAnyDrilldownModalOpen() {
   const modalIds = [
-    'bostargift-modal', 'master-customer-auth-modal', 'edit-order-modal', 'team-members-modal', 'new-order-modal', 'new-expense-modal',
+    'bostargift-modal', 'master-customer-auth-modal', 'team-members-modal', 'new-order-modal', 'new-expense-modal',
     'global-search-modal', 'sales-modal', 'payables-modal', 'expenses-modal', 'boost-modal', 'quick-boost-modal',
     'cod-modal', 'thai-cod-schedule-modal', 'bank-modal', 'team-sets-modal', 'notif-modal', 'all-customers-modal', 'attendance-modal', 'learning-modal',
     'executive-hierarchy-modal', 'member-daily-breakdown-modal', 'daily-report-modal', 'honors-modal', 'tutorial-modal',
     'attendance-leave-modal', 'attendance-manager-modal', 'attendance-top10-modal', 'attendance-certificate-modal', 'attendance-documents-modal',
     'profile-sub-modal', 'edit-profile-modal',
-    'about-modal', 'change-pin-modal', 'shortcut-modal', 'edit-bank-modal', 'profile-settings-search-modal', 'seller-reward-modal'
+    'about-modal', 'change-pin-modal', 'shortcut-modal', 'profile-settings-search-modal', 'seller-reward-modal'
   ];
   for (const id of modalIds) {
     const el = document.getElementById(id);
@@ -2489,12 +2484,10 @@ function isDialogModalOpen() {
     'attendance-documents-modal',
     'new-expense-modal',
     'new-order-modal',
-    'edit-order-modal',
     'edit-profile-modal',
     'executive-passcode-modal',
     'profile-sub-modal',
     'change-pin-modal',
-    'edit-bank-modal',
     'shortcut-modal',
     'about-modal',
     'global-search-modal',
@@ -2502,9 +2495,7 @@ function isDialogModalOpen() {
     'seller-reward-modal',
     'quick-boost-modal',
     'thai-cod-schedule-modal',
-    'master-customer-auth-modal',
-    'expense-action-sheet',
-    'expense-delete-modal'
+    'master-customer-auth-modal'
   ];
   return ids.some(id => {
     const el = document.getElementById(id);
@@ -3185,7 +3176,6 @@ function closeAllModals() {
     'profile-sub-modal',
     'about-modal',
     'change-pin-modal',
-    'edit-bank-modal',
     'shortcut-modal',
     'global-search-modal',
     'profile-settings-search-modal',
@@ -3451,7 +3441,7 @@ function toggleDayDropdown(event) {
 // v68.86 UNIFIED PICKER STANDARD: Select-style popover + Khmer date popover
 // (replaces native <select> and <input type="date"> on iPhone forms)
 // ==========================================================
-const UNIFIED_SELECT_IDS = ['edit-order-delivery', 'edit-order-cod-status', 'att-leave-leader-select', 'seller-reward-member-select', 'pages-report-member-select'];
+const UNIFIED_SELECT_IDS = ['att-leave-leader-select', 'seller-reward-member-select', 'pages-report-member-select'];
 const UNIFIED_DATE_IDS = ['att-leave-start-date', 'att-leave-end-date', 'stock-2027-date-input', 'stock-2027-vdate-input'];
 let _unifiedOpenKey = null;
 
@@ -16892,174 +16882,9 @@ function closeBankModal() {
   setDockVisible(true);
 }
 
-function openEditBankAccountModal(no) {
-  const d = DataService.data;
-  if (!d || !d.bank || !Array.isArray(d.bank.accounts)) return;
-
-  const acc = d.bank.accounts.find(a => a.no === no);
-  if (!acc) return;
-
-  const modal = document.getElementById('edit-bank-modal');
-  if (!modal) return;
-
-  const noInput = document.getElementById('edit-bank-no');
-  const origNameInput = document.getElementById('edit-bank-orig-name');
-  const nameInput = document.getElementById('edit-bank-name');
-  const usdInput = document.getElementById('edit-bank-usd');
-  const khrInput = document.getElementById('edit-bank-khr');
-
-  if (noInput) noInput.value = acc.no;
-  if (origNameInput) origNameInput.value = acc.name || '';
-  if (nameInput) nameInput.value = acc.name || '';
-  if (usdInput) usdInput.value = (acc.usd !== undefined && acc.usd !== null && acc.usd > 0) ? Number(acc.usd) : (acc.usd === 0 ? 0 : '');
-  if (khrInput) khrInput.value = (acc.khr !== undefined && acc.khr !== null && acc.khr > 0) ? Number(acc.khr) : (acc.khr === 0 ? 0 : '');
-
-  // iOS Bottom Sheet Dynamic Customization (Branding inline in front of Title)
-  const isKhr = (acc.name || '').includes('(KHR)') || (acc.khr > 0 && (!acc.usd || acc.usd === 0));
-  const usdGroup = document.getElementById('edit-bank-usd-group');
-  const khrGroup = document.getElementById('edit-bank-khr-group');
-  const currBadge = document.getElementById('edit-bank-curr-badge');
-  const titleEl = document.getElementById('edit-bank-title');
-  const subEl = document.getElementById('edit-bank-sub');
-  const brandPill = document.getElementById('edit-bank-brand-pill');
-  const brandName = document.getElementById('edit-bank-brand-name');
-  const iconEl = document.getElementById('edit-bank-icon');
-
-  const brand = getBankBrandInfo(acc.name);
-  if (titleEl) titleEl.textContent = acc.name || 'កែប្រែសមតុល្យ';
-  if (subEl) subEl.textContent = `គណនីធនាគារ #${acc.no || '—'} • រក្សាទុកដោយស្វ័យប្រវត្តិ`;
-
-  if (brandPill) {
-    brandPill.className = `inline-flex items-center px-2.5 py-1 rounded-xl text-xs font-bold border shrink-0 shadow-sm transition-all ${brand.pillClass}`;
-  }
-  if (brandName) brandName.textContent = brand.brand;
-  if (iconEl) iconEl.setAttribute('data-lucide', brand.icon);
-
-  if (isKhr) {
-    if (currBadge) {
-      currBadge.textContent = '៛ KHR';
-      currBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0';
-    }
-    if (khrGroup) khrGroup.classList.remove('hidden');
-    if (usdGroup) usdGroup.classList.add('hidden');
-    setTimeout(() => { if (khrInput) khrInput.focus(); }, 120);
-  } else {
-    if (currBadge) {
-      currBadge.textContent = '$ USD';
-      currBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30 shrink-0';
-    }
-    if (usdGroup) usdGroup.classList.remove('hidden');
-    if (khrGroup) khrGroup.classList.add('hidden');
-    setTimeout(() => { if (usdInput) usdInput.focus(); }, 120);
-  }
-
-  modal.classList.remove('hidden');
-  if (window.lucide) window.lucide.createIcons();
-}
-
-function closeEditBankModal(e) {
-  if (e && e.target && e.target.id !== 'edit-bank-modal' && !e.target.closest('button')) {
-    return;
-  }
-  const modal = document.getElementById('edit-bank-modal');
-  if (modal) modal.classList.add('hidden');
-}
-
-async function submitEditBankAccount() {
-  const noInput = document.getElementById('edit-bank-no');
-  const origNameInput = document.getElementById('edit-bank-orig-name');
-  const nameInput = document.getElementById('edit-bank-name');
-  const usdInput = document.getElementById('edit-bank-usd');
-  const khrInput = document.getElementById('edit-bank-khr');
-  const btn = document.getElementById('btn-save-bank-account');
-
-  const no = parseInt(noInput?.value || '0', 10);
-  const origName = (origNameInput?.value || '').trim();
-  const newName = (nameInput?.value || '').trim() || origName;
-  const usdRaw = usdInput?.value !== '' ? parseFloat(usdInput?.value || '0') : 0;
-  const khrRaw = khrInput?.value !== '' ? parseFloat(khrInput?.value || '0') : 0;
-
-  if (btn) {
-    btn.disabled = true;
-    btn.innerHTML = `<i data-lucide="loader" class="w-4 h-4 animate-spin"></i><span>កំពុង Sync ទៅ Sheet...</span>`;
-    if (window.lucide) window.lucide.createIcons();
-  }
-
-  // 1. Update in-memory DataService immediately for instantaneous UI feedback
-  if (DataService.data && DataService.data.bank && Array.isArray(DataService.data.bank.accounts)) {
-    const acc = DataService.data.bank.accounts.find(a => (no > 0 && a.no === no) || a.name === origName);
-    if (acc) {
-      acc.name = newName;
-      acc.usd = usdRaw;
-      acc.khr = khrRaw;
-    }
-    // Recalculate pure totals
-    let pureUsd = 0;
-    let pureKhr = 0;
-    DataService.data.bank.accounts.forEach(a => {
-      if (!a.name.includes('(KHR)')) {
-        pureUsd += a.usd || 0;
-      } else {
-        pureKhr += a.khr || 0;
-      }
-    });
-    DataService.data.bank.pureUsdTotal = pureUsd;
-    DataService.data.bank.pureKhrTotal = pureKhr;
-    if (DataService.data.bank.netCashPosition) {
-      DataService.data.bank.netCashPosition.totalActualCash = pureUsd + Math.round((pureKhr / 4100) * 100) / 100;
-    }
-    openBankModal();
-  }
-
-  // 2. Dispatch to Google Apps Script Webhook
-  const webhookUrl = (typeof getAppsScriptWebhookUrl === 'function' ? getAppsScriptWebhookUrl() : null) || (typeof DEFAULT_APPS_SCRIPT_URL !== 'undefined' ? DEFAULT_APPS_SCRIPT_URL : '');
-  const safeSheetId = (typeof getSafeWebhookSheetId === 'function') ? getSafeWebhookSheetId() : '';
-
-  try {
-    if (navigator.onLine && webhookUrl && webhookUrl.startsWith('http') && safeSheetId) {
-      await fetch(webhookUrl, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'update_bank_balance',
-          sheetId: safeSheetId,
-          data: {
-            accountNo: no,
-            accountName: origName,
-            newAccountName: newName,
-            amountUsd: usdRaw,
-            amountKhr: khrRaw
-          }
-        })
-      });
-    }
-    showToastNotification(`បានកែប្រែសមតុល្យ ${newName} ជោគជ័យ! ✅`);
-  } catch (err) {
-    console.warn('Bank account sync warning:', err);
-    showToastNotification(`បានរក្សាទុកក្នុង App (រង់ចាំ Sync) ⚠️`);
-  } finally {
-    if (btn) {
-      btn.disabled = false;
-      btn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>រក្សាទុកទៅ Sheet</span>`;
-      if (window.lucide) window.lucide.createIcons();
-    }
-    closeEditBankModal();
-    // Background refresh live data from Google Sheet after 2.5s
-    setTimeout(() => {
-      if (DataService && typeof DataService.fetchData === 'function') {
-        DataService.fetchData(true);
-      }
-    }, 2500);
-  }
-}
-
 window.openBankModal = openBankModal;
 window.closeBankModal = closeBankModal;
 window.toggleBankZeroAccounts = toggleBankZeroAccounts;
-window.openEditBankAccountModal = openEditBankAccountModal;
-window.closeEditBankModal = closeEditBankModal;
-window.submitEditBankAccount = submitEditBankAccount;
 
 // ==========================================
 // Boost Management & Modal Logic (Google Sheet Priority + Touch-to-Edit & Planning)
@@ -18913,14 +18738,10 @@ function renderExpensesBreakdownView(items, totalAmount, listEl) {
               </div>
             </div>
 
-            <!-- Accordion Sub-items List (Transactions with Swipe to Edit/Delete) -->
+            <!-- Accordion Sub-items List (Read-only Breakdown Transactions) -->
             <div id="exp-subitems-${catId}" class="${isExpanded ? '' : 'hidden'} bg-black/40 border-t border-white/5 divide-y divide-white/5 px-2 py-1.5 animate-fade-in space-y-1">
-              ${c.items.map((sub, sIdx) => {
-                const globalIdx = currentLoadedExpenses ? currentLoadedExpenses.indexOf(sub) : -1;
-                return `
-                  <div onclick="openExpenseActionSheet(${globalIdx})"
-                       title="ចុចដើម្បីកែប្រែ ឬលុបចំណាយ"
-                       class="py-2.5 px-2.5 flex items-center justify-between text-xs hover:bg-white/[0.05] active:bg-white/[0.08] active:scale-[0.99] rounded-xl transition cursor-pointer select-none">
+              ${c.items.map((sub, sIdx) => `
+                  <div class="py-2.5 px-2.5 flex items-center justify-between text-xs rounded-xl select-none">
                     <div class="flex items-center gap-2.5 min-w-0 pr-2">
                       <span class="w-5 h-5 rounded-lg bg-white/5 text-slate-400 font-mono text-[10px] font-bold flex items-center justify-center shrink-0">
                         ${sIdx + 1}
@@ -18935,19 +18756,12 @@ function renderExpensesBreakdownView(items, totalAmount, listEl) {
                     </div>
                     <span class="font-mono text-rose-400 font-bold text-xs shrink-0 whitespace-nowrap">${formatUSD(sub.amount)}</span>
                   </div>
-                `;
-              }).join('')}
+                `).join('')}
             </div>
           </div>
         `;
       }).join('')}
     </div>
-
-    <!-- 3. Bottom Helper Hint (matching screenshot) -->
-    <p class="text-[11px] text-slate-500 text-center pt-3 pb-1 italic flex items-center justify-center gap-1.5">
-      <i data-lucide="info" class="w-3.5 h-3.5 opacity-70"></i>
-      <span>ចុចលើចំណាយណាមួយដើម្បី កែប្រែ ឬលុប</span>
-    </p>
   `;
 
   if (window.lucide) window.lucide.createIcons();
@@ -18963,267 +18777,6 @@ function renderExpensesBreakdownView(items, totalAmount, listEl) {
       }
     }
   }, 20);
-}
-
-// Global Swipe & Long-Press Controller for Expenses
-let currentExpenseActionTarget = null;
-let activeSwipedExpenseEl = null;
-let expenseTouchStartX = 0;
-let expenseTouchStartY = 0;
-let expenseCurrentTranslateX = 0;
-let expenseLongPressTimer = null;
-let isExpenseSwiping = false;
-
-function resetAllSwipedExpenses() {
-  document.querySelectorAll('.swipe-expense-item').forEach(el => {
-    el.style.transform = 'translateX(0px)';
-  });
-  activeSwipedExpenseEl = null;
-}
-
-function handleExpenseTouchStart(e, el) {
-  if (activeSwipedExpenseEl && activeSwipedExpenseEl !== el) {
-    resetAllSwipedExpenses();
-  }
-
-  const touch = e.touches ? e.touches[0] : e;
-  expenseTouchStartX = touch.clientX;
-  expenseTouchStartY = touch.clientY;
-  expenseCurrentTranslateX = 0;
-  isExpenseSwiping = false;
-
-  clearTimeout(expenseLongPressTimer);
-  const idx = parseInt(el.getAttribute('data-expense-idx') || '-1', 10);
-  expenseLongPressTimer = setTimeout(() => {
-    clearTimeout(expenseLongPressTimer);
-    expenseLongPressTimer = null;
-    isExpenseSwiping = false;
-    el.style.transform = 'scale(0.97)';
-    setTimeout(() => {
-      el.style.transform = 'translateX(0px)';
-      if (idx >= 0) openExpenseActionSheet(idx);
-    }, 140);
-  }, 480);
-}
-
-function handleExpenseTouchMove(e, el) {
-  const touch = e.touches ? e.touches[0] : e;
-  const dx = touch.clientX - expenseTouchStartX;
-  const dy = touch.clientY - expenseTouchStartY;
-
-  if (Math.abs(dx) > 10 || Math.abs(dy) > 10) {
-    clearTimeout(expenseLongPressTimer);
-    expenseLongPressTimer = null;
-  }
-
-  if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 12) {
-    isExpenseSwiping = true;
-    if (dx < 0) {
-      const clampedX = Math.max(dx, -135);
-      el.style.transition = 'none';
-      el.style.transform = `translateX(${clampedX}px)`;
-      expenseCurrentTranslateX = clampedX;
-    } else {
-      el.style.transition = 'none';
-      el.style.transform = `translateX(0px)`;
-      expenseCurrentTranslateX = 0;
-    }
-  }
-}
-
-function handleExpenseTouchEnd(e, el) {
-  clearTimeout(expenseLongPressTimer);
-  expenseLongPressTimer = null;
-  el.style.transition = 'transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)';
-
-  if (isExpenseSwiping) {
-    if (expenseCurrentTranslateX < -45) {
-      el.style.transform = 'translateX(-120px)';
-      activeSwipedExpenseEl = el;
-    } else {
-      el.style.transform = 'translateX(0px)';
-      if (activeSwipedExpenseEl === el) activeSwipedExpenseEl = null;
-    }
-  }
-  isExpenseSwiping = false;
-}
-
-function getExpenseFromTarget(expOrIdx) {
-  if (typeof expOrIdx === 'object' && expOrIdx !== null) return expOrIdx;
-  const num = parseInt(expOrIdx, 10);
-  if (!isNaN(num)) {
-    if (DataService.data && Array.isArray(DataService.data.expenses)) {
-      const byRow = DataService.data.expenses.find(e => e && e.rowIndex === num);
-      if (byRow) return byRow;
-    }
-    if (currentLoadedExpenses && Array.isArray(currentLoadedExpenses)) {
-      const byRowLoaded = currentLoadedExpenses.find(e => e && e.rowIndex === num);
-      if (byRowLoaded) return byRowLoaded;
-      if (currentLoadedExpenses[num]) return currentLoadedExpenses[num];
-    }
-    if (DataService.data && Array.isArray(DataService.data.expenses) && DataService.data.expenses[num]) {
-      return DataService.data.expenses[num];
-    }
-  }
-  return null;
-}
-
-function openEditExpenseModalByRow(rowIndex) {
-  const exp = getExpenseFromTarget(rowIndex);
-  if (exp) {
-    openEditExpenseModal(exp);
-  } else {
-    console.warn('Expense not found for rowIndex:', rowIndex);
-  }
-}
-window.openEditExpenseModalByRow = openEditExpenseModalByRow;
-
-function openExpenseActionSheet(expOrIdx) {
-  const exp = getExpenseFromTarget(expOrIdx);
-  if (!exp) return;
-
-  currentExpenseActionTarget = exp;
-  const sheet = document.getElementById('expense-action-sheet');
-  if (!sheet) return;
-
-  const descEl = document.getElementById('expense-action-desc');
-  const dateEl = document.getElementById('expense-action-date');
-  const catEl = document.getElementById('expense-action-cat');
-  const amtEl = document.getElementById('expense-action-amt');
-
-  if (descEl) descEl.textContent = exp.description || exp.category || 'មុខចំណាយ';
-  if (dateEl) dateEl.textContent = exp.date || '';
-  if (catEl) catEl.textContent = `• ${exp.category || 'ទូទៅ'}`;
-  if (amtEl) amtEl.textContent = formatUSD(exp.amount || 0);
-
-  if (navigator.vibrate) try { navigator.vibrate(20); } catch (_) {}
-
-  sheet.classList.remove('hidden');
-  setDockVisible(false);
-  if (window.lucide) window.lucide.createIcons();
-}
-
-function closeExpenseActionSheet(e) {
-  if (e && e.target && e.target.id !== 'expense-action-sheet' && !e.target.closest('button')) return;
-  const sheet = document.getElementById('expense-action-sheet');
-  if (sheet) sheet.classList.add('hidden');
-  if (!isDialogModalOpen()) {
-    setDockVisible(true);
-  }
-}
-
-function triggerEditFromActionSheet() {
-  const exp = currentExpenseActionTarget;
-  closeExpenseActionSheet();
-  if (exp) openEditExpenseModal(exp);
-}
-
-function triggerDeleteFromActionSheet() {
-  const exp = currentExpenseActionTarget;
-  closeExpenseActionSheet();
-  if (exp) openExpenseDeleteModal(exp);
-}
-
-function openExpenseDeleteModal(expOrIdx) {
-  const exp = getExpenseFromTarget(expOrIdx);
-  if (!exp) return;
-
-  currentExpenseActionTarget = exp;
-  const modal = document.getElementById('expense-delete-modal');
-  const msgEl = document.getElementById('expense-delete-msg');
-  if (msgEl) {
-    const safeDesc = typeof escapeHtml === 'function' ? escapeHtml(exp.description || exp.category) : (exp.description || exp.category);
-    msgEl.innerHTML = `តើបងពិតជាចង់លុបចំណាយ <strong>«${safeDesc}»</strong> ចំនួន <strong class="text-rose-400 font-mono">${formatUSD(exp.amount || 0)}</strong> នេះចេញពីប្រព័ន្ធមែនទេ?`;
-  }
-  if (modal) modal.classList.remove('hidden');
-  setDockVisible(false);
-  if (window.lucide) window.lucide.createIcons();
-}
-
-function closeExpenseDeleteModal(e) {
-  if (e && e.target && e.target.id !== 'expense-delete-modal' && !e.target.closest('button')) return;
-  const modal = document.getElementById('expense-delete-modal');
-  if (modal) modal.classList.add('hidden');
-  if (!isDialogModalOpen()) {
-    setDockVisible(true);
-  }
-}
-
-async function executeDeleteExpense() {
-  const exp = currentExpenseActionTarget;
-  if (!exp) return;
-
-  const btn = document.getElementById('btn-confirm-delete-expense');
-  if (btn) {
-    btn.disabled = true;
-    btn.innerHTML = `<i data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i><span>កំពុងលុប...</span>`;
-    if (window.lucide) window.lucide.createIcons();
-  }
-
-  // 1. Remove from in-memory DataService immediately
-  if (DataService.data && Array.isArray(DataService.data.expenses)) {
-    const idx = DataService.data.expenses.findIndex(e => 
-      (exp.rowIndex && e.rowIndex === exp.rowIndex) || 
-      (e.description === exp.description && Math.abs((e.amount || 0) - (exp.amount || 0)) < 0.01 && e.date === exp.date)
-    );
-    if (idx !== -1) {
-      DataService.data.expenses.splice(idx, 1);
-      if (DataService.data.meta && DataService.data.meta.totalExpensesCount > 0) {
-        DataService.data.meta.totalExpensesCount--;
-      }
-    }
-  }
-
-  // 2. Remove from local storage cache if exists
-  try {
-    const local = JSON.parse(localStorage.getItem('sd_local_expenses') || '[]');
-    const filtered = local.filter(e => !(e.description === exp.description && Math.abs((e.amount || 0) - (exp.amount || 0)) < 0.01));
-    localStorage.setItem('sd_local_expenses', JSON.stringify(filtered));
-  } catch (_) {}
-
-  // 3. Dispatch to Webhook
-  const webhookUrl = getAppsScriptWebhookUrl();
-  const safeSheetId = (typeof getSafeWebhookSheetId === 'function') ? getSafeWebhookSheetId() : '';
-
-  try {
-    if (navigator.onLine && webhookUrl && webhookUrl.startsWith('http') && safeSheetId) {
-      await fetch(webhookUrl, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'delete_expense',
-          sheetId: safeSheetId,
-          data: {
-            rowIndex: exp.rowIndex,
-            description: exp.description,
-            amount: exp.amount,
-            date: exp.date
-          }
-        })
-      });
-    }
-    showToastNotification(`បានលុបចំណាយ "${exp.description || 'ទូទៅ'}" ជោគជ័យ! 🗑️`);
-  } catch (err) {
-    console.warn('Delete expense sync warning:', err);
-    showToastNotification(`បានលុបចេញពីកម្មវិធី ⚠️`);
-  } finally {
-    if (btn) {
-      btn.disabled = false;
-      btn.innerHTML = `<i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>លុបចេញ</span>`;
-      if (window.lucide) window.lucide.createIcons();
-    }
-    closeExpenseDeleteModal();
-    if (typeof filterExpensesModalList === 'function') {
-      const searchInput = document.getElementById('expenses-modal-search-input');
-      if (searchInput && searchInput.value.trim()) {
-        filterExpensesModalList();
-      } else {
-        renderExpensesModalRows(currentLoadedExpenses);
-      }
-    }
-    renderCurrentView();
-  }
 }
 
 function getExpenseModalRowHTML(item, idx) {
@@ -21851,7 +21404,7 @@ function handleHomeClick(e) {
   const tutorialModal = document.getElementById('tutorial-modal');
   const isTutorialOpen = tutorialModal && !tutorialModal.classList.contains('hidden');
 
-  const openModal = document.querySelector('#sales-modal:not(.hidden), #expenses-modal:not(.hidden), #boost-modal:not(.hidden), #quick-boost-modal:not(.hidden), #cod-modal:not(.hidden), #thai-cod-schedule-modal:not(.hidden), #bank-modal:not(.hidden), #edit-bank-modal:not(.hidden), #payables-modal:not(.hidden), #team-sets-modal:not(.hidden), #all-customers-modal:not(.hidden), #master-customer-auth-modal:not(.hidden), #team-members-modal:not(.hidden), #executive-hierarchy-modal:not(.hidden), #new-order-modal:not(.hidden), #new-expense-modal:not(.hidden), #edit-order-modal:not(.hidden), #global-search-modal:not(.hidden), #profile-settings-search-modal:not(.hidden), #honors-modal:not(.hidden), #tutorial-modal:not(.hidden), #daily-report-modal:not(.hidden), #notif-modal:not(.hidden), #edit-profile-modal:not(.hidden), #profile-sub-modal:not(.hidden), #change-pin-modal:not(.hidden), #about-modal:not(.hidden), #shortcut-modal:not(.hidden), #attendance-modal:not(.hidden), #attendance-leave-modal:not(.hidden), #attendance-manager-modal:not(.hidden), #attendance-top10-modal:not(.hidden), #attendance-certificate-modal:not(.hidden), #attendance-documents-modal:not(.hidden), #member-daily-breakdown-modal:not(.hidden), #seller-reward-modal:not(.hidden)');
+  const openModal = document.querySelector('#sales-modal:not(.hidden), #expenses-modal:not(.hidden), #boost-modal:not(.hidden), #quick-boost-modal:not(.hidden), #cod-modal:not(.hidden), #thai-cod-schedule-modal:not(.hidden), #bank-modal:not(.hidden), #payables-modal:not(.hidden), #team-sets-modal:not(.hidden), #all-customers-modal:not(.hidden), #master-customer-auth-modal:not(.hidden), #team-members-modal:not(.hidden), #executive-hierarchy-modal:not(.hidden), #new-order-modal:not(.hidden), #new-expense-modal:not(.hidden), #global-search-modal:not(.hidden), #profile-settings-search-modal:not(.hidden), #honors-modal:not(.hidden), #tutorial-modal:not(.hidden), #daily-report-modal:not(.hidden), #notif-modal:not(.hidden), #edit-profile-modal:not(.hidden), #profile-sub-modal:not(.hidden), #change-pin-modal:not(.hidden), #about-modal:not(.hidden), #shortcut-modal:not(.hidden), #attendance-modal:not(.hidden), #attendance-leave-modal:not(.hidden), #attendance-manager-modal:not(.hidden), #attendance-top10-modal:not(.hidden), #attendance-certificate-modal:not(.hidden), #attendance-documents-modal:not(.hidden), #member-daily-breakdown-modal:not(.hidden), #seller-reward-modal:not(.hidden)');
 
   // Case 1: If Profile Drawer or any Modal is open ➔ Single tap smoothly dismisses it to reveal dashboard instantly (ZERO network reload)
   if (isDrawerOpen || openModal || isHonorsOpen || isTutorialOpen) {
@@ -22086,19 +21639,12 @@ function handleHeaderScrollToTop(e, targetId = null) {
       target = document.getElementById('profile-drawer-content');
     }
 
-    // 0b. Edit Order Modal prioritized if open (on top of customer or sales modals)
-    const editOrderModal = document.getElementById('edit-order-modal');
-    if (!target && editOrderModal && !editOrderModal.classList.contains('hidden')) {
-      target = document.getElementById('edit-order-modal-body');
-    }
-
     if (!target) {
       const modals = [
         { modalId: 'stock-2027-verify-modal', listId: 'stock-2027-verify-body' },
         { modalId: 'stock-2027-modal', listId: 'stock-2027-body' },
         { modalId: 'bostargift-leaderboard-modal', listId: 'bostargift-leaderboard-list' },
         { modalId: 'bostargift-modal', listId: 'bostargift-modal-body' },
-        { modalId: 'edit-order-modal', listId: 'edit-order-modal-body' },
         { modalId: 'attendance-leave-modal', listId: 'attendance-leave-body' },
         { modalId: 'attendance-manager-modal', listId: 'attendance-manager-body' },
         { modalId: 'attendance-top10-modal', listId: 'attendance-top10-body' },
@@ -22451,7 +21997,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.32';
+const CURRENT_APP_VERSION = '69.33';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -28249,285 +27795,6 @@ function findSalesOrder(recordId, orderId, rowIndex, fallbackDate, fallbackPhone
   }
   return null;
 }
-
-function openEditSalesOrder(recordId, orderId, rowIndex, fallbackDate, fallbackPhone) {
-  const o = findSalesOrder(recordId, orderId, rowIndex, fallbackDate, fallbackPhone);
-  if (!o) {
-    showToastNotification('រកមិនឃើញការកុម្ម៉ង់នេះឡើយ!');
-    return;
-  }
-
-  const modal = document.getElementById('edit-order-modal');
-  if (!modal) return;
-
-  const recIdInput = document.getElementById('edit-order-record-id');
-  const ordIdInput = document.getElementById('edit-order-id');
-  const rowIdxInput = document.getElementById('edit-order-row-index');
-  const refBadge = document.getElementById('edit-order-ref-badge');
-
-  if (recIdInput) recIdInput.value = o.recordId || '';
-  if (ordIdInput) ordIdInput.value = o.orderId || o.id || '';
-  if (rowIdxInput) rowIdxInput.value = (rowIndex !== undefined && rowIndex !== null) ? rowIndex : '';
-  if (refBadge) refBadge.textContent = o.recordId || o.orderId || '#REC';
-
-  const dateInput = document.getElementById('edit-order-date');
-  const custInput = document.getElementById('edit-order-customer');
-  const phoneInput = document.getElementById('edit-order-phone');
-  const ordIdVisibleInput = document.getElementById('edit-order-order-id-input');
-  const locInput = document.getElementById('edit-order-location');
-
-  if (dateInput) dateInput.value = o.date || '';
-  if (custInput) custInput.value = o.customer || '';
-  if (phoneInput) phoneInput.value = (o.phone && o.phone !== '—') ? o.phone : '';
-  if (ordIdVisibleInput) ordIdVisibleInput.value = o.orderId || o.id || '';
-  if (locInput) locInput.value = (o.location && o.location !== '—') ? o.location : '';
-
-  const ylInput = document.getElementById('edit-order-qty-yl');
-  const ylpInput = document.getElementById('edit-order-qty-ylp');
-  const knInput = document.getElementById('edit-order-qty-kn');
-  const pdoInput = document.getElementById('edit-order-qty-pdo');
-  const emmiInput = document.getElementById('edit-order-qty-emmi');
-  const sgInput = document.getElementById('edit-order-qty-sg');
-  const freeInput = document.getElementById('edit-order-qty-free');
-
-  if (ylInput) ylInput.value = o.qtyYL || '';
-  if (ylpInput) ylpInput.value = o.qtyYLP || '';
-  if (knInput) knInput.value = o.qtyKN || '';
-  if (pdoInput) pdoInput.value = o.qtyPDO || '';
-  if (emmiInput) emmiInput.value = o.qtyEmmi || '';
-  if (sgInput) sgInput.value = o.qtySG || o.qtySGP || '';
-  if (freeInput) freeInput.value = o.freeQty || '';
-
-  const amtInput = document.getElementById('edit-order-total-amount');
-  const bahtInput = document.getElementById('edit-order-thai-baht');
-  const shipInput = document.getElementById('edit-order-ship-fee');
-  if (amtInput) amtInput.value = (o.totalAmount !== undefined && o.totalAmount !== null) ? Number(o.totalAmount).toFixed(2) : '';
-  if (bahtInput) bahtInput.value = (o.thaiBaht > 0) ? Number(o.thaiBaht) : '';
-  if (shipInput) shipInput.value = (o.shipFee !== undefined && o.shipFee !== null) ? Number(o.shipFee).toFixed(2) : '2.50';
-
-  const delivSel = document.getElementById('edit-order-delivery');
-  if (delivSel) {
-    const val = o.delivery || o.deliveryMethod || 'VET (COD)';
-    delivSel.value = val;
-    if (!Array.from(delivSel.options).some(opt => opt.value === val)) {
-      const opt = document.createElement('option');
-      opt.value = val;
-      opt.textContent = val;
-      delivSel.appendChild(opt);
-      delivSel.value = val;
-    }
-  }
-
-  const codSel = document.getElementById('edit-order-cod-status');
-  if (codSel) {
-    const stVal = o.codStatus || 'បានដាក់ការកុម្ម៉ង់';
-    codSel.value = stVal;
-    if (!Array.from(codSel.options).some(opt => opt.value === stVal)) {
-      const matchOpt = Array.from(codSel.options).find(opt => opt.value.replace(/៉/g, '') === stVal.replace(/៉/g, ''));
-      if (matchOpt) {
-        codSel.value = matchOpt.value;
-      } else {
-        const opt = document.createElement('option');
-        opt.value = stVal;
-        opt.textContent = stVal;
-        codSel.appendChild(opt);
-        codSel.value = stVal;
-      }
-    }
-  }
-
-  const noteInput = document.getElementById('edit-order-note');
-  if (noteInput) noteInput.value = o.note || '';
-
-  calculateEditOrderFinancials();
-
-  modal.classList.remove('hidden');
-  setDockVisible(false);
-  if (window.lucide) window.lucide.createIcons();
-}
-
-function onEditOrderBahtInput() {
-  const bahtVal = Number(document.getElementById('edit-order-thai-baht')?.value || 0);
-  if (bahtVal > 0) {
-    const rate = (typeof getThaiExchangeRate === 'function') ? getThaiExchangeRate() : 33.5;
-    const usdVal = (bahtVal / rate).toFixed(2);
-    const amtInput = document.getElementById('edit-order-total-amount');
-    if (amtInput) amtInput.value = usdVal;
-  }
-  calculateEditOrderFinancials();
-}
-
-function calculateEditOrderFinancials() {
-  const yl = Number(document.getElementById('edit-order-qty-yl')?.value || 0);
-  const ylp = Number(document.getElementById('edit-order-qty-ylp')?.value || 0);
-  const kn = Number(document.getElementById('edit-order-qty-kn')?.value || 0);
-  const pdo = Number(document.getElementById('edit-order-qty-pdo')?.value || 0);
-  const emmi = Number(document.getElementById('edit-order-qty-emmi')?.value || 0);
-  const sg = Number(document.getElementById('edit-order-qty-sg')?.value || 0);
-  const free = Number(document.getElementById('edit-order-qty-free')?.value || 0);
-
-  const totalBoxes = yl + ylp + kn + pdo + emmi + sg + free;
-  const boxesDisplay = document.getElementById('edit-order-total-boxes-display');
-  if (boxesDisplay) boxesDisplay.textContent = totalBoxes;
-
-  const stdBoxes = yl + ylp + kn + pdo + sg;
-  const stockCost = (stdBoxes * 24.0) + (emmi * 19.0);
-  const totalAmount = Number(document.getElementById('edit-order-total-amount')?.value || 0);
-  const shipFee = Number(document.getElementById('edit-order-ship-fee')?.value || 0);
-  const profit = Math.max(0, totalAmount - stockCost - shipFee);
-
-  const stockCostEl = document.getElementById('edit-order-stock-cost-display');
-  const profitEl = document.getElementById('edit-order-profit-display');
-  if (stockCostEl) stockCostEl.textContent = formatUSD(stockCost);
-  if (profitEl) profitEl.textContent = formatUSD(profit);
-}
-
-function closeEditSalesOrderModal() {
-  const modal = document.getElementById('edit-order-modal');
-  if (modal) modal.classList.add('hidden');
-  if (!isDialogModalOpen()) {
-    setDockVisible(true);
-  }
-}
-
-async function submitEditSalesOrder() {
-  const recordId = document.getElementById('edit-order-record-id')?.value || '';
-  const orderId = document.getElementById('edit-order-order-id-input')?.value || document.getElementById('edit-order-id')?.value || '';
-  const rowIndex = parseInt(document.getElementById('edit-order-row-index')?.value || '-1', 10);
-
-  const o = findSalesOrder(recordId, orderId, rowIndex);
-  if (!o) {
-    showToastNotification('រកមិនឃើញការកុម្ម៉ង់ដើម្បីកែប្រែឡើយ!');
-    return;
-  }
-
-  const date = document.getElementById('edit-order-date')?.value?.trim() || o.date;
-  const customer = document.getElementById('edit-order-customer')?.value?.trim() || o.customer;
-  const phone = document.getElementById('edit-order-phone')?.value?.trim() || o.phone;
-  const location = document.getElementById('edit-order-location')?.value?.trim() || o.location;
-
-  const qtyYL = Number(document.getElementById('edit-order-qty-yl')?.value || 0);
-  const qtyYLP = Number(document.getElementById('edit-order-qty-ylp')?.value || 0);
-  const qtyKN = Number(document.getElementById('edit-order-qty-kn')?.value || 0);
-  const qtyPDO = Number(document.getElementById('edit-order-qty-pdo')?.value || 0);
-  const qtyEmmi = Number(document.getElementById('edit-order-qty-emmi')?.value || 0);
-  const qtySG = Number(document.getElementById('edit-order-qty-sg')?.value || 0);
-  const freeQty = Number(document.getElementById('edit-order-qty-free')?.value || 0);
-  const totalBoxes = qtyYL + qtyYLP + qtyKN + qtyPDO + qtyEmmi + qtySG + freeQty;
-
-  const totalAmount = Number(document.getElementById('edit-order-total-amount')?.value || 0);
-  const thaiBaht = Number(document.getElementById('edit-order-thai-baht')?.value || 0);
-  const shipFee = Number(document.getElementById('edit-order-ship-fee')?.value || 0);
-  const delivery = document.getElementById('edit-order-delivery')?.value || o.delivery;
-  const codStatus = document.getElementById('edit-order-cod-status')?.value || o.codStatus;
-  const note = document.getElementById('edit-order-note')?.value?.trim() || '';
-
-  const stdBoxesEdit = qtyYL + qtyYLP + qtyKN + qtyPDO + qtySG;
-  const stockCost = (stdBoxesEdit * 24.0) + (qtyEmmi * 19.0);
-  const profit = Math.max(0, totalAmount - stockCost - shipFee);
-
-  // 1. Optimistic Local Update
-  o.date = date;
-  o.customer = customer;
-  o.phone = phone;
-  o.orderId = orderId;
-  o.location = location;
-  const isThaiEdit = (location && (location.includes('ថៃ') || location.toLowerCase().includes('thai'))) ||
-                     (delivery && delivery.toLowerCase().includes('thai')) ||
-                     (thaiBaht > 0);
-  const finalThaiBaht = isThaiEdit ? (thaiBaht > 0 ? thaiBaht : '') : '';
-  const finalPrice = isThaiEdit ? finalThaiBaht : '';
-
-  o.qtyYL = qtyYL;
-  o.qtyYLP = qtyYLP;
-  o.qtyKN = qtyKN;
-  o.qtyPDO = qtyPDO;
-  o.qtyEmmi = qtyEmmi;
-  o.qtySG = qtySG;
-  o.qtySGP = qtySG;
-  o.freeQty = freeQty;
-  o.totalBoxQty = totalBoxes;
-  o.totalAmount = totalAmount;
-  o.thaiBaht = finalThaiBaht;
-  o.price = finalPrice;
-  o.shipFee = shipFee;
-  o.delivery = delivery;
-  o.deliveryMethod = delivery;
-  o.codStatus = codStatus;
-  o.note = note;
-  o.stockCost = stockCost;
-  o.profit = profit;
-
-  // Refresh UI
-  if (typeof renderAllCustomersList === 'function') renderAllCustomersList();
-  if (typeof openPersonalSalesModal === 'function') {
-    const sm = document.getElementById('sales-modal');
-    if (sm && !sm.classList.contains('hidden')) openPersonalSalesModal();
-  }
-  if (typeof renderThaiCodOrders === 'function') {
-    const cm = document.getElementById('cod-modal');
-    if (cm && !cm.classList.contains('hidden')) renderThaiCodOrders();
-  }
-  if (typeof renderCurrentView === 'function') renderCurrentView();
-
-  closeEditSalesOrderModal();
-  showToastNotification(`បានកែសម្រួល Order «${customer}» ជោគជ័យ! ✅`);
-
-  // 2. Sync to Google Apps Script Webhook
-  const payloadData = {
-    recordId: recordId,
-    orderId: orderId,
-    rowIndex: rowIndex,
-    date: date,
-    customer: customer,
-    phone: phone,
-    location: location,
-    qtyYL: qtyYL,
-    qtyYLP: qtyYLP,
-    qtyKN: qtyKN,
-    qtyPDO: qtyPDO,
-    qtyEmmi: qtyEmmi,
-    qtySGP: qtySG,
-    qtySG: qtySG,
-    freeQty: freeQty,
-    totalBoxQty: totalBoxes,
-    totalAmount: totalAmount,
-    thaiBaht: finalThaiBaht,
-    price: finalPrice,
-    shipFee: shipFee,
-    delivery: delivery,
-    codStatus: codStatus,
-    note: note,
-    stockCost: stockCost,
-    profit: profit
-  };
-
-  try {
-    const webhookUrl = getAppsScriptWebhookUrl();
-    const safeSheetId = (typeof getSafeWebhookSheetId === 'function') ? getSafeWebhookSheetId() : '';
-    if (webhookUrl && safeSheetId) {
-      fetch(webhookUrl, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'update_order',
-          sheetId: safeSheetId,
-          syncToBostarTrack: true,
-          data: payloadData
-        })
-      }).catch(err => console.warn('Sync update_order warn:', err));
-    }
-  } catch (e) {
-    console.warn('Sync update_order error:', e);
-  }
-}
-
-window.openEditSalesOrder = openEditSalesOrder;
-window.closeEditSalesOrderModal = closeEditSalesOrderModal;
-window.calculateEditOrderFinancials = calculateEditOrderFinancials;
-window.submitEditSalesOrder = submitEditSalesOrder;
-window.onEditOrderBahtInput = onEditOrderBahtInput;
 
 // =========================================================
 // 4. PROFILE SUB-MODALS (Note, Book, Members, Telegram, Privacy, Feedback, Help, Logout Beta)
@@ -37767,19 +37034,11 @@ function openNewExpenseModal() {
   const titleEl = document.getElementById('expense-modal-title');
   const subEl = document.getElementById('expense-modal-subtitle');
   const submitBtnText = document.querySelector('#btn-submit-expense span');
-  const editModeInput = document.getElementById('expense-edit-mode');
-  const rowIndexInput = document.getElementById('expense-edit-row-index');
-  const origDescInput = document.getElementById('expense-edit-orig-desc');
-  const origAmtInput = document.getElementById('expense-edit-orig-amt');
   const btnAddRow = document.getElementById('btn-add-expense-row');
 
   if (titleEl) titleEl.textContent = 'កត់ត្រាចំណាយថ្មី';
   if (subEl) subEl.textContent = 'បញ្ចូលចំណាយប្រចាំថ្ងៃដោយផ្ទាល់';
   if (submitBtnText) submitBtnText.textContent = 'រក្សាទុកចំណាយ';
-  if (editModeInput) editModeInput.value = 'false';
-  if (rowIndexInput) rowIndexInput.value = '';
-  if (origDescInput) origDescInput.value = '';
-  if (origAmtInput) origAmtInput.value = '';
   if (btnAddRow) btnAddRow.classList.remove('hidden');
 
   const now = new Date();
@@ -37825,63 +37084,6 @@ function openNewExpenseModal() {
   modal.classList.remove('hidden');
   setDockVisible(false);
 
-  if (window.lucide) window.lucide.createIcons();
-  setTimeout(() => {
-    const firstDesc = document.querySelector('.expense-row-desc-input');
-    if (firstDesc) firstDesc.focus();
-  }, 150);
-}
-
-function openEditExpenseModal(expOrIdx) {
-  const exp = getExpenseFromTarget(expOrIdx);
-  if (!exp) return;
-
-  const modal = document.getElementById('new-expense-modal');
-  if (!modal) return;
-
-  const titleEl = document.getElementById('expense-modal-title');
-  const subEl = document.getElementById('expense-modal-subtitle');
-  const submitBtnText = document.querySelector('#btn-submit-expense span');
-  const editModeInput = document.getElementById('expense-edit-mode');
-  const rowIndexInput = document.getElementById('expense-edit-row-index');
-  const origDescInput = document.getElementById('expense-edit-orig-desc');
-  const origAmtInput = document.getElementById('expense-edit-orig-amt');
-  const btnAddRow = document.getElementById('btn-add-expense-row');
-
-  if (titleEl) titleEl.textContent = 'កែប្រែចំណាយ';
-  if (subEl) subEl.textContent = `កែប្រែទិន្នន័យចំណាយ #${exp.rowIndex || ''} • Sync ទៅ Sheet`;
-  if (submitBtnText) submitBtnText.textContent = 'កែប្រែ & រក្សាទុក';
-
-  if (editModeInput) editModeInput.value = 'true';
-  if (rowIndexInput) rowIndexInput.value = exp.rowIndex || '';
-  if (origDescInput) origDescInput.value = exp.description || '';
-  if (origAmtInput) origAmtInput.value = exp.amount || '';
-  if (btnAddRow) btnAddRow.classList.add('hidden');
-
-  const dateTextInput = document.getElementById('expense-field-date-text');
-  const hiddenDateInput = document.getElementById('expense-field-date');
-  const timeInput = document.getElementById('expense-field-time');
-  const noteInput = document.getElementById('expense-field-note');
-
-  if (dateTextInput) dateTextInput.value = exp.date || '';
-  if (hiddenDateInput) hiddenDateInput.value = exp.isoDate || '';
-  if (timeInput) timeInput.value = exp.time || '';
-  if (noteInput) noteInput.value = exp.note || '';
-
-  expenseItems = [{
-    id: Date.now(),
-    desc: exp.description || '',
-    amount: exp.amount ? Number(exp.amount).toFixed(2) : '',
-    category: exp.category || 'ហូបចុក & ប្រចាំថ្ងៃ',
-    currency: 'USD'
-  }];
-  activeExpenseRowFocusIdx = 0;
-
-  hideExpenseQuickAmount();
-  renderExpenseItemRows();
-
-  modal.classList.remove('hidden');
-  setDockVisible(false);
   if (window.lucide) window.lucide.createIcons();
   setTimeout(() => {
     const firstDesc = document.querySelector('.expense-row-desc-input');
@@ -37949,114 +37151,6 @@ async function submitNewExpense() {
     const now = new Date();
     isoDate = typeof getLocalIsoDate === 'function' ? getLocalIsoDate(now) : now.toISOString().slice(0, 10);
     ddmmyyyy = typeof formatToDDMMYYYY === 'function' ? formatToDDMMYYYY(isoDate) : dateStr;
-  }
-
-  const isEditMode = document.getElementById('expense-edit-mode')?.value === 'true';
-  const editRowIndex = parseInt(document.getElementById('expense-edit-row-index')?.value || '0', 10);
-  const origDesc = (document.getElementById('expense-edit-orig-desc')?.value || '').trim();
-  const origAmt = parseFloat(document.getElementById('expense-edit-orig-amt')?.value || '0');
-
-  // Handle Edit Mode
-  if (isEditMode) {
-    const item = expenseItems[0] || {};
-    const desc = (item.desc || '').trim();
-    const rawAmt = parseFloat(item.amount || '0');
-    const cat = (item.category || 'ហូបចុក & ប្រចាំថ្ងៃ').trim();
-    const itemCurr = item.currency || 'USD';
-
-    if (!desc) {
-      showToastNotification('សូមបញ្ចូលបរិយាយ ឬមុខចំណាយ! ✍️');
-      return;
-    }
-    if (isNaN(rawAmt) || rawAmt <= 0) {
-      showToastNotification('សូមបញ្ចូលចំនួនទឹកប្រាក់ឲ្យបានត្រឹមត្រូវ! 💰');
-      return;
-    }
-
-    let finalUsd = rawAmt;
-    let finalNote = note;
-    if (itemCurr === 'KHR') {
-      finalUsd = parseFloat((rawAmt / 4000).toFixed(2));
-      const khrFormatted = Math.round(rawAmt).toLocaleString();
-      finalNote = finalNote ? `${finalNote} (${khrFormatted}៛)` : `(${khrFormatted}៛)`;
-    }
-
-    if (btn) {
-      btn.disabled = true;
-      btn.innerHTML = `<i data-lucide="loader" class="w-4 h-4 animate-spin"></i><span>កំពុងកែប្រែ...</span>`;
-      if (window.lucide) window.lucide.createIcons();
-    }
-
-    // 1. Immediately update in-memory DataService
-    if (DataService.data && Array.isArray(DataService.data.expenses)) {
-      const targetExp = DataService.data.expenses.find(e => 
-        (editRowIndex > 0 && e.rowIndex === editRowIndex) ||
-        (origDesc && e.description === origDesc && Math.abs((e.amount || 0) - origAmt) < 0.05)
-      );
-      if (targetExp) {
-        targetExp.date = ddmmyyyy;
-        targetExp.isoDate = isoDate;
-        targetExp.time = timeStr;
-        targetExp.description = desc;
-        targetExp.category = cat;
-        targetExp.amount = finalUsd;
-        targetExp.note = finalNote;
-      }
-    }
-
-    // 2. Dispatch to Webhook
-    const webhookUrl = getAppsScriptWebhookUrl();
-    const safeSheetId = (typeof getSafeWebhookSheetId === 'function') ? getSafeWebhookSheetId() : '';
-
-    if (navigator.onLine && webhookUrl && webhookUrl.startsWith('http') && safeSheetId) {
-      try {
-        await fetch(webhookUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'update_expense',
-            sheetId: safeSheetId,
-            data: {
-              rowIndex: editRowIndex,
-              origDesc: origDesc,
-              origAmount: origAmt,
-              date: ddmmyyyy,
-              isoDate: isoDate,
-              time: timeStr,
-              description: desc,
-              category: cat,
-              amount: finalUsd,
-              note: finalNote
-            }
-          })
-        });
-      } catch (e) {
-        console.warn('Update expense error:', e);
-      }
-    }
-
-    showToastNotification(`បានកែប្រែចំណាយ "${desc}" ($${finalUsd.toFixed(2)}) ជោគជ័យ! ✏️`);
-    closeNewExpenseModal();
-    renderCurrentView();
-
-    const expModal = document.getElementById('expenses-modal');
-    if (expModal && !expModal.classList.contains('hidden')) {
-      if (typeof filterExpensesModalList === 'function') {
-        const searchInput = document.getElementById('expenses-modal-search-input');
-        if (searchInput && searchInput.value.trim()) {
-          filterExpensesModalList();
-        } else {
-          renderExpensesModalRows(currentLoadedExpenses);
-        }
-      }
-    }
-
-    if (btn) {
-      btn.disabled = false;
-      btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>រក្សាទុកចំណាយ 💸</span>`;
-    }
-    return;
   }
 
   // Handle Multi-Item New Expenses Mode
@@ -38225,18 +37319,6 @@ async function submitNewExpense() {
 }
 
 window.openNewExpenseModal = openNewExpenseModal;
-window.openEditExpenseModal = openEditExpenseModal;
-window.openExpenseActionSheet = openExpenseActionSheet;
-window.closeExpenseActionSheet = closeExpenseActionSheet;
-window.triggerEditFromActionSheet = triggerEditFromActionSheet;
-window.triggerDeleteFromActionSheet = triggerDeleteFromActionSheet;
-window.openExpenseDeleteModal = openExpenseDeleteModal;
-window.closeExpenseDeleteModal = closeExpenseDeleteModal;
-window.executeDeleteExpense = executeDeleteExpense;
-window.handleExpenseTouchStart = handleExpenseTouchStart;
-window.handleExpenseTouchMove = handleExpenseTouchMove;
-window.handleExpenseTouchEnd = handleExpenseTouchEnd;
-window.resetAllSwipedExpenses = resetAllSwipedExpenses;
 window.closeNewExpenseModal = closeNewExpenseModal;
 window.applyExpensePreset = applyExpensePreset;
 window.setExpenseAmount = setExpenseAmount;
