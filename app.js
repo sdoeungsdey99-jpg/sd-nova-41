@@ -14453,7 +14453,7 @@ function renderEnglishWordsContent() {
 
   return `
     <div class="space-y-2.5 animate-fade-in">
-      <div class="ios-glass-card rounded-3xl p-4 sm:p-5 border border-white/10 text-center relative overflow-hidden">
+      <div class="ios-glass-card rounded-3xl p-4 border border-white/10 text-center relative overflow-hidden">
         <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-blue-500 to-indigo-500 text-white flex items-center justify-center mx-auto mb-2 shadow-lg shadow-blue-500/20">
           <i data-lucide="languages" class="w-6 h-6"></i>
         </div>
@@ -14466,19 +14466,19 @@ function renderEnglishWordsContent() {
         </div>
       </div>
 
-      <div class="space-y-3.5" id="study-words-list">
+      <div class="space-y-1.5" id="study-words-list">
         ${visibleWords.map((w, idx) => `
-          <div class="ios-glass-card rounded-2xl p-4 border border-white/10 flex items-start gap-3.5 transition-all">
-            <div class="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 font-bold text-sm flex items-center justify-center shrink-0">
+          <div class="ios-glass-card rounded-2xl p-3 border border-white/10 flex items-start gap-2.5 transition-all">
+            <div class="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 font-bold text-xs flex items-center justify-center shrink-0">
               ${idx + 1}
             </div>
-            <div class="flex-1">
-              <div class="flex items-baseline gap-2 mb-0.5">
-                <h4 class="font-bold text-base text-white tracking-wide">${w.en}</h4>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-baseline gap-2 mb-0.5 flex-wrap">
+                <h4 class="font-bold text-sm text-white tracking-wide">${w.en}</h4>
                 <span class="text-xs text-orange-400 font-medium">(${w.pron})</span>
                 <span class="text-[10px] px-1.5 py-0.2 rounded bg-white/10 text-slate-400">${w.pos}</span>
               </div>
-              <p class="text-xs text-emerald-300 font-semibold mb-1.5">👉 ${w.km}</p>
+              <p class="text-xs text-emerald-300 font-semibold mb-1">👉 ${w.km}</p>
               <div class="p-2 rounded-xl bg-black/30 border border-white/5">
                 <p class="text-[11px] text-slate-300 italic font-sans">“${w.ex}”</p>
               </div>
@@ -14522,17 +14522,17 @@ function loadMoreStudyWords() {
   if (wordsListEl) {
     const newSlice = DAILY_ENGLISH_WORDS.slice(oldWordCount, newWordCount);
     const newHtml = newSlice.map((w, idx) => `
-      <div class="ios-glass-card rounded-2xl p-4 border border-white/10 flex items-start gap-3.5 transition-all animate-fade-in">
-        <div class="w-8 h-8 rounded-xl bg-orange-500/20 text-orange-400 font-bold text-sm flex items-center justify-center shrink-0">
+      <div class="ios-glass-card rounded-2xl p-3 border border-white/10 flex items-start gap-2.5 transition-all animate-fade-in">
+        <div class="w-8 h-8 rounded-xl bg-orange-500/20 text-orange-400 font-bold text-xs flex items-center justify-center shrink-0">
           ${oldWordCount + idx + 1}
         </div>
-        <div class="flex-1">
-          <div class="flex items-baseline gap-2 mb-0.5">
-            <h4 class="font-bold text-base text-white tracking-wide">${w.en}</h4>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-baseline gap-2 mb-0.5 flex-wrap">
+            <h4 class="font-bold text-sm text-white tracking-wide">${w.en}</h4>
             <span class="text-xs text-orange-400 font-medium">(${w.pron})</span>
             <span class="text-[10px] px-1.5 py-0.2 rounded bg-white/10 text-slate-400">${w.pos}</span>
           </div>
-          <p class="text-xs text-emerald-300 font-semibold mb-1.5">👉 ${w.km}</p>
+          <p class="text-xs text-emerald-300 font-semibold mb-1">👉 ${w.km}</p>
           <div class="p-2 rounded-xl bg-black/30 border border-white/5">
             <p class="text-[11px] text-slate-300 italic font-sans">“${w.ex}”</p>
           </div>
@@ -21997,7 +21997,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.34';
+const CURRENT_APP_VERSION = '69.35';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
