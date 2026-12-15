@@ -22445,7 +22445,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.18';
+const CURRENT_APP_VERSION = '69.19';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -28787,17 +28787,19 @@ window.switchAuthTab = switchAuthTab;
 
 async function submitMemberLogin() {
   const nameInput = document.getElementById('signin-member-name');
+  const nameEnInput = document.getElementById('signin-member-name-en');
   const codeInput = document.getElementById('signin-member-code');
   const urlInput = document.getElementById('signin-sheet-url');
   const statusBox = document.getElementById('signin-status-box');
 
   const name = nameInput ? nameInput.value.trim() : '';
+  const nameEn = nameEnInput ? nameEnInput.value.trim() : '';
   const code = codeInput ? codeInput.value.trim().toUpperCase() : '';
   const url = urlInput ? urlInput.value.trim() : '';
 
-  if (!name) {
+  if (!name && !nameEn) {
     if (statusBox) {
-      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> សូមបញ្ចូលឈ្មោះអ្នកលក់របស់អ្នក</span>';
+      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> សូមបញ្ចូលឈ្មោះភាសាខ្មែរ និងឡាតាំងរបស់អ្នក</span>';
       if (window.lucide) window.lucide.createIcons();
     }
     nameInput?.focus();
@@ -28835,11 +28837,13 @@ async function submitMemberLogin() {
     console.warn('Error fetching team codes:', e);
   }
 
-  const normCurrent = (typeof normalizeSellerName === 'function') ? normalizeSellerName(name) : name.toLowerCase().trim();
-  const matchedSeller = teamCodes.find(t => 
-    ((typeof normalizeSellerName === 'function') ? normalizeSellerName(t.km) : t.km.toLowerCase().trim()) === normCurrent || 
-    ((typeof normalizeSellerName === 'function') ? normalizeSellerName(t.en) : t.en.toLowerCase().trim()) === normCurrent
-  );
+  const normKm = (typeof normalizeSellerName === 'function') ? normalizeSellerName(name) : name.toLowerCase().trim();
+  const normEn = (typeof normalizeSellerName === 'function') ? normalizeSellerName(nameEn) : nameEn.toLowerCase().trim();
+  const matchedSeller = teamCodes.find(t => {
+    const tKm = (typeof normalizeSellerName === 'function') ? normalizeSellerName(t.km) : String(t.km || '').toLowerCase().trim();
+    const tEn = (typeof normalizeSellerName === 'function') ? normalizeSellerName(t.en) : String(t.en || '').toLowerCase().trim();
+    return (normKm && (tKm === normKm || tEn === normKm)) || (normEn && (tEn === normEn || tKm === normEn));
+  });
 
   if (!matchedSeller) {
     if (statusBox) {
@@ -29006,15 +29010,17 @@ window.submitMemberLogin = submitMemberLogin;
 
 async function submitNewAccount() {
   const nameInput = document.getElementById('signup-member-name');
+  const nameEnInput = document.getElementById('signup-member-name-en');
   const urlInput = document.getElementById('signup-sheet-url');
   const statusBox = document.getElementById('signup-status-box');
 
   const name = nameInput ? nameInput.value.trim() : '';
+  const nameEn = nameEnInput ? nameEnInput.value.trim() : '';
   const url = urlInput ? urlInput.value.trim() : '';
 
   if (!name) {
     if (statusBox) {
-      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> សូមបញ្ចូលឈ្មោះអ្នកលក់របស់អ្នក</span>';
+      statusBox.innerHTML = '<span class="text-rose-400 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> សូមបញ្ចូលឈ្មោះភាសាខ្មែរ</span>';
       if (window.lucide) window.lucide.createIcons();
     }
     nameInput?.focus();

@@ -83,7 +83,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Bokor&family=Freehand&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@300;400;500;600;700&family=Koh+Santepheap:wght@400;700&family=Koulen&family=Noto+Sans+Khmer:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Siemreap&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=69.18">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.19">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -1689,6 +1689,26 @@
       background-color: rgba(241, 245, 249, 0.72) !important;
       backdrop-filter: blur(18px) !important;
       -webkit-backdrop-filter: blur(18px) !important;
+    }
+    .light-theme #onboarding-gate {
+      background-color: #F8FAFC !important;
+      color: #0F172A !important;
+    }
+    .light-theme #onboarding-gate h1 { color: #0F172A !important; }
+    .light-theme #onboarding-gate .onb-card {
+      background-color: #FFFFFF !important;
+      border-color: #E2E8F0 !important;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08) !important;
+    }
+    .light-theme #onboarding-gate .onb-tabs {
+      background-color: #F1F5F9 !important;
+      border-color: #E2E8F0 !important;
+    }
+    .light-theme #onboarding-gate label { color: #334155 !important; }
+    .light-theme #onboarding-gate input {
+      background-color: #F8FAFC !important;
+      border-color: #CBD5E1 !important;
+      color: #0F172A !important;
     }
     .light-theme #about-modal-card,
     .light-theme #app-update-modal-card {
@@ -5993,189 +6013,100 @@
   </div>
 
   <!-- ======================================================== -->
-  <!-- 0.1 ONBOARDING / GOOGLE SHEET CONNECTION GATE             -->
+  <!-- 0.1 ONBOARDING / GOOGLE SHEET CONNECTION GATE (CLEAN UI) -->
   <!-- ======================================================== -->
-  <div id="onboarding-gate" class="hidden fixed inset-0 z-[80] bg-[#070D18] flex flex-col items-center justify-between p-5 overflow-y-auto no-scrollbar select-none">
+  <div id="onboarding-gate" class="hidden fixed inset-0 z-[80] bg-[#070D18] flex flex-col items-center justify-start px-5 pb-8 overflow-y-auto no-scrollbar select-none" style="padding-top: max(calc(env(safe-area-inset-top, 0px) + 28px), 40px);">
 
-    <div class="w-full max-w-sm my-auto py-6 relative z-10 flex flex-col items-center">
-      <!-- App Brand Logo & Title -->
-      <div class="w-20 h-20 rounded-2xl bg-gradient-to-tr from-amber-500/30 to-yellow-500/20 p-1 shadow-2xl shadow-amber-500/20 mb-3 flex items-center justify-center border border-amber-500/30">
-        <img src="bostar-logo.png" alt="BostarGroup" class="w-16 h-16 object-contain drop-shadow-md">
+    <div class="w-full max-w-sm relative z-10 flex flex-col items-center">
+      <!-- App Brand Logo & Title (Top-locked so switching tabs never jumps vertically) -->
+      <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-500/25 to-yellow-500/15 p-1 shadow-2xl shadow-amber-500/15 mb-3 flex items-center justify-center border border-amber-500/30 shrink-0">
+        <img src="bostar-logo.png" alt="BostarGroup" class="w-13 h-13 object-contain drop-shadow-md">
       </div>
       
-      <h1 class="text-xl font-black text-white text-center brand-title tracking-wide mb-1">BostarGroup Dashboard</h1>
-      <p class="text-xs text-slate-400 text-center mb-6">ប្រព័ន្ធគ្រប់គ្រងការលក់ និងចំណាយ BostarGroup</p>
+      <h1 class="text-lg font-black text-white text-center brand-title tracking-wide mb-0.5 shrink-0">BostarGroup</h1>
+      <p class="text-[11px] text-slate-400 text-center mb-5 shrink-0">ប្រព័ន្ធគ្រប់គ្រងការលក់ និងហិរញ្ញវត្ថុ</p>
 
-      <!-- Card 1: ផ្ទាំងចូលប្រើប្រាស់ និងចុះឈ្មោះគណនី (Onboarding / Authentication) -->
-      <div class="w-full p-4 rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur-xl mb-3 shadow-lg">
-        
-        <!-- Step 1: Make a Copy (សម្រាប់ទាំងអ្នកចាស់ និងអ្នកថ្មី អាចចម្លង Sheet គំរូបាន) -->
-        <div class="p-3 rounded-xl bg-white/[0.03] border border-white/5 mb-3.5">
-          <div class="flex items-center gap-2 mb-1.5">
-            <span class="w-4 h-4 rounded-full bg-orange-500/20 border border-orange-500/40 text-orange-400 text-[10px] font-bold flex items-center justify-center">1</span>
-            <span class="text-[11px] font-bold text-slate-200">ចម្លងឯកសារ Google Sheet គំរូ</span>
-          </div>
-          <p class="text-[10.5px] text-slate-400 mb-2.5 leading-relaxed">
-            ចុចប៊ូតុងខាងក្រោមដើម្បីបង្កើតច្បាប់ចម្លងនៃ Sheet គំរូថ្មី ទៅក្នុង Google Drive ផ្ទាល់ខ្លួនរបស់អ្នក។
-          </p>
-          <a href="https://docs.google.com/spreadsheets/d/1a7aqCSKWRGKuBiV8BoaNlJFT9Uarfx9ijoV5hLH-Beg/copy" target="_blank" rel="noopener noreferrer" 
-             class="w-full py-2.5 px-3 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 active:scale-95 border border-orange-500/30 text-orange-400 text-xs font-bold flex items-center justify-center gap-2 transition">
-            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-            <span>ចម្លងឯកសារ Google Sheet គំរូ</span>
-            <i data-lucide="external-link" class="w-3 h-3 text-orange-400/70"></i>
-          </a>
+      <!-- Clean Auth Card (ID + Khmer/Latin Name + Google Sheet Link — No Password/Gmail needed) -->
+      <div class="onb-card w-full p-4 rounded-2xl bg-[#0F1B2E]/90 border border-white/10 backdrop-blur-xl shadow-2xl space-y-3">
+        <!-- Segmented Tab Buttons (Fixed h-9) -->
+        <div class="onb-tabs flex items-center h-9 p-1 rounded-xl bg-white/5 border border-white/10 gap-1">
+          <button id="tab-btn-signin" type="button" onclick="switchAuthTab('signin')" 
+                  class="flex-1 h-full rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-orange-500 text-white shadow-md shadow-orange-500/25">
+            <span>ចូលប្រើ</span>
+          </button>
+          <button id="tab-btn-signup" type="button" onclick="switchAuthTab('signup')" 
+                  class="flex-1 h-full rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-white">
+            <span>ចុះឈ្មោះថ្មី</span>
+          </button>
         </div>
 
-        <!-- Step 2: Segmented Switcher (ចូលប្រើប្រាស់ vs បង្កើតគណនីថ្មី) -->
-        <div class="space-y-3">
-          <div class="flex items-center gap-2 mb-1">
-            <span class="w-4 h-4 rounded-full bg-orange-500/20 border border-orange-500/40 text-orange-400 text-[10px] font-bold flex items-center justify-center">2</span>
-            <span class="text-[11px] font-bold text-slate-200">ជ្រើសរើសជម្រើសចូលប្រើប្រាស់</span>
+        <!-- Pane 1: ចូលប្រើ (ID + ឈ្មោះខ្មែរ/ឡាតាំង + Link Google Sheet) -->
+        <div id="auth-signin-pane" class="space-y-2.5">
+          <div>
+            <label class="block text-[11px] font-medium text-slate-300 mb-1">អត្តលេខ (ID) <span class="text-rose-400">*</span></label>
+            <input id="signin-member-code" type="text" placeholder="B0000" 
+                   class="w-full h-[42px] px-3 rounded-xl bg-white/5 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-orange-500/50 uppercase transition">
           </div>
 
-          <!-- Segmented Tab Buttons -->
-          <div class="flex items-center p-1 rounded-xl bg-white/5 border border-white/10 gap-1">
-            <button id="tab-btn-signin" type="button" onclick="switchAuthTab('signin')" 
-                    class="flex-1 py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-orange-500 text-white shadow-md shadow-orange-500/25">
-              <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
-              <span>ចូលប្រើប្រាស់</span>
-            </button>
-            <button id="tab-btn-signup" type="button" onclick="switchAuthTab('signup')" 
-                    class="flex-1 py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-white">
-              <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
-              <span>បង្កើតគណនីថ្មី</span>
-            </button>
-          </div>
-
-          <!-- Pane 1: ចូលប្រើប្រាស់ (សម្រាប់សមាជិកចាស់) -->
-          <div id="auth-signin-pane" class="space-y-2.5">
-            <p class="text-[10px] text-slate-400">សម្រាប់សមាជិកដែលមានឈ្មោះ និងលេខសម្គាល់ក្នុងប្រព័ន្ធរួចហើយ</p>
-
+          <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="block text-[11px] font-medium text-slate-300 mb-1">ឈ្មោះអ្នកលក់ <span class="text-rose-400">*</span></label>
-              <input id="signin-member-name" type="text" placeholder="ឧ. វន ស្រីនិច / ជាន ស្រីនិច / ..." 
-                     class="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-orange-500/50 transition">
+              <label class="block text-[11px] font-medium text-slate-300 mb-1">ឈ្មោះភាសាខ្មែរ <span class="text-rose-400">*</span></label>
+              <input id="signin-member-name" type="text" placeholder="ឈ្មោះខ្មែរ" 
+                     class="w-full h-[42px] px-3 rounded-xl bg-white/5 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-orange-500/50 transition">
             </div>
-
             <div>
-              <label class="block text-[11px] font-medium text-slate-300 mb-1">លេខសម្គាល់សមាជិក (កូដសម្គាល់) <span class="text-rose-400">*</span></label>
-              <input id="signin-member-code" type="text" placeholder="ឧ. VN01 / JN02 / ..." 
-                     class="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-orange-500/50 uppercase transition">
-            </div>
-
-            <div>
-              <label class="block text-[11px] font-medium text-slate-300 mb-1">តំណភ្ជាប់ Google Sheet ផ្ទាល់ខ្លួន <span class="text-rose-400">*</span></label>
-              <input id="signin-sheet-url" type="text" placeholder="បិទភ្ជាប់តំណ Google Sheet នៅទីនេះ..." 
-                     class="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-orange-500/50 transition">
-            </div>
-
-            <div id="signin-status-box" class="min-h-[16px]"></div>
-
-            <button type="button" onclick="submitMemberLogin()" 
-                    class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 active:scale-95 text-white font-bold text-xs shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2 transition">
-              <i data-lucide="log-in" class="w-4 h-4"></i>
-              <span>ចូលប្រើប្រាស់គណនី</span>
-            </button>
-
-            <div class="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-300 text-[10.5px] leading-relaxed flex items-start gap-1.5">
-              <i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0 mt-0.5 text-blue-400"></i>
-              <span>ផ្ទៀងផ្ទាត់ឈ្មោះ និងលេខសម្គាល់ ដើម្បីបង្ហាញទិន្នន័យអតិថិជនចាស់របស់អ្នកដោយសុវត្ថិភាព។</span>
+              <label class="block text-[11px] font-medium text-slate-300 mb-1">ឈ្មោះអក្សរឡាតាំង <span class="text-rose-400">*</span></label>
+              <input id="signin-member-name-en" type="text" placeholder="ឈ្មោះឡាតាំង" 
+                     class="w-full h-[42px] px-3 rounded-xl bg-white/5 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-orange-500/50 transition">
             </div>
           </div>
 
-          <!-- Pane 2: បង្កើតគណនីថ្មី (សម្រាប់អ្នកចាប់ផ្តើមថ្មី) -->
-          <div id="auth-signup-pane" class="space-y-2.5 hidden">
-            <p class="text-[10px] text-slate-400">សម្រាប់អ្នកទើបចាប់ផ្តើមដំបូង ដោយមិនទាមទារលេខសម្គាល់ចាស់ឡើយ</p>
+          <div>
+            <label class="block text-[11px] font-medium text-slate-300 mb-1">តំណភ្ជាប់ Google Sheet <span class="text-rose-400">*</span></label>
+            <input id="signin-sheet-url" type="text" placeholder="Link Google Sheet ផ្ទាល់ខ្លួន..." 
+                   class="w-full h-[42px] px-3 rounded-xl bg-white/5 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-orange-500/50 transition">
+          </div>
 
+          <div id="signin-status-box" class="min-h-[16px]"></div>
+
+          <button type="button" onclick="submitMemberLogin()" 
+                  class="w-full h-[42px] px-4 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 active:scale-95 text-white font-bold text-xs shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2 transition">
+            <span>ចូលប្រើប្រាស់</span>
+          </button>
+        </div>
+
+        <!-- Pane 2: ចុះឈ្មោះថ្មី (ឈ្មោះខ្មែរ/ឡាតាំង + Link Google Sheet) -->
+        <div id="auth-signup-pane" class="space-y-2.5 hidden">
+          <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="block text-[11px] font-medium text-slate-300 mb-1">ឈ្មោះអ្នកលក់ <span class="text-rose-400">*</span></label>
-              <input id="signup-member-name" type="text" placeholder="ឧ. ឈ្មោះរបស់អ្នក..." 
-                     class="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-orange-500/50 transition">
+              <label class="block text-[11px] font-medium text-slate-300 mb-1">ឈ្មោះភាសាខ្មែរ <span class="text-rose-400">*</span></label>
+              <input id="signup-member-name" type="text" placeholder="ឈ្មោះខ្មែរ" 
+                     class="w-full h-[42px] px-3 rounded-xl bg-white/5 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-orange-500/50 transition">
             </div>
-
             <div>
-              <label class="block text-[11px] font-medium text-slate-300 mb-1">តំណភ្ជាប់ Google Sheet ផ្ទាល់ខ្លួន <span class="text-rose-400">*</span></label>
-              <input id="signup-sheet-url" type="text" placeholder="បិទភ្ជាប់តំណ Google Sheet នៅទីនេះ..." 
-                     class="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-orange-500/50 transition">
-            </div>
-
-            <div id="signup-status-box" class="min-h-[16px]"></div>
-
-            <button type="button" onclick="submitNewAccount()" 
-                    class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 active:scale-95 text-white font-bold text-xs shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2 transition">
-              <i data-lucide="sparkles" class="w-4 h-4"></i>
-              <span>បង្កើតគណនី និងចាប់ផ្តើម</span>
-            </button>
-
-            <!-- Safe Zero Data Notice -->
-            <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-[10.5px] leading-relaxed flex items-start gap-1.5">
-              <i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0 mt-0.5 text-emerald-400"></i>
-              <span><strong>បញ្ជាក់សុវត្ថិភាព៖</strong> គណនីថ្មីរបស់អ្នកនឹងចាប់ផ្តើមពីទំព័រទទេស្អាត ($0.00 គ្មានទិន្នន័យចាស់ឡើយ)។ ទិន្នន័យនឹងកើនឡើងនៅពេលអ្នកកត់ត្រាការលក់ ឬចំណាយដោយខ្លួនឯងផ្ទាល់។</span>
+              <label class="block text-[11px] font-medium text-slate-300 mb-1">ឈ្មោះអក្សរឡាតាំង <span class="text-rose-400">*</span></label>
+              <input id="signup-member-name-en" type="text" placeholder="ឈ្មោះឡាតាំង" 
+                     class="w-full h-[42px] px-3 rounded-xl bg-white/5 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-orange-500/50 transition">
             </div>
           </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[11px] font-medium text-slate-300">តំណភ្ជាប់ Google Sheet <span class="text-rose-400">*</span></label>
+              <a href="https://docs.google.com/spreadsheets/d/1a7aqCSKWRGKuBiV8BoaNlJFT9Uarfx9ijoV5hLH-Beg/copy" target="_blank" rel="noopener noreferrer" class="text-[10.5px] font-semibold text-orange-400 hover:underline">ចម្លងគំរូ ↗</a>
+            </div>
+            <input id="signup-sheet-url" type="text" placeholder="Link Google Sheet ផ្ទាល់ខ្លួន..." 
+                   class="w-full h-[42px] px-3 rounded-xl bg-white/5 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-orange-500/50 transition">
+          </div>
+
+          <div id="signup-status-box" class="min-h-[16px]"></div>
+
+          <button type="button" onclick="submitNewAccount()" 
+                  class="w-full h-[42px] px-4 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 active:scale-95 text-white font-bold text-xs shadow-lg shadow-sky-500/25 flex items-center justify-center gap-2 transition">
+            <span>បង្កើតគណនីថ្មី</span>
+          </button>
         </div>
       </div>
-
-      <!-- Card 2: ផ្ទាំងសាកល្បង (ចូលមើល App សាកល្បង) -->
-      <div class="w-full p-4 rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur-xl mb-3 shadow-lg">
-        <div class="flex items-center gap-2 mb-1.5">
-          <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
-          <h3 class="text-xs font-bold text-white">សាកល្បងមើលកម្មវិធី (ទិន្នន័យគំរូ)</h3>
-        </div>
-        <p class="text-[11px] text-slate-400 mb-3 leading-relaxed">
-          បង្ហាញទិន្នន័យគំរូ ២ ទៅ ៣ ជួរ ដើម្បីស្វែងយល់ពីរបៀបដំណើរការផ្ទាំងព័ត៌មាន ក្រាហ្វិក និងតារាង (គ្មានទិន្នន័យពិតប្រាកដ ឬតំណភ្ជាប់របស់នរណាម្នាក់ឡើយ)។
-        </p>
-        <button onclick="enterTestMode()" 
-                class="w-full py-2.5 px-3 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 hover:text-white text-xs font-semibold flex items-center justify-center gap-2 transition shadow-sm">
-          <i data-lucide="play" class="w-3.5 h-3.5 text-amber-400"></i>
-          <span>✨ ចូលសាកល្បងមើលកម្មវិធី (បង្ហាញ ២-៣ ជួរ)</span>
-        </button>
-      </div>
-
-      <!-- Instructions on Share Permission -->
-      <div class="w-full p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-slate-300 text-[11px] leading-relaxed space-y-1.5 mb-3 shadow-sm">
-        <div class="flex items-center gap-1.5 text-amber-400 font-bold text-xs">
-          <i data-lucide="info" class="w-3.5 h-3.5 shrink-0"></i>
-          <span>របៀបបើកសិទ្ធិចែករំលែក Google Sheet</span>
-        </div>
-        <p class="text-[10.5px] text-slate-300">១. ចុចប៊ូតុង <strong>Share</strong> (ខាងស្តាំលើនៃ Google Sheet)</p>
-        <p class="text-[10.5px] text-slate-300">២. ត្រង់ General access ប្តូរទៅជា <strong>Anyone with the link</strong> (សិទ្ធិ Viewer)</p>
-        <p class="text-[10.5px] text-slate-300">៣. ចុច <strong>Copy link</strong> រួចយកមកបិទភ្ជាប់ក្នុងប្រអប់ខាងលើជាការស្រេច!</p>
-      </div>
-
-      <!-- App Benefits Card (អត្ថប្រយោជន៍នៃកម្មវិធីសម្រាប់សមាជិក) -->
-      <button type="button" onclick="openHonorsModal('benefits')" class="w-full p-3.5 rounded-2xl bg-gradient-to-r from-blue-600/15 via-indigo-600/15 to-emerald-600/10 border border-blue-500/30 hover:border-blue-400/50 text-left active:scale-[0.98] transition mb-2.5 shadow-lg shadow-blue-500/10 group flex items-center justify-between">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-500/25 to-indigo-500/20 border border-blue-500/40 flex items-center justify-center shrink-0 shadow-inner">
-            <i data-lucide="sparkles" class="w-5 h-5 text-blue-400"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 mb-0.5">
-              <h4 class="text-xs font-bold text-white group-hover:text-blue-300 transition truncate">អត្ថប្រយោជន៍នៃកម្មវិធី</h4>
-              <span class="px-1.5 py-0.5 rounded-full bg-blue-500/25 border border-blue-500/40 text-[9px] font-bold text-blue-300 whitespace-nowrap">សម្រាប់សមាជិក</span>
-            </div>
-            <p class="text-[10px] text-slate-300 truncate">ងាយស្រួលប្រើ • គ្រប់គ្រងការលក់ • រហ័ស និងសុវត្ថិភាព</p>
-          </div>
-        </div>
-        <i data-lucide="chevron-right" class="w-4 h-4 text-blue-400/70 group-hover:translate-x-0.5 transition shrink-0"></i>
-      </button>
-
-      <!-- Honors & Dedication Quick Banner (កាតកិត្តិយស & ការដឹងគុណ) -->
-      <button type="button" onclick="openHonorsModal('honors')" class="w-full p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-yellow-500/10 border border-amber-500/30 hover:border-amber-400/45 text-left active:scale-[0.98] transition mb-3 shadow-md group flex items-center justify-between">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center shrink-0">
-            <i data-lucide="award" class="w-5 h-5 text-amber-400"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 mb-0.5">
-              <h4 class="text-xs font-bold text-amber-300 truncate">🌟 កាតកិត្តិយស & ការដឹងគុណ</h4>
-              <span class="px-1.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/35 text-[9px] font-bold text-amber-300 whitespace-nowrap">Bostar Leadership</span>
-            </div>
-            <p class="text-[10px] text-slate-300 truncate">ស្ថាបនិក • គណៈគ្រប់គ្រង • អ្នករៀបចំប្រព័ន្ធ</p>
-          </div>
-        </div>
-        <i data-lucide="chevron-right" class="w-4 h-4 text-amber-400/70 group-hover:translate-x-0.5 transition shrink-0"></i>
-      </button>
     </div>
   </div>
 
@@ -10929,6 +10860,6 @@
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.min.js?v=69.18"></script>
+  <script src="app.min.js?v=69.19"></script>
 </body>
 </html>

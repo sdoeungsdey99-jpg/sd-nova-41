@@ -1,5 +1,5 @@
 {
-  "version": "69.18",
+  "version": "69.19",
   "released": "2026-12-15",
-  "notes": "v69.18: ត្រឡប់ទៅមូលដ្ឋាន Google Sheet v68.97 ដែលស្ថិរភាព ១០០% ដោយរក្សាទុក UI/UX ល្អៗ (គម្លាត 12px ផ្ទាំងកុម្ម៉ង់, Font Dropdown 10px លើ iOS, Search h-9, រចនាសម្ព័ន្ធក្រុម + Search, ទម្រង់ទូរស័ព្ទ 0** *** ****, Light Mode & របារកំណែប្រព័ន្ធ)។"
+  "notes": "v69.19: ផ្ដាច់ Supabase ១០០%, រចនាផ្ទាំងមុនចូលកម្មវិធីថ្មីស្អាត (ID B*** + ឈ្មោះខ្មែរ/ឡាតាំង + Link Google Sheet ដោយគ្មាន Gmail/Password) ទាំង Dark & Light Mode។"
 }
