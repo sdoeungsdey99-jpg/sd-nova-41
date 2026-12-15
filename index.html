@@ -87,7 +87,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Bokor&family=Freehand&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@300;400;500;600;700&family=Koh+Santepheap:wght@400;700&family=Koulen&family=Noto+Sans+Khmer:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Siemreap&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=69.31">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.32">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -1723,22 +1723,62 @@
     .light-theme #app-wide-security-modal,
     .light-theme #executive-security-settings-modal,
     .light-theme #executive-passcode-modal,
+    .light-theme #biometric-prompt-modal,
     .light-theme #master-customer-auth-modal,
+    .light-theme #master-pin-modal,
     .light-theme #thai-cod-schedule-modal,
     .light-theme #quick-boost-modal,
     .light-theme #shortcut-modal,
     .light-theme #edit-bank-modal,
-    .light-theme #seller-reward-modal {
+    .light-theme #seller-reward-modal,
+    .light-theme #expense-action-sheet,
+    .light-theme #expense-delete-modal,
+    .light-theme #bostargift-voucher-modal,
+    .light-theme #birthday-celebration-modal,
+    .light-theme #pioneer-vip-honor-modal {
       background-color: rgba(241, 245, 249, 0.78) !important;
       backdrop-filter: blur(18px) !important;
       -webkit-backdrop-filter: blur(18px) !important;
     }
     .light-theme #app-wide-security-modal .security-dialog-card,
     .light-theme #executive-security-settings-modal .security-dialog-card,
-    .light-theme #executive-passcode-modal .security-dialog-card {
+    .light-theme #executive-passcode-modal .security-dialog-card,
+    .light-theme #biometric-prompt-modal .security-dialog-card,
+    .light-theme #master-pin-modal > div {
       background-color: #FFFFFF !important;
       border: 1px solid #E2E8F0 !important;
       box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.15) !important;
+      color: #0F172A !important;
+    }
+    .light-theme #bostargift-voucher-modal > div {
+      background: #FFFFFF !important;
+      border: 1.5px solid #FCD34D !important;
+      box-shadow: 0 20px 45px -10px rgba(15, 23, 42, 0.15) !important;
+      color: #0F172A !important;
+    }
+    .light-theme #bostargift-voucher-modal [class*="bg-[#080E1C]"] {
+      background-color: #FFFFFF !important;
+    }
+    .light-theme #bostargift-voucher-modal [class*="bg-[#0A1020]"] {
+      background-color: #F8FAFC !important;
+      border-color: #E2E8F0 !important;
+    }
+    .light-theme #bostargift-voucher-modal [class*="bg-amber-500/10"] {
+      background-color: #FFFBEB !important;
+      border-color: #FDE68A !important;
+    }
+    .light-theme #btn-voucher-telegram-action,
+    .light-theme #btn-voucher-telegram-action *,
+    .light-theme #birthday-celebration-modal button,
+    .light-theme #birthday-celebration-modal button *,
+    .light-theme #pioneer-vip-honor-card button,
+    .light-theme #pioneer-vip-honor-card button * {
+      color: #FFFFFF !important;
+    }
+    .light-theme #birthday-celebration-modal > div {
+      background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 55%, #FFFFFF 100%) !important;
+      border: 1.5px solid #FCD34D !important;
+      box-shadow: 0 20px 45px -10px rgba(245, 158, 11, 0.18) !important;
       color: #0F172A !important;
     }
     .light-theme #app-wide-security-modal .security-dialog-card .bg-white\/5,
@@ -6320,8 +6360,8 @@
   </div>
 
   <!-- Master Admin PIN Modal -->
-  <div id="master-pin-modal" class="hidden fixed inset-0 z-[120] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in" onclick="if(event.target===this) closeMasterPinModal()">
-    <div class="w-full max-w-xs p-5 rounded-2xl bg-[#0c1424] border border-orange-500/30 shadow-2xl flex flex-col items-center" onclick="event.stopPropagation()">
+  <div id="master-pin-modal" class="hidden fixed inset-0 z-[120] bg-[#070D18]/85 backdrop-blur-xl flex items-center justify-center p-4 animate-fade-in" onclick="if(event.target===this) closeMasterPinModal()">
+    <div class="w-full max-w-xs p-5 rounded-2xl bg-[#0F1B2E] border border-white/10 shadow-2xl flex flex-col items-center" onclick="event.stopPropagation()">
       <div class="w-10 h-10 rounded-xl bg-orange-500/20 text-orange-400 flex items-center justify-center mb-2">
         <i data-lucide="key-round" class="w-5 h-5"></i>
       </div>
@@ -8943,8 +8983,8 @@
   <!-- ======================================================== -->
   <!-- SPECIAL BIRTHDAY CELEBRATION MODAL (FOR OWNER SURPRISE)    -->
   <!-- ======================================================== -->
-  <div id="birthday-celebration-modal" class="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
-    <div class="relative bg-gradient-to-b from-[#1E293B] via-[#0F172A] to-[#0B1120] border-2 border-amber-400/40 rounded-3xl max-w-sm w-full p-6 text-center shadow-[0_0_50px_rgba(251,191,36,0.3)] animate-scale-up overflow-hidden select-none font-kantumruy">
+  <div id="birthday-celebration-modal" onclick="if(event.target===this) closeBirthdayCelebrationModal()" class="fixed inset-0 z-[100] bg-[#070D18]/85 backdrop-blur-xl hidden flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="relative bg-gradient-to-b from-[#1E293B] via-[#0F172A] to-[#0B1120] border border-amber-400/40 rounded-2xl max-w-sm w-full p-6 text-center shadow-[0_0_50px_rgba(251,191,36,0.25)] animate-scale-up overflow-hidden select-none font-kantumruy">
       <!-- Ambient Glow Behind Cake -->
       <div class="absolute -top-12 left-1/2 -translate-x-1/2 w-48 h-48 bg-amber-500/20 rounded-full blur-3xl pointer-events-none"></div>
 
@@ -10108,9 +10148,9 @@
 
   <!-- iOS Expense Action Sheet (Long-Press / Swipe Quick Action) -->
   <div id="expense-action-sheet" onclick="closeExpenseActionSheet(event)"
-       class="fixed inset-0 z-[105] bg-black/75 backdrop-blur-md hidden flex items-end sm:items-center justify-center p-0 sm:p-4 transition-all duration-300">
+       class="fixed inset-0 z-[105] bg-[#070D18]/85 backdrop-blur-xl hidden flex items-end sm:items-center justify-center p-0 sm:p-4 transition-all duration-300">
     <div onclick="event.stopPropagation()"
-         class="w-full max-w-sm bg-[#0D1526] border-t sm:border border-white/15 rounded-t-[32px] sm:rounded-3xl p-5 pb-8 sm:pb-5 shadow-[0_-12px_45px_rgba(0,0,0,0.85)] relative animate-slide-up text-left select-none font-kantumruy">
+         class="w-full max-w-sm bg-[#0F1B2E] border-t sm:border border-white/15 rounded-t-3xl sm:rounded-2xl p-5 pb-8 sm:pb-5 shadow-[0_-12px_45px_rgba(0,0,0,0.85)] relative animate-slide-up text-left select-none font-kantumruy">
       
       <!-- Item Preview Header -->
       <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 mb-4 flex items-center justify-between">
@@ -10152,9 +10192,9 @@
 
   <!-- iOS Expense Delete Confirmation Dialog -->
   <div id="expense-delete-modal" onclick="closeExpenseDeleteModal(event)"
-       class="fixed inset-0 z-[110] bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4 transition-all duration-300">
+       class="fixed inset-0 z-[110] bg-[#070D18]/85 backdrop-blur-xl hidden flex items-center justify-center p-4 transition-all duration-300">
     <div onclick="event.stopPropagation()"
-         class="w-full max-w-xs bg-[#0D1526] border border-white/15 rounded-3xl p-5 shadow-2xl relative animate-scale-up text-center select-none font-kantumruy">
+         class="w-full max-w-xs bg-[#0F1B2E] border border-white/15 rounded-2xl p-5 shadow-2xl relative animate-scale-up text-center select-none font-kantumruy">
       <div class="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-400 border border-rose-500/30 flex items-center justify-center mx-auto mb-3 shadow-md">
         <i data-lucide="trash-2" class="w-6 h-6"></i>
       </div>
@@ -10578,8 +10618,8 @@
   <!-- ======================================================== -->
   <!-- DIGITAL VOUCHER TICKET MODAL (SCREENSHOT / SAVE POPUP)   -->
   <!-- ======================================================== -->
-  <div id="bostargift-voucher-modal" class="fixed inset-0 z-[97] bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-3.5 sm:p-4 font-kantumruy select-none transition-all duration-300">
-    <div class="w-full max-w-sm rounded-3xl overflow-hidden shadow-2xl border border-amber-400/40 bg-gradient-to-b from-[#1A1325] via-[#0E1528] to-[#0A0E1A] relative animate-scale-up">
+  <div id="bostargift-voucher-modal" onclick="if(event.target===this) closeBostarGiftVoucherModal()" class="fixed inset-0 z-[97] bg-[#070D18]/85 backdrop-blur-xl hidden flex items-center justify-center p-3.5 sm:p-4 font-kantumruy select-none transition-all duration-300">
+    <div onclick="event.stopPropagation()" class="w-full max-w-sm rounded-2xl overflow-hidden shadow-2xl border border-amber-400/40 bg-gradient-to-b from-[#1A1325] via-[#0E1528] to-[#0A0E1A] relative animate-scale-up">
       
       <!-- Top Decorative Ribbon -->
       <div class="h-2 w-full bg-gradient-to-r from-amber-400 via-orange-500 to-amber-300"></div>
@@ -11074,6 +11114,6 @@
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.min.js?v=69.31"></script>
+  <script src="app.min.js?v=69.32"></script>
 </body>
 </html>

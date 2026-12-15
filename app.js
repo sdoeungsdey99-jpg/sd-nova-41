@@ -4607,9 +4607,10 @@ function showBiometricEnrollmentPrompt() {
     modal.id = 'biometric-prompt-modal';
     document.body.appendChild(modal);
   }
-  modal.className = 'fixed inset-0 z-[10001] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md transition-all duration-200';
+  modal.onclick = (e) => { if (e.target === modal) dismissBiometricPrompt(); };
+  modal.className = 'fixed inset-0 z-[10001] flex items-center justify-center p-4 bg-[#070D18]/85 backdrop-blur-xl transition-all duration-200';
   modal.innerHTML = `
-    <div class="w-full max-w-sm rounded-3xl bg-[#0C1425]/95 border border-amber-500/30 p-5 shadow-2xl space-y-4 text-white text-center">
+    <div class="security-dialog-card w-full max-w-sm rounded-2xl bg-[#0F1B2E] border border-white/10 p-5 shadow-2xl space-y-4 text-white text-center">
       <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center mx-auto shadow-lg shadow-amber-500/20">
         <i data-lucide="scan-face" class="w-7 h-7"></i>
       </div>
@@ -21132,7 +21133,6 @@ function addAppNotification(item) {
     tag: item.tag || 'ថ្មី',
     color: item.color || 'orange',
     icon: item.icon || (item.type === 'order' ? 'package' : item.type === 'expense' ? 'receipt' : item.type === 'sync' ? 'refresh-cw' : 'bell'),
-    popupMeta: item.popupMeta || null,
     isRead: false
   };
   list.unshift(newNotif);
@@ -21651,15 +21651,6 @@ function renderNotificationsFeed(d) {
                 </div>
               </div>
               <p class="text-[11px] text-slate-300 leading-relaxed pl-9">${item.content}</p>
-              ${item.popupMeta && item.popupMeta.type ? `
-                <div class="pl-9 pt-0.5">
-                  <button type="button"
-                          onclick="replayAchievementPopupFromNotif('${item.id}')"
-                          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-300 text-[10.5px] font-bold active:scale-95 transition cursor-pointer">
-                    <span>✨ មើលកាតអបអរឡើងវិញ</span>
-                  </button>
-                </div>
-              ` : ''}
             </div>
           `;
         }).join('')}
@@ -22460,7 +22451,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.31';
+const CURRENT_APP_VERSION = '69.32';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -31914,11 +31905,6 @@ async function syncDailyReportToGoogleSheet(options = {}) {
           tag: 'រក្សាទុករួចរាល់ ✓',
           color: 'emerald',
           icon: 'clipboard-check',
-          popupMeta: {
-            type: 'daily_report',
-            name: report.reporter,
-            boxes: report.totalBoxes
-          },
           time: new Date().toLocaleTimeString('km-KH', { hour: '2-digit', minute: '2-digit' })
         });
       }
@@ -31950,13 +31936,6 @@ async function copyDailyReportText() {
 
   showToastNotification('កំពុងចម្លង & រក្សាទុករបាយការណ៍... ⏳');
 
-  if (typeof showAchievementPopup === 'function') {
-    showAchievementPopup('daily_report', {
-      name: report.reporter,
-      boxes: report.totalBoxes
-    });
-  }
-
   // Seamless sync to Google Sheet
   const ok = await syncDailyReportToGoogleSheet({ source: 'copy' });
   if (ok) {
@@ -31976,13 +31955,6 @@ async function shareDailyReportToTelegram() {
       await navigator.clipboard.writeText(text);
     }
   } catch (_) {}
-
-  if (typeof showAchievementPopup === 'function') {
-    showAchievementPopup('daily_report', {
-      name: report.reporter,
-      boxes: report.totalBoxes
-    });
-  }
 
   // 2. Seamless background sync to Google Sheet (Deduplication prevents double entries)
   syncDailyReportToGoogleSheet({ source: 'telegram' });
@@ -37120,8 +37092,7 @@ async function submitNewOrder() {
         content: `${newRecord.product} | ${totalBoxes} ប្រអប់ | $${formatUSD(totalUsd).replace('$', '')} | Team: ${team} | ដឹក: ${delivery}`,
         tag: (currentOrderEntryMode === 'telegram' && isTelegramAppsAssistantActive) ? 'Master Data ✓' : (syncToCompany ? 'ក្រុមហ៊ុន & ផ្ទាល់ខ្លួន ✓' : 'រក្សាទុករួចរាល់ ✓'),
         color: isReward ? 'amber' : (isReturn ? 'sky' : 'orange'),
-        icon: isReward ? 'gift' : (isReturn ? 'rotate-ccw' : 'package'),
-        popupMeta: !isDockOrder ? { type: 'telegram_order', name: newRecord.seller } : null
+        icon: isReward ? 'gift' : (isReturn ? 'rotate-ccw' : 'package')
       });
     }
 
@@ -37149,11 +37120,6 @@ async function submitNewOrder() {
       clearOrderInput();
       closeNewOrderModal();
       if (typeof resetOrderSubmitSlider === 'function') resetOrderSubmitSlider();
-      if (!isDockOrder && typeof showAchievementPopup === 'function') {
-        showAchievementPopup('telegram_order', {
-          name: newRecord.seller
-        });
-      }
     }
 
     if (btn) {
@@ -38074,11 +38040,6 @@ async function submitNewExpense() {
     closeNewExpenseModal();
     renderCurrentView();
 
-    if (typeof showAchievementPopup === 'function') {
-      const p = (typeof getProfileData === 'function') ? getProfileData() : {};
-      showAchievementPopup('daily_expense', { name: p.name });
-    }
-
     const expModal = document.getElementById('expenses-modal');
     if (expModal && !expModal.classList.contains('hidden')) {
       if (typeof filterExpensesModalList === 'function') {
@@ -38218,8 +38179,7 @@ async function submitNewExpense() {
         content: `សរុប: $${totalAmountUsd.toFixed(2)} ${timeStr ? '(' + timeStr + ')' : ''}`,
         tag: 'រក្សាទុករួចរាល់ ✓',
         color: 'rose',
-        icon: 'receipt',
-        popupMeta: { type: 'daily_expense', name: profName }
+        icon: 'receipt'
       });
     }
     if (createdExpenses.length === 1) {
@@ -38249,11 +38209,6 @@ async function submitNewExpense() {
   // 4. Update UI live
   closeNewExpenseModal();
   renderCurrentView();
-
-  if (typeof showAchievementPopup === 'function') {
-    const p = (typeof getProfileData === 'function') ? getProfileData() : {};
-    showAchievementPopup('daily_expense', { name: p.name });
-  }
 
   // If expenses drill-down modal is open, re-render it
   const expModal = document.getElementById('expenses-modal');
@@ -39633,380 +39588,6 @@ function resolveAchievementMemberName(preferredName) {
   return 'សមាជិក Bostar';
 }
 
-const ACHIEVEMENT_AUTO_CLOSE_MS = 5000;
-let achievementAutoCloseTimer = null;
-let achievementCountdownInterval = null;
-let achievementPopupState = {
-  remainingMs: ACHIEVEMENT_AUTO_CLOSE_MS,
-  paused: false,
-  staticMode: false,
-  startedAt: 0,
-  lastTouchEndTs: 0,
-  touchDownX: 0,
-  touchDownY: 0,
-  wasRunningOnTouchStart: false
-};
-
-function clearAchievementPopupTimers() {
-  if (achievementAutoCloseTimer) {
-    clearTimeout(achievementAutoCloseTimer);
-    achievementAutoCloseTimer = null;
-  }
-  if (achievementCountdownInterval) {
-    clearInterval(achievementCountdownInterval);
-    achievementCountdownInterval = null;
-  }
-}
-
-function getAchievementRemainingMs() {
-  if (achievementPopupState.staticMode || achievementPopupState.paused || !achievementPopupState.startedAt) {
-    return achievementPopupState.remainingMs;
-  }
-  const elapsed = Date.now() - achievementPopupState.startedAt;
-  return Math.max(0, achievementPopupState.remainingMs - elapsed);
-}
-
-function renderAchievementCountdownUI() {
-  const labelEl = document.getElementById('achievement-approve-label');
-  const hintEl = document.getElementById('achievement-pause-hint');
-  const barEl = document.getElementById('achievement-progress-bar');
-  const st = achievementPopupState;
-  const remMs = getAchievementRemainingMs();
-
-  if (labelEl) {
-    if (st.staticMode || st.paused) {
-      labelEl.textContent = 'យល់ព្រម ✨';
-    } else {
-      const secs = Math.max(1, Math.ceil(remMs / 1000));
-      labelEl.textContent = `យល់ព្រម ✨ (${secs}s)`;
-    }
-  }
-
-  if (hintEl) {
-    if (st.staticMode) {
-      hintEl.textContent = '📌 កំពុងមើលឡើងវិញ • ចុច «យល់ព្រម» ដើម្បីបិទ';
-    } else if (st.paused) {
-      hintEl.textContent = '⏸ បានផ្អាកសម្រាប់អាន • ប៉ះកាតម្ដងទៀតដើម្បីបន្ត';
-    } else {
-      hintEl.textContent = '👆 ប៉ះលើកាតដើម្បីផ្អាកអានបន្ថែម';
-    }
-  }
-
-  if (barEl && (st.staticMode || st.paused)) {
-    barEl.style.transition = 'none';
-    const pct = st.staticMode ? 100 : Math.max(0, Math.min(100, (remMs / ACHIEVEMENT_AUTO_CLOSE_MS) * 100));
-    barEl.style.width = `${pct.toFixed(2)}%`;
-  }
-}
-
-function startAchievementCountdown() {
-  clearAchievementPopupTimers();
-  const st = achievementPopupState;
-  if (st.staticMode || st.paused) {
-    renderAchievementCountdownUI();
-    return;
-  }
-  if (st.remainingMs <= 0) {
-    closeAchievementPopup();
-    return;
-  }
-
-  st.startedAt = Date.now();
-  renderAchievementCountdownUI();
-
-  const barEl = document.getElementById('achievement-progress-bar');
-  if (barEl) {
-    const startPct = Math.max(0, Math.min(100, (st.remainingMs / ACHIEVEMENT_AUTO_CLOSE_MS) * 100));
-    barEl.style.transition = 'none';
-    barEl.style.width = `${startPct.toFixed(2)}%`;
-    // Force layout flush so the CSS linear transition animates cleanly from startPct to 0%
-    void barEl.offsetWidth;
-    barEl.style.transition = `width ${st.remainingMs}ms linear`;
-    barEl.style.width = '0%';
-  }
-
-  achievementAutoCloseTimer = setTimeout(() => {
-    closeAchievementPopup();
-  }, st.remainingMs);
-
-  achievementCountdownInterval = setInterval(() => {
-    renderAchievementCountdownUI();
-  }, 200);
-}
-
-function pauseAchievementCountdown(lockPaused = true) {
-  const st = achievementPopupState;
-  if (st.staticMode) return;
-  st.remainingMs = getAchievementRemainingMs();
-  st.startedAt = 0;
-  if (lockPaused) st.paused = true;
-  clearAchievementPopupTimers();
-  renderAchievementCountdownUI();
-}
-
-function toggleAchievementPopupPause(event) {
-  if (event) {
-    if (event.target && event.target.closest('button, a')) return;
-    event.stopPropagation();
-  }
-  const st = achievementPopupState;
-  if (st.staticMode) return;
-  // Ignore synthetic click right after a touch tap handled in touchend
-  if (Date.now() - st.lastTouchEndTs < 450) return;
-
-  if (st.paused) {
-    st.paused = false;
-    startAchievementCountdown();
-  } else {
-    pauseAchievementCountdown(true);
-  }
-  if (navigator.vibrate) try { navigator.vibrate(10); } catch (_) {}
-}
-
-function handleAchievementCardTouchStart(event) {
-  if (!event || !event.touches || event.touches.length !== 1) return;
-  if (event.target && event.target.closest('button, a')) return;
-  const st = achievementPopupState;
-  if (st.staticMode) return;
-
-  st.touchDownX = event.touches[0].clientX;
-  st.touchDownY = event.touches[0].clientY;
-  st.wasRunningOnTouchStart = !st.paused;
-
-  // Freeze countdown immediately while user's finger is touching the card
-  if (st.wasRunningOnTouchStart) {
-    st.remainingMs = getAchievementRemainingMs();
-    st.startedAt = 0;
-    clearAchievementPopupTimers();
-    const barEl = document.getElementById('achievement-progress-bar');
-    if (barEl) {
-      barEl.style.transition = 'none';
-      barEl.style.width = `${Math.max(0, Math.min(100, (st.remainingMs / ACHIEVEMENT_AUTO_CLOSE_MS) * 100)).toFixed(2)}%`;
-    }
-  }
-}
-
-function handleAchievementCardTouchEnd(event) {
-  if (!event || !event.changedTouches || event.changedTouches.length !== 1) return;
-  if (event.target && event.target.closest('button, a')) return;
-  const st = achievementPopupState;
-  if (st.staticMode) return;
-
-  const dx = Math.abs(event.changedTouches[0].clientX - st.touchDownX);
-  const dy = Math.abs(event.changedTouches[0].clientY - st.touchDownY);
-  st.lastTouchEndTs = Date.now();
-
-  if (dx < 14 && dy < 14) {
-    if (st.wasRunningOnTouchStart) {
-      pauseAchievementCountdown(true);
-    } else {
-      st.paused = false;
-      startAchievementCountdown();
-    }
-    if (navigator.vibrate) try { navigator.vibrate(10); } catch (_) {}
-  } else if (st.wasRunningOnTouchStart && !st.paused) {
-    startAchievementCountdown();
-  }
-}
-
-function closeAchievementPopup() {
-  clearAchievementPopupTimers();
-  achievementPopupState.startedAt = 0;
-  achievementPopupState.paused = false;
-
-  const modal = document.getElementById('achievement-celebration-modal');
-  if (!modal) return;
-  modal.classList.add('opacity-0', 'pointer-events-none');
-  const card = document.getElementById('achievement-celebration-card');
-  if (card) {
-    card.style.transform = 'scale(0.94) translateY(8px)';
-  }
-  if (navigator.vibrate) {
-    try { navigator.vibrate(15); } catch (_) {}
-  }
-  setTimeout(() => {
-    if (modal && modal.classList.contains('opacity-0')) {
-      modal.classList.add('hidden');
-    }
-  }, 180);
-}
-
-function showAchievementPopup(type = 'daily_report', data = {}) {
-  clearAchievementPopupTimers();
-  const isFromHistory = !!(data && data.fromHistory);
-  achievementPopupState = {
-    remainingMs: ACHIEVEMENT_AUTO_CLOSE_MS,
-    paused: false,
-    staticMode: isFromHistory,
-    startedAt: 0,
-    lastTouchEndTs: 0,
-    touchDownX: 0,
-    touchDownY: 0,
-    wasRunningOnTouchStart: false
-  };
-
-  const isLight = document.documentElement.classList.contains('light-theme') || document.body.classList.contains('light-theme') || document.documentElement.classList.contains('light-mode') || document.body.classList.contains('light-mode');
-  const memberName = resolveAchievementMemberName(data.name);
-  const boxes = Math.max(0, Number(data.boxes ?? 0) || 0);
-
-  let badgeLabel = '✨ ការលើកទឹកចិត្តប្រចាំថ្ងៃ';
-  let emojiIcon = '🌟';
-  let mainMessageHtml = '';
-  let bonusBannerHtml = '';
-
-  const nameHighlightClass = isLight
-    ? 'text-emerald-700 font-extrabold underline decoration-amber-400/80 decoration-2 underline-offset-4'
-    : 'text-amber-300 font-extrabold';
-  const boxHighlightClass = isLight
-    ? 'inline-flex items-center px-2 py-0.5 mx-0.5 rounded-lg bg-amber-100 text-amber-800 border border-amber-300 font-extrabold'
-    : 'inline-flex items-center px-2 py-0.5 mx-0.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/40 font-extrabold';
-
-  if (type === 'daily_report') {
-    if (boxes > 0) {
-      badgeLabel = '🕘 របាយការណ៍លក់ប្រចាំថ្ងៃ • ការលើកទឹកចិត្ត';
-      emojiIcon = '🌟';
-      mainMessageHtml = `«🌟 អស្ចារ្យណាស់ <span class="${nameHighlightClass}">${memberName}</span>! អរគុណសម្រាប់ការខិតខំប្រឹងប្រែងពេញមួយថ្ងៃនេះ! ថ្ងៃនេះអ្នកលក់បាន <span class="${boxHighlightClass}">${boxes} ប្រអប់</span> — រាល់ការព្យាយាមរបស់អ្នកគឺជាមោទនភាពរបស់ក្រុមយើង!»`;
-
-      if (boxes >= 5) {
-        bonusBannerHtml = `
-          <div class="mt-3.5 p-3 rounded-2xl flex items-center gap-2.5 text-left transition-all"
-               style="${isLight
-                 ? 'background: linear-gradient(135deg, #FEF3C7 0%, #ECFDF5 100%); border: 1.5px solid #F59E0B; box-shadow: 0 6px 16px rgba(245, 158, 11, 0.14);'
-                 : 'background: linear-gradient(135deg, rgba(245, 158, 11, 0.18) 0%, rgba(16, 185, 129, 0.16) 100%); border: 1px solid rgba(251, 191, 36, 0.45); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);'}">
-            <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-lg"
-                 style="${isLight
-                   ? 'background: linear-gradient(135deg, #F59E0B, #10B981); color: #fff;'
-                   : 'background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), rgba(16, 185, 129, 0.3)); border: 1px solid rgba(251, 191, 36, 0.5);'}">
-              🎁
-            </div>
-            <div class="text-[12.5px] leading-[1.6] font-extrabold ${isLight ? 'text-amber-900' : 'text-amber-200'}">
-              🎁 កុំភ្លេចចូលបើករង្វាន់ ៥ ថែម ១ នៅទំព័រដើមថ្ងៃស្អែកណា!
-            </div>
-          </div>
-        `;
-      }
-    } else {
-      badgeLabel = '🕘 របាយការណ៍លក់ប្រចាំថ្ងៃ • កម្លាំងចិត្ត';
-      emojiIcon = '💪';
-      mainMessageHtml = `«💪 កុំបាក់ទឹកចិត្តណា <span class="${nameHighlightClass}">${memberName}</span>! ការលក់មានថ្ងៃឡើងថ្ងៃចុះ តែឱ្យតែអ្នកនៅតែតស៊ូតបឆាត និងតាមដានភ្ញៀវចាស់ ថ្ងៃស្អែកលទ្ធផលល្អនឹងមកដល់ជាក់ជាមិនខាន! សម្រាកឱ្យស្រួលណា!»`;
-    }
-  } else if (type === 'telegram_order') {
-    badgeLabel = '📋 កត់ត្រាការលក់ពី Telegram • ការសរសើរ';
-    emojiIcon = '👏';
-    mainMessageHtml = `«👏 សូមសរសើរដោយស្មោះ <span class="${nameHighlightClass}">${memberName}</span>! អ្នកជាសមាជិកសម័យថ្មីដ៏វៃឆ្លាត ដែលចេះប្រើមុខងារកត់ត្រាពី Telegram ជួយឱ្យដឹងប្រាក់ចំណេញ តាមដានលុយ COD និងរំលឹកសួរសុខទុក្ខភ្ញៀវ (៣-៧-១៥ ថ្ងៃ) ដោយស្វ័យប្រវត្តិ!»`;
-  } else if (type === 'daily_expense') {
-    badgeLabel = '💸 ចំណាយប្រចាំថ្ងៃ • វិន័យហិរញ្ញវត្ថុ';
-    emojiIcon = '🛡️';
-    mainMessageHtml = `«🛡️ វិន័យល្អឥតខ្ចោះ <span class="${nameHighlightClass}">${memberName}</span>! ការកត់ត្រាចំណាយទៀងទាត់ គឺជាទម្លាប់របស់បុគ្គលជោគជ័យ និងអ្នកគ្រប់គ្រងហិរញ្ញវត្ថុដ៏ឆ្នើម។»`;
-  }
-
-  let modal = document.getElementById('achievement-celebration-modal');
-  if (!modal) {
-    modal = document.createElement('div');
-    modal.id = 'achievement-celebration-modal';
-    document.body.appendChild(modal);
-  }
-
-  const cardBgStyle = isLight
-    ? 'background: linear-gradient(160deg, #FFFFFF 0%, #F0FDF4 52%, #FFFBEB 100%); border: 1.5px solid rgba(245, 158, 11, 0.55); box-shadow: 0 25px 60px -12px rgba(16, 185, 129, 0.25), 0 0 0 1px rgba(245, 158, 11, 0.2);'
-    : 'background: linear-gradient(160deg, rgba(13, 33, 28, 0.98) 0%, rgba(9, 16, 22, 0.99) 52%, rgba(36, 26, 10, 0.98) 100%); border: 1.5px solid rgba(245, 158, 11, 0.48); box-shadow: 0 28px 65px -10px rgba(0, 0, 0, 0.88), 0 0 40px rgba(16, 185, 129, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.2);';
-
-  const messageBoxStyle = isLight
-    ? 'background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(16, 185, 129, 0.25); box-shadow: inset 0 1px 2px rgba(0,0,0,0.03);'
-    : 'background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);';
-
-  modal.className = 'fixed inset-0 z-[130] flex flex-col items-center justify-center p-5 bg-black/70 backdrop-blur-md transition-opacity duration-200 opacity-100';
-  modal.setAttribute('onclick', 'closeAchievementPopup()');
-
-  modal.innerHTML = `
-    <div id="achievement-celebration-card"
-         onclick="toggleAchievementPopupPause(event)"
-         ontouchstart="handleAchievementCardTouchStart(event)"
-         ontouchend="handleAchievementCardTouchEnd(event)"
-         class="relative w-full max-w-[360px] rounded-[28px] p-5 text-center overflow-hidden transition-all duration-200 cursor-pointer"
-         style="${cardBgStyle}; transform: scale(1) translateY(0);">
-      
-      <!-- Top Gold & Emerald Ambient Shimmer -->
-      <div class="pointer-events-none absolute -top-16 left-1/2 -translate-x-1/2 w-56 h-32 rounded-full blur-2xl opacity-60"
-           style="background: radial-gradient(circle, rgba(245, 158, 11, 0.55) 0%, rgba(16, 185, 129, 0.45) 60%, transparent 100%);"></div>
-
-      <!-- Top Gold Accent Line -->
-      <div class="pointer-events-none absolute top-0 left-8 right-8 h-[2px] rounded-full"
-           style="background: linear-gradient(90deg, transparent, #F59E0B, #10B981, #F59E0B, transparent);"></div>
-
-      <!-- Floating Luxury Medallion Icon -->
-      <div class="relative mx-auto mb-3 w-16 h-16 rounded-2xl flex items-center justify-center text-[32px] select-none"
-           style="${isLight
-             ? 'background: linear-gradient(135deg, #FEF3C7 0%, #D1FAE5 100%); border: 2px solid #F59E0B; box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.35);'
-             : 'background: linear-gradient(135deg, rgba(245, 158, 11, 0.25) 0%, rgba(16, 185, 129, 0.25) 100%); border: 1.5px solid rgba(251, 191, 36, 0.65); box-shadow: 0 10px 25px -5px rgba(245, 158, 11, 0.35), inset 0 1px 0 rgba(255,255,255,0.25);'}">
-        <span>${emojiIcon}</span>
-      </div>
-
-      <!-- Category Pill Badge -->
-      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold tracking-wide mb-3.5"
-           style="${isLight
-             ? 'background: linear-gradient(90deg, #ECFDF5, #FEF3C7); color: #065F46; border: 1px solid rgba(16, 185, 129, 0.35);'
-             : 'background: linear-gradient(90deg, rgba(16, 185, 129, 0.18), rgba(245, 158, 11, 0.18)); color: #6EE7B7; border: 1px solid rgba(16, 185, 129, 0.35);'}">
-        <span>${badgeLabel}</span>
-      </div>
-
-      <!-- Main Khmer Message Box -->
-      <div class="rounded-2xl p-4 text-[14px] leading-[1.85] font-semibold ${isLight ? 'text-slate-800' : 'text-slate-100'}"
-           style="${messageBoxStyle}">
-        ${mainMessageHtml}
-      </div>
-
-      ${bonusBannerHtml}
-
-      <!-- Primary Dismiss Button: យល់ព្រម ✨ (with live 5s countdown) -->
-      <button type="button"
-              onclick="event.stopPropagation(); closeAchievementPopup()"
-              class="mt-4 w-full py-3.5 px-5 rounded-2xl font-extrabold text-[15px] text-slate-950 flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer select-none"
-              style="background: linear-gradient(135deg, #FBBF24 0%, #10B981 55%, #F59E0B 100%); box-shadow: 0 10px 24px -6px rgba(16, 185, 129, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);">
-        <span id="achievement-approve-label">${isFromHistory ? 'យល់ព្រម ✨' : 'យល់ព្រម ✨ (5s)'}</span>
-      </button>
-
-      <!-- Touch-to-Pause Hint + Thin Running Auto-Close Progress Bar -->
-      <p id="achievement-pause-hint" class="mt-2 text-[10.5px] font-semibold select-none ${isLight ? 'text-slate-500' : 'text-slate-400'}">
-        ${isFromHistory ? '📌 កំពុងមើលឡើងវិញ • ចុច «យល់ព្រម» ដើម្បីបិទ' : '👆 ប៉ះលើកាតដើម្បីផ្អាកអានបន្ថែម'}
-      </p>
-      <div class="mt-2 h-[3px] w-full rounded-full overflow-hidden ${isLight ? 'bg-slate-200/80' : 'bg-white/10'} ${isFromHistory ? 'hidden' : ''}">
-        <div id="achievement-progress-bar"
-             class="h-full rounded-full"
-             style="width: 100%; background: linear-gradient(90deg, #FBBF24, #10B981);"></div>
-      </div>
-    </div>
-  `;
-
-  if (!isFromHistory) {
-    startAchievementCountdown();
-  } else {
-    renderAchievementCountdownUI();
-  }
-
-  if (navigator.vibrate) {
-    try { navigator.vibrate([25, 40, 25]); } catch (_) {}
-  }
-}
-
-function replayAchievementPopupFromNotif(notifId) {
-  const list = typeof getStoredNotifications === 'function' ? getStoredNotifications() : [];
-  const item = list.find(n => n.id === notifId);
-  if (!item || !item.popupMeta || !item.popupMeta.type) return;
-  showAchievementPopup(item.popupMeta.type, {
-    name: item.popupMeta.name,
-    boxes: item.popupMeta.boxes,
-    fromHistory: true
-  });
-}
-
-window.showAchievementPopup = showAchievementPopup;
-window.closeAchievementPopup = closeAchievementPopup;
-window.toggleAchievementPopupPause = toggleAchievementPopupPause;
-window.handleAchievementCardTouchStart = handleAchievementCardTouchStart;
-window.handleAchievementCardTouchEnd = handleAchievementCardTouchEnd;
-window.replayAchievementPopupFromNotif = replayAchievementPopupFromNotif;
-
 // ========================================================
 // ONE-TIME VIP HONOR POPUP FOR THE 4 PIONEER MEMBERS
 // ========================================================
@@ -40075,13 +39656,13 @@ function showPioneerVipHonorPopup(nameOverride = null, isPreviewOnly = false) {
     ? 'text-sky-700 font-extrabold underline decoration-amber-400/80 decoration-2 underline-offset-4'
     : 'text-amber-300 font-extrabold';
 
-  modal.className = 'fixed inset-0 z-[135] flex flex-col items-center justify-center p-5 bg-black/70 backdrop-blur-md transition-opacity duration-200 opacity-100';
+  modal.className = 'fixed inset-0 z-[135] flex flex-col items-center justify-center p-5 bg-[#070D18]/85 backdrop-blur-xl transition-opacity duration-200 opacity-100';
   modal.setAttribute('onclick', 'closePioneerVipHonorPopup()');
 
   modal.innerHTML = `
     <div id="pioneer-vip-honor-card"
          onclick="event.stopPropagation()"
-         class="relative w-full max-w-[360px] rounded-[28px] p-5 text-center overflow-hidden transition-all duration-200"
+         class="relative w-full max-w-[360px] rounded-2xl p-5 text-center overflow-hidden transition-all duration-200"
          style="${cardBgStyle}; transform: scale(1) translateY(0);">
 
       <!-- Top Sky & Gold Ambient Shimmer -->
