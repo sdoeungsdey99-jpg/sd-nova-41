@@ -1,5 +1,5 @@
 {
-  "version": "69.15",
+  "version": "69.16",
   "released": "2026-12-15",
-  "notes": "v69.15: ភ្ជាប់ Boost Ads ទាំងស្រុងទៅ Supabase (boost_spend) មិនទាញពី Sheet និងមិនបាត់បង់ពេល Log out/Log in, ព្រមទាំងកែលម្អ UI & Dark/Light Mode ផ្ទាំងធនាគារ (#bank-modal & #edit-bank-modal) ឲ្យមានស្តង់ដារអន្តរជាតិ។"
+  "notes": "v69.16: ជួសជុលបញ្ហា COD Status ពេលប្ដូរទៅ បានទូទាត់ ឲ្យដកចេញពីផ្ទាំងលុយនៅអតិថិជនភ្លាមៗ, រក្សា Backup Boost ពី Sheet កុំឲ្យបាត់ទិន្នន័យចាស់, កែលម្អ Edit Bank Modal តាមស្ដង់ដារ 12px និងបើក Supabase Attendance + Realtime Sync។"
 }

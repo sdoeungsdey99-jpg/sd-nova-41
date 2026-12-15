@@ -1886,13 +1886,27 @@ window.DataService = {
         }
       }
 
+      if (hasSupabase && window.SDSupabaseData && typeof window.SDSupabaseData.initRealtimeSync === 'function') {
+        window.SDSupabaseData.initRealtimeSync(() => {
+          if (navigator.onLine && !this.isLoading) this.fetchData(true);
+        });
+      }
+
       const boostByYearMonth = {};
       if (Array.isArray(sbBundle)) {
         try {
           const [sbExpenses, sbPersonal, sbBanks, sbTargets, sbReports, sbBoosts] = sbBundle;
+          const sheetBackupBoost = { ...boostByMonth };
           if (hasSupabase) {
-            Object.keys(boostByMonth).forEach(k => delete boostByMonth[k]);
-            recentBoostEntries.length = 0;
+            const curY = String(new Date().getFullYear());
+            Object.keys(sheetBackupBoost).forEach(mKey => {
+              const mNum = parseInt(mKey, 10);
+              const val = Math.max(0, Number(sheetBackupBoost[mKey] || 0));
+              if (mNum >= 1 && mNum <= 12 && val > 0) {
+                const ym = `${curY}-${String(mNum).padStart(2, '0')}`;
+                boostByYearMonth[ym] = val;
+              }
+            });
           }
           if (Array.isArray(sbBoosts)) {
             const curY = String(new Date().getFullYear());

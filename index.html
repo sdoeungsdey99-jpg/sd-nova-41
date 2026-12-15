@@ -83,7 +83,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Bokor&family=Freehand&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@300;400;500;600;700&family=Koh+Santepheap:wght@400;700&family=Koulen&family=Noto+Sans+Khmer:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Siemreap&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=69.15">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.16">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -2156,6 +2156,15 @@
       border-color: #E2E8F0 !important;
       color: #0F172A !important;
       box-shadow: 0 24px 50px -12px rgba(15, 23, 42, 0.22) !important;
+    }
+    .light-theme #edit-bank-modal #edit-bank-header {
+      background-color: #FFFFFF !important;
+      border-bottom-color: #E2E8F0 !important;
+    }
+    .light-theme #edit-bank-modal #edit-bank-icon-box {
+      background-color: #EFF6FF !important;
+      border-color: #BFDBFE !important;
+      color: #1D4ED8 !important;
     }
     .light-theme #edit-bank-modal #edit-bank-title,
     .light-theme #edit-bank-modal input {
@@ -7064,39 +7073,42 @@
     </div>
   </div>
 
-  <!-- Edit Bank Account Balance Modal (Compact iOS Sheet / Centered Popup Standard) -->
+  <!-- Edit Bank Account Balance Modal (Rule 2: w-8 h-8 icon box, 12px top gap, Light/Dark standard) -->
   <div id="edit-bank-modal" onclick="closeEditBankModal(event)" 
        class="fixed inset-0 z-[85] bg-black/70 backdrop-blur-md hidden flex items-end sm:items-center justify-center p-3 sm:p-4 transition-all duration-200">
     <div onclick="event.stopPropagation()" 
-         class="w-full max-w-sm bg-[#0D1526] border border-white/15 rounded-3xl p-4 shadow-[0_24px_50px_-12px_rgba(0,0,0,0.75)] relative text-left select-none font-kantumruy">
+         class="w-full max-w-sm bg-[#0D1526] border border-white/15 rounded-3xl overflow-hidden shadow-[0_24px_50px_-12px_rgba(0,0,0,0.75)] relative text-left select-none font-kantumruy">
       
-      <!-- Header -->
-      <div class="flex items-start justify-between gap-2 mb-3.5">
-        <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-2 mb-1 flex-wrap">
-            <span id="edit-bank-brand-pill" class="px-2 py-0.5 rounded-xl text-[11px] font-bold bg-[#00577B]/30 text-cyan-300 border border-cyan-500/30 shrink-0 shadow-sm">
-              <span id="edit-bank-brand-name">ABA</span>
-            </span>
-            <h3 id="edit-bank-title" class="font-bold text-sm text-white truncate flex-1 leading-tight">កែប្រែសមតុល្យ</h3>
-            <span id="edit-bank-curr-badge" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30 shrink-0">$ USD</span>
+      <!-- Header (Rule 2 standard: icon box w-8 h-8 + Title text-sm + Subtitle text-[11px]) -->
+      <div id="edit-bank-header" class="p-3 border-b border-white/10 bg-[#0B1528]/95 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          <div id="edit-bank-icon-box" class="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center shrink-0">
+            <i id="edit-bank-icon" data-lucide="building-2" class="w-4 h-4"></i>
           </div>
-          <p id="edit-bank-sub" class="text-[11px] text-slate-400 truncate leading-tight">គណនីធនាគារ • ឯកជន ១០០%</p>
+          <div class="min-w-0 flex-1">
+            <h3 id="edit-bank-title" class="font-bold text-sm text-white truncate leading-tight">កែប្រែសមតុល្យ</h3>
+            <p id="edit-bank-sub" class="text-[11px] text-slate-400 truncate leading-tight mt-0.5">គណនីធនាគារ • រក្សាទុកស្វ័យប្រវត្តិ</p>
+          </div>
         </div>
-        <button type="button" onclick="closeEditBankModal()" 
-                class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center shrink-0 border border-white/10 active:scale-95 transition" 
-                title="បិទ">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="edit-bank-curr-badge" class="px-2 py-0.5 rounded-full text-[9.5px] leading-tight font-mono font-bold bg-blue-500/20 text-blue-300 border border-blue-500/30 shrink-0">$ USD</span>
+          <button type="button" onclick="closeEditBankModal()" 
+                  class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center shrink-0 border border-white/10 active:scale-95 transition" 
+                  title="បិទ">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
       </div>
 
       <input type="hidden" id="edit-bank-no" value="">
       <input type="hidden" id="edit-bank-orig-name" value="">
 
-      <div class="space-y-3">
-        <!-- Account Name Field -->
+      <!-- Body (Exact 12px gap p-3 space-y-3) -->
+      <div class="p-3 space-y-3">
+        <!-- Account Name Card -->
         <div class="p-3 rounded-2xl bg-black/35 border border-white/10 focus-within:border-blue-500/50 transition">
-          <label class="block text-slate-400 font-semibold mb-1 text-[11px]">ឈ្មោះគណនី</label>
-          <input type="text" id="edit-bank-name" class="w-full bg-transparent text-white text-xs sm:text-sm font-semibold focus:outline-none">
+          <label class="block text-slate-400 font-semibold mb-1.5 text-[11px]">ឈ្មោះគណនី</label>
+          <input type="text" id="edit-bank-name" class="w-full h-9 bg-transparent text-white text-xs sm:text-sm font-semibold focus:outline-none">
         </div>
 
         <!-- USD Balance Group -->
@@ -7130,17 +7142,17 @@
             <span>អត្រាបំប្លែង 4,100 ៛/$</span>
           </p>
         </div>
-      </div>
 
-      <!-- Action Buttons -->
-      <div class="flex items-center gap-2.5 mt-4">
-        <button type="button" onclick="closeEditBankModal()" class="flex-1 py-2.5 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 font-bold text-xs active:scale-95 transition text-center">
-          បោះបង់
-        </button>
-        <button type="button" id="btn-save-bank-account" onclick="submitEditBankAccount()" class="flex-1 py-2.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition shadow-lg shadow-blue-500/25">
-          <i data-lucide="check" class="w-4 h-4"></i>
-          <span>រក្សាទុក</span>
-        </button>
+        <!-- Action Buttons -->
+        <div class="flex items-center gap-2.5 pt-0.5">
+          <button type="button" onclick="closeEditBankModal()" class="flex-1 h-10 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 font-bold text-xs active:scale-95 transition text-center">
+            បោះបង់
+          </button>
+          <button type="button" id="btn-save-bank-account" onclick="submitEditBankAccount()" class="flex-1 h-10 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition shadow-lg shadow-blue-500/25">
+            <i data-lucide="check" class="w-4 h-4"></i>
+            <span>រក្សាទុក</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -11040,15 +11052,15 @@
 
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="shared/supabase.min.js?v=69.15"></script>
+  <script src="shared/supabase.min.js?v=69.16"></script>
   <script>
     if (!window.supabase) {
       document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');
     }
   </script>
-  <script src="shared/supabaseAuth.js?v=69.15"></script>
-  <script src="shared/supabaseData.js?v=69.15"></script>
-  <script src="dataService.js?v=69.15"></script>
-  <script src="app.min.js?v=69.15"></script>
+  <script src="shared/supabaseAuth.js?v=69.16"></script>
+  <script src="shared/supabaseData.js?v=69.16"></script>
+  <script src="dataService.js?v=69.16"></script>
+  <script src="app.min.js?v=69.16"></script>
 </body>
 </html>

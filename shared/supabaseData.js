@@ -1456,6 +1456,125 @@
     return data;
   }
 
+  // ==========================================
+  // 5. ATTENDANCE & REALTIME SYNC
+  // ==========================================
+  async function fetchAttendanceLogs(opts = {}) {
+    const client = getClient();
+    const m = getMember();
+    if (!client || !isApprovedUser() || !m || !m.member_code) return [];
+    let q = client
+      .from('attendance')
+      .select('id, att_date, member_code, check_in_at, check_out_at, status, verify_method, leave_reason, approved_by, updated_at');
+    if (!opts.allMembers) {
+      q = q.eq('member_code', m.member_code);
+    }
+    const { data, error } = await q.order('att_date', { ascending: false }).limit(opts.limit || 200);
+    if (error) {
+      console.warn('[SDSupabaseData] fetchAttendanceLogs warning:', error);
+      return [];
+    }
+    return data || [];
+  }
+
+  async function upsertAttendanceLog({ attDate, status, verifyMethod, checkInAt, checkOutAt, leaveReason }) {
+    const client = getClient();
+    const m = getMember();
+    if (!client || !isApprovedUser() || !m || !m.member_code) {
+      throw new Error('សូម Login គណនី Supabase ជាមុនសិន');
+    }
+    const isoDate = (attDate && /^\d{4}-\d{2}-\d{2}/.test(attDate)) ? attDate.slice(0, 10) : new Date().toISOString().slice(0, 10);
+    const { data: existingList, error: findErr } = await client
+      .from('attendance')
+      .select('id, check_in_at, check_out_at')
+      .eq('member_code', m.member_code)
+      .eq('att_date', isoDate)
+      .limit(1);
+    if (findErr) throw findErr;
+
+    const existing = Array.isArray(existingList) && existingList[0] ? existingList[0] : null;
+    if (existing) {
+      const updates = {
+        status: status || 'present',
+        verify_method: verifyMethod || 'app',
+        updated_at: new Date().toISOString()
+      };
+      if (checkInAt) updates.check_in_at = checkInAt;
+      if (checkOutAt) updates.check_out_at = checkOutAt;
+      if (leaveReason !== undefined) updates.leave_reason = leaveReason ? String(leaveReason).trim() : null;
+      const { data, error } = await client
+        .from('attendance')
+        .update(updates)
+        .eq('id', existing.id)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    }
+
+    const row = {
+      att_date: isoDate,
+      member_code: m.member_code,
+      status: status || 'present',
+      verify_method: verifyMethod || 'app',
+      check_in_at: checkInAt || null,
+      check_out_at: checkOutAt || null,
+      leave_reason: leaveReason ? String(leaveReason).trim() : null
+    };
+    const { data, error } = await client
+      .from('attendance')
+      .insert(row)
+      .select()
+      .single();
+    if (error) throw error;
+    return data;
+  }
+
+  let _realtimeChannel = null;
+  let _realtimeDebounce = null;
+  function initRealtimeSync(onDataChanged) {
+    const client = getClient();
+    if (!client || !isApprovedUser() || typeof onDataChanged !== 'function') return null;
+    if (_realtimeChannel) return _realtimeChannel;
+
+    const triggerDebounced = (payload) => {
+      clearTimeout(_realtimeDebounce);
+      _realtimeDebounce = setTimeout(() => {
+        try {
+          onDataChanged(payload || {});
+        } catch (err) {
+          console.warn('[Realtime] callback warn:', err);
+        }
+      }, 1500);
+    };
+
+    try {
+      _realtimeChannel = client
+        .channel('sd-nova-live-sync')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => triggerDebounced({ table: 'orders' }))
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'daily_reports' }, () => triggerDebounced({ table: 'daily_reports' }))
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'boost_spend' }, () => triggerDebounced({ table: 'boost_spend' }))
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'attendance' }, () => triggerDebounced({ table: 'attendance' }))
+        .subscribe((status) => {
+          if (status === 'SUBSCRIBED') {
+            console.log('[SDSupabaseData] Realtime live sync active ✓');
+          }
+        });
+    } catch (err) {
+      console.warn('[SDSupabaseData] Realtime init warning:', err);
+    }
+    return _realtimeChannel;
+  }
+
+  function stopRealtimeSync() {
+    clearTimeout(_realtimeDebounce);
+    const client = getClient();
+    if (_realtimeChannel && client && typeof client.removeChannel === 'function') {
+      try { client.removeChannel(_realtimeChannel); } catch (_) {}
+    }
+    _realtimeChannel = null;
+  }
+
   global.SDSupabaseData = {
     OFFICIAL_COD_STATUSES,
     isApprovedUser,
@@ -1473,6 +1592,10 @@
     upsertMyDailyReport,
     fetchBoostSpends,
     upsertBoostSpend,
+    fetchAttendanceLogs,
+    upsertAttendanceLog,
+    initRealtimeSync,
+    stopRealtimeSync,
     createOrder,
     updateOrder,
     deleteOrder,

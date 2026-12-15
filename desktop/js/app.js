@@ -827,6 +827,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   switchView('dashboard');
   DataService.fetchData(false, false);
+  setTimeout(() => {
+    if (window.SDSupabaseData && typeof window.SDSupabaseData.initRealtimeSync === 'function' && window.SDSupabaseData.isApprovedUser()) {
+      window.SDSupabaseData.initRealtimeSync(() => {
+        if (window.DataService && navigator.onLine && !window.DataService.isLoading) {
+          DataService.fetchData(true, false);
+        }
+      });
+    }
+  }, 1500);
 
   // Desktop Offline / Online Status Indicator
   let netHideTimer = null;

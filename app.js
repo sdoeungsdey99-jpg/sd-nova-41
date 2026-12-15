@@ -1162,6 +1162,15 @@ function initApp() {
   });
   if (typeof window.sdSyncNetworkBanner === 'function') window.sdSyncNetworkBanner(false);
   setInterval(checkOnlineOfflineStatus, 2000);
+  setTimeout(() => {
+    if (window.SDSupabaseData && typeof window.SDSupabaseData.initRealtimeSync === 'function' && window.SDSupabaseData.isApprovedUser()) {
+      window.SDSupabaseData.initRealtimeSync(() => {
+        if (window.DataService && navigator.onLine && !window.DataService.isLoading) {
+          window.DataService.fetchData(true);
+        }
+      });
+    }
+  }, 1500);
 
   // Mobile Browser Visibility & Wakeup Auto-Sync (Safari & Chrome on Tab Switch / Screen Unlock)
   let lastAppResumeTime = Date.now();
@@ -7934,11 +7943,19 @@ function getLivePendingCodTotal() {
       status: o.codStatus || ''
     }));
 
-  // 2. Bank items
+  const settledSales = (d.personalSales || []).filter(o => isSettled(o.codStatus));
+  const matchesSettledSale = (item) => settledSales.some(s => {
+    const dateMatch = s.date === item.date || (s.isoDate && item.date && formatToDDMMYYYY(item.date) === s.date);
+    const amtMatch = Math.abs(cleanNumber(s.totalAmount) - cleanNumber(item.amount)) < 0.05;
+    return (dateMatch && amtMatch) || (item.customer && s.customer && item.customer !== 'អតិថិជន COD' && s.customer.toLowerCase().includes(item.customer.toLowerCase()) && amtMatch);
+  });
+
+  // 2. Bank items (exclude settled in Sheet OR already settled in Supabase personalSales)
   const bankItems = (d.pendingCodReceivables || [])
     .filter(item => {
       const st = String(item.status || '').trim();
       if (isSettled(st)) return false;
+      if (matchesSettledSale(item)) return false;
       if (!st && cleanNumber(item.amount) <= 0) return false;
       return validPendingStatuses.some(v => st.includes(v)) || st.includes('រង់ចាំទូទាត់');
     })
@@ -16004,8 +16021,10 @@ async function handleTab1CodStatusChange(idx, newStatus) {
   const d = DataService.data;
 
   // 1. Optimistic Local Update
+  let matchedSupabaseId = item._supabaseId || '';
   if (d && Array.isArray(d.personalSales)) {
     const saleMatch = d.personalSales.find(o => {
+      if (item._supabaseId && (o._supabaseId === item._supabaseId || o.id === item._supabaseId)) return true;
       if (item.recordId && o.recordId === item.recordId) return true;
       if (item.orderId && (o.orderId === item.orderId || o.id === item.orderId)) return true;
       if (item.no && (o.orderId === item.no || o.id === item.no)) return true;
@@ -16014,6 +16033,7 @@ async function handleTab1CodStatusChange(idx, newStatus) {
     });
     if (saleMatch) {
       saleMatch.codStatus = newStatus;
+      if (!matchedSupabaseId) matchedSupabaseId = saleMatch._supabaseId || saleMatch.id || '';
     }
   }
 
@@ -16034,6 +16054,12 @@ async function handleTab1CodStatusChange(idx, newStatus) {
   if (typeof renderThaiCodOrders === 'function') renderThaiCodOrders();
   if (typeof renderDashboard === 'function') renderDashboard();
   if (typeof renderHome === 'function') renderHome();
+
+  // Persist to Supabase when logged in
+  if (matchedSupabaseId && window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
+    window.SDSupabaseData.updateOrder(matchedSupabaseId, { cod_status: newStatus })
+      .catch(err => console.warn('[COD] Supabase updateOrder warn:', err));
+  }
 
   // 2. Dispatch to Webhook
   try {
@@ -16095,19 +16121,21 @@ function renderCodSummary() {
     return s.includes('បានទូទាត់') || s.includes('Canceled') || s.includes('ហ្វ្រី') || s.toLowerCase().includes('free');
   };
 
-  // 1. Bank sheet rows (pendingCodReceivables) excluding settled
+  // 1. Bank sheet rows (pendingCodReceivables) excluding settled in Sheet OR settled in Supabase personalSales
   // Also smart look up customer, seller, phone, and box count from personalSales if omitted
   const bankItems = (d.pendingCodReceivables || [])
     .filter(item => !isSettled(item.status))
     .map(item => {
-      // Find matching order in personalSales to recover customer, phone, seller, etc.
+      // Find matching order in personalSales to recover customer, phone, seller, and live codStatus!
       const match = (d.personalSales || []).find(s => {
         const dateMatch = s.date === item.date || (s.isoDate && item.date && formatToDDMMYYYY(item.date) === s.date);
         const amtMatch = Math.abs(cleanNumber(s.totalAmount) - cleanNumber(item.amount)) < 0.05;
         return dateMatch && amtMatch;
       });
+      if (match && isSettled(match.codStatus)) return null;
 
       return {
+        _supabaseId: match ? (match._supabaseId || match.id || '') : '',
         no: item.no || (match ? (match.orderId || match.id || '') : ''),
         recordId: match ? (match.recordId || '') : '',
         orderId: item.no || (match ? (match.orderId || match.id || '') : ''),
@@ -16117,11 +16145,12 @@ function renderCodSummary() {
         seller: (match && match.seller) ? match.seller : (item.carrier || 'អ្នកលក់'),
         phone: match ? (match.phone || '') : '',
         qtyBoxes: (match && match.totalBoxQty) ? `${match.totalBoxQty} ប្រអប់` : (item.qtyBoxes || '—'),
-        status: item.status || (match ? match.codStatus : 'រង់ចាំទូទាត់'),
+        status: (match && match.codStatus) ? match.codStatus : (item.status || 'រង់ចាំទូទាត់'),
         amount: cleanNumber(item.amount),
         source: 'bank'
       };
-    });
+    })
+    .filter(Boolean);
 
   // 2. Pull in orders from Personal Sales (Column Q), specifically active pending COD statuses
   // Active uncollected receivables must stay visible across month boundaries until settled
@@ -16141,6 +16170,7 @@ function renderCodSummary() {
       return true;
     })
     .map(o => ({
+      _supabaseId: o._supabaseId || o.id || '',
       no: o.orderId || o.id || '',
       recordId: o.recordId || '',
       orderId: o.orderId || o.id || '',
@@ -16968,24 +16998,22 @@ function openEditBankAccountModal(no, onSaved) {
   const currBadge = document.getElementById('edit-bank-curr-badge');
   const titleEl = document.getElementById('edit-bank-title');
   const subEl = document.getElementById('edit-bank-sub');
-  const brandPill = document.getElementById('edit-bank-brand-pill');
-  const brandName = document.getElementById('edit-bank-brand-name');
+  const iconBox = document.getElementById('edit-bank-icon-box');
   const iconEl = document.getElementById('edit-bank-icon');
 
   const brand = getBankBrandInfo(acc.name);
   if (titleEl) titleEl.textContent = acc.name || 'កែប្រែសមតុល្យ';
   if (subEl) subEl.textContent = `គណនីធនាគារ #${acc.no || '—'} • រក្សាទុកដោយស្វ័យប្រវត្តិ`;
 
-  if (brandPill) {
-    brandPill.className = `inline-flex items-center px-2.5 py-1 rounded-xl text-xs font-bold border shrink-0 shadow-sm transition-all ${brand.pillClass}`;
+  if (iconBox) {
+    iconBox.className = `w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 transition ${brand.iconBoxClass}`;
   }
-  if (brandName) brandName.textContent = brand.brand;
   if (iconEl) iconEl.setAttribute('data-lucide', brand.icon);
 
   if (isKhr) {
     if (currBadge) {
       currBadge.textContent = '៛ KHR';
-      currBadge.className = 'px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0';
+      currBadge.className = 'px-2 py-0.5 rounded-full text-[9.5px] leading-tight font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0';
     }
     if (khrGroup) khrGroup.classList.remove('hidden');
     if (usdGroup) usdGroup.classList.add('hidden');
@@ -19830,7 +19858,17 @@ window._updateMobileCustomerOrderStatus = async function (supabaseId, newStatus,
   try {
     await window.SDSupabaseData.updateOrder(supabaseId, { cod_status: newStatus });
     const item = findOrderBySupabaseId(supabaseId);
-    if (item) item.codStatus = newStatus;
+    if (item) {
+      item.codStatus = newStatus;
+      if (DataService.data && Array.isArray(DataService.data.pendingCodReceivables)) {
+        const bMatch = DataService.data.pendingCodReceivables.find(b => b.date === item.date && Math.abs(cleanNumber(b.amount) - cleanNumber(item.totalAmount)) < 0.05);
+        if (bMatch) bMatch.status = newStatus;
+      }
+    }
+    if (typeof renderCodSummary === 'function') renderCodSummary();
+    if (typeof renderThaiCodOrders === 'function') renderThaiCodOrders();
+    if (typeof renderHome === 'function') renderHome();
+    if (typeof renderDashboard === 'function') renderDashboard();
     if (typeof showToastNotification === 'function') showToastNotification('ប្តូរស្ថានភាពជោគជ័យ ✓');
   } catch (err) {
     if (typeof showToastNotification === 'function') showToastNotification('បរាជ័យ៖ ' + (err.message || err));
@@ -22686,7 +22724,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.15';
+const CURRENT_APP_VERSION = '69.16';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -24666,6 +24704,16 @@ async function submitAttendanceLeaveRequest() {
   list.unshift(newReq);
   saveLeaveRequests(list);
 
+  // Sync leave request to Supabase attendance
+  if (window.SDSupabaseData && typeof window.SDSupabaseData.upsertAttendanceLog === 'function' && window.SDSupabaseData.isApprovedUser()) {
+    window.SDSupabaseData.upsertAttendanceLog({
+      attDate: startDate,
+      status: 'leave',
+      verifyMethod: 'leave_request',
+      leaveReason: `${leaveType}: ${reason}`
+    }).catch(e => console.warn('[Attendance] Supabase leave sync warn:', e));
+  }
+
   // Send Telegram Notification via bot
   const tgText = generateLeaveTelegramText(newReq, 'pending');
 
@@ -25804,6 +25852,67 @@ const BOSTAR_TRACK_ATTENDANCE_WEBHOOK_URL = 'https://script.google.com/macros/s/
 async function syncAttendanceHistoryFromBostarTrack() {
   if (!navigator.onLine) return;
   try {
+    const now = new Date();
+    const curYear = now.getFullYear();
+    const curMonth = now.getMonth() + 1;
+    const todayDay = now.getDate();
+
+    // 1. Primary: Load from Supabase public.attendance when logged in
+    if (window.SDSupabaseData && typeof window.SDSupabaseData.fetchAttendanceLogs === 'function' && window.SDSupabaseData.isApprovedUser()) {
+      try {
+        const sbAtt = await window.SDSupabaseData.fetchAttendanceLogs({ limit: 120 });
+        if (Array.isArray(sbAtt) && sbAtt.length > 0) {
+          const data = getAttendanceData();
+          const byDay = new Map((data.records || []).map(rec => [rec.day, rec]));
+          const fmtTime = (isoTs) => {
+            if (!isoTs) return '—';
+            try {
+              return new Date(isoTs).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+            } catch (_) { return '—'; }
+          };
+          sbAtt.forEach(row => {
+            const m = String(row.att_date || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (!m) return;
+            const y = parseInt(m[1], 10), mo = parseInt(m[2], 10), dy = parseInt(m[3], 10);
+            if (y !== curYear || mo !== curMonth) return;
+            const checkIn = fmtTime(row.check_in_at);
+            const checkOut = fmtTime(row.check_out_at);
+            const dur = (checkIn !== '—' && checkOut !== '—' && typeof calculateAttendanceDuration === 'function') ? calculateAttendanceDuration(checkIn, checkOut) : '—';
+            byDay.set(dy, {
+              day: dy,
+              date: `${String(dy).padStart(2, '0')}/${String(mo).padStart(2, '0')}/${y}`,
+              checkIn,
+              checkOut,
+              status: row.status || 'present',
+              duration: dur
+            });
+          });
+          data.records = [...byDay.values()].sort((a, b) => a.day - b.day);
+          const todayRec = byDay.get(todayDay);
+          if (todayRec && todayRec.checkIn && todayRec.checkIn !== '—') {
+            data.checkInTime = todayRec.checkIn;
+            if (todayRec.checkOut && todayRec.checkOut !== '—') {
+              data.checkOutTime = todayRec.checkOut;
+              data.todayStatus = 'checked_out';
+              data.duration = todayRec.duration;
+            } else if (data.todayStatus === 'not_checked') {
+              data.todayStatus = 'checked_in';
+            }
+            data.todayLate = (todayRec.status === 'late');
+          }
+          saveAttendanceData(data);
+          const modal = document.getElementById('attendance-modal');
+          if (modal && !modal.classList.contains('hidden')) {
+            renderAttendanceContent();
+            if (window.lucide) window.lucide.createIcons();
+          }
+          return;
+        }
+      } catch (sbAttErr) {
+        console.warn('[Attendance] Supabase fetch warning:', sbAttErr);
+      }
+    }
+
     const url = `https://docs.google.com/spreadsheets/d/${BOSTAR_TRACK_ATTENDANCE_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent('Check in')}&_t=${Date.now()}`;
     const resp = await fetch(url, { cache: 'no-store' });
     if (!resp || !resp.ok) return;
@@ -25815,10 +25924,6 @@ async function syncAttendanceHistoryFromBostarTrack() {
     const prof = (typeof getProfileData === 'function') ? getProfileData() : {};
     const myName = String(prof.name || '').trim().toLowerCase();
     const myId = String(prof.memberId || '').replace(/^(ID:\s*)+/i, '').trim().toLowerCase();
-    const now = new Date();
-    const curYear = now.getFullYear();
-    const curMonth = now.getMonth() + 1;
-    const todayDay = now.getDate();
 
     const matched = [];
     for (let i = 1; i < rows.length; i++) {
@@ -25913,6 +26018,23 @@ async function syncAttendanceToBostarTrack(actionType = 'in') {
         checkOutNote: actionType === 'out' ? 'ចេញទាន់ពេល / បញ្ចប់ការងារដោយរលូន' : ''
       }
     };
+
+    // 1. Primary: Persist directly to Supabase public.attendance
+    if (window.SDSupabaseData && typeof window.SDSupabaseData.upsertAttendanceLog === 'function' && window.SDSupabaseData.isApprovedUser()) {
+      try {
+        const nowIso = now.toISOString();
+        await window.SDSupabaseData.upsertAttendanceLog({
+          attDate: dateStr,
+          status: data.todayLate ? 'late' : 'present',
+          verifyMethod: (data.location && data.location.includes('Office')) ? 'office' : 'app',
+          checkInAt: actionType === 'in' ? nowIso : undefined,
+          checkOutAt: actionType === 'out' ? nowIso : undefined,
+          leaveReason: data.note || ''
+        });
+      } catch (sbAttErr) {
+        console.warn('[Attendance] Supabase upsert warning:', sbAttErr);
+      }
+    }
 
     const webhookUrl = BOSTAR_TRACK_ATTENDANCE_WEBHOOK_URL;
     if (navigator.onLine && webhookUrl && webhookUrl.startsWith('http')) {
