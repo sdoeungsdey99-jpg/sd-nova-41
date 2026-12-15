@@ -4431,9 +4431,10 @@ function openExecutivePasscodeModal() {
   }
   const isRememberOn = (localStorage.getItem('sd_exec_remember') !== 'false'); // default true
 
-  modal.className = 'fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md transition-all duration-200';
+  modal.onclick = (e) => { if (e.target === modal) closeExecutivePasscodeModal(); };
+  modal.className = 'fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-[#070D18]/85 backdrop-blur-xl transition-all duration-200';
   modal.innerHTML = `
-    <div class="w-full max-w-sm rounded-3xl bg-[#0C1425]/95 border border-amber-500/30 p-5 shadow-2xl space-y-4 text-white relative">
+    <div class="security-dialog-card w-full max-w-sm rounded-2xl bg-[#0F1B2E] border border-white/10 p-5 shadow-2xl space-y-4 text-white relative">
       <button type="button" onclick="closeExecutivePasscodeModal()" 
               class="absolute top-4 right-4 p-1.5 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition">
         <i data-lucide="x" class="w-4 h-4"></i>
@@ -4444,7 +4445,7 @@ function openExecutivePasscodeModal() {
           <i data-lucide="shield-alert" class="w-6 h-6"></i>
         </div>
         <div>
-          <h3 class="text-sm font-bold text-white uppercase tracking-wide">កូដសម្ងាត់រចនាសម្ព័ន្ធលក់</h3>
+          <h3 class="text-sm font-bold text-white uppercase tracking-wide">កូដសម្ងាត់រចនាសម្ព័ន្ធក្រុម</h3>
           <p class="text-[11px] text-slate-400 mt-0.5 font-sans">Role-based Multi-tier Passcode Access</p>
         </div>
       </div>
@@ -4781,20 +4782,21 @@ function openExecutiveSecurityModal(event) {
   };
   const roleTitle = roleLabels[maxRole] || 'VIP Executive';
 
-  modal.className = 'fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md transition-all duration-200';
+  modal.onclick = (e) => { if (e.target === modal) closeExecutiveSecurityModal(); };
+  modal.className = 'fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-[#070D18]/85 backdrop-blur-xl transition-all duration-200';
   modal.innerHTML = `
-    <div class="w-full max-w-sm rounded-3xl bg-[#0C1425]/95 border border-amber-500/30 p-5 space-y-4 text-white relative shadow-2xl">
+    <div class="security-dialog-card w-full max-w-sm rounded-2xl bg-[#0F1B2E] border border-white/10 p-5 space-y-4 text-white relative shadow-2xl">
       <button type="button" onclick="closeExecutiveSecurityModal()" 
-              class="absolute top-4 right-4 p-1.5 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition">
+              class="absolute top-4 right-4 p-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 hover:text-white transition">
         <i data-lucide="x" class="w-4 h-4"></i>
       </button>
 
       <!-- Header -->
       <div class="text-center pt-1 pb-1 space-y-1">
-        <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center mx-auto shadow-md">
+        <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center mx-auto shadow-sm">
           <i data-lucide="shield-check" class="w-5 h-5"></i>
         </div>
-        <h3 class="text-sm font-bold text-white uppercase tracking-wide">សុវត្ថិភាពរចនាសម្ព័ន្ធលក់</h3>
+        <h3 class="text-sm font-bold text-white uppercase tracking-wide">សុវត្ថិភាពរចនាសម្ព័ន្ធក្រុម</h3>
         <p class="text-[11px] text-amber-400 font-medium">${roleTitle}</p>
       </div>
 
@@ -4924,17 +4926,18 @@ function openAppWideSecurityModal() {
   const p = (typeof getProfileData === 'function') ? getProfileData() : null;
   const userName = (p && p.name) ? p.name : 'BOSTAR GROUP';
 
-  modal.className = 'fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md transition-all duration-200';
+  modal.onclick = (e) => { if (e.target === modal) closeAppWideSecurityModal(); };
+  modal.className = 'fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-[#070D18]/85 backdrop-blur-xl transition-all duration-200';
   modal.innerHTML = `
-    <div class="w-full max-w-sm rounded-3xl bg-[#0C1425]/95 border border-emerald-500/30 p-5 space-y-4 text-white relative shadow-2xl">
+    <div id="app-wide-security-card" class="security-dialog-card w-full max-w-sm rounded-2xl bg-[#0F1B2E] border border-white/10 p-5 space-y-4 text-white relative shadow-2xl">
       <button type="button" onclick="closeAppWideSecurityModal()" 
-              class="absolute top-4 right-4 p-1.5 rounded-full bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white transition">
+              class="absolute top-4 right-4 p-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 hover:text-white transition">
         <i data-lucide="x" class="w-4 h-4"></i>
       </button>
 
       <!-- Header -->
       <div class="text-center pt-1 pb-1 space-y-1">
-        <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto shadow-md">
+        <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto shadow-sm">
           <i data-lucide="shield-check" class="w-5 h-5"></i>
         </div>
         <h3 class="text-sm font-bold text-white uppercase tracking-wide">សុវត្ថិភាពកម្មវិធីទាំងមូល</h3>
@@ -22457,7 +22460,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.28';
+const CURRENT_APP_VERSION = '69.29';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {

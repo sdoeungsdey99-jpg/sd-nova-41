@@ -87,7 +87,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Bokor&family=Freehand&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@300;400;500;600;700&family=Koh+Santepheap:wght@400;700&family=Koulen&family=Noto+Sans+Khmer:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Siemreap&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=69.28">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.29">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -1719,10 +1719,44 @@
       border-color: #FDA4AF !important;
       color: #E11D48 !important;
     }
-    .light-theme #app-update-modal {
-      background-color: rgba(241, 245, 249, 0.72) !important;
+    .light-theme #app-update-modal,
+    .light-theme #app-wide-security-modal,
+    .light-theme #executive-security-settings-modal,
+    .light-theme #executive-passcode-modal,
+    .light-theme #master-customer-auth-modal {
+      background-color: rgba(241, 245, 249, 0.78) !important;
       backdrop-filter: blur(18px) !important;
       -webkit-backdrop-filter: blur(18px) !important;
+    }
+    .light-theme #app-wide-security-modal .security-dialog-card,
+    .light-theme #executive-security-settings-modal .security-dialog-card,
+    .light-theme #executive-passcode-modal .security-dialog-card {
+      background-color: #FFFFFF !important;
+      border: 1px solid #E2E8F0 !important;
+      box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.15) !important;
+      color: #0F172A !important;
+    }
+    .light-theme #app-wide-security-modal .security-dialog-card .bg-white\/5,
+    .light-theme #executive-security-settings-modal .security-dialog-card .bg-white\/5 {
+      background-color: #F8FAFC !important;
+      border-color: #E2E8F0 !important;
+    }
+    .light-theme #app-wide-security-modal button[role="switch"].bg-slate-700,
+    .light-theme #executive-security-settings-modal button[role="switch"].bg-slate-700 {
+      background-color: #CBD5E1 !important;
+    }
+    .light-theme #app-wide-security-modal button[role="switch"] .switch-thumb,
+    .light-theme #executive-security-settings-modal button[role="switch"] .switch-thumb {
+      background-color: #FFFFFF !important;
+    }
+    .light-theme #app-wide-security-modal [class*="bg-rose-500/10"],
+    .light-theme #executive-security-settings-modal [class*="bg-rose-500/10"] {
+      background-color: #FFF1F2 !important;
+      border: 1px solid #FECDD3 !important;
+    }
+    .light-theme #app-wide-security-modal [class*="bg-rose-500/10"] .text-rose-400,
+    .light-theme #executive-security-settings-modal [class*="bg-rose-500/10"] .text-rose-400 {
+      color: #BE123C !important;
     }
     .light-theme #onboarding-gate {
       background-color: #F8FAFC !important;
@@ -11036,6 +11070,6 @@
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.min.js?v=69.28"></script>
+  <script src="app.min.js?v=69.29"></script>
 </body>
 </html>
