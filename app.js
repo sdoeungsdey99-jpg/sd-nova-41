@@ -45,7 +45,7 @@ window.sdRenderEmptyState = function(opts) {
 
 window.sdRenderLoadingSkeleton = function(rows) {
   const count = Math.max(1, Math.min(8, Number(rows) || 3));
-  let out = '<div class="space-y-2 py-1" aria-busy="true">';
+  let out = '<div class="space-y-1.5 py-1" aria-busy="true">';
   for (let i = 0; i < count; i++) {
     const w1 = i % 2 === 0 ? '58%' : '46%';
     const w2 = i % 2 === 0 ? '38%' : '50%';
@@ -7252,7 +7252,7 @@ function renderManagerDrilldownLayout(selectedM, d, contextRole = 'manager', isC
             <span class="text-[9.5px] text-slate-400">ចុចឈ្មោះ Leader ដើម្បីមើលគោលដៅ</span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
             ${selectedM.teamLeaders.map(tl => {
               const isTlBechNora = (tl.km && (tl.km.includes('ប៊ិច នោរ៉ា') || (tl.en && tl.en.toLowerCase().includes('bech nora'))));
               const isTlSdoeung = (tl.km && (tl.km.includes('ស្ដី ស្ដើង') || tl.km.includes('ស្តី ស្តើង')));
@@ -7507,7 +7507,7 @@ function renderExecutiveHierarchyModalContent() {
             <span class="text-[10px] text-sky-400">ចុចលើ កាត ដើម្បីមើលសមាជិក ❯</span>
           </div>
 
-          <div class="space-y-2">
+          <div class="space-y-1.5">
             ${leadersListHtml}
           </div>
         </div>
@@ -7753,7 +7753,7 @@ function renderExecutiveHierarchyModalContent() {
             <span class="text-[10px] text-amber-400">ចុចលើ កាត ដើម្បីមើលសមាជិក ❯</span>
           </div>
 
-          <div class="space-y-2">
+          <div class="space-y-1.5">
             ${managersListHtml}
           </div>
         </div>
@@ -9967,7 +9967,7 @@ function getAnalyticsViewHTML() {
           </div>
           ${firstDayIso ? renderDayAllItem(firstDayIso) : sdRenderEmptyState({ icon: 'calendar-x', title: 'មិនមានទិន្នន័យក្នុងចន្លោះថ្ងៃនេះទេ', compact: true })}
           ${remainingDays.length > 0 ? `
-            <div id="analytics-detail-list-content" class="${isDetailMinimized ? 'hidden' : 'space-y-2 mt-2'}">
+            <div id="analytics-detail-list-content" class="${isDetailMinimized ? 'hidden ' : ''}space-y-1.5 mt-1.5">
               ${remainingDays.map(renderDayAllItem).join('')}
             </div>
           ` : ''}
@@ -9997,7 +9997,7 @@ function getAnalyticsViewHTML() {
           </div>
           ${firstDayIso ? renderDayBizItem(firstDayIso) : sdRenderEmptyState({ icon: 'calendar-x', title: 'មិនមានទិន្នន័យលក់ក្នុងចន្លោះថ្ងៃនេះទេ', compact: true })}
           ${remainingDays.length > 0 ? `
-            <div id="analytics-detail-list-content" class="${isDetailMinimized ? 'hidden' : 'space-y-2 mt-2'}">
+            <div id="analytics-detail-list-content" class="${isDetailMinimized ? 'hidden ' : ''}space-y-1.5 mt-1.5">
               ${remainingDays.map(renderDayBizItem).join('')}
             </div>
           ` : ''}
@@ -10032,7 +10032,7 @@ function getAnalyticsViewHTML() {
             </div>
           `}
           ${remainingExp.length > 0 ? `
-            <div id="analytics-detail-list-content" class="${isDetailMinimized ? 'hidden' : 'space-y-2 mt-2'}">
+            <div id="analytics-detail-list-content" class="${isDetailMinimized ? 'hidden ' : ''}space-y-1.5 mt-1.5">
               ${remainingExp.map(renderExpItem).join('')}
             </div>
           ` : ''}
@@ -16264,7 +16264,7 @@ function promptChangeThaiExchangeRate() {
     const n = parseFloat(String(val).trim());
     if (!isNaN(n) && n > 0) {
       localStorage.setItem('sd_thai_exchange_rate', n);
-      showToastNotification(isEn ? `Exchange rate set to 1$ = ${n} B ✓` : `បានកំណត់ហាងឆេង 1$ = ${n} B ✓`);
+      showToastNotification(isEn ? `Exchange rate set to 1$ : ${n} B ✓` : `បានកំណត់ហាងឆេង 1$ ៖ ${n} B ✓`);
       renderThaiCodOrders();
     }
   }
@@ -16513,7 +16513,7 @@ function renderThaiCodOrders() {
   if (statBoxesEl) statBoxesEl.textContent = isEn ? `${totalBoxes} Boxes` : `${totalBoxes} ប្រអប់`;
   if (statBahtEl) statBahtEl.textContent = `${formatInt(totalBaht)} THB`;
   if (statShipEl) statShipEl.textContent = formatUSD(shippingFeeUSD);
-  if (statRateEl) statRateEl.textContent = `1$ = ${rate.toFixed(2)} B`;
+  if (statRateEl) statRateEl.textContent = `${rate.toFixed(2)} B`;
   if (statUsdEl) statUsdEl.textContent = formatUSD(totalUSD);
 
   // Motivational / Celebratory Message Banner
@@ -17449,14 +17449,14 @@ function renderBoostModalList() {
     const monthName = BOOST_KHMER_MONTHS[m];
 
     html += `
-      <div class="rounded-xl bg-white/5 border ${isCur ? 'border-orange-500/40 bg-orange-500/5' : (isEditing ? 'border-rose-500/40' : 'border-white/5')} transition overflow-hidden">
+      <div class="rounded-2xl bg-white/5 border ${isCur ? 'border-orange-500/40 bg-orange-500/5' : (isEditing ? 'border-rose-500/40' : 'border-white/5')} transition overflow-hidden">
         
-        <!-- Touch Item Row: Ultra-compact height matching 2-line text -->
+        <!-- Touch Item Row: Standard multi-row card rhythm matching Sales/Expenses/Bank -->
         <div onclick="toggleInlineMonthBoost(${m})" 
-             class="py-1.5 px-2.5 flex items-center justify-between cursor-pointer hover:bg-white/5 active:scale-[0.99] transition ios-touch-item">
+             class="py-2 px-3 flex items-center justify-between cursor-pointer hover:bg-white/5 active:scale-[0.99] transition ios-touch-item">
           
-          <div class="flex items-center gap-2 min-w-0">
-            <div class="w-6 h-6 rounded-md ${isCur ? 'bg-orange-500/20 text-orange-400 border border-orange-500/30' : (isFuture ? 'bg-blue-500/15 text-blue-400 border border-blue-500/25' : 'bg-white/5 text-slate-300')} flex items-center justify-center font-bold text-[10.5px] shrink-0 font-mono">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-7 h-7 rounded-lg ${isCur ? 'bg-orange-500/20 text-orange-400 border border-orange-500/30' : (isFuture ? 'bg-blue-500/15 text-blue-400 border border-blue-500/25' : 'bg-white/5 text-slate-300')} flex items-center justify-center font-bold text-[10.5px] shrink-0 font-mono">
               ${m < 10 ? '0' + m : m}
             </div>
             
@@ -22460,7 +22460,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.29';
+const CURRENT_APP_VERSION = '69.30';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -24598,7 +24598,7 @@ function renderManagerModalContent() {
         <button type="button" onclick="setManagerApprovalFilter('approved')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold ${filter === 'approved' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-white/5 text-slate-400'}">បានអនុម័ត (${requests.filter(r => r.status === 'approved').length})</button>
       </div>
 
-      <div class="space-y-3">
+      <div class="space-y-1.5">
         ${cardsHTML}
       </div>
     `;
@@ -24641,7 +24641,7 @@ function renderManagerModalContent() {
         </p>
       </div>
 
-      <div class="space-y-2.5">
+      <div class="space-y-1.5">
         ${lateCards}
       </div>
     `;

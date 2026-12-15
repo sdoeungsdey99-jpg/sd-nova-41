@@ -87,7 +87,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Bokor&family=Freehand&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@300;400;500;600;700&family=Koh+Santepheap:wght@400;700&family=Koulen&family=Noto+Sans+Khmer:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Siemreap&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=69.29">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.30">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -1723,7 +1723,12 @@
     .light-theme #app-wide-security-modal,
     .light-theme #executive-security-settings-modal,
     .light-theme #executive-passcode-modal,
-    .light-theme #master-customer-auth-modal {
+    .light-theme #master-customer-auth-modal,
+    .light-theme #thai-cod-schedule-modal,
+    .light-theme #quick-boost-modal,
+    .light-theme #shortcut-modal,
+    .light-theme #edit-bank-modal,
+    .light-theme #seller-reward-modal {
       background-color: rgba(241, 245, 249, 0.78) !important;
       backdrop-filter: blur(18px) !important;
       -webkit-backdrop-filter: blur(18px) !important;
@@ -3640,10 +3645,9 @@
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05) !important;
     }
 
-    /* 3b. Translucent Dimmed Scrim for Modal/Drawer/Context-Menu Backdrops (Never opaque white!) */
+    /* 3b. Translucent Dimmed Scrim for Context-Menu Backdrops (Never opaque white!) */
     .light-theme .modal-context-backdrop,
     .light-theme #stock-2027-menu-backdrop,
-    .light-theme #thai-cod-schedule-modal,
     .light-theme .fixed.inset-0[class*="bg-black/"],
     .light-theme .absolute.inset-0[class*="bg-black/"] {
       background-color: rgba(15, 23, 42, 0.38) !important;
@@ -6712,12 +6716,12 @@
       </div>
 
       <!-- Top Summary Row: Actual, Planned, Total Year -->
-      <div id="boost-modal-summary" class="px-3 py-2 border-b border-white/10 bg-black/40 grid grid-cols-3 gap-2 text-xs shrink-0">
+      <div id="boost-modal-summary" class="px-3 py-2.5 border-b border-white/10 bg-black/40 grid grid-cols-3 gap-2 text-xs shrink-0">
         <!-- Rendered dynamically -->
       </div>
 
       <!-- Scrollable Month List -->
-      <div class="p-3 pb-28 overflow-y-auto flex-1 no-scrollbar space-y-1" id="boost-modal-list" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;">
+      <div class="p-3 pb-28 overflow-y-auto flex-1 no-scrollbar space-y-1.5" id="boost-modal-list" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;">
         <!-- Rendered dynamically -->
       </div>
     </div>
@@ -6931,7 +6935,7 @@
       <div onclick="closeAllModalContextMenus()" class="modal-context-backdrop hidden absolute inset-0 z-40 bg-black/50 backdrop-blur-sm transition-all duration-200"></div>
 
       <!-- Thai COD Drop Schedule Modal (Centered Popup) -->
-      <div id="thai-cod-schedule-modal" class="hidden absolute inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4 animate-fade-in" onclick="if(event.target===this) closeThaiCodScheduleModal()">
+      <div id="thai-cod-schedule-modal" class="hidden absolute inset-0 z-50 bg-[#070D18]/85 backdrop-blur-xl flex items-center justify-center p-4 animate-fade-in" onclick="if(event.target===this) closeThaiCodScheduleModal()">
         <div class="w-full max-w-sm rounded-2xl bg-[#0B1528] border border-white/20 shadow-2xl p-4 space-y-3 relative overflow-hidden" onclick="event.stopPropagation()">
           <!-- Header -->
           <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
@@ -7097,12 +7101,12 @@
 
               <div class="flex items-center gap-2 shrink-0">
                 <div class="text-right space-y-0.5">
-                  <div class="flex items-center justify-end text-[11px]">
-                    <span class="text-[10px] text-slate-400 font-sans mr-1">ហាងឆេង៖</span>
-                    <span id="thai-cod-stat-rate" onclick="promptChangeThaiExchangeRate()" class="font-mono font-semibold text-slate-300 hover:text-white cursor-pointer hover:underline transition whitespace-nowrap" title="ចុចដើម្បីកែប្រែហាងឆេង">1$ = 36.70 B</span>
+                  <div onclick="promptChangeThaiExchangeRate()" class="flex items-center justify-end text-[11px] cursor-pointer group" title="ចុចដើម្បីកែប្រែហាងឆេង">
+                    <span class="text-[10px] text-slate-400 font-sans mr-1">ហាងឆេង 1$ ៖</span>
+                    <span id="thai-cod-stat-rate" class="font-mono font-semibold text-slate-300 group-hover:text-white group-hover:underline transition whitespace-nowrap">36.70 B</span>
                   </div>
                   <div class="font-mono font-bold text-emerald-400 text-xs whitespace-nowrap">
-                    <span class="text-[10px] text-slate-400 font-sans font-normal">ស្មើនឹងលុយ $៖ </span>
+                    <span class="text-[10px] text-slate-400 font-sans font-normal">ស្មើនឹងលុយ ៖ </span>
                     <span id="thai-cod-stat-usd">$0.00</span>
                   </div>
                 </div>
@@ -8520,7 +8524,7 @@
       </div>
 
       <!-- Body with Auto Dock Hook -->
-      <div id="attendance-manager-body" class="flex-1 overflow-y-auto no-scrollbar p-3.5 sm:p-4 space-y-3.5 pb-36" style="-webkit-overflow-scrolling: touch; scroll-behavior: smooth;">
+      <div id="attendance-manager-body" class="flex-1 overflow-y-auto no-scrollbar p-3 space-y-2.5 pb-36" style="-webkit-overflow-scrolling: touch; scroll-behavior: smooth;">
         <!-- Injected dynamically -->
       </div>
     </div>
@@ -8556,7 +8560,7 @@
       </div>
 
       <!-- Body with Auto Dock Hook -->
-      <div id="attendance-top10-body" class="flex-1 overflow-y-auto no-scrollbar p-3.5 sm:p-4 space-y-3.5 pb-36" style="-webkit-overflow-scrolling: touch; scroll-behavior: smooth;">
+      <div id="attendance-top10-body" class="flex-1 overflow-y-auto no-scrollbar p-3 space-y-2.5 pb-36" style="-webkit-overflow-scrolling: touch; scroll-behavior: smooth;">
         <!-- Rendered dynamically in pure Khmer -->
       </div>
     </div>
@@ -10698,7 +10702,7 @@
     </div>
 
     <!-- Ranking List Body (Edge-to-edge full screen scroll, NO bottom bar!) -->
-    <div id="bostargift-leaderboard-list" class="p-3.5 pb-28 overflow-y-auto no-scrollbar space-y-2 flex-1" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain;">
+    <div id="bostargift-leaderboard-list" class="p-3 pb-28 overflow-y-auto no-scrollbar space-y-1.5 flex-1" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain;">
       <!-- Injected dynamically by renderBostarGiftLeaderboard() -->
     </div>
   </div>
@@ -11070,6 +11074,6 @@
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
   <script src="dataService.js?v=68.61"></script>
-  <script src="app.min.js?v=69.29"></script>
+  <script src="app.min.js?v=69.30"></script>
 </body>
 </html>
