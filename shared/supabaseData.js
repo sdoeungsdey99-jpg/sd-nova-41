@@ -56,6 +56,27 @@
     return `${m[3]}/${m[2]}/${m[1]}`;
   }
 
+  function normKhmerName(s) {
+    return String(s || '')
+      .replace(/[\u200B-\u200D\uFEFF]/g, '')
+      .replace(/្ត/g, '្ដ')
+      .replace(/^(លោកគ្រូ|អ្នកគ្រូ|លោក|កញ្ញា)\s+/g, '')
+      .trim()
+      .toLowerCase();
+  }
+
+  const OFFICIAL_COD_STATUSES = [
+    'បានដាក់ការកុម្ម៉ង់',
+    'បានរៀបចំ',
+    'ដល់អតិថិជន 1st',
+    'ដល់អតិថិជន 2nd',
+    'ដល់អតិថិជន 3rd',
+    'បានទូទាត់',
+    'មិនទាន់ទូទាត់',
+    'សុំ Canceled',
+    'ហ្វ្រី (Free)'
+  ];
+
   async function logAudit(action, tableName, recordId, oldData, newData) {
     const client = getClient();
     const m = getMember();
@@ -103,14 +124,60 @@
   }
 
   function mapDbOrderToApp(row) {
+    const qtyYL = Number(row.qty_yl || 0);
+    const qtyYLP = Number(row.qty_ylp || 0);
+    const qtyKN = Number(row.qty_kn || 0);
+    const qtyPDO = Number(row.qty_pdo || 0);
+    const qtyEmmi = Number(row.qty_emmi || 0);
+    const qtySG = Number(row.qty_sgp || 0);
+    const freeQty = Number(row.free_qty || 0);
+    const sumQty = qtyYL + qtyYLP + qtyKN + qtyPDO + qtyEmmi + qtySG + freeQty;
+
+    const noteStr = String(row.note || '');
+    const stockCost = Number(row.stock_cost || 0);
+    const shipFee = Number(row.shipping_fee || 0);
+    const totalAmount = Number(row.total_amount || 0);
+    const profit = Number(row.profit != null ? row.profit : Math.max(0, totalAmount - stockCost - shipFee));
+
+    const isReward = noteStr.includes('លក់រង្វាន់');
+    const isReturn = noteStr.includes('លក់អីវ៉ាន់ត្រឡប់') || (noteStr.includes('ត្រឡប់') && stockCost === 0 && profit > 0);
+
+    let totalBoxes = Number(row.total_boxes != null ? row.total_boxes : sumQty) || sumQty;
+    if (totalBoxes === 0 && (isReward || isReturn)) {
+      const mBox = noteStr.match(/(\d+)\s*ប្រអប់/);
+      if (mBox) totalBoxes = parseInt(mBox[1], 10) || 0;
+    }
+
+    const prodParts = [];
+    if (isReward) {
+      prodParts.push(totalBoxes > 0 ? `លក់រង្វាន់ (${totalBoxes})` : 'លក់រង្វាន់');
+    } else if (isReturn) {
+      prodParts.push(totalBoxes > 0 ? `លក់អីវ៉ាន់ត្រឡប់ (${totalBoxes})` : 'លក់អីវ៉ាន់ត្រឡប់');
+    } else {
+      if (qtySG > 0) prodParts.push(qtySG > 1 ? `SG Pro (${qtySG})` : 'SG Pro');
+      if (qtyEmmi > 0) prodParts.push(qtyEmmi > 1 ? `Emmi (${qtyEmmi})` : 'Emmi');
+      if (qtyKN > 0) prodParts.push(qtyKN > 1 ? `KN (${qtyKN})` : 'KN');
+      if (qtyPDO > 0) prodParts.push(qtyPDO > 1 ? `PDO (${qtyPDO})` : 'PDO');
+      if (qtyYL > 0) prodParts.push(qtyYL > 1 ? `YL (${qtyYL})` : 'YL');
+      if (qtyYLP > 0) prodParts.push(qtyYLP > 1 ? `YLP (${qtyYLP})` : 'YLP');
+      if (freeQty > 0) prodParts.push(`Free (${freeQty})`);
+    }
+    const product = prodParts.join(', ') || 'ទំនិញ';
+
+    const locStr = String(row.location || '');
+    const isThai = locStr.includes('ថៃ') || /thai|bangkok|chonburi|rayong|[\u0E00-\u0E7F]/i.test(locStr);
+    const delivMatch = noteStr.match(/\[ដឹក:\s*([^\]]+)\]/);
+    const deliveryMethod = delivMatch ? delivMatch[1].trim() : (isThai ? 'Thai ✅COD' : '');
+
     return {
       id: row.id,
       _supabaseId: row.id,
       _saleType: row.sale_type || 'company',
       _legacyRowNo: row.legacy_row_no,
+      _updatedBy: row.updated_by || '',
       sheetRow: row.legacy_row_no || '',
       no: row.legacy_row_no || '',
-      recordId: row.external_order_id || ('REC-' + (row.legacy_row_no || '')),
+      recordId: row.external_order_id || ('REC-' + (row.legacy_row_no || String(row.id || '').slice(0, 6))),
       orderId: row.external_order_id || '',
       date: isoToDDMMYYYY(row.order_date),
       isoDate: row.order_date,
@@ -120,23 +187,36 @@
       leaderCode: row.leader_code || '',
       customer: row.customer_name || '',
       phone: row.phone || '',
-      location: row.location || '',
-      qtyYL: Number(row.qty_yl || 0),
-      qtyYLP: Number(row.qty_ylp || 0),
-      qtyKN: Number(row.qty_kn || 0),
-      qtyPDO: Number(row.qty_pdo || 0),
-      qtyEmmi: Number(row.qty_emmi || 0),
-      qtySG: Number(row.qty_sgp || 0),
-      qtySGP: Number(row.qty_sgp || 0),
-      freeQty: Number(row.free_qty || 0),
-      totalBoxes: Number(row.total_boxes || 0),
-      totalBoxQty: Number(row.total_boxes || 0),
-      totalAmount: Number(row.total_amount || 0),
-      stockCost: Number(row.stock_cost || 0),
-      shippingFee: Number(row.shipping_fee || 0),
-      profit: Number(row.profit || 0),
+      location: locStr,
+      orderType: isReward ? 'reward' : (isReturn ? 'return' : 'standard'),
+      rewardQty: isReward ? totalBoxes : 0,
+      isReward,
+      isReturn,
+      qtyYL,
+      qtyYLP,
+      qtyKN,
+      qtyPDO,
+      qtyEmmi,
+      qtySG,
+      qtySGP: qtySG,
+      freeQty,
+      totalBoxes,
+      totalBoxQty: totalBoxes,
+      product,
+      price: totalAmount,
+      thaiBaht: 0,
+      riel: 0,
+      currencyType: 'USD',
+      totalAmount,
+      stock: stockCost,
+      stockCost,
+      shipFee,
+      shippingFee: shipFee,
+      delivery: deliveryMethod,
+      deliveryMethod,
+      profit,
       codStatus: row.cod_status || 'បានដាក់ការកុម្ម៉ង់',
-      note: row.note || '',
+      note: noteStr,
       source: row.source || 'app'
     };
   }
@@ -166,17 +246,64 @@
       if (opts.toDate) q = q.lte('order_date', opts.toDate);
       return q.order('order_date', { ascending: false }).order('legacy_row_no', { ascending: false, nullsFirst: false });
     });
-    return rows.map(mapDbOrderToApp);
+    let filtered = rows;
+    if (opts.saleType === 'personal' && !opts.allMembers) {
+      const m = getMember();
+      if (m && m.member_code) {
+        const myCode = String(m.member_code).trim().toUpperCase();
+        const myNorm = normKhmerName(m.full_name);
+        filtered = rows.filter((r) => {
+          const ub = String(r.updated_by || '').trim().toUpperCase();
+          if (ub) return ub === myCode;
+          const sc = String(r.seller_code || '').trim();
+          if (sc.toUpperCase() === myCode) return true;
+          if (myNorm && normKhmerName(sc) === myNorm) return true;
+          if ((!sc || sc === 'Unknown') && myCode === 'B3338') return true;
+          return false;
+        });
+      }
+    }
+    return filtered.map(mapDbOrderToApp);
   }
 
   async function fetchExpenses(opts = {}) {
+    const m = getMember();
     const rows = await fetchAllPaginated('expenses', (q) => {
+      if (!opts.allMembers && m && m.member_code) {
+        q = q.eq('member_code', m.member_code);
+      }
       if (opts.year) {
         q = q.gte('expense_date', `${opts.year}-01-01`).lte('expense_date', `${opts.year}-12-31`);
       }
       return q.order('expense_date', { ascending: false }).order('legacy_row_no', { ascending: false, nullsFirst: false });
     });
     return rows.map(mapDbExpenseToApp);
+  }
+
+  async function fetchMaxBostarOrderNum() {
+    const client = getClient();
+    if (!client || !isApprovedUser()) return 0;
+    try {
+      const { data, error } = await client
+        .from('orders')
+        .select('external_order_id')
+        .ilike('external_order_id', '%B%')
+        .order('order_date', { ascending: false })
+        .limit(500);
+      if (error || !Array.isArray(data)) return 0;
+      let maxN = 0;
+      for (let i = 0; i < data.length; i++) {
+        const raw = String((data[i] && data[i].external_order_id) || '').trim();
+        const m = raw.match(/^#?B(\d+)$/i);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (n > maxN) maxN = n;
+        }
+      }
+      return maxN;
+    } catch (_) {
+      return 0;
+    }
   }
 
   async function fetchMembers() {
@@ -402,11 +529,13 @@
       const r = rows[idx];
       if (!r || r.length < 16) continue;
       const dt = parseSheetDate(r[0]);
-      if (!dt || !dt.iso.startsWith('2026-')) continue;
+      if (!dt || dt.iso < '2025-01-01') continue;
       const seller = (r[3] || '').trim();
+      const colEOrderId = (r[4] || '').trim();
+      const fallbackRecId = (r[25] || '').trim();
       newRows.push({
         legacy_row_no: idx,
-        external_order_id: (r[25] || '').trim() || null,
+        external_order_id: colEOrderId || fallbackRecId || null,
         order_date: dt.iso,
         cycle_num: Math.min(8, Math.max(1, Math.floor((dt.day - 1) / 4) + 1)),
         seller_code: seller || 'Unknown',
@@ -709,173 +838,248 @@
   }
 
   // ==========================================
-  // 6. UNIVERSAL ORDER & BANK EDIT MODALS
+  // 6. UNIVERSAL ORDER & BANK EDIT MODALS (Compact Popup Standard — Dark & Light Mode)
   // ==========================================
+  function ensurePopupStyles() {
+    if (document.getElementById('sd-sb-popup-css')) return;
+    const st = document.createElement('style');
+    st.id = 'sd-sb-popup-css';
+    st.textContent = `
+      .sd-sb-popup-card {
+        width: 100%; max-width: 400px; max-height: 88vh;
+        border-radius: 24px; overflow: hidden;
+        display: flex; flex-direction: column;
+        border: 1px solid rgba(148,163,184,0.2);
+        box-shadow: 0 24px 50px -12px rgba(0,0,0,0.5);
+        font-family: 'Kantumruy Pro', 'Plus Jakarta Sans', -apple-system, sans-serif;
+        box-sizing: border-box;
+      }
+      .sd-sb-popup-card * { box-sizing: border-box; }
+      .sd-sb-popup-head {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        padding: 12px 14px; border-bottom: 1px solid rgba(148,163,184,0.16); flex-shrink: 0;
+      }
+      .sd-sb-popup-body {
+        padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+      }
+      .sd-sb-popup-card label {
+        display: block; font-size: 10.5px; font-weight: 700; opacity: 0.78; margin-bottom: 4px;
+      }
+      .sd-sb-popup-card input, .sd-sb-popup-card select, .sd-sb-popup-card textarea {
+        width: 100%; height: 38px; padding: 0 11px; border-radius: 11px;
+        border: 1px solid rgba(148,163,184,0.25); background: rgba(148,163,184,0.06);
+        color: inherit; font-size: 12.5px; font-family: inherit; outline: none;
+      }
+      .sd-sb-popup-card input:disabled, .sd-sb-popup-card select:disabled {
+        opacity: 0.52; cursor: not-allowed;
+      }
+      .sd-sb-popup-card input:focus, .sd-sb-popup-card select:focus {
+        border-color: #f97316; box-shadow: 0 0 0 2px rgba(249,115,22,0.16);
+      }
+      .sd-sb-qty-grid {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      }
+      .sd-sb-qty-grid input {
+        height: 34px; padding: 0 4px; text-align: center; font-family: monospace; font-weight: 700;
+      }
+    `;
+    document.head.appendChild(st);
+  }
+
   function ensureOrderAndBankModals() {
+    ensurePopupStyles();
     if (!document.getElementById('sd-sb-order-edit-modal')) {
+      const codOptsHtml = OFFICIAL_COD_STATUSES
+        .map((s) => `<option value="${esc(s)}">${esc(s)}</option>`)
+        .join('');
       const div = document.createElement('div');
       div.innerHTML = `
-        <div id="sd-sb-order-edit-modal" class="sd-sb-overlay hidden" style="position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,0.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);">
-          <div id="sd-sb-ord-card" class="sd-sb-card">
-            <div class="sd-sb-header">
-              <div>
-                <div id="sd-sb-ord-title" class="sd-sb-title">កែប្រែការលក់ & អតិថិជន</div>
-                <div id="sd-sb-ord-sub" class="sd-sb-sub">ទិន្នន័យតែមួយ · អាប់ដេតទាំងការលក់ និងបញ្ជីអតិថិជន</div>
+        <div id="sd-sb-order-edit-modal" class="hidden" style="position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,0.65);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);">
+          <div id="sd-sb-ord-card" class="sd-sb-popup-card">
+            <div class="sd-sb-popup-head">
+              <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+                <div style="width:32px;height:32px;border-radius:12px;background:rgba(249,115,22,0.16);color:#f97316;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">✎</div>
+                <div style="min-width:0;">
+                  <div id="sd-sb-ord-title" style="font-size:13.5px;font-weight:800;line-height:1.25;">កែប្រែការលក់</div>
+                  <div id="sd-sb-ord-sub" style="font-size:10.5px;opacity:0.68;line-height:1.25;margin-top:1px;">អាប់ដេតទិន្នន័យផ្ទាល់</div>
+                </div>
               </div>
-              <button type="button" id="sd-sb-ord-close" class="sd-sb-close" title="បិទ">✕</button>
+              <button type="button" id="sd-sb-ord-close" title="បិទ" style="width:32px;height:32px;border-radius:12px;border:1px solid rgba(148,163,184,0.22);background:rgba(148,163,184,0.1);color:inherit;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">✕</button>
             </div>
-            <form id="sd-sb-ord-form" class="sd-sb-body sd-sb-form">
+            <form id="sd-sb-ord-form" class="sd-sb-popup-body">
               <input type="hidden" id="sd-sb-ord-id" />
-              <div class="sd-sb-grid2">
-                <div class="sd-sb-field">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div>
                   <label>ឈ្មោះអតិថិជន</label>
                   <input id="sd-sb-ord-customer" type="text" required />
                 </div>
-                <div class="sd-sb-field">
+                <div>
                   <label>លេខទូរស័ព្ទ</label>
-                  <input id="sd-sb-ord-phone" type="text" />
+                  <input id="sd-sb-ord-phone" type="tel" placeholder="0** *** ****" />
                 </div>
               </div>
-              <div class="sd-sb-field">
+              <div>
                 <label>ទីតាំង / អាសយដ្ឋាន</label>
                 <input id="sd-sb-ord-location" type="text" />
               </div>
-              <div class="sd-sb-grid2">
-                <div class="sd-sb-field">
-                  <label>ផលិតផល</label>
-                  <input id="sd-sb-ord-product" type="text" />
-                </div>
-                <div class="sd-sb-field">
-                  <label>ចំនួន (Qty)</label>
-                  <input id="sd-sb-ord-qty" type="number" step="1" min="0" />
-                </div>
-              </div>
-              <div class="sd-sb-grid2">
-                <div class="sd-sb-field">
-                  <label>ទឹកប្រាក់ (USD $)</label>
-                  <input id="sd-sb-ord-amount" type="number" step="0.01" min="0" />
-                </div>
-                <div class="sd-sb-field">
-                  <label>ស្ថានភាព COD</label>
-                  <select id="sd-sb-ord-status">
-                    <option value="បានដាក់ការកុម្ម៉ង់">បានដាក់ការកុម្ម៉ង់</option>
-                    <option value="កំពុងដឹកជញ្ជូន">កំពុងដឹកជញ្ជូន</option>
-                    <option value="បានទទួលរួច">បានទទួលរួច</option>
-                    <option value="Canceled">Canceled</option>
-                  </select>
+              <div id="sd-sb-ord-qty-wrap">
+                <label>បរិមាណទំនិញ (ប្រអប់)</label>
+                <div class="sd-sb-qty-grid">
+                  <div><label style="text-align:center;font-size:9.5px;">YL</label><input id="sd-sb-qty-yl" type="number" min="0" step="1" /></div>
+                  <div><label style="text-align:center;font-size:9.5px;">YLP</label><input id="sd-sb-qty-ylp" type="number" min="0" step="1" /></div>
+                  <div><label style="text-align:center;font-size:9.5px;">KN</label><input id="sd-sb-qty-kn" type="number" min="0" step="1" /></div>
+                  <div><label style="text-align:center;font-size:9.5px;">PDO</label><input id="sd-sb-qty-pdo" type="number" min="0" step="1" /></div>
+                  <div><label style="text-align:center;font-size:9.5px;">Emmi</label><input id="sd-sb-qty-emmi" type="number" min="0" step="1" /></div>
+                  <div><label style="text-align:center;font-size:9.5px;">S.G</label><input id="sd-sb-qty-sgp" type="number" min="0" step="1" /></div>
+                  <div style="grid-column:span 2;"><label style="text-align:center;font-size:9.5px;">Free (ថែម)</label><input id="sd-sb-qty-free" type="number" min="0" step="1" /></div>
                 </div>
               </div>
-              <div class="sd-sb-field">
-                <label>កំណត់សម្គាល់ (Note)</label>
-                <input id="sd-sb-ord-note" type="text" />
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div>
+                  <label>ទឹកប្រាក់សរុប ($)</label>
+                  <input id="sd-sb-ord-amount" type="number" step="0.01" min="0" style="font-family:monospace;font-weight:700;" />
+                </div>
+                <div>
+                  <label>ថ្លៃដឹក ($)</label>
+                  <input id="sd-sb-ord-ship" type="number" step="0.25" min="0" style="font-family:monospace;" />
+                </div>
               </div>
-              <div id="sd-sb-ord-actions" class="sd-sb-grid2" style="padding-top:4px;">
-                <button type="button" id="sd-sb-ord-delete" class="sd-sb-btn-soft sd-sb-btn-rose">🗑️ លុបជួរនេះ</button>
-                <button type="submit" id="sd-sb-ord-save" class="sd-sb-submit sd-sb-submit-login" style="margin-top:0;">រក្សាទុកការកែប្រែ</button>
+              <div>
+                <label>ស្ថានភាព COD</label>
+                <select id="sd-sb-ord-status">${codOptsHtml}</select>
+              </div>
+              <div>
+                <label>កំណត់សម្គាល់</label>
+                <input id="sd-sb-ord-note" type="text" placeholder="ស្រេចចិត្ត" />
+              </div>
+              <div id="sd-sb-ord-actions" style="display:flex;gap:8px;padding-top:4px;">
+                <button type="button" id="sd-sb-ord-delete" style="padding:9px 12px;border-radius:12px;border:1px solid rgba(244,63,94,0.3);background:rgba(244,63,94,0.12);color:#f43f5e;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;">លុប</button>
+                <button type="submit" id="sd-sb-ord-save" style="flex:1;padding:9px 14px;border-radius:12px;border:0;background:linear-gradient(135deg,#f97316,#f59e0b);color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 6px 16px rgba(249,115,22,0.28);">រក្សាទុក</button>
               </div>
             </form>
           </div>
         </div>
       `;
       document.body.appendChild(div);
+      const ordModal = document.getElementById('sd-sb-order-edit-modal');
+      ordModal.onclick = (e) => {
+        if (e.target === ordModal) { ordModal.classList.add('hidden'); ordModal.style.display = 'none'; }
+      };
       document.getElementById('sd-sb-ord-close').onclick = () => {
-        const m = document.getElementById('sd-sb-order-edit-modal');
-        if (m) { m.classList.add('hidden'); m.style.display = 'none'; }
+        ordModal.classList.add('hidden'); ordModal.style.display = 'none';
       };
     }
 
     if (!document.getElementById('sd-sb-bank-edit-modal')) {
       const div2 = document.createElement('div');
       div2.innerHTML = `
-        <div id="sd-sb-bank-edit-modal" class="sd-sb-overlay hidden" style="position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,0.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);">
-          <div id="sd-sb-bank-card" class="sd-sb-card">
-            <div class="sd-sb-header">
-              <div>
-                <div id="sd-sb-bank-title" class="sd-sb-title">កែប្រែសមតុល្យធនាគារ</div>
-                <div class="sd-sb-sub">Business Owner Data · ឯកជន ១០០%</div>
+        <div id="sd-sb-bank-edit-modal" class="hidden" style="position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(2,6,23,0.65);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);">
+          <div id="sd-sb-bank-card" class="sd-sb-popup-card" style="max-width:360px;">
+            <div class="sd-sb-popup-head">
+              <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+                <div style="width:32px;height:32px;border-radius:12px;background:rgba(59,130,246,0.16);color:#3b82f6;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">🏦</div>
+                <div style="min-width:0;">
+                  <div id="sd-sb-bank-title" style="font-size:13.5px;font-weight:800;line-height:1.25;">កែប្រែសមតុល្យធនាគារ</div>
+                  <div style="font-size:10.5px;opacity:0.68;line-height:1.25;margin-top:1px;">ទិន្នន័យផ្ទាល់ខ្លួន · ឯកជន ១០០%</div>
+                </div>
               </div>
-              <button type="button" id="sd-sb-bank-close" class="sd-sb-close" title="បិទ">✕</button>
+              <button type="button" id="sd-sb-bank-close" title="បិទ" style="width:32px;height:32px;border-radius:12px;border:1px solid rgba(148,163,184,0.22);background:rgba(148,163,184,0.1);color:inherit;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">✕</button>
             </div>
-            <form id="sd-sb-bank-form" class="sd-sb-body sd-sb-form">
+            <form id="sd-sb-bank-form" class="sd-sb-popup-body">
               <input type="hidden" id="sd-sb-bank-no" />
-              <div class="sd-sb-field">
+              <div>
                 <label>ឈ្មោះគណនីធនាគារ / កាបូប</label>
                 <input id="sd-sb-bank-name" type="text" required />
               </div>
-              <div class="sd-sb-grid2">
-                <div class="sd-sb-field">
-                  <label>សមតុល្យ USD ($)</label>
-                  <input id="sd-sb-bank-usd" type="number" step="0.01" min="0" />
-                </div>
-                <div class="sd-sb-field">
-                  <label>សមតុល្យ KHR (៛)</label>
-                  <input id="sd-sb-bank-khr" type="number" step="100" min="0" />
-                </div>
+              <div>
+                <label>សមតុល្យ USD ($)</label>
+                <input id="sd-sb-bank-usd" type="number" step="any" min="0" style="font-family:monospace;font-weight:700;" />
               </div>
-              <button type="submit" id="sd-sb-bank-save" class="sd-sb-submit sd-sb-submit-login">រក្សាទុកសមតុល្យថ្មី</button>
+              <div>
+                <label>សមតុល្យ KHR (៛)</label>
+                <input id="sd-sb-bank-khr" type="number" step="100" min="0" style="font-family:monospace;font-weight:700;" />
+              </div>
+              <button type="submit" id="sd-sb-bank-save" style="margin-top:4px;width:100%;padding:10px 14px;border-radius:12px;border:0;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 6px 16px rgba(37,99,235,0.28);">រក្សាទុក</button>
             </form>
           </div>
         </div>
       `;
       document.body.appendChild(div2);
+      const bankModal = document.getElementById('sd-sb-bank-edit-modal');
+      bankModal.onclick = (e) => {
+        if (e.target === bankModal) { bankModal.classList.add('hidden'); bankModal.style.display = 'none'; }
+      };
       document.getElementById('sd-sb-bank-close').onclick = () => {
-        const m = document.getElementById('sd-sb-bank-edit-modal');
-        if (m) { m.classList.add('hidden'); m.style.display = 'none'; }
+        bankModal.classList.add('hidden'); bankModal.style.display = 'none';
       };
     }
   }
 
-  function applyCardTheme(cardId) {
+  function applyCardTheme(cardId, overlayId) {
     const card = document.getElementById(cardId);
+    const overlay = overlayId ? document.getElementById(overlayId) : null;
     if (!card) return;
     if (isLightMode()) {
+      if (overlay) overlay.style.background = 'rgba(241,245,249,0.72)';
       card.style.background = '#ffffff';
       card.style.color = '#0f172a';
-      card.style.borderColor = 'rgba(15,23,42,0.12)';
+      card.style.borderColor = '#e2e8f0';
     } else {
-      card.style.background = '#0f172a';
+      if (overlay) overlay.style.background = 'rgba(2,6,23,0.68)';
+      card.style.background = '#0b1528';
       card.style.color = '#f8fafc';
       card.style.borderColor = 'rgba(148,163,184,0.18)';
     }
   }
 
   function openOrderEditModal(orderObj, onSaved) {
-    if (!orderObj || !orderObj._supabaseId) {
-      toast('សូមចូលគណនីជាមុនសិន ដើម្បីកែប្រែ ឬលុបទិន្នន័យ!');
+    if (!orderObj) return;
+    // On Mobile (index.html), use the native rich #edit-order-modal standard!
+    if (document.getElementById('edit-order-modal') && typeof global.openEditSalesOrderByObject === 'function') {
+      global.openEditSalesOrderByObject(orderObj, onSaved);
+      return;
+    }
+    if (!orderObj._supabaseId) {
+      toast('សូមចូលគណនីជាមុនសិន');
       return;
     }
     const isCompany = orderObj._saleType === 'company';
-    if (isCompany && !isAdminOrDirector()) {
-      toast('ការកុម្ម៉ង់ក្រុមហ៊ុន (BostarApp) អាចលុប Canceled បានតែ Admin / Director ប៉ុណ្ណោះ!');
-      return;
-    }
+    const isAdm = isAdminOrDirector();
     ensureOrderAndBankModals();
-    applyCardTheme('sd-sb-ord-card');
+    applyCardTheme('sd-sb-ord-card', 'sd-sb-order-edit-modal');
 
     document.getElementById('sd-sb-ord-title').textContent = isCompany
-      ? 'លុបជួរកុម្ម៉ង់ Canceled (BostarApp)'
-      : 'កែប្រែការលក់ & អតិថិជនផ្ទាល់ខ្លួន';
+      ? 'កែប្រែកុម្ម៉ង់ក្រុមហ៊ុន'
+      : 'កែប្រែការលក់ផ្ទាល់ខ្លួន';
     document.getElementById('sd-sb-ord-sub').textContent = isCompany
-      ? 'Admin / Director · កត់ត្រាទុកក្នុង Audit Log ដោយស្វ័យប្រវត្តិ'
-      : 'ទិន្នន័យតែមួយ · អាប់ដេតទាំងការលក់ និងបញ្ជីអតិថិជន';
+      ? 'កែបានតែឈ្មោះ លេខទូរស័ព្ទ និងទីតាំង (លើកលែងចំនួន)'
+      : 'ទិន្នន័យផ្ទាល់ខ្លួន · អាប់ដេតទាំងការលក់ និងអតិថិជន';
 
     document.getElementById('sd-sb-ord-id').value = orderObj._supabaseId;
-    const fields = {
-      'sd-sb-ord-customer': orderObj.customer || orderObj.customer_name || '',
-      'sd-sb-ord-phone': orderObj.phone || '',
-      'sd-sb-ord-location': orderObj.location || '',
-      'sd-sb-ord-product': orderObj.product || orderObj.product_name || '',
-      'sd-sb-ord-qty': orderObj.qty != null ? orderObj.qty : (orderObj.quantity != null ? orderObj.quantity : 1),
-      'sd-sb-ord-amount': orderObj.total != null ? orderObj.total : (orderObj.amount != null ? orderObj.amount : 0),
+    document.getElementById('sd-sb-ord-customer').value = orderObj.customer || orderObj.customer_name || '';
+    document.getElementById('sd-sb-ord-phone').value = orderObj.phone || '';
+    document.getElementById('sd-sb-ord-location').value = orderObj.location || '';
+
+    const qtyFields = {
+      'sd-sb-qty-yl': Number(orderObj.qtyYL || 0),
+      'sd-sb-qty-ylp': Number(orderObj.qtyYLP || 0),
+      'sd-sb-qty-kn': Number(orderObj.qtyKN || 0),
+      'sd-sb-qty-pdo': Number(orderObj.qtyPDO || 0),
+      'sd-sb-qty-emmi': Number(orderObj.qtyEmmi || 0),
+      'sd-sb-qty-sgp': Number(orderObj.qtySG || orderObj.qtySGP || 0),
+      'sd-sb-qty-free': Number(orderObj.freeQty || 0),
+      'sd-sb-ord-amount': Number(orderObj.totalAmount != null ? orderObj.totalAmount : (orderObj.total || 0)),
+      'sd-sb-ord-ship': Number(orderObj.shipFee != null ? orderObj.shipFee : (orderObj.shippingFee || 0)),
       'sd-sb-ord-note': orderObj.note || ''
     };
-    Object.keys(fields).forEach((id) => {
+    Object.keys(qtyFields).forEach((id) => {
       const el = document.getElementById(id);
       if (el) {
-        el.value = fields[id];
+        el.value = qtyFields[id];
         el.disabled = isCompany;
       }
     });
+
     const statusSel = document.getElementById('sd-sb-ord-status');
     if (statusSel) {
       const st = orderObj.codStatus || orderObj.cod_status || 'បានដាក់ការកុម្ម៉ង់';
@@ -891,8 +1095,11 @@
 
     const saveBtn = document.getElementById('sd-sb-ord-save');
     const delBtn = document.getElementById('sd-sb-ord-delete');
-    if (saveBtn) saveBtn.style.display = isCompany ? 'none' : '';
-    if (delBtn) delBtn.textContent = isCompany ? '🗑️ លុបជួរនេះ (Canceled)' : '🗑️ លុបជួរនេះ';
+    if (saveBtn) saveBtn.style.display = '';
+    if (delBtn) {
+      delBtn.style.display = (!isCompany || isAdm) ? '' : 'none';
+      delBtn.textContent = isCompany ? 'លុប (Canceled)' : 'លុប';
+    }
 
     const modal = document.getElementById('sd-sb-order-edit-modal');
     modal.classList.remove('hidden');
@@ -900,44 +1107,73 @@
 
     document.getElementById('sd-sb-ord-form').onsubmit = async (e) => {
       e.preventDefault();
-      if (isCompany) return;
       saveBtn.disabled = true;
-      saveBtn.textContent = 'កំពុងរក្សាទុក...';
+      saveBtn.textContent = '...';
       try {
-        const patch = {
-          customer_name: document.getElementById('sd-sb-ord-customer').value.trim(),
-          phone: document.getElementById('sd-sb-ord-phone').value.trim(),
-          location: document.getElementById('sd-sb-ord-location').value.trim(),
-          product_name: document.getElementById('sd-sb-ord-product').value.trim(),
-          quantity: parseFloat(document.getElementById('sd-sb-ord-qty').value) || 0,
-          total_amount: parseFloat(document.getElementById('sd-sb-ord-amount').value) || 0,
-          cod_status: document.getElementById('sd-sb-ord-status').value,
-          note: document.getElementById('sd-sb-ord-note').value.trim() || null
-        };
-        await updateOrder(orderObj._supabaseId, patch, { customer: orderObj.customer, total: orderObj.total });
+        let patch;
+        if (isCompany) {
+          // Rule 4: Company Orders allow editing ONLY customer name, phone, location (except quantities)
+          patch = {
+            customer_name: document.getElementById('sd-sb-ord-customer').value.trim(),
+            phone: document.getElementById('sd-sb-ord-phone').value.trim(),
+            location: document.getElementById('sd-sb-ord-location').value.trim()
+          };
+        } else {
+          const qty_yl = Math.max(0, parseInt(document.getElementById('sd-sb-qty-yl').value || '0', 10) || 0);
+          const qty_ylp = Math.max(0, parseInt(document.getElementById('sd-sb-qty-ylp').value || '0', 10) || 0);
+          const qty_kn = Math.max(0, parseInt(document.getElementById('sd-sb-qty-kn').value || '0', 10) || 0);
+          const qty_pdo = Math.max(0, parseInt(document.getElementById('sd-sb-qty-pdo').value || '0', 10) || 0);
+          const qty_emmi = Math.max(0, parseInt(document.getElementById('sd-sb-qty-emmi').value || '0', 10) || 0);
+          const qty_sgp = Math.max(0, parseInt(document.getElementById('sd-sb-qty-sgp').value || '0', 10) || 0);
+          const free_qty = Math.max(0, parseInt(document.getElementById('sd-sb-qty-free').value || '0', 10) || 0);
+          const total_amount = parseFloat(document.getElementById('sd-sb-ord-amount').value) || 0;
+          const shipping_fee = parseFloat(document.getElementById('sd-sb-ord-ship').value) || 0;
+          const stock_cost = ((qty_yl + qty_ylp + qty_kn + qty_pdo + qty_sgp) * 24.0) + (qty_emmi * 19.0);
+          const profit = Math.max(0, total_amount - stock_cost - shipping_fee);
+          patch = {
+            customer_name: document.getElementById('sd-sb-ord-customer').value.trim(),
+            phone: document.getElementById('sd-sb-ord-phone').value.trim(),
+            location: document.getElementById('sd-sb-ord-location').value.trim(),
+            qty_yl,
+            qty_ylp,
+            qty_kn,
+            qty_pdo,
+            qty_emmi,
+            qty_sgp,
+            free_qty,
+            total_amount,
+            shipping_fee,
+            stock_cost,
+            profit,
+            cod_status: document.getElementById('sd-sb-ord-status').value,
+            note: document.getElementById('sd-sb-ord-note').value.trim() || null
+          };
+        }
+        await updateOrder(orderObj._supabaseId, patch, { customer: orderObj.customer, totalAmount: orderObj.totalAmount });
         modal.classList.add('hidden');
         modal.style.display = 'none';
-        toast('បានកែប្រែជោគជ័យ!');
+        toast('រក្សាទុកជោគជ័យ ✓');
         if (typeof onSaved === 'function') onSaved('update', patch);
       } catch (err) {
         toast('បរាជ័យ៖ ' + (err.message || err));
       } finally {
         saveBtn.disabled = false;
-        saveBtn.textContent = 'រក្សាទុកការកែប្រែ';
+        saveBtn.textContent = 'រក្សាទុក';
       }
     };
 
     delBtn.onclick = async () => {
+      if (isCompany && !isAdm) return;
       const label = orderObj.customer || orderObj.customer_name || 'អតិថិជន';
       const promptMsg = isCompany
-        ? `តើលោកគ្រូពិតជាចង់លុបជួរកុម្ម៉ង់ Canceled របស់ "${label}" ចេញពី BostarApp មែនទេ?`
-        : `តើអ្នកពិតជាចង់លុបការលក់របស់ "${label}" មែនទេ?`;
+        ? `លុបជួរកុម្ម៉ង់ Canceled របស់ "${label}" មែនទេ?`
+        : `លុបការលក់របស់ "${label}" មែនទេ?`;
       if (!global.confirm(promptMsg)) return;
       try {
-        await deleteOrder(orderObj._supabaseId, { customer: label, sale_type: orderObj._saleType, total: orderObj.total || orderObj.amount });
+        await deleteOrder(orderObj._supabaseId, { customer: label, sale_type: orderObj._saleType, total: orderObj.totalAmount });
         modal.classList.add('hidden');
         modal.style.display = 'none';
-        toast('បានលុបជួរជោគជ័យ!');
+        toast('បានលុបរួចរាល់ ✓');
         if (typeof onSaved === 'function') onSaved('delete');
       } catch (err) {
         toast('បរាជ័យ៖ ' + (err.message || err));
@@ -947,11 +1183,15 @@
 
   function openBankEditModal(accObj, onSaved) {
     if (!isApprovedUser()) {
-      toast('សូមចូលគណនីជាមុនសិន ដើម្បីកែប្រែសមតុល្យធនាគារ!');
+      toast('សូមចូលគណនីជាមុនសិន');
+      return;
+    }
+    if (document.getElementById('edit-bank-modal') && typeof global.openEditBankAccountModal === 'function') {
+      global.openEditBankAccountModal(accObj.no, onSaved);
       return;
     }
     ensureOrderAndBankModals();
-    applyCardTheme('sd-sb-bank-card');
+    applyCardTheme('sd-sb-bank-card', 'sd-sb-bank-edit-modal');
 
     document.getElementById('sd-sb-bank-no').value = accObj.no || 1;
     document.getElementById('sd-sb-bank-title').textContent = accObj.name || 'កែប្រែសមតុល្យធនាគារ';
@@ -967,7 +1207,7 @@
       e.preventDefault();
       const saveBtn = document.getElementById('sd-sb-bank-save');
       saveBtn.disabled = true;
-      saveBtn.textContent = 'កំពុងរក្សាទុក...';
+      saveBtn.textContent = '...';
       try {
         const res = await upsertBankAccount({
           account_no: parseInt(document.getElementById('sd-sb-bank-no').value, 10) || 1,
@@ -983,7 +1223,7 @@
         toast('បរាជ័យ៖ ' + (err.message || err));
       } finally {
         saveBtn.disabled = false;
-        saveBtn.textContent = 'រក្សាទុកសមតុល្យថ្មី';
+        saveBtn.textContent = 'រក្សាទុក';
       }
     };
   }
@@ -1163,10 +1403,12 @@
   }
 
   global.SDSupabaseData = {
+    OFFICIAL_COD_STATUSES,
     isApprovedUser,
     isAdminOrDirector,
     fetchOrders,
     fetchExpenses,
+    fetchMaxBostarOrderNum,
     fetchMembers,
     fetchBankAccounts,
     upsertBankAccount,

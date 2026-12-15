@@ -163,7 +163,7 @@ window.Views.customers = function () {
             <span class="kpi-icon orange"><i data-lucide="shopping-bag"></i></span>
           </div>
           <div class="kpi-value">${ERP.fmtInt(allSales.length)} <span style="font-size:14px;color:var(--text-muted);font-weight:600;">កុម្ម៉ង់</span></div>
-          <div class="kpi-sub">ទិន្នន័យផ្ទាល់ពី Google Sheet</div>
+          <div class="kpi-sub">ទិន្នន័យផ្ទាល់ខ្លួន</div>
         </div>
       </div>
 
@@ -184,9 +184,7 @@ window.Views.customers = function () {
                    placeholder="ស្វែងរកឈ្មោះ, លេខទូរស័ព្ទ, លេខកុម្ម៉ង់..."
                    value="${ERP.escapeHtml(AppState.customersSearch)}"
                    oninput="handleCustomersSearch(this.value)">
-            <a href="${sheetUrl}" target="_blank" class="header-btn emerald">
-              <i data-lucide="external-link"></i> បើក Google Sheet
-            </a>
+            ${DataService.getActiveSheetId() ? `<a href="${sheetUrl}" target="_blank" class="header-btn emerald"><i data-lucide="external-link"></i> បើកទិន្នន័យដើម</a>` : ''}
           </div>
         </div>
 
@@ -278,7 +276,7 @@ window._editDesktopPersonalOrder = function (supabaseId) {
   const item = list.find((o) => o._supabaseId === supabaseId);
   if (!item || !window.SDSupabaseData) return;
   window.SDSupabaseData.openOrderEditModal(item, async () => {
-    if (typeof DataService.fetchAllData === 'function') await DataService.fetchAllData(true);
-    if (window.ERP && typeof ERP.renderCurrentView === 'function') ERP.renderCurrentView();
+    if (typeof DataService.fetchData === 'function') await DataService.fetchData(true, false);
+    if (typeof window.renderCurrentView === 'function') window.renderCurrentView();
   });
 };

@@ -1148,7 +1148,7 @@ function initApp() {
   // Listen to Online & Offline connection state changes
   window.addEventListener('online', async () => {
     if (typeof window.sdSyncNetworkBanner === 'function') window.sdSyncNetworkBanner(true);
-    showToastNotification('📡 មានអ៊ីនធឺណិតឡើងវិញ! កំពុងទាញទិន្នន័យ...');
+    showToastNotification('មានអ៊ីនធឺណិតឡើងវិញ ✓');
     if (typeof syncOfflineQueue === 'function') await syncOfflineQueue();
     if (window.DataService && typeof window.DataService.fetchData === 'function') {
       window.DataService.fetchData(false);
@@ -1157,7 +1157,7 @@ function initApp() {
   });
   window.addEventListener('offline', () => {
     if (typeof window.sdSyncNetworkBanner === 'function') window.sdSyncNetworkBanner(false);
-    showToastNotification('⚠️ ដាច់អ៊ីនធឺណិត! ប្រព័ន្ធបានបើក Offline Mode');
+    showToastNotification('ដាច់អ៊ីនធឺណិត · Offline');
     checkOnlineOfflineStatus();
   });
   if (typeof window.sdSyncNetworkBanner === 'function') window.sdSyncNetworkBanner(false);
@@ -5912,7 +5912,7 @@ function editManagerTargetPrompt(mgrKm, event) {
   if (event) event.stopPropagation();
   if (!canViewAndEditManagerTarget(mgrKm)) {
     if (typeof showToastNotification === 'function') {
-      showToastNotification('🔒 អ្នកអាចកំណត់គោលដៅបានតែសម្រាប់ Profile របស់ខ្លួនឯងប៉ុណ្ណោះ!');
+      showToastNotification('កែបានតែគោលដៅខ្លួនឯង');
     }
     if (navigator.vibrate) try { navigator.vibrate([30, 50, 30]); } catch (_) {}
     return;
@@ -5925,7 +5925,7 @@ function editManagerTargetPrompt(mgrKm, event) {
     if (!isNaN(num) && num > 0) {
       setManagerTarget(mgrKm, num);
       if (typeof showToastNotification === 'function') {
-        showToastNotification(`បានកំណត់គោលដៅក្រុម ${cleanName} ៖ ${num} ប្រអប់ 🎯`);
+        showToastNotification(`គោលដៅ ${num} ប្រអប់ ✓`);
       }
       renderExecutiveHierarchyModalContent();
       renderCurrentView();
@@ -6058,7 +6058,7 @@ function relockExecutiveHierarchyModal() {
   renderCurrentView();
   if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) {}
   if (typeof showToastNotification === 'function') {
-    showToastNotification('បានចាក់សោរកាតរចនាសម្ព័ន្ធលក់វិញជោគជ័យ! 🔒');
+    showToastNotification('បានចាក់សោរ ✓');
   }
 }
 
@@ -6796,7 +6796,7 @@ function editMemberPersonalTarget(memberName, monthOverride = null) {
     const myNorm = normalizeSellerName(sbMember.full_name || '');
     if (myNorm && normName && myNorm !== normName) {
       if (typeof showToastNotification === 'function') {
-        showToastNotification('អាចកែបានតែគោលដៅផ្ទាល់ខ្លួនប៉ុណ្ណោះ');
+        showToastNotification('កែបានតែគោលដៅខ្លួនឯង');
       }
       return;
     }
@@ -7143,7 +7143,7 @@ function copyMemberDailyReport(memberName, monthOverride = null) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(() => {
       if (typeof showToastNotification === 'function') {
-        showToastNotification('បានចម្លងរបាយការណ៍ជោគជ័យ! 📋✨');
+        showToastNotification('បានចម្លង ✓');
       }
     }).catch(() => {
       prompt('ចម្លងរបាយការណ៍ខាងក្រោម៖', text);
@@ -7195,7 +7195,7 @@ function editMemberPersonalBoost(memberName, monthOverride = null) {
     if (!isNaN(cleaned) && cleaned >= 0) {
       localStorage.setItem(boostKey, cleaned.toFixed(2));
       if (typeof showToastNotification === 'function') {
-        showToastNotification('បានកែប្រែ Boost ជោគជ័យ! 📈✨');
+        showToastNotification('រក្សាទុកជោគជ័យ ✓');
       }
     } else if (input.trim() === '') {
       localStorage.removeItem(boostKey);
@@ -8412,7 +8412,6 @@ function getDashboardViewHTML() {
         </div>
         <!-- Top-Right Button: Quick Expense Direct Entry Icon (Unframed) -->
         <button onclick="event.stopPropagation(); openNewExpenseModal();" 
-                oncontextmenu="event.stopPropagation(); openExpenseShortcut();"
                 title="កត់ត្រាចំណាយថ្មី (Quick Expense)"
                 class="w-8 h-8 text-rose-400 hover:text-rose-300 flex items-center justify-center active:scale-95 transition shrink-0">
           <i data-lucide="pencil-line" class="w-4 h-4"></i>
@@ -11526,10 +11525,10 @@ function getCustomerViewCardHTML(c, idx, isEn) {
                       ${o.deliveryMethod ? `<span>•</span><span class="truncate max-w-[80px] sm:max-w-[120px]">${o.deliveryMethod}</span>` : ''}
                       ${o.seller ? `<span>•</span><span class="truncate max-w-[80px] sm:max-w-[120px]">👤 ${o.seller}</span>` : ''}
                     </div>
-                    <select onchange="event.stopPropagation(); window._updateMobileCustomerOrderStatus('${escapeHtml(o._supabaseId || '')}', this.value);"
+                    <select onchange="event.stopPropagation(); window._updateMobileCustomerOrderStatus('${escapeHtml(o._supabaseId || '')}', this.value, this);"
                             onclick="event.stopPropagation();"
                             style="font-size:10px;line-height:1.1;height:24px;padding:0 6px;max-width:128px;"
-                            class="cod-status-select font-semibold rounded-lg border border-white/15 bg-white/5 text-white outline-none cursor-pointer shrink-0">
+                            class="cod-status-select font-semibold rounded-lg border shrink-0 outline-none cursor-pointer ${getCodStatusBadgeClass(currentStatus)}">
                       ${statusOpts.map(st => `<option value="${escapeHtml(st)}" ${st === currentStatus ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}
                     </select>
                   </div>
@@ -15156,7 +15155,7 @@ function openPersonalSalesModal() {
         <!-- Row 2: Left: Location | Right: Compact COD Status Dropdown matching card scale -->
         <div class="text-[11px] text-slate-400 flex items-center justify-between gap-2">
           <span class="truncate min-w-0">📍 ${escapeHtml(item.location || '—')}</span>
-          <select onchange="event.stopPropagation(); window._updateMobileCustomerOrderStatus('${escapeHtml(item._supabaseId || '')}', this.value);"
+          <select onchange="event.stopPropagation(); window._updateMobileCustomerOrderStatus('${escapeHtml(item._supabaseId || '')}', this.value, this);"
                   onclick="event.stopPropagation();"
                   style="font-size:10px;line-height:1.1;height:24px;padding:0 6px;max-width:128px;"
                   class="cod-status-select font-semibold rounded-lg border shrink-0 outline-none cursor-pointer ${getCodStatusBadgeClass(currentStatus)}">
@@ -16572,7 +16571,7 @@ function renderThaiCodOrders() {
       if (thaiCodPhaseFilter === '2nd') {
         phaseTitle = 'ជើងទី ២ (2nd)';
         phaseIcon = '🟠';
-        phaseDesc = 'សូមរង់ចាំការទូទាត់ជុំបន្ទាប់ ឬពិនិត្យបញ្ជីដើមក្នុង Google Sheet';
+        phaseDesc = 'សូមរង់ចាំការទូទាត់ជុំបន្ទាប់ ឬពិនិត្យបញ្ជីដើមក្នុងទិន្នន័យផ្ទាល់ខ្លួន';
       } else if (thaiCodPhaseFilter === '3rd') {
         phaseTitle = 'ជើងទី ៣ (3rd)';
         phaseIcon = '🔵';
@@ -16919,7 +16918,7 @@ function closeBankModal() {
   setDockVisible(true);
 }
 
-function openEditBankAccountModal(no) {
+function openEditBankAccountModal(no, onSaved) {
   const d = DataService.data;
   if (!d || !d.bank || !Array.isArray(d.bank.accounts)) return;
 
@@ -16928,6 +16927,7 @@ function openEditBankAccountModal(no) {
 
   const modal = document.getElementById('edit-bank-modal');
   if (!modal) return;
+  window._activeEditBankOnSaved = typeof onSaved === 'function' ? onSaved : null;
 
   const noInput = document.getElementById('edit-bank-no');
   const origNameInput = document.getElementById('edit-bank-orig-name');
@@ -17076,17 +17076,20 @@ async function submitEditBankAccount() {
       });
     }
     showToastNotification('រក្សាទុកជោគជ័យ ✓');
+    if (typeof window._activeEditBankOnSaved === 'function') {
+      try { window._activeEditBankOnSaved(); } catch (_) {}
+      window._activeEditBankOnSaved = null;
+    }
   } catch (err) {
     console.warn('Bank account sync warning:', err);
-    showToastNotification(`បានរក្សាទុកក្នុង App (រង់ចាំ Sync) ⚠️`);
+    showToastNotification('បានរក្សាទុកក្នុងកម្មវិធី ⚠️');
   } finally {
     if (btn) {
       btn.disabled = false;
-      btn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i><span>រក្សាទុកទៅ Sheet</span>`;
+      btn.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>រក្សាទុក</span>`;
       if (window.lucide) window.lucide.createIcons();
     }
     closeEditBankModal();
-    // Background refresh live data from Google Sheet after 2.5s
     setTimeout(() => {
       if (DataService && typeof DataService.fetchData === 'function') {
         DataService.fetchData(true);
@@ -17300,7 +17303,7 @@ function saveQuickBoostModal() {
   closeQuickBoostModal();
 
   if (typeof showToastNotification === 'function') {
-    showToastNotification(`🎯 បានរក្សាទុក Boost $${val.toFixed(2)} (ខែ ${quickBoostActiveMonth}/${quickBoostActiveYear})`);
+    showToastNotification('រក្សាទុកជោគជ័យ ✓');
   }
   
   if (typeof renderCurrentView === 'function') renderCurrentView();
@@ -17315,7 +17318,7 @@ function resetQuickBoostToSheet() {
   closeQuickBoostModal();
   const sheetVal = getSheetBoostForMonth(quickBoostActiveYear, quickBoostActiveMonth);
   if (typeof showToastNotification === 'function') {
-    showToastNotification(`🔄 បានត្រឡប់ទៅប្រើទិន្នន័យដើម ($${sheetVal.toFixed(2)}) វិញ`);
+    showToastNotification('បានកំណត់ឡើងវិញ ✓');
   }
   if (typeof renderCurrentView === 'function') renderCurrentView();
   const boostModal = document.getElementById('boost-modal');
@@ -17598,7 +17601,7 @@ function saveInlineMonthBoost(monthNum) {
   renderBoostModal();
 
   if (typeof showToastNotification === 'function') {
-    showToastNotification(`🎯 បានរក្សាទុក Boost $${val.toFixed(2)} (ខែ ${monthNum}/${activeBoostYear})`);
+    showToastNotification('រក្សាទុកជោគជ័យ ✓');
   }
   if (typeof renderCurrentView === 'function') renderCurrentView();
 }
@@ -17610,7 +17613,7 @@ function resetInlineMonthBoost(monthNum) {
 
   const sheetVal = getSheetBoostForMonth(activeBoostYear, monthNum);
   if (typeof showToastNotification === 'function') {
-    showToastNotification(`🔄 បានត្រឡប់ទៅប្រើទិន្នន័យដើម ($${sheetVal.toFixed(2)})`);
+    showToastNotification('បានកំណត់ឡើងវិញ ✓');
   }
   if (typeof renderCurrentView === 'function') renderCurrentView();
 }
@@ -19725,32 +19728,42 @@ function openSupabaseAuthSafe(initialTab) {
   }
 }
 
+function findOrderBySupabaseId(supabaseId) {
+  if (!supabaseId) return null;
+  const personal = (DataService.data && DataService.data.personalSales) || [];
+  const foundP = personal.find((o) => o && o._supabaseId === supabaseId);
+  if (foundP) return foundP;
+  const master = (DataService && DataService.masterDataSalesCache) || [];
+  return master.find((o) => o && o._supabaseId === supabaseId) || null;
+}
+
 window._editMobilePersonalOrder = function (supabaseId) {
-  const list = (DataService.data && DataService.data.personalSales) || [];
-  const item = list.find((o) => o._supabaseId === supabaseId);
-  if (!item || !window.SDSupabaseData) return;
-  window.SDSupabaseData.openOrderEditModal(item, async () => {
-    if (typeof manualReload === 'function') await manualReload(false);
-    if (typeof openPersonalSalesModal === 'function') openPersonalSalesModal();
+  const item = findOrderBySupabaseId(supabaseId);
+  if (!item) return;
+  openEditSalesOrderByObject(item, async () => {
+    if (typeof openPersonalSalesModal === 'function') {
+      const sm = document.getElementById('sales-modal');
+      if (sm && !sm.classList.contains('hidden')) openPersonalSalesModal();
+    }
   });
 };
 
 window._editMobileCustomerOrder = function (supabaseId) {
-  const list = (DataService.data && DataService.data.personalSales) || [];
-  const item = list.find((o) => o._supabaseId === supabaseId);
-  if (!item || !window.SDSupabaseData) return;
-  window.SDSupabaseData.openOrderEditModal(item, async () => {
-    if (typeof manualReload === 'function') await manualReload(false);
+  const item = findOrderBySupabaseId(supabaseId);
+  if (!item) return;
+  openEditSalesOrderByObject(item, async () => {
     if (typeof renderCustomerViewList === 'function') renderCustomerViewList();
   });
 };
 
-window._updateMobileCustomerOrderStatus = async function (supabaseId, newStatus) {
+window._updateMobileCustomerOrderStatus = async function (supabaseId, newStatus, selectEl) {
+  if (selectEl && typeof getCodStatusBadgeClass === 'function') {
+    selectEl.className = `cod-status-select font-semibold rounded-lg border shrink-0 outline-none cursor-pointer ${getCodStatusBadgeClass(newStatus)}`;
+  }
   if (!supabaseId || !window.SDSupabaseData || !window.SDSupabaseData.isApprovedUser()) return;
   try {
     await window.SDSupabaseData.updateOrder(supabaseId, { cod_status: newStatus });
-    const list = (DataService.data && DataService.data.personalSales) || [];
-    const item = list.find((o) => o._supabaseId === supabaseId);
+    const item = findOrderBySupabaseId(supabaseId);
     if (item) item.codStatus = newStatus;
     if (typeof showToastNotification === 'function') showToastNotification('ប្តូរស្ថានភាពជោគជ័យ ✓');
   } catch (err) {
@@ -19975,7 +19988,7 @@ function renderHonorsModalContent() {
           <div class="mt-2.5 p-2 px-3 rounded-2xl bg-cyan-500/15 border border-cyan-400/30 flex items-center gap-2 text-left">
             <i data-lucide="shield-check" class="w-4 h-4 text-cyan-300 shrink-0"></i>
             <p class="text-[10px] text-cyan-200 leading-tight">
-              <strong>ឯកជនភាព ១០០% (Personal Profile & Privacy)៖</strong> អ្នកប្រើប្រាស់ទូទៅ ឬក្រុមការងារលក់ គឺប្រើដោយ Google Sheet ផ្ទាល់ខ្លួន មិនមានការចែករំលែកទិន្នន័យឯកជនឡើយ។
+              <strong>ឯកជនភាព ១០០% (Personal Profile & Privacy)៖</strong> អ្នកប្រើប្រាស់ទូទៅ ឬក្រុមការងារលក់ ប្រើប្រាស់គណនីទិន្នន័យផ្ទាល់ខ្លួន មិនមានការចែករំលែកទិន្នន័យឯកជនឡើយ។
             </p>
           </div>
         </div>
@@ -20388,7 +20401,7 @@ function renderHonorsModalContent() {
           <span>🎙️ គន្លឹះសម្រាប់ MC ធ្វើបទបង្ហាញ (MC Script Cue)</span>
         </div>
         <p class="text-[11px] text-slate-300 leading-relaxed italic">
-          «សួស្តីបងប្អូនទាំងអស់គ្នា! BostarGroup SD Dashboard ត្រូវបានបង្កើតឡើងដើម្បីផ្តល់នូវភាពងាយស្រួល និងរហ័សបំផុតក្នុងការងារជាក់ស្តែង៖ សម្រាប់អ្នកប្រើប្រាស់ទូទៅ និងក្រុមលក់ គឺមានសុវត្ថិភាពឯកជនភាព ១០០% តាម Google Sheet ផ្ទាល់ខ្លួន ជួយកត់ត្រាចំណាយ គ្រប់គ្រងបញ្ជីអតិថិជនស្វ័យប្រវត្ត គណនា COD ថៃរហ័ស និងដឹងចំណេញខាតភ្លាមៗ។ ចំណែកថ្នាក់ដឹកនាំ អាចតាមដានកំណើន % MoM និង % Target ក្រុម ព្រមទាំងគ្រប់គ្រងវត្តមាន និងដាក់មេរៀនថ្មីៗបានយ៉ាងរលូន!»
+          «សួស្តីបងប្អូនទាំងអស់គ្នា! BostarGroup SD Nova ត្រូវបានបង្កើតឡើងដើម្បីផ្តល់នូវភាពងាយស្រួល និងរហ័សបំផុតក្នុងការងារជាក់ស្តែង៖ សម្រាប់អ្នកប្រើប្រាស់ទូទៅ និងក្រុមលក់ គឺមានសុវត្ថិភាពឯកជនភាព ១០០% លើទិន្នន័យផ្ទាល់ខ្លួន ជួយកត់ត្រាចំណាយ គ្រប់គ្រងបញ្ជីអតិថិជនស្វ័យប្រវត្ត គណនា COD ថៃរហ័ស និងដឹងចំណេញខាតភ្លាមៗ។ ចំណែកថ្នាក់ដឹកនាំ អាចតាមដានកំណើន % MoM និង % Target ក្រុម ព្រមទាំងគ្រប់គ្រងវត្តមាន និងដាក់មេរៀនថ្មីៗបានយ៉ាងរលូន!»
         </p>
       </div>
 
@@ -22619,7 +22632,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.12';
+const CURRENT_APP_VERSION = '69.13';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -28289,12 +28302,12 @@ function renderAllCustomersBatch(isAppend = false, countOverride = null) {
       listEl.innerHTML = allCustomersScopeMode === 'all'
         ? sdRenderEmptyState({
             icon: 'database',
-            title: 'មិនទាន់មានទិន្នន័យអតិថិជនក្នុង Master Data នៅឡើយទេ',
-            subtitle: 'អ្នកអាចប្តូរទៅកាន់ «Sheet ផ្ទាល់ខ្លួន» ដើម្បីពិនិត្យទិន្នន័យបច្ចុប្បន្ន'
+            title: 'មិនទាន់មានទិន្នន័យអតិថិជនក្នុងទិន្នន័យរួមនៅឡើយទេ',
+            subtitle: 'អ្នកអាចប្តូរទៅកាន់ «ទិន្នន័យផ្ទាល់ខ្លួន» ដើម្បីពិនិត្យទិន្នន័យបច្ចុប្បន្ន'
           })
         : sdRenderEmptyState({
-            icon: 'file-spreadsheet',
-            title: 'មិនទាន់មានទិន្នន័យអតិថិជនក្នុង Sheet ផ្ទាល់ខ្លួននៅឡើយទេ',
+            icon: 'users',
+            title: 'មិនទាន់មានទិន្នន័យអតិថិជនផ្ទាល់ខ្លួននៅឡើយទេ',
             subtitle: 'រាល់ការកត់ត្រាការលក់ថ្មី អតិថិជននឹងបង្ហាញនៅទីនេះដោយស្វ័យប្រវត្តិ'
           });
     }
@@ -28424,15 +28437,27 @@ function findSalesOrder(recordId, orderId, rowIndex, fallbackDate, fallbackPhone
   return null;
 }
 
-function openEditSalesOrder(recordId, orderId, rowIndex, fallbackDate, fallbackPhone) {
-  const o = findSalesOrder(recordId, orderId, rowIndex, fallbackDate, fallbackPhone);
+function openEditSalesOrderByObject(o, onSaved, rowIndex) {
   if (!o) {
-    showToastNotification('រកមិនឃើញការកុម្ម៉ង់នេះឡើយ!');
+    showToastNotification('រកមិនឃើញការកុម្ម៉ង់នេះទេ');
     return;
   }
 
   const modal = document.getElementById('edit-order-modal');
   if (!modal) return;
+
+  window._activeEditingOrderObj = o;
+  window._activeEditingOrderCallback = typeof onSaved === 'function' ? onSaved : null;
+
+  const isCompany = (o._saleType === 'company');
+  const isAdm = Boolean(window.SDSupabaseData && window.SDSupabaseData.isAdminOrDirector && window.SDSupabaseData.isAdminOrDirector());
+
+  const titleEl = document.getElementById('edit-order-modal-title');
+  const subEl = document.getElementById('edit-order-modal-subtitle');
+  const delBtn = document.getElementById('btn-delete-edit-order');
+  if (titleEl) titleEl.textContent = isCompany ? 'កែសម្រួលកុម្ម៉ង់ក្រុមហ៊ុន' : 'កែសម្រួលការលក់';
+  if (subEl) subEl.textContent = isCompany ? 'កែបានតែឈ្មោះ លេខទូរស័ព្ទ និងទីតាំង' : 'ទិន្នន័យផ្ទាល់ខ្លួន';
+  if (delBtn) delBtn.classList.toggle('hidden', isCompany && !isAdm);
 
   const recIdInput = document.getElementById('edit-order-record-id');
   const ordIdInput = document.getElementById('edit-order-id');
@@ -28441,8 +28466,8 @@ function openEditSalesOrder(recordId, orderId, rowIndex, fallbackDate, fallbackP
 
   if (recIdInput) recIdInput.value = o.recordId || '';
   if (ordIdInput) ordIdInput.value = o.orderId || o.id || '';
-  if (rowIdxInput) rowIdxInput.value = (rowIndex !== undefined && rowIndex !== null) ? rowIndex : '';
-  if (refBadge) refBadge.textContent = o.recordId || o.orderId || '#REC';
+  if (rowIdxInput) rowIdxInput.value = (rowIndex !== undefined && rowIndex !== null) ? rowIndex : (o.rowIndex != null ? o.rowIndex : '');
+  if (refBadge) refBadge.textContent = o.orderId || o.recordId || '#REC';
 
   const dateInput = document.getElementById('edit-order-date');
   const custInput = document.getElementById('edit-order-customer');
@@ -28450,11 +28475,11 @@ function openEditSalesOrder(recordId, orderId, rowIndex, fallbackDate, fallbackP
   const ordIdVisibleInput = document.getElementById('edit-order-order-id-input');
   const locInput = document.getElementById('edit-order-location');
 
-  if (dateInput) dateInput.value = o.date || '';
-  if (custInput) custInput.value = o.customer || '';
-  if (phoneInput) phoneInput.value = (o.phone && o.phone !== '—') ? o.phone : '';
-  if (ordIdVisibleInput) ordIdVisibleInput.value = o.orderId || o.id || '';
-  if (locInput) locInput.value = (o.location && o.location !== '—') ? o.location : '';
+  if (dateInput) { dateInput.value = o.date || ''; dateInput.disabled = isCompany; }
+  if (custInput) { custInput.value = o.customer || ''; custInput.disabled = false; }
+  if (phoneInput) { phoneInput.value = (o.phone && o.phone !== '—') ? o.phone : ''; phoneInput.disabled = false; }
+  if (ordIdVisibleInput) { ordIdVisibleInput.value = o.orderId || ''; ordIdVisibleInput.disabled = isCompany; }
+  if (locInput) { locInput.value = (o.location && o.location !== '—') ? o.location : ''; locInput.disabled = false; }
 
   const ylInput = document.getElementById('edit-order-qty-yl');
   const ylpInput = document.getElementById('edit-order-qty-ylp');
@@ -28464,38 +28489,47 @@ function openEditSalesOrder(recordId, orderId, rowIndex, fallbackDate, fallbackP
   const sgInput = document.getElementById('edit-order-qty-sg');
   const freeInput = document.getElementById('edit-order-qty-free');
 
-  if (ylInput) ylInput.value = o.qtyYL || '';
-  if (ylpInput) ylpInput.value = o.qtyYLP || '';
-  if (knInput) knInput.value = o.qtyKN || '';
-  if (pdoInput) pdoInput.value = o.qtyPDO || '';
-  if (emmiInput) emmiInput.value = o.qtyEmmi || '';
-  if (sgInput) sgInput.value = o.qtySG || o.qtySGP || '';
-  if (freeInput) freeInput.value = o.freeQty || '';
+  if (ylInput) { ylInput.value = o.qtyYL || ''; ylInput.disabled = isCompany; }
+  if (ylpInput) { ylpInput.value = o.qtyYLP || ''; ylpInput.disabled = isCompany; }
+  if (knInput) { knInput.value = o.qtyKN || ''; knInput.disabled = isCompany; }
+  if (pdoInput) { pdoInput.value = o.qtyPDO || ''; pdoInput.disabled = isCompany; }
+  if (emmiInput) { emmiInput.value = o.qtyEmmi || ''; emmiInput.disabled = isCompany; }
+  if (sgInput) { sgInput.value = o.qtySG || o.qtySGP || ''; sgInput.disabled = isCompany; }
+  if (freeInput) { freeInput.value = o.freeQty || ''; freeInput.disabled = isCompany; }
 
   const amtInput = document.getElementById('edit-order-total-amount');
   const bahtInput = document.getElementById('edit-order-thai-baht');
   const shipInput = document.getElementById('edit-order-ship-fee');
-  if (amtInput) amtInput.value = (o.totalAmount !== undefined && o.totalAmount !== null) ? Number(o.totalAmount).toFixed(2) : '';
-  if (bahtInput) bahtInput.value = (o.thaiBaht > 0) ? Number(o.thaiBaht) : '';
-  if (shipInput) shipInput.value = (o.shipFee !== undefined && o.shipFee !== null) ? Number(o.shipFee).toFixed(2) : '2.50';
+  const shipVal = (o.shipFee !== undefined && o.shipFee !== null) ? o.shipFee : (o.shippingFee !== undefined && o.shippingFee !== null ? o.shippingFee : 2.50);
+  if (amtInput) { amtInput.value = (o.totalAmount !== undefined && o.totalAmount !== null) ? Number(o.totalAmount).toFixed(2) : ''; amtInput.disabled = isCompany; }
+  if (bahtInput) { bahtInput.value = (o.thaiBaht > 0) ? Number(o.thaiBaht) : ''; bahtInput.disabled = isCompany; }
+  if (shipInput) { shipInput.value = Number(shipVal).toFixed(2); shipInput.disabled = isCompany; }
 
   const delivSel = document.getElementById('edit-order-delivery');
+  const delivBtn = document.getElementById('edit-order-delivery-btn');
+  const delivLbl = document.getElementById('edit-order-delivery-label');
   if (delivSel) {
     const val = o.delivery || o.deliveryMethod || 'VET (COD)';
-    delivSel.value = val;
     if (!Array.from(delivSel.options).some(opt => opt.value === val)) {
       const opt = document.createElement('option');
       opt.value = val;
       opt.textContent = val;
       delivSel.appendChild(opt);
-      delivSel.value = val;
     }
+    delivSel.value = val;
+    if (delivLbl) delivLbl.textContent = val;
+  }
+  if (delivBtn) {
+    delivBtn.disabled = isCompany;
+    delivBtn.style.opacity = isCompany ? '0.5' : '';
+    delivBtn.style.pointerEvents = isCompany ? 'none' : '';
   }
 
   const codSel = document.getElementById('edit-order-cod-status');
+  const codBtn = document.getElementById('edit-order-cod-status-btn');
+  const codLbl = document.getElementById('edit-order-cod-status-label');
   if (codSel) {
     const stVal = o.codStatus || 'បានដាក់ការកុម្ម៉ង់';
-    codSel.value = stVal;
     if (!Array.from(codSel.options).some(opt => opt.value === stVal)) {
       const matchOpt = Array.from(codSel.options).find(opt => opt.value.replace(/៉/g, '') === stVal.replace(/៉/g, ''));
       if (matchOpt) {
@@ -28507,17 +28541,34 @@ function openEditSalesOrder(recordId, orderId, rowIndex, fallbackDate, fallbackP
         codSel.appendChild(opt);
         codSel.value = stVal;
       }
+    } else {
+      codSel.value = stVal;
     }
+    if (codLbl) codLbl.textContent = codSel.value;
+  }
+  if (codBtn) {
+    codBtn.disabled = isCompany;
+    codBtn.style.opacity = isCompany ? '0.5' : '';
+    codBtn.style.pointerEvents = isCompany ? 'none' : '';
   }
 
   const noteInput = document.getElementById('edit-order-note');
-  if (noteInput) noteInput.value = o.note || '';
+  if (noteInput) { noteInput.value = o.note || ''; noteInput.disabled = isCompany; }
 
   calculateEditOrderFinancials();
 
   modal.classList.remove('hidden');
   setDockVisible(false);
   if (window.lucide) window.lucide.createIcons();
+}
+
+function openEditSalesOrder(recordId, orderId, rowIndex, fallbackDate, fallbackPhone) {
+  const o = findSalesOrder(recordId, orderId, rowIndex, fallbackDate, fallbackPhone);
+  if (!o) {
+    showToastNotification('រកមិនឃើញការកុម្ម៉ង់នេះទេ');
+    return;
+  }
+  openEditSalesOrderByObject(o, null, rowIndex);
 }
 
 function onEditOrderBahtInput() {
@@ -28559,8 +28610,62 @@ function calculateEditOrderFinancials() {
 function closeEditSalesOrderModal() {
   const modal = document.getElementById('edit-order-modal');
   if (modal) modal.classList.add('hidden');
+  window._activeEditingOrderObj = null;
   if (!isDialogModalOpen()) {
     setDockVisible(true);
+  }
+}
+
+async function deleteActiveEditSalesOrder() {
+  const o = window._activeEditingOrderObj;
+  if (!o) return;
+  const isCompany = (o._saleType === 'company');
+  const isAdm = Boolean(window.SDSupabaseData && window.SDSupabaseData.isAdminOrDirector && window.SDSupabaseData.isAdminOrDirector());
+  if (isCompany && !isAdm) {
+    showToastNotification('លុបកុម្ម៉ង់ក្រុមហ៊ុនបានតែ Admin ប៉ុណ្ណោះ');
+    return;
+  }
+  const label = o.customer || 'អតិថិជន';
+  const promptMsg = isCompany
+    ? `លុបជួរកុម្ម៉ង់ Canceled របស់ "${label}" មែនទេ?`
+    : `លុបការលក់របស់ "${label}" មែនទេ?`;
+  if (!confirm(promptMsg)) return;
+
+  try {
+    if (o._supabaseId && window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
+      await window.SDSupabaseData.deleteOrder(o._supabaseId, { customer: label, sale_type: o._saleType, totalAmount: o.totalAmount });
+    }
+    if (DataService.data && Array.isArray(DataService.data.personalSales)) {
+      const idx = DataService.data.personalSales.indexOf(o);
+      if (idx >= 0) DataService.data.personalSales.splice(idx, 1);
+    }
+    if (DataService && Array.isArray(DataService.masterDataSalesCache)) {
+      const mIdx = DataService.masterDataSalesCache.indexOf(o);
+      if (mIdx >= 0) DataService.masterDataSalesCache.splice(mIdx, 1);
+    }
+    try {
+      const localOrders = JSON.parse(localStorage.getItem('sd_local_orders') || '[]');
+      if (Array.isArray(localOrders) && localOrders.length > 0) {
+        const filtered = localOrders.filter(x => x && x._supabaseId !== o._supabaseId && x.recordId !== o.recordId);
+        localStorage.setItem('sd_local_orders', JSON.stringify(filtered));
+      }
+    } catch (_) {}
+
+    const cb = window._activeEditingOrderCallback;
+    window._activeEditingOrderCallback = null;
+    closeEditSalesOrderModal();
+    showToastNotification('បានលុបរួចរាល់ ✓');
+
+    if (typeof renderCustomerViewList === 'function') renderCustomerViewList();
+    if (typeof renderAllCustomersList === 'function') renderAllCustomersList();
+    if (typeof openPersonalSalesModal === 'function') {
+      const sm = document.getElementById('sales-modal');
+      if (sm && !sm.classList.contains('hidden')) openPersonalSalesModal();
+    }
+    if (typeof renderCurrentView === 'function') renderCurrentView();
+    if (typeof cb === 'function') await cb('delete');
+  } catch (err) {
+    showToastNotification('បរាជ័យ៖ ' + (err.message || err));
   }
 }
 
@@ -28569,135 +28674,183 @@ async function submitEditSalesOrder() {
   const orderId = document.getElementById('edit-order-order-id-input')?.value || document.getElementById('edit-order-id')?.value || '';
   const rowIndex = parseInt(document.getElementById('edit-order-row-index')?.value || '-1', 10);
 
-  const o = findSalesOrder(recordId, orderId, rowIndex);
+  const o = window._activeEditingOrderObj || findSalesOrder(recordId, orderId, rowIndex);
   if (!o) {
-    showToastNotification('រកមិនឃើញការកុម្ម៉ង់ដើម្បីកែប្រែឡើយ!');
+    showToastNotification('រកមិនឃើញការកុម្ម៉ង់នេះទេ');
     return;
   }
 
-  const date = document.getElementById('edit-order-date')?.value?.trim() || o.date;
+  const isCompany = (o._saleType === 'company');
+  const prevSnapshot = { customer: o.customer, phone: o.phone, location: o.location, totalAmount: o.totalAmount };
+
   const customer = document.getElementById('edit-order-customer')?.value?.trim() || o.customer;
   const phone = document.getElementById('edit-order-phone')?.value?.trim() || o.phone;
   const location = document.getElementById('edit-order-location')?.value?.trim() || o.location;
 
-  const qtyYL = Number(document.getElementById('edit-order-qty-yl')?.value || 0);
-  const qtyYLP = Number(document.getElementById('edit-order-qty-ylp')?.value || 0);
-  const qtyKN = Number(document.getElementById('edit-order-qty-kn')?.value || 0);
-  const qtyPDO = Number(document.getElementById('edit-order-qty-pdo')?.value || 0);
-  const qtyEmmi = Number(document.getElementById('edit-order-qty-emmi')?.value || 0);
-  const qtySG = Number(document.getElementById('edit-order-qty-sg')?.value || 0);
-  const freeQty = Number(document.getElementById('edit-order-qty-free')?.value || 0);
-  const totalBoxes = qtyYL + qtyYLP + qtyKN + qtyPDO + qtyEmmi + qtySG + freeQty;
-
-  const totalAmount = Number(document.getElementById('edit-order-total-amount')?.value || 0);
-  const thaiBaht = Number(document.getElementById('edit-order-thai-baht')?.value || 0);
-  const shipFee = Number(document.getElementById('edit-order-ship-fee')?.value || 0);
-  const delivery = document.getElementById('edit-order-delivery')?.value || o.delivery;
-  const codStatus = document.getElementById('edit-order-cod-status')?.value || o.codStatus;
-  const note = document.getElementById('edit-order-note')?.value?.trim() || '';
-
-  const stdBoxesEdit = qtyYL + qtyYLP + qtyKN + qtyPDO + qtySG;
-  const stockCost = (stdBoxesEdit * 24.0) + (qtyEmmi * 19.0);
-  const profit = Math.max(0, totalAmount - stockCost - shipFee);
-
-  // 1. Optimistic Local Update
-  o.date = date;
-  o.customer = customer;
-  o.phone = phone;
-  o.orderId = orderId;
-  o.location = location;
-  const isThaiEdit = (location && (location.includes('ថៃ') || location.toLowerCase().includes('thai'))) ||
-                     (delivery && delivery.toLowerCase().includes('thai')) ||
-                     (thaiBaht > 0);
-  const finalThaiBaht = isThaiEdit ? (thaiBaht > 0 ? thaiBaht : '') : '';
-  const finalPrice = isThaiEdit ? finalThaiBaht : '';
-
-  o.qtyYL = qtyYL;
-  o.qtyYLP = qtyYLP;
-  o.qtyKN = qtyKN;
-  o.qtyPDO = qtyPDO;
-  o.qtyEmmi = qtyEmmi;
-  o.qtySG = qtySG;
-  o.qtySGP = qtySG;
-  o.freeQty = freeQty;
-  o.totalBoxQty = totalBoxes;
-  o.totalAmount = totalAmount;
-  o.thaiBaht = finalThaiBaht;
-  o.price = finalPrice;
-  o.shipFee = shipFee;
-  o.delivery = delivery;
-  o.deliveryMethod = delivery;
-  o.codStatus = codStatus;
-  o.note = note;
-  o.stockCost = stockCost;
-  o.profit = profit;
-
-  // Refresh UI
-  if (typeof renderAllCustomersList === 'function') renderAllCustomersList();
-  if (typeof openPersonalSalesModal === 'function') {
-    const sm = document.getElementById('sales-modal');
-    if (sm && !sm.classList.contains('hidden')) openPersonalSalesModal();
-  }
-  if (typeof renderThaiCodOrders === 'function') {
-    const cm = document.getElementById('cod-modal');
-    if (cm && !cm.classList.contains('hidden')) renderThaiCodOrders();
-  }
-  if (typeof renderCurrentView === 'function') renderCurrentView();
-
-  closeEditSalesOrderModal();
-  showToastNotification('កែប្រែជោគជ័យ ✓');
-
-  // 2. Sync to Google Apps Script Webhook
-  const payloadData = {
-    recordId: recordId,
-    orderId: orderId,
-    rowIndex: rowIndex,
-    date: date,
-    customer: customer,
-    phone: phone,
-    location: location,
-    qtyYL: qtyYL,
-    qtyYLP: qtyYLP,
-    qtyKN: qtyKN,
-    qtyPDO: qtyPDO,
-    qtyEmmi: qtyEmmi,
-    qtySGP: qtySG,
-    qtySG: qtySG,
-    freeQty: freeQty,
-    totalBoxQty: totalBoxes,
-    totalAmount: totalAmount,
-    thaiBaht: finalThaiBaht,
-    price: finalPrice,
-    shipFee: shipFee,
-    delivery: delivery,
-    codStatus: codStatus,
-    note: note,
-    stockCost: stockCost,
-    profit: profit
-  };
+  const saveBtn = document.getElementById('btn-save-edit-order');
+  if (saveBtn) saveBtn.disabled = true;
 
   try {
-    const webhookUrl = getAppsScriptWebhookUrl();
-    const safeSheetId = (typeof getSafeWebhookSheetId === 'function') ? getSafeWebhookSheetId() : '';
-    if (webhookUrl && safeSheetId) {
-      fetch(webhookUrl, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'update_order',
-          sheetId: safeSheetId,
-          syncToBostarTrack: true,
-          data: payloadData
-        })
-      }).catch(err => console.warn('Sync update_order warn:', err));
+    if (isCompany) {
+      // Rule 4: Company Order edits ONLY customer name, phone, location (except quantities)
+      if (o._supabaseId && window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
+        await window.SDSupabaseData.updateOrder(o._supabaseId, {
+          customer_name: customer,
+          phone: phone,
+          location: location
+        }, prevSnapshot);
+      }
+      o.customer = customer;
+      o.phone = phone;
+      o.location = location;
+    } else {
+      const date = document.getElementById('edit-order-date')?.value?.trim() || o.date;
+      const isoDate = (typeof ddmmyyyyToIso === 'function' ? ddmmyyyyToIso(date) : '') || o.isoDate || new Date().toISOString().slice(0, 10);
+
+      const qtyYL = Number(document.getElementById('edit-order-qty-yl')?.value || 0);
+      const qtyYLP = Number(document.getElementById('edit-order-qty-ylp')?.value || 0);
+      const qtyKN = Number(document.getElementById('edit-order-qty-kn')?.value || 0);
+      const qtyPDO = Number(document.getElementById('edit-order-qty-pdo')?.value || 0);
+      const qtyEmmi = Number(document.getElementById('edit-order-qty-emmi')?.value || 0);
+      const qtySG = Number(document.getElementById('edit-order-qty-sg')?.value || 0);
+      const freeQty = Number(document.getElementById('edit-order-qty-free')?.value || 0);
+      const totalBoxes = qtyYL + qtyYLP + qtyKN + qtyPDO + qtyEmmi + qtySG + freeQty;
+
+      const totalAmount = Number(document.getElementById('edit-order-total-amount')?.value || 0);
+      const thaiBaht = Number(document.getElementById('edit-order-thai-baht')?.value || 0);
+      const shipFee = Number(document.getElementById('edit-order-ship-fee')?.value || 0);
+      const delivery = document.getElementById('edit-order-delivery')?.value || o.delivery;
+      const codStatus = document.getElementById('edit-order-cod-status')?.value || o.codStatus;
+      const note = document.getElementById('edit-order-note')?.value?.trim() || '';
+
+      const stdBoxesEdit = qtyYL + qtyYLP + qtyKN + qtyPDO + qtySG;
+      const stockCost = (stdBoxesEdit * 24.0) + (qtyEmmi * 19.0);
+      const profit = Math.max(0, totalAmount - stockCost - shipFee);
+
+      if (o._supabaseId && window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
+        await window.SDSupabaseData.updateOrder(o._supabaseId, {
+          order_date: isoDate,
+          external_order_id: orderId || null,
+          customer_name: customer,
+          phone: phone,
+          location: location,
+          qty_yl: qtyYL,
+          qty_ylp: qtyYLP,
+          qty_kn: qtyKN,
+          qty_pdo: qtyPDO,
+          qty_emmi: qtyEmmi,
+          qty_sgp: qtySG,
+          free_qty: freeQty,
+          total_amount: totalAmount,
+          stock_cost: stockCost,
+          shipping_fee: shipFee,
+          profit: profit,
+          cod_status: codStatus,
+          note: note || null
+        }, prevSnapshot);
+      }
+
+      const prodParts = [];
+      if (qtySG > 0) prodParts.push(qtySG > 1 ? `SG Pro (${qtySG})` : 'SG Pro');
+      if (qtyEmmi > 0) prodParts.push(qtyEmmi > 1 ? `Emmi (${qtyEmmi})` : 'Emmi');
+      if (qtyKN > 0) prodParts.push(qtyKN > 1 ? `KN (${qtyKN})` : 'KN');
+      if (qtyPDO > 0) prodParts.push(qtyPDO > 1 ? `PDO (${qtyPDO})` : 'PDO');
+      if (qtyYL > 0) prodParts.push(qtyYL > 1 ? `YL (${qtyYL})` : 'YL');
+      if (qtyYLP > 0) prodParts.push(qtyYLP > 1 ? `YLP (${qtyYLP})` : 'YLP');
+      if (freeQty > 0) prodParts.push(`Free (${freeQty})`);
+
+      o.date = date;
+      o.isoDate = isoDate;
+      o.customer = customer;
+      o.phone = phone;
+      o.orderId = orderId;
+      o.location = location;
+      const isThaiEdit = (location && (location.includes('ថៃ') || location.toLowerCase().includes('thai'))) ||
+                         (delivery && delivery.toLowerCase().includes('thai')) ||
+                         (thaiBaht > 0);
+      const finalThaiBaht = isThaiEdit ? (thaiBaht > 0 ? thaiBaht : '') : '';
+      const finalPrice = isThaiEdit ? finalThaiBaht : '';
+
+      o.qtyYL = qtyYL;
+      o.qtyYLP = qtyYLP;
+      o.qtyKN = qtyKN;
+      o.qtyPDO = qtyPDO;
+      o.qtyEmmi = qtyEmmi;
+      o.qtySG = qtySG;
+      o.qtySGP = qtySG;
+      o.freeQty = freeQty;
+      o.totalBoxes = totalBoxes;
+      o.totalBoxQty = totalBoxes;
+      if (prodParts.length > 0) o.product = prodParts.join(', ');
+      o.totalAmount = totalAmount;
+      o.thaiBaht = finalThaiBaht;
+      o.price = finalPrice;
+      o.shipFee = shipFee;
+      o.shippingFee = shipFee;
+      o.delivery = delivery;
+      o.deliveryMethod = delivery;
+      o.codStatus = codStatus;
+      o.note = note;
+      o.stockCost = stockCost;
+      o.profit = profit;
+
+      // Optional Legacy Apps Script Webhook sync (only if personal sheet is linked)
+      try {
+        const webhookUrl = getAppsScriptWebhookUrl();
+        const safeSheetId = (typeof getSafeWebhookSheetId === 'function') ? getSafeWebhookSheetId() : '';
+        if (webhookUrl && safeSheetId) {
+          fetch(webhookUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'update_order',
+              sheetId: safeSheetId,
+              syncToBostarTrack: true,
+              data: {
+                recordId, orderId, rowIndex, date, customer, phone, location,
+                qtyYL, qtyYLP, qtyKN, qtyPDO, qtyEmmi, qtySGP: qtySG, qtySG, freeQty,
+                totalBoxQty: totalBoxes, totalAmount, thaiBaht: finalThaiBaht, price: finalPrice,
+                shipFee, delivery, codStatus, note, stockCost, profit
+              }
+            })
+          }).catch(err => console.warn('Sync update_order warn:', err));
+        }
+      } catch (_) {}
     }
-  } catch (e) {
-    console.warn('Sync update_order error:', e);
+
+    const cb = window._activeEditingOrderCallback;
+    window._activeEditingOrderCallback = null;
+
+    if (typeof renderCustomerViewList === 'function') renderCustomerViewList();
+    if (typeof renderAllCustomersList === 'function') renderAllCustomersList();
+    if (typeof openPersonalSalesModal === 'function') {
+      const sm = document.getElementById('sales-modal');
+      if (sm && !sm.classList.contains('hidden')) openPersonalSalesModal();
+    }
+    if (typeof renderThaiCodOrders === 'function') {
+      const cm = document.getElementById('cod-modal');
+      if (cm && !cm.classList.contains('hidden')) renderThaiCodOrders();
+    }
+    if (typeof renderStock2027VerifyList === 'function') {
+      const vm = document.getElementById('stock-2027-verify-modal');
+      if (vm && !vm.classList.contains('hidden')) renderStock2027VerifyList();
+    }
+    if (typeof renderCurrentView === 'function') renderCurrentView();
+
+    closeEditSalesOrderModal();
+    showToastNotification('រក្សាទុកជោគជ័យ ✓');
+    if (typeof cb === 'function') await cb('update');
+  } catch (err) {
+    showToastNotification('បរាជ័យ៖ ' + (err.message || err));
+  } finally {
+    if (saveBtn) saveBtn.disabled = false;
   }
 }
 
 window.openEditSalesOrder = openEditSalesOrder;
+window.openEditSalesOrderByObject = openEditSalesOrderByObject;
+window.deleteActiveEditSalesOrder = deleteActiveEditSalesOrder;
 window.closeEditSalesOrderModal = closeEditSalesOrderModal;
 window.calculateEditOrderFinancials = calculateEditOrderFinancials;
 window.submitEditSalesOrder = submitEditSalesOrder;
@@ -32053,7 +32206,7 @@ async function copyDailyReportText() {
     }
   } catch (_) {}
 
-  showToastNotification('កំពុងចម្លង & រក្សាទុករបាយការណ៍... ⏳');
+  showToastNotification('កំពុងរក្សាទុក...');
 
   if (typeof showAchievementPopup === 'function') {
     showAchievementPopup('daily_report', {
@@ -32062,12 +32215,12 @@ async function copyDailyReportText() {
     });
   }
 
-  // Seamless sync to Google Sheet
+  // Seamless sync
   const ok = await syncDailyReportToGoogleSheet({ source: 'copy' });
   if (ok) {
-    showToastNotification('រក្សាទុកជោគជ័យ ✓');
+    showToastNotification('បានចម្លង & រក្សាទុក ✓');
   } else {
-    showToastNotification('បានចម្លងរបាយការណ៍ជោគជ័យ! 📋');
+    showToastNotification('បានចម្លង ✓');
   }
 }
 
@@ -32092,7 +32245,7 @@ async function shareDailyReportToTelegram() {
   // 2. Seamless background sync to Google Sheet (Deduplication prevents double entries)
   syncDailyReportToGoogleSheet({ source: 'telegram' });
 
-  showToastNotification('កំពុងផ្ញើទៅ Telegram & រក្សាទុករបាយការណ៍... ⏳');
+  showToastNotification('កំពុងផ្ញើ...');
   const botSuccess = await sendDailyReportViaTelegramBot(text);
   if (botSuccess) {
     showToastNotification('រក្សាទុកជោគជ័យ ✓');
@@ -32728,12 +32881,12 @@ async function refreshDailyReportData() {
     btn.classList.add('animate-spin');
     setTimeout(() => { if (btn) btn.classList.remove('animate-spin'); }, 1200);
   }
-  showToastNotification('កំពុងទាញទិន្នន័យ... ⏳');
+  showToastNotification('កំពុងទាញទិន្នន័យ...');
   if (window.DataService && typeof window.DataService.fetchData === 'function') {
     await window.DataService.fetchData(true);
   }
   renderDailyReportModal();
-  showToastNotification('ទិន្នន័យរបាយការណ៍ Pages ត្រូវបាន Update រួចរាល់! ✅');
+  showToastNotification('បានអាប់ដេត ✓');
 }
 
 function renderDailyReportHeaderTabs() {
@@ -33212,7 +33365,7 @@ window.openEditDailyReportEntry = function(encodedJson) {
   try {
     const e = JSON.parse(decodeURIComponent(encodedJson));
     if (!e || !canEditOwnDailyReportEntry(e)) {
-      showToastNotification('អាចកែប្រែបានតែរបាយការណ៍ផ្ទាល់ខ្លួនប៉ុណ្ណោះ');
+      showToastNotification('កែបានតែរបាយការណ៍ខ្លួនឯង');
       return;
     }
     pagesReportState.currentTab = 'entry';
@@ -33241,7 +33394,7 @@ window.openEditDailyReportEntry = function(encodedJson) {
     setVal('rep-buy-follow-p', Number(e.buyFollowP || 0));
     setVal('rep-buy-follow-b', Number(e.buyFollowB || 0));
     if (typeof calculateDailyReportMetrics === 'function') calculateDailyReportMetrics();
-    showToastNotification('បានទាញរបាយការណ៍មកកែប្រែ ✓');
+    showToastNotification('បើកកែប្រែ ✓');
   } catch (err) {
     console.warn('[DailyReport] openEditDailyReportEntry error:', err);
   }

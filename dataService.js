@@ -1100,8 +1100,8 @@ window.DataService = {
         });
       }
 
-      // Preserve cached data if fetch timed out or returned empty
-      if (personalSales.length === 0 && this.data && Array.isArray(this.data.personalSales) && this.data.personalSales.length > 0) {
+      // Preserve cached data ONLY when not using Supabase (if Supabase is active, empty [] means 0 rows, never revive deleted rows!)
+      if (!hasSupabase && personalSales.length === 0 && this.data && Array.isArray(this.data.personalSales) && this.data.personalSales.length > 0) {
         console.warn('⚠️ Personal sales fetch returned 0 rows (retaining previous cached sales)');
         personalSales.push(...this.data.personalSales);
       }
@@ -1144,8 +1144,8 @@ window.DataService = {
         });
       }
 
-      // Preserve cached expenses if fetch timed out or returned empty
-      if (expenses.length === 0 && this.data && Array.isArray(this.data.expenses) && this.data.expenses.length > 0) {
+      // Preserve cached expenses ONLY when not using Supabase
+      if (!hasSupabase && expenses.length === 0 && this.data && Array.isArray(this.data.expenses) && this.data.expenses.length > 0) {
         console.warn('⚠️ Expenses fetch returned 0 rows (retaining previous cached expenses)');
         expenses.push(...this.data.expenses);
       }
@@ -1872,10 +1872,11 @@ window.DataService = {
       if (Array.isArray(sbBundle)) {
         try {
           const [sbExpenses, sbPersonal, sbBanks, sbTargets, sbReports] = sbBundle;
-          if (Array.isArray(sbExpenses) && sbExpenses.length > 0) {
-            expenses = sbExpenses;
+          if (Array.isArray(sbExpenses)) {
+            expenses.length = 0;
+            expenses.push(...sbExpenses);
           }
-          if (Array.isArray(sbPersonal) && sbPersonal.length > 0) {
+          if (Array.isArray(sbPersonal)) {
             personalSales = sbPersonal;
           }
           if (Array.isArray(sbTargets) && sbTargets.length > 0) {
@@ -1905,7 +1906,17 @@ window.DataService = {
             dailyReportEntries.length = 0;
             repMap.forEach((v) => dailyReportEntries.push(v));
           }
-          if (Array.isArray(sbBanks) && sbBanks.length > 0) {
+          if (Array.isArray(sbBanks)) {
+            if (accounts.length === 0) {
+              const defaultBankNames = [
+                'ABA Main (USD)', 'ABA (KHR)', 'ABA Boosting', 'ABA Stock',
+                'ABA Saving កូនរៀន', 'ABA Reserve / Safety', 'ACLEDA (USD)',
+                'ACLEDA (KHR)', 'កាបូបក្រៅ (USD)', 'កាបូបក្រៅ (KHR)'
+              ];
+              defaultBankNames.forEach((nm, idx) => {
+                accounts.push({ no: idx + 1, name: nm, usd: 0, khr: 0 });
+              });
+            }
             sbBanks.forEach(sb => {
               const existing = accounts.find(a => a.no === sb.no);
               if (existing) {
@@ -1984,7 +1995,7 @@ window.DataService = {
     } catch (err) {
       console.error('DataService Fetch Error:', err);
       this.isLoading = false;
-      this.error = err.message || 'មិនអាចភ្ជាប់ទិន្នន័យ Google Sheet បានទេ';
+      this.error = err.message || 'មិនអាចភ្ជាប់ទិន្នន័យបានទេ';
       this.notify();
     }
   },
@@ -2122,6 +2133,7 @@ window.DataService = {
 
   hasActiveSheet() {
     if (this.isDemoMode()) return true;
+    if (typeof window !== 'undefined' && window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) return true;
     const id = getActiveSheetId();
     return Boolean(id && id.length > 15);
   },
@@ -2227,19 +2239,11 @@ window.DataService = {
     if (!forceRefresh && this.masterDataSalesCache && Array.isArray(this.masterDataSalesCache) && this.masterDataSalesCache.length > 0) {
       return this.masterDataSalesCache;
     }
-    if (typeof window !== 'undefined' && window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
-      try {
-        const sbOrders = await window.SDSupabaseData.fetchOrders({ saleType: 'company' });
-        const hasRealOrderIds = Array.isArray(sbOrders) && sbOrders.some(o => /^#?B\d+/i.test(String(o.orderId || '')));
-        if (hasRealOrderIds) {
-          this.masterDataSalesCache = sbOrders;
-          return sbOrders;
-        }
-      } catch (sbErr) {
-        console.warn('[DataService] Supabase Master orders fallback:', sbErr);
-      }
-    }
-    const rows = await fetchMasterDataSalesCSV();
+    const hasSb = Boolean(typeof window !== 'undefined' && window.SDSupabaseData && window.SDSupabaseData.isApprovedUser());
+    const [rows, sbOrders] = await Promise.all([
+      fetchMasterDataSalesCSV().catch(() => []),
+      hasSb ? window.SDSupabaseData.fetchOrders({ saleType: 'company' }).catch(() => []) : Promise.resolve([])
+    ]);
     const sales = [];
     if (Array.isArray(rows) && rows.length > 1) {
       const hdrRow = rows[0].map(h => String(h || '').trim().toLowerCase());
@@ -2308,7 +2312,6 @@ window.DataService = {
         const totalBoxQty = qtyYL + qtyYLP + qtyKN + qtyPDO + qtyEmmi + qtySG + freeQty;
 
         // ត្រួតពិនិត្យរូបិយប័ណ្ណយ៉ាងម៉ត់ចត់ (Cambodia KHR/USD vs Thailand THB Sanity Check):
-        // ការពារដាច់ខាតកុំឱ្យច្រឡំប្រាក់រៀលខ្មែរ (360,000៛ / 36,000៛) ឬប្រាក់ដុល្លារ ទៅជាបាតថៃ
         const locLower = (location || '').toLowerCase();
         const delivLower = (delivery || '').toLowerCase();
         const hasThaiChars = /[\u0E00-\u0E7F]/.test(location || '');
@@ -2327,16 +2330,13 @@ window.DataService = {
         let correctedTotalAmount = totalAmount;
 
         if (isExplicitThailand) {
-          // ទំនិញនៅថៃ យ៉ាងហោចណាស់ 1,000 - 1,500 ฿ ឡើងទៅ (គ្មានទំនិញក្រោម $40 ឡើយ)
           if (price >= 500 && price <= 100000) {
             thaiBaht = price;
             currencyType = 'THB';
           }
         } else {
-          thaiBaht = 0; // នៅកម្ពុជា ដាច់ខាតមិនមែនជាប្រាក់បាត ฿ ឡើយ
-
+          thaiBaht = 0;
           if (price >= 100000) {
-            // ឧ. 360,000៛ -> $90, 180,000៛ -> $45
             riel = price;
             currencyType = 'KHR';
             correctedTotalAmount = price / 4000;
@@ -2349,7 +2349,6 @@ window.DataService = {
             currencyType = 'KHR';
             correctedTotalAmount = riel / 4000;
           } else {
-            // តម្លៃគិតជាប្រាក់ដុល្លារ USD (ឧ. 45, 54, 90, 135, 180...)
             currencyType = 'USD';
             if (correctedTotalAmount > 500) {
               correctedTotalAmount = (totalBoxQty > 0 ? totalBoxQty * 45 : (price >= 40 ? price : 90));
@@ -2370,6 +2369,7 @@ window.DataService = {
         const product = prodParts.join(', ') || 'ទំនិញ';
 
         sales.push({
+          _saleType: 'company',
           sheetRow: i + 1,
           date: ddmmyyyy,
           isoDate,
@@ -2405,6 +2405,43 @@ window.DataService = {
         });
       }
     }
+
+    // Merge Supabase company orders (Rule 4: keep Master Data CSV #Row & Col E #B*** 100%, while overlaying Supabase IDs/edits & new app-submitted company orders)
+    if (Array.isArray(sbOrders) && sbOrders.length > 0) {
+      if (sales.length === 0) {
+        this.masterDataSalesCache = sbOrders;
+        return sbOrders;
+      }
+      const byRowNo = new Map();
+      const byBostarId = new Map();
+      sales.forEach((s, idx) => {
+        byRowNo.set(Number(s.sheetRow) - 1, idx);
+        byRowNo.set(Number(s.sheetRow), idx);
+        if (s.orderId && /^#?B\d+/i.test(s.orderId)) {
+          byBostarId.set(s.orderId.replace(/^#/, '').toUpperCase(), idx);
+        }
+      });
+      sbOrders.forEach((sbo) => {
+        const cleanOid = String(sbo.orderId || '').replace(/^#/, '').toUpperCase();
+        let matchIdx = (cleanOid && byBostarId.has(cleanOid)) ? byBostarId.get(cleanOid) : undefined;
+        if (matchIdx === undefined && sbo._legacyRowNo != null && byRowNo.has(Number(sbo._legacyRowNo))) {
+          matchIdx = byRowNo.get(Number(sbo._legacyRowNo));
+        }
+        if (matchIdx !== undefined) {
+          const target = sales[matchIdx];
+          target._supabaseId = sbo._supabaseId;
+          target._saleType = 'company';
+          if (sbo.source === 'app' || sbo._updatedBy) {
+            if (sbo.customer) target.customer = sbo.customer;
+            if (sbo.phone) target.phone = sbo.phone;
+            if (sbo.location) target.location = sbo.location;
+          }
+        } else if (sbo.source === 'app') {
+          sales.push({ ...sbo, _saleType: 'company', isMasterData: true });
+        }
+      });
+    }
+
     this.masterDataSalesCache = sales;
     return sales;
   },
@@ -2471,6 +2508,14 @@ window.DataService = {
         }
       }
     } catch (_) {}
+
+    // 2.5. ពិនិត្យលេខ #B*** ខ្ពស់បំផុតក្នុងតារាង Supabase orders ផងដែរ (ការពារស្ទួន ១០០%)
+    if (typeof window !== 'undefined' && window.SDSupabaseData && typeof window.SDSupabaseData.fetchMaxBostarOrderNum === 'function') {
+      try {
+        const sbMax = await window.SDSupabaseData.fetchMaxBostarOrderNum();
+        if (sbMax > maxNum) maxNum = sbMax;
+      } catch (_) {}
+    }
 
     // 3. Live GViz Query ផ្ទាល់ទៅ Master Sheet (ត្រឹមតែ 2KB លឿន ០.២-០.៥ វិនាទី និងឆ្លងកាត់ Google CDN Cache)
     let gvizSuccess = false;

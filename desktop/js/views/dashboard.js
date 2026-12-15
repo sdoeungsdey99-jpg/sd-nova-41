@@ -356,7 +356,7 @@ window._editDesktopBankAccount = function (accountNo) {
   const acc = accounts.find((a) => Number(a.no) === Number(accountNo));
   if (!acc || !window.SDSupabaseData) return;
   window.SDSupabaseData.openBankEditModal(acc, async () => {
-    if (typeof DataService.fetchAllData === 'function') await DataService.fetchAllData(true);
-    if (window.ERP && typeof ERP.renderCurrentView === 'function') ERP.renderCurrentView();
+    if (typeof DataService.fetchData === 'function') await DataService.fetchData(true, false);
+    if (typeof window.renderCurrentView === 'function') window.renderCurrentView();
   });
 };

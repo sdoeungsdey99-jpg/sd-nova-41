@@ -15,7 +15,7 @@ const VIEW_TITLES = {
   hierarchy: { km: 'រចនាសម្ព័ន្ធក្រុម BostarGroup', en: 'Executive Team Hierarchy' },
   learning: { km: 'ឯកសារ និងមេរៀន', en: 'Documents & Lessons' },
   honors: { km: 'កាតកិត្តិយស & ការដឹងគុណ', en: 'Honors & Gratitude' },
-  settings: { km: 'ការកំណត់ & Google Sheet', en: 'Settings & Sheet Sync' }
+  settings: { km: 'ការកំណត់ប្រព័ន្ធ', en: 'System Settings' }
 };
 
 window.isDesktopManagerOrAbove = function () {
@@ -539,7 +539,7 @@ function updateSyncIndicator(ds) {
 window.triggerGlobalSync = async function () {
   await DataService.fetchData(false, true);
   if (!DataService.error) {
-    ERP.showToast('បានទាញទិន្នន័យថ្មីពី Google Sheet រួចរាល់ ✓', 'success');
+    ERP.showToast('បានអាប់ដេតទិន្នន័យ ✓', 'success');
   } else {
     ERP.showToast(DataService.error, 'error');
   }

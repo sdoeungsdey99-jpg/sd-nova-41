@@ -26,8 +26,8 @@ window.handleEditDesktopExpense = function (supaId) {
   const item = list.find(e => e._supabaseId === supaId);
   if (!item || !window.SDSupabaseData) return;
   window.SDSupabaseData.openExpenseEditModal(item, async () => {
-    await DataService.fetchAllData(true);
-    if (typeof renderCurrentView === 'function') renderCurrentView();
+    if (typeof DataService.fetchData === 'function') await DataService.fetchData(true, false);
+    if (typeof window.renderCurrentView === 'function') window.renderCurrentView();
   });
 };
 
