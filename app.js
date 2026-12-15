@@ -16851,27 +16851,31 @@ function openBankModal() {
 
   listEl.innerHTML = accounts.map(acc => {
     const isZero = (acc.usd <= 0 && acc.khr <= 0);
+    const isKhrAcc = String(acc.name || '').includes('(KHR)') || (acc.khr > 0 && (!acc.usd || acc.usd === 0));
     const safeName = typeof escapeHtml === 'function' ? escapeHtml(acc.name) : acc.name;
     const brand = getBankBrandInfo(acc.name);
     const accNo = Number(acc.no || 0);
     return `
-      <div onclick="openEditBankAccountModal(${accNo})" class="flex items-center justify-between p-3 rounded-2xl bg-black/25 hover:bg-white/5 border border-white/5 hover:border-blue-500/30 text-xs select-none shadow-sm cursor-pointer active:scale-[0.99] transition">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-xl ${brand.iconBoxClass} border flex items-center justify-center shrink-0 transition shadow-sm">
+      <div onclick="openEditBankAccountModal(${accNo})" class="ios-glass-card flex items-center justify-between p-3 rounded-2xl border border-white/10 hover:border-blue-500/35 text-xs select-none shadow-sm cursor-pointer active:scale-[0.99] transition">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl ${brand.iconBoxClass} border flex items-center justify-center shrink-0 transition shadow-sm">
             <i data-lucide="${brand.icon}" class="w-4 h-4"></i>
           </div>
           <div class="min-w-0">
-            <div class="text-white font-bold text-xs sm:text-sm truncate">${safeName}</div>
-            <span class="text-[10.5px] text-slate-400 font-medium">${appState.language === 'en' ? 'Account #' : 'គណនី #'}${acc.no || '—'}</span>
+            <div class="text-white font-bold text-xs sm:text-sm truncate leading-tight">${safeName}</div>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              <span class="text-[10.5px] text-slate-400 font-medium">${appState.language === 'en' ? 'Account #' : 'គណនី #'}${acc.no || '—'}</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[9.5px] leading-tight font-mono font-bold ${isKhrAcc ? 'bg-emerald-500/15 text-emerald-400' : 'bg-blue-500/15 text-blue-400'}">${isKhrAcc ? 'KHR' : 'USD'}</span>
+            </div>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0 ml-2">
           <div class="text-right font-mono">
-            ${acc.usd > 0 ? `<div class="text-white font-bold text-xs">${formatUSD(acc.usd)}</div>` : ''}
-            ${acc.khr > 0 ? `<div class="text-emerald-400 font-bold text-xs">${formatKHR(acc.khr)}</div>` : ''}
-            ${isZero ? `<span class="text-slate-500 text-xs">$0.00</span>` : ''}
+            ${acc.usd > 0 ? `<div class="text-white font-bold text-xs sm:text-sm">${formatUSD(acc.usd)}</div>` : ''}
+            ${acc.khr > 0 ? `<div class="text-emerald-400 font-bold text-xs sm:text-sm">${formatKHR(acc.khr)}</div>` : ''}
+            ${isZero ? `<span class="text-slate-500 text-xs">${isKhrAcc ? '0 ៛' : '$0.00'}</span>` : ''}
           </div>
-          <button type="button" onclick="event.stopPropagation(); openEditBankAccountModal(${accNo});" class="w-7 h-7 rounded-xl bg-white/5 hover:bg-blue-500/20 border border-white/10 text-slate-300 hover:text-blue-400 flex items-center justify-center transition active:scale-90 shrink-0" title="កែប្រែសមតុល្យ">
+          <button type="button" onclick="event.stopPropagation(); openEditBankAccountModal(${accNo});" class="bank-edit-btn w-8 h-8 rounded-xl bg-white/5 hover:bg-blue-500/20 border border-white/10 text-slate-300 hover:text-blue-400 flex items-center justify-center transition active:scale-90 shrink-0" title="កែប្រែសមតុល្យ">
             <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
           </button>
         </div>
@@ -16887,19 +16891,37 @@ function openBankModal() {
       }));
 
   const netCash = (d.bank && d.bank.netCashPosition) || {};
+  const pureUsd = Number((d.bank && d.bank.pureUsdTotal) || 0);
+  const pureKhr = Number((d.bank && d.bank.pureKhrTotal) || 0);
   const livePendingCod = typeof getLivePendingCodTotal === 'function' ? getLivePendingCodTotal() : (netCash.pendingCodReceivables || 0);
   const displayedPendingCod = livePendingCod > 0 ? livePendingCod : (netCash.pendingCodReceivables || 0);
   if (footer) {
     footer.innerHTML = `
-      <div class="flex items-center gap-2">
-        <button type="button" onclick="toggleBankZeroAccounts()" class="px-2.5 py-1 rounded-xl border text-[11px] font-semibold flex items-center gap-1.5 transition active:scale-95 ${window.bankModalHideZero ? 'bg-blue-500/15 border-blue-500/30 text-blue-300' : 'bg-white/5 border-white/10 text-slate-300 hover:text-white'}">
-          <i data-lucide="${window.bankModalHideZero ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i>
-          <span>${window.bankModalHideZero ? `លាក់សមតុល្យ ០ (${zeroAccounts.length})` : `បង្ហាញទាំងអស់ (${allAccounts.length})`}</span>
-        </button>
-      </div>
-      <div class="flex items-center gap-1.5 font-mono font-bold text-sm text-emerald-400 text-right">
-        <span class="text-[11px] text-slate-400 font-sans font-normal">សរុបជាក់ស្តែង:</span>
-        <span>${formatUSD(netCash.totalActualCash || 0)}</span>
+      <div class="bank-summary-card ios-glass-card rounded-2xl p-3 border border-white/10 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-[10.5px] text-slate-400 font-medium block">សាច់ប្រាក់សរុបជាក់ស្តែង (Actual Cash)</span>
+            <span class="font-mono font-extrabold text-lg text-emerald-400 tracking-tight">${formatUSD(netCash.totalActualCash || 0)}</span>
+          </div>
+          <button type="button" onclick="toggleBankZeroAccounts()" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold flex items-center gap-1.5 transition active:scale-95 shrink-0 ${window.bankModalHideZero ? 'bg-blue-500/15 border-blue-500/30 text-blue-300' : 'bg-white/5 border-white/10 text-slate-300 hover:text-white'}">
+            <i data-lucide="${window.bankModalHideZero ? 'eye-off' : 'eye'}" class="w-3.5 h-3.5"></i>
+            <span>${window.bankModalHideZero ? `លាក់ ០ (${zeroAccounts.length})` : `ទាំងអស់ (${allAccounts.length})`}</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5 text-center">
+          <div class="bank-summary-stat p-2 rounded-xl bg-black/25 border border-white/5">
+            <span class="text-[9.5px] text-slate-400 block truncate">ដុល្លារ (USD)</span>
+            <span class="font-mono font-bold text-xs text-blue-400">${formatUSD(pureUsd)}</span>
+          </div>
+          <div class="bank-summary-stat p-2 rounded-xl bg-black/25 border border-white/5">
+            <span class="text-[9.5px] text-slate-400 block truncate">ប្រាក់រៀល (KHR)</span>
+            <span class="font-mono font-bold text-xs text-emerald-400">${formatKHR(pureKhr)}</span>
+          </div>
+          <div class="bank-summary-stat p-2 rounded-xl bg-black/25 border border-white/5">
+            <span class="text-[9.5px] text-slate-400 block truncate">រង់ចាំ COD</span>
+            <span class="font-mono font-bold text-xs text-amber-400">${formatUSD(displayedPendingCod)}</span>
+          </div>
+        </div>
       </div>
     `;
   }
@@ -17135,6 +17157,15 @@ function getBoostForMonth(year, monthNum) {
   const yStr = String(year);
   const mNum = parseInt(monthNum, 10);
   const key = `${yStr}-${String(mNum).padStart(2, '0')}`;
+  const hasSb = Boolean(window.SDSupabaseData && window.SDSupabaseData.isApprovedUser());
+
+  if (hasSb) {
+    if (d && d.boostByYearMonth && d.boostByYearMonth[key] !== undefined) {
+      return Math.max(0, parseFloat(d.boostByYearMonth[key]) || 0);
+    }
+    return 0;
+  }
+
   const custom = getCustomBoosts();
 
   // 1. Check if user explicitly customized this month
@@ -17142,7 +17173,7 @@ function getBoostForMonth(year, monthNum) {
     return Math.max(0, parseFloat(custom[key]) || 0);
   }
 
-  // 2. Google Sheet Priority (Default if not customized)
+  // 2. Fallback when offline / non-Supabase
   if (yStr === '2026' && d && d.boostByMonth && d.boostByMonth[mNum] !== undefined) {
     return Math.max(0, parseFloat(d.boostByMonth[mNum]) || 0);
   }
@@ -17151,6 +17182,9 @@ function getBoostForMonth(year, monthNum) {
 }
 
 function getSheetBoostForMonth(year, monthNum) {
+  if (window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
+    return 0;
+  }
   const d = DataService.data;
   const yStr = String(year);
   const mNum = parseInt(monthNum, 10);
@@ -17161,6 +17195,11 @@ function getSheetBoostForMonth(year, monthNum) {
 }
 
 function isBoostOverridden(year, monthNum) {
+  if (window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
+    const d = DataService.data;
+    const key = `${String(year)}-${String(parseInt(monthNum, 10)).padStart(2, '0')}`;
+    return Boolean(d && d.boostByYearMonth && Number(d.boostByYearMonth[key] || 0) > 0);
+  }
   const yStr = String(year);
   const mNum = parseInt(monthNum, 10);
   const key = `${yStr}-${String(mNum).padStart(2, '0')}`;
@@ -17172,12 +17211,37 @@ function setMonthBoostAmount(year, monthNum, amount) {
   const yStr = String(year);
   const mNum = parseInt(monthNum, 10);
   const key = `${yStr}-${String(mNum).padStart(2, '0')}`;
+  const amtVal = (amount === null || amount === undefined || amount === 'reset')
+    ? 0
+    : Math.max(0, parseFloat(amount) || 0);
+
+  if (window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
+    if (DataService && DataService.data) {
+      DataService.data.boostByYearMonth = DataService.data.boostByYearMonth || {};
+      DataService.data.boostByYearMonth[key] = amtVal;
+      if (Number(year) === new Date().getFullYear()) {
+        DataService.data.boostByMonth = DataService.data.boostByMonth || {};
+        DataService.data.boostByMonth[mNum] = amtVal;
+      }
+    }
+    window.SDSupabaseData.upsertBoostSpend({
+      year: parseInt(year, 10),
+      month: mNum,
+      amountUsd: amtVal
+    }).catch((err) => {
+      console.warn('[Boost] Supabase upsert failed:', err);
+      if (typeof showToastNotification === 'function') {
+        showToastNotification('រក្សាទុក Boost មិនជោគជ័យ ⚠️');
+      }
+    });
+    return;
+  }
+
   const custom = getCustomBoosts();
-  
   if (amount === null || amount === undefined || amount === 'reset') {
     delete custom[key];
   } else {
-    custom[key] = Math.max(0, parseFloat(amount) || 0);
+    custom[key] = amtVal;
   }
   saveCustomBoosts(custom);
 }
@@ -17483,7 +17547,11 @@ function renderBoostModalList() {
     }
 
     let sourceBadge = '';
-    if (isOverridden) {
+    if (window.SDSupabaseData && window.SDSupabaseData.isApprovedUser()) {
+      if (val > 0) {
+        sourceBadge = '<span class="boost-source-badge text-[9.5px] text-emerald-400 font-semibold">Supabase</span>';
+      }
+    } else if (isOverridden) {
       sourceBadge = '<span class="boost-manual-badge text-[9.5px] text-amber-400 font-semibold">កែប្រែដោយដៃ</span>';
     } else if (sheetVal > 0) {
       sourceBadge = '<span class="boost-source-badge text-[9.5px] text-slate-400 font-mono">Backup</span>';
@@ -22618,7 +22686,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.14';
+const CURRENT_APP_VERSION = '69.15';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {

@@ -880,7 +880,8 @@ window.DataService = {
             window.SDSupabaseData.fetchOrders({ saleType: 'personal' }),
             window.SDSupabaseData.fetchBankAccounts ? window.SDSupabaseData.fetchBankAccounts() : Promise.resolve([]),
             window.SDSupabaseData.fetchMonthlyTargets ? window.SDSupabaseData.fetchMonthlyTargets() : Promise.resolve([]),
-            window.SDSupabaseData.fetchDailyReports ? window.SDSupabaseData.fetchDailyReports({ limit: 300 }) : Promise.resolve([])
+            window.SDSupabaseData.fetchDailyReports ? window.SDSupabaseData.fetchDailyReports({ limit: 300 }) : Promise.resolve([]),
+            window.SDSupabaseData.fetchBoostSpends ? window.SDSupabaseData.fetchBoostSpends() : Promise.resolve([])
           ]).catch(sbErr => {
             console.warn('[DataService] Supabase parallel fetch warning:', sbErr);
             return null;
@@ -1885,9 +1886,27 @@ window.DataService = {
         }
       }
 
+      const boostByYearMonth = {};
       if (Array.isArray(sbBundle)) {
         try {
-          const [sbExpenses, sbPersonal, sbBanks, sbTargets, sbReports] = sbBundle;
+          const [sbExpenses, sbPersonal, sbBanks, sbTargets, sbReports, sbBoosts] = sbBundle;
+          if (hasSupabase) {
+            Object.keys(boostByMonth).forEach(k => delete boostByMonth[k]);
+            recentBoostEntries.length = 0;
+          }
+          if (Array.isArray(sbBoosts)) {
+            const curY = String(new Date().getFullYear());
+            sbBoosts.forEach(b => {
+              if (!b || !b.year_month) return;
+              const ym = String(b.year_month).trim();
+              const amt = Math.max(0, Number(b.amount_usd || 0));
+              boostByYearMonth[ym] = amt;
+              if (ym.startsWith(curY + '-')) {
+                const mNum = parseInt(ym.split('-')[1], 10);
+                if (mNum >= 1 && mNum <= 12) boostByMonth[mNum] = amt;
+              }
+            });
+          }
           if (Array.isArray(sbExpenses) && (sbExpenses.length > 0 || !currentActiveSheetId)) {
             expenses.length = 0;
             expenses.push(...sbExpenses);
@@ -1981,6 +2000,7 @@ window.DataService = {
         },
         targetsByMonth,
         boostByMonth,
+        boostByYearMonth,
         recentBoostEntries,
         announcements: [],
         meta: {

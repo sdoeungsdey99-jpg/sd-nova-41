@@ -1381,6 +1381,81 @@
     return data;
   }
 
+  async function fetchBoostSpends(opts = {}) {
+    const client = getClient();
+    const m = getMember();
+    if (!client || !isApprovedUser() || !m || !m.member_code) return [];
+    let q = client
+      .from('boost_spend')
+      .select('id, spend_date, year_month, member_code, page_name, amount_usd, plan_usd, note, updated_at');
+    if (!opts.allMembers) {
+      q = q.eq('member_code', m.member_code);
+    }
+    const { data, error } = await q.order('year_month', { ascending: true });
+    if (error) {
+      console.warn('[SDSupabaseData] fetchBoostSpends warning:', error);
+      return [];
+    }
+    return data || [];
+  }
+
+  async function upsertBoostSpend({ year, month, amountUsd, planUsd, note }) {
+    const client = getClient();
+    const m = getMember();
+    if (!client || !isApprovedUser() || !m || !m.member_code) {
+      throw new Error('សូម Login គណនី Supabase ជាមុនសិន');
+    }
+    const y = parseInt(year, 10) || new Date().getFullYear();
+    const mo = Math.min(12, Math.max(1, parseInt(month, 10) || (new Date().getMonth() + 1)));
+    const ym = `${y}-${String(mo).padStart(2, '0')}`;
+    const spendDate = `${ym}-01`;
+    const amt = Math.max(0, Number(amountUsd || 0));
+
+    const { data: existingList, error: findErr } = await client
+      .from('boost_spend')
+      .select('id, amount_usd, plan_usd')
+      .eq('member_code', m.member_code)
+      .eq('year_month', ym)
+      .limit(1);
+    if (findErr) throw findErr;
+
+    const existing = Array.isArray(existingList) && existingList[0] ? existingList[0] : null;
+    if (existing) {
+      const updates = {
+        amount_usd: amt,
+        updated_at: new Date().toISOString()
+      };
+      if (planUsd !== undefined && planUsd !== null) updates.plan_usd = Math.max(0, Number(planUsd || 0));
+      if (note !== undefined) updates.note = note ? String(note).trim() : null;
+      const { data, error } = await client
+        .from('boost_spend')
+        .update(updates)
+        .eq('id', existing.id)
+        .select()
+        .single();
+      if (error) throw error;
+      await logAudit('UPDATE', 'boost_spend', data.id, { amount_usd: existing.amount_usd }, { year_month: ym, amount_usd: amt });
+      return data;
+    }
+
+    const row = {
+      spend_date: spendDate,
+      year_month: ym,
+      member_code: m.member_code,
+      amount_usd: amt,
+      plan_usd: Math.max(0, Number(planUsd || 0)),
+      note: note ? String(note).trim() : null
+    };
+    const { data, error } = await client
+      .from('boost_spend')
+      .insert(row)
+      .select()
+      .single();
+    if (error) throw error;
+    await logAudit('INSERT', 'boost_spend', data.id, null, { year_month: ym, amount_usd: amt });
+    return data;
+  }
+
   global.SDSupabaseData = {
     OFFICIAL_COD_STATUSES,
     isApprovedUser,
@@ -1396,6 +1471,8 @@
     fetchDailyReports,
     mapDailyReportsToAppEntries,
     upsertMyDailyReport,
+    fetchBoostSpends,
+    upsertBoostSpend,
     createOrder,
     updateOrder,
     deleteOrder,

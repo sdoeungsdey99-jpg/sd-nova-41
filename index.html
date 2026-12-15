@@ -83,7 +83,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Bokor&family=Freehand&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@300;400;500;600;700&family=Koh+Santepheap:wght@400;700&family=Koulen&family=Noto+Sans+Khmer:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Siemreap&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=69.14">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.15">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -2148,6 +2148,9 @@
     }
 
     /* Edit Bank Balance Modal - Light Theme Standard */
+    .light-theme #edit-bank-modal {
+      background-color: rgba(15, 23, 42, 0.38) !important;
+    }
     .light-theme #edit-bank-modal > div {
       background-color: #FFFFFF !important;
       border-color: #E2E8F0 !important;
@@ -2162,6 +2165,11 @@
     .light-theme #edit-bank-modal label {
       color: #475569 !important;
     }
+    .light-theme #edit-bank-modal #edit-bank-curr-badge {
+      background-color: #DBEAFE !important;
+      border-color: #93C5FD !important;
+      color: #1D4ED8 !important;
+    }
     .light-theme #edit-bank-modal .bg-black\/35 {
       background-color: #F8FAFC !important;
       border-color: #CBD5E1 !important;
@@ -2170,14 +2178,17 @@
       background: #EFF6FF !important;
       border-color: #93C5FD !important;
     }
-    .light-theme #edit-bank-modal #edit-bank-usd-group label {
+    .light-theme #edit-bank-modal #edit-bank-usd-group label,
+    .light-theme #edit-bank-modal #edit-bank-usd-group .text-blue-400 {
       color: #1D4ED8 !important;
     }
     .light-theme #edit-bank-modal #edit-bank-khr-group {
       background: #ECFDF5 !important;
       border-color: #6EE7B7 !important;
     }
-    .light-theme #edit-bank-modal #edit-bank-khr-group label {
+    .light-theme #edit-bank-modal #edit-bank-khr-group label,
+    .light-theme #edit-bank-modal #edit-bank-khr-group .text-emerald-400,
+    .light-theme #edit-bank-modal #edit-bank-khr-group p {
       color: #047857 !important;
     }
     .light-theme #edit-bank-modal .bg-white\/5 {
@@ -5017,10 +5028,53 @@
     .light-theme #bank-modal > div {
       background-color: #F8FAFC !important;
     }
+    .light-theme #bank-modal .modal-header-safe {
+      background-color: rgba(255, 255, 255, 0.92) !important;
+      border-bottom-color: #E2E8F0 !important;
+    }
+    .light-theme #bank-modal .modal-header-safe h3 {
+      color: #0F172A !important;
+    }
+    .light-theme #bank-modal .modal-header-safe p {
+      color: #64748B !important;
+    }
+    .light-theme #bank-modal #modal-menu-bank {
+      background-color: #FFFFFF !important;
+      border-color: #E2E8F0 !important;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14) !important;
+    }
+    .light-theme #bank-modal #modal-menu-bank button {
+      color: #1E293B !important;
+    }
+    .light-theme #bank-modal #bank-modal-footer {
+      background-color: #F8FAFC !important;
+      border-bottom-color: transparent !important;
+    }
+    .light-theme #bank-modal #bank-modal-footer .bank-summary-card {
+      background-color: #FFFFFF !important;
+      border-color: #E2E8F0 !important;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+    }
+    .light-theme #bank-modal #bank-modal-footer .bank-summary-stat {
+      background-color: #F8FAFC !important;
+      border-color: #E2E8F0 !important;
+    }
+    .light-theme #bank-modal #bank-modal-footer .text-white {
+      color: #0F172A !important;
+    }
+    .light-theme #bank-modal #bank-modal-footer .text-emerald-400 {
+      color: #047857 !important;
+    }
+    .light-theme #bank-modal #bank-modal-footer .text-blue-400 {
+      color: #1D4ED8 !important;
+    }
+    .light-theme #bank-modal #bank-modal-footer .text-amber-400 {
+      color: #B45309 !important;
+    }
     .light-theme #bank-modal #bank-modal-list > div {
       background-color: #FFFFFF !important;
       border: 1px solid #E2E8F0 !important;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04) !important;
     }
     .light-theme #bank-modal #bank-modal-list > div:hover {
       border-color: #93C5FD !important;
@@ -5030,8 +5084,17 @@
       color: #0F172A !important;
       font-weight: 700 !important;
     }
-    .light-theme #bank-modal #bank-modal-list .text-slate-400 {
+    .light-theme #bank-modal #bank-modal-list .text-emerald-400 {
+      color: #047857 !important;
+    }
+    .light-theme #bank-modal #bank-modal-list .text-slate-400,
+    .light-theme #bank-modal #bank-modal-list .text-slate-500 {
       color: #64748B !important;
+    }
+    .light-theme #bank-modal #bank-modal-list .bank-edit-btn {
+      background-color: #F1F5F9 !important;
+      border-color: #E2E8F0 !important;
+      color: #475569 !important;
     }
     .light-theme #bank-modal [class*="bg-[#00577B]"] {
       background-color: #E0F2FE !important;
@@ -6991,11 +7054,11 @@
           </div>
         </div>
       </div>
-      <!-- Total Summary Row at TOP (លើកមកលើកុំឲបាំង Dock) -->
-      <div id="bank-modal-footer" class="px-3 py-2 border-b border-white/10 bg-black/40 flex items-center justify-between text-xs shrink-0">
+      <!-- Total Summary Card at TOP (12px gap from header, fintech layout) -->
+      <div id="bank-modal-footer" class="px-3 pt-3 pb-2 shrink-0">
         <!-- Injected dynamically -->
       </div>
-      <div class="p-3 pb-36 overflow-y-auto flex-1 no-scrollbar space-y-1.5" id="bank-modal-list">
+      <div class="px-3 pb-36 overflow-y-auto flex-1 no-scrollbar space-y-2" id="bank-modal-list">
         <!-- Populated dynamically -->
       </div>
     </div>
@@ -10977,15 +11040,15 @@
 
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="shared/supabase.min.js?v=69.14"></script>
+  <script src="shared/supabase.min.js?v=69.15"></script>
   <script>
     if (!window.supabase) {
       document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>');
     }
   </script>
-  <script src="shared/supabaseAuth.js?v=69.14"></script>
-  <script src="shared/supabaseData.js?v=69.14"></script>
-  <script src="dataService.js?v=69.14"></script>
-  <script src="app.min.js?v=69.14"></script>
+  <script src="shared/supabaseAuth.js?v=69.15"></script>
+  <script src="shared/supabaseData.js?v=69.15"></script>
+  <script src="dataService.js?v=69.15"></script>
+  <script src="app.min.js?v=69.15"></script>
 </body>
 </html>

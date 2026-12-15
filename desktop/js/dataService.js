@@ -395,7 +395,8 @@ window.DataService = {
             window.SDSupabaseData.fetchOrders({ saleType: 'personal' }),
             window.SDSupabaseData.fetchBankAccounts ? window.SDSupabaseData.fetchBankAccounts() : Promise.resolve([]),
             window.SDSupabaseData.fetchMonthlyTargets ? window.SDSupabaseData.fetchMonthlyTargets() : Promise.resolve([]),
-            window.SDSupabaseData.fetchDailyReports ? window.SDSupabaseData.fetchDailyReports({ limit: 300 }) : Promise.resolve([])
+            window.SDSupabaseData.fetchDailyReports ? window.SDSupabaseData.fetchDailyReports({ limit: 300 }) : Promise.resolve([]),
+            window.SDSupabaseData.fetchBoostSpends ? window.SDSupabaseData.fetchBoostSpends() : Promise.resolve([])
           ]).catch(sbErr => {
             console.warn('[Desktop DataService] Supabase parallel fetch warning:', sbErr);
             return null;
@@ -785,9 +786,26 @@ window.DataService = {
 
       let finalSales = (hasSupabase && Array.isArray(sbBundle)) ? [] : (personalSales.length > 0 ? personalSales : (this.data.personalSales || []));
       let finalExpenses = (hasSupabase && Array.isArray(sbBundle)) ? [] : (expenses.length > 0 ? expenses : (this.data.expenses || []));
+      const boostByYearMonth = {};
       if (Array.isArray(sbBundle)) {
         try {
-          const [sbExpenses, sbPersonal, sbBanks, sbTargets, sbReports] = sbBundle;
+          const [sbExpenses, sbPersonal, sbBanks, sbTargets, sbReports, sbBoosts] = sbBundle;
+          if (hasSupabase) {
+            Object.keys(boostByMonth).forEach(k => delete boostByMonth[k]);
+          }
+          if (Array.isArray(sbBoosts)) {
+            const curY = String(new Date().getFullYear());
+            sbBoosts.forEach(b => {
+              if (!b || !b.year_month) return;
+              const ym = String(b.year_month).trim();
+              const amt = Math.max(0, Number(b.amount_usd || 0));
+              boostByYearMonth[ym] = amt;
+              if (ym.startsWith(curY + '-')) {
+                const mNum = parseInt(ym.split('-')[1], 10);
+                if (mNum >= 1 && mNum <= 12) boostByMonth[mNum] = amt;
+              }
+            });
+          }
           if (Array.isArray(sbExpenses)) finalExpenses = (sbExpenses.length > 0 || !activeId) ? sbExpenses : expenses;
           if (Array.isArray(sbPersonal)) finalSales = (sbPersonal.length > 0 || !activeId) ? sbPersonal : personalSales;
           if (Array.isArray(sbTargets) && sbTargets.length > 0) {
@@ -863,6 +881,8 @@ window.DataService = {
         teamMembers,
         teamHierarchy: { members: teamMembers, leaders: teamLeadersList, managers: teamManagersList, directors: teamDirectorsList },
         targetsByMonth,
+        boostByMonth,
+        boostByYearMonth,
         boostByMonth,
         recentBoostEntries: [],
         meta: {
