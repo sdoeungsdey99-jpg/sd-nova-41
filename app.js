@@ -16524,11 +16524,11 @@ function renderThaiCodOrders() {
     } else {
       motivationEl.classList.remove('hidden');
       if (totalUSD < 100) {
-        motivationEl.innerHTML = `<span class="text-amber-400">🌱</span> <span class="text-slate-300 font-medium">ការចាប់ផ្តើមដ៏ល្អ! បន្តខិតខំទាំងអស់គ្នា ជើងបន្ទាប់ទិន្នផលនឹងកាន់តែច្រើន! 💪✨</span>`;
+        motivationEl.innerHTML = `<span class="text-amber-400 shrink-0">🌱</span> <span class="text-slate-300 font-medium truncate">ការចាប់ផ្តើមដ៏ល្អ! បន្តខិតខំទាំងអស់គ្នា ជើងបន្ទាប់ទិន្នផលនឹងកាន់តែច្រើន!</span>`;
       } else if (totalUSD >= 100 && totalUSD < 300) {
-        motivationEl.innerHTML = `<span class="text-emerald-400">📈</span> <span class="text-emerald-300 font-medium">លទ្ធផលគិតលុយល្អប្រសើរ! ចរន្តលក់ និងការប្រមូលប្រាក់កំពុងដំណើរការយ៉ាងរលូន! 📦✨</span>`;
+        motivationEl.innerHTML = `<span class="text-emerald-400 shrink-0">📈</span> <span class="text-emerald-300 font-medium truncate">លទ្ធផលគិតលុយល្អប្រសើរ! ចរន្តលក់ និងការប្រមូលប្រាក់កំពុងដំណើរការយ៉ាងរលូន!</span>`;
       } else {
-        motivationEl.innerHTML = `<span class="text-amber-300">🎉</span> <span class="text-amber-300 font-bold">អស្ចារ្យណាស់! ជើងនេះប្រមូលប្រាក់ COD បានយ៉ាងច្រើនគួរជាទីគាប់ចិត្ត! 💸🔥🚀</span>`;
+        motivationEl.innerHTML = `<span class="text-amber-300 shrink-0">🎉</span> <span class="text-amber-300 font-bold truncate">អស្ចារ្យណាស់! ជើងនេះប្រមូលប្រាក់ COD បានយ៉ាងច្រើនគួរជាទីគាប់ចិត្ត!</span>`;
       }
     }
   }
@@ -22460,7 +22460,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.30';
+const CURRENT_APP_VERSION = '69.31';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
