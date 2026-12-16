@@ -229,7 +229,7 @@ const translations = {
     analyticsDock: 'Analytics',
     orderDock: 'Order',
     customerDock: 'Customers',
-    learningDock: 'Study',
+    learningDock: 'Documents',
     settingsDock: 'Settings',
     settingsTitle: '⚙️ Settings',
     settingsSubtitle: 'Appearance, language & security',
@@ -2853,6 +2853,7 @@ function jumpToLibrarySearchResult(kind, trainerId, num) {
 window.jumpToLibrarySearchResult = jumpToLibrarySearchResult;
 
 function openSearchBar() {
+  const isEn = appState.language === 'en';
   const modal = document.getElementById('global-search-modal');
   const input = document.getElementById('global-search-input');
   const clearBtn = document.getElementById('global-search-clear-btn');
@@ -2860,9 +2861,9 @@ function openSearchBar() {
   setDockVisible(false);
   if (input) {
     if (appState.currentView === 'learning' || (typeof isLearningModalOpen === 'function' && isLearningModalOpen())) {
-      input.placeholder = 'ស្វែងរកមេរៀន, រោគស្ត្រី, CEO, ស្លោក, អង់គ្លេស...';
+      input.placeholder = isEn ? 'Search lessons, guides, quotes, English...' : 'ស្វែងរកមេរៀន, រោគស្ត្រី, CEO, ស្លោក, អង់គ្លេស...';
     } else {
-      input.placeholder = 'ស្វែងរកអតិថិជន, ចំណាយ, សមាជិក, មេរៀន, មុខងារ...';
+      input.placeholder = isEn ? 'Search customers, expenses, members, features...' : 'ស្វែងរកអតិថិជន, ចំណាយ, សមាជិក, មេរៀន, មុខងារ...';
     }
     if (clearBtn) clearBtn.classList.toggle('hidden', !input.value.trim());
     input.focus();
@@ -2910,6 +2911,7 @@ function handleGlobalSearch(query) {
   if (clearBtn) clearBtn.classList.toggle('hidden', !(query && query.trim().length > 0));
   if (!container) return;
 
+  const isEn = appState.language === 'en';
   const isLearning = (appState.currentView === 'learning') || (typeof isLearningModalOpen === 'function' && isLearningModalOpen());
   const q = (query || '').trim().toLowerCase();
   if (!q) {
@@ -2917,16 +2919,16 @@ function handleGlobalSearch(query) {
       container.innerHTML = `
         <div class="py-16 text-center text-slate-400">
           <i data-lucide="book-open" class="w-8 h-8 mx-auto mb-2 opacity-40 text-orange-400"></i>
-          <p class="text-xs font-semibold text-slate-200">ស្វែងរកគ្រប់អត្ថបទក្នុងបណ្ណាល័យ...</p>
-          <p class="text-[10.5px] text-slate-400 mt-1">ឧ. ធ្លាក់ស, គីស, រដូវ, តម, L.U.C.A, បិទការលក់, ឬពាក្យអង់គ្លេស</p>
+          <p class="text-xs font-semibold text-slate-200">${isEn ? 'Search all documents & lessons...' : 'ស្វែងរកគ្រប់អត្ថបទក្នុងបណ្ណាល័យ...'}</p>
+          <p class="text-[10.5px] text-slate-400 mt-1">${isEn ? 'e.g. L.U.C.A, Closing, CEO, Gynecology, English words' : 'ឧ. ធ្លាក់ស, គីស, រដូវ, តម, L.U.C.A, បិទការលក់, ឬពាក្យអង់គ្លេស'}</p>
         </div>
       `;
     } else {
       container.innerHTML = `
         <div class="py-16 text-center text-slate-400">
           <i data-lucide="search" class="w-8 h-8 mx-auto mb-2 opacity-40 text-orange-400"></i>
-          <p class="text-xs">វាយបញ្ចូលពាក្យដើម្បីស្វែងរកទិន្នន័យ...</p>
-          <p class="text-[10px] text-slate-500 mt-1">ស្វែងរកអតិថិជន, ចំណាយ, ធនាគារ, សមាជិកក្រុម, មេរៀន និងមុខងារទាំងអស់</p>
+          <p class="text-xs">${isEn ? 'Type a keyword to search...' : 'វាយបញ្ចូលពាក្យដើម្បីស្វែងរកទិន្នន័យ...'}</p>
+          <p class="text-[10px] text-slate-500 mt-1">${isEn ? 'Search customers, expenses, banks, team members, documents & features' : 'ស្វែងរកអតិថិជន, ចំណាយ, ធនាគារ, សមាជិកក្រុម, មេរៀន និងមុខងារទាំងអស់'}</p>
         </div>
       `;
     }
@@ -3736,11 +3738,26 @@ window.toggleUnifiedSelectDropdown = toggleUnifiedSelectDropdown;
 
 let _unifiedDateState = { inputId: null, btnId: null, y: 2026, m: 12 };
 
+function getCalMonthNames(shortEn = false) {
+  if (appState.language === 'en') {
+    return shortEn
+      ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+      : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  }
+  return ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
+}
+
+function getCalWeekdaySpansHTML() {
+  return appState.language === 'en'
+    ? '<span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>'
+    : '<span>អា</span><span>ច</span><span>អ</span><span>ព</span><span>ព្រ</span><span>សុ</span><span>ស</span>';
+}
+
 function renderUnifiedDateMenu() {
   const menu = document.getElementById('sd-unified-floating-menu');
   const inp = document.getElementById(_unifiedDateState.inputId);
   if (!menu || !inp) return;
-  const khmerMonths = ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
+  const calMonths = getCalMonthNames();
   const y = _unifiedDateState.y, m = _unifiedDateState.m;
   const todayIso = getLocalIsoDate(new Date());
   const selIso = inp.value || '';
@@ -3759,10 +3776,10 @@ function renderUnifiedDateMenu() {
   menu.innerHTML = `
     <div class="flex items-center justify-between pb-2 border-b border-white/10">
       <button type="button" data-nav="-1" class="w-7 h-7 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 hover:text-white transition active:scale-90"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
-      <span class="text-xs font-bold text-white tracking-wide font-sans">${khmerMonths[m - 1]} ${y}</span>
+      <span class="text-xs font-bold text-white tracking-wide font-sans">${calMonths[m - 1]} ${y}</span>
       <button type="button" data-nav="1" class="w-7 h-7 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 hover:text-white transition active:scale-90"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
     </div>
-    <div class="grid grid-cols-7 gap-1 text-center text-[10px] text-slate-400 font-semibold pt-2"><span>អា</span><span>ច</span><span>អ</span><span>ព</span><span>ព្រ</span><span>សុ</span><span>ស</span></div>
+    <div class="grid grid-cols-7 gap-1 text-center text-[10px] text-slate-400 font-semibold pt-2">${getCalWeekdaySpansHTML()}</div>
     <div class="grid grid-cols-7 gap-1 text-center pt-1">${days}</div>`;
   menu.querySelectorAll('button[data-nav]').forEach(b => b.addEventListener('click', e => {
     e.stopPropagation();
@@ -3812,17 +3829,23 @@ setInterval(() => {
 }, 400);
 
 function buildCalendarQuickShortcutsHTML({ isTodayActive, isYesterdayActive, onTodayClick, onYesterdayClick, activeCls = 'bg-orange-500 text-white font-bold', inactiveCls = 'bg-white/5 text-slate-300 hover:bg-white/10', wrapCls = 'pb-2 border-b border-white/10' }) {
+  const isEn = appState.language === 'en';
+  const now = new Date();
+  const todayDD = String(now.getDate()).padStart(2, '0');
+  const yest = new Date(now);
+  yest.setDate(yest.getDate() - 1);
+  const yestDD = String(yest.getDate()).padStart(2, '0');
   return `
     <div class="grid grid-cols-2 gap-1.5 ${wrapCls}">
       <button type="button" onclick="${onTodayClick}"
-              class="py-1.5 px-2 rounded-xl text-[11px] font-semibold transition active:scale-95 flex items-center justify-center gap-1.5 ${isTodayActive ? activeCls : inactiveCls}">
+              class="py-1.5 px-2 rounded-xl text-[11px] font-semibold transition active:scale-95 flex items-center justify-center gap-1 ${isTodayActive ? activeCls : inactiveCls}">
         <i data-lucide="sun" class="w-3.5 h-3.5 shrink-0"></i>
-        <span>ថ្ងៃនេះ</span>
+        <span class="truncate">${isEn ? `Today (${todayDD})` : `ថ្ងៃនេះ (${todayDD})`}</span>
       </button>
       <button type="button" onclick="${onYesterdayClick}"
-              class="py-1.5 px-2 rounded-xl text-[11px] font-semibold transition active:scale-95 flex items-center justify-center gap-1.5 ${isYesterdayActive ? activeCls : inactiveCls}">
+              class="py-1.5 px-2 rounded-xl text-[11px] font-semibold transition active:scale-95 flex items-center justify-center gap-1 ${isYesterdayActive ? activeCls : inactiveCls}">
         <i data-lucide="moon" class="w-3.5 h-3.5 shrink-0"></i>
-        <span>ម្សិលមិញ</span>
+        <span class="truncate">${isEn ? `Yesterday (${yestDD})` : `ម្សិលមិញ (${yestDD})`}</span>
       </button>
     </div>
   `;
@@ -3832,8 +3855,8 @@ function renderMiniCalendar() {
   const menu = document.getElementById('day-dropdown-menu');
   if (!menu) return;
 
-  const khmerMonths = ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
-  const monthTitle = `${khmerMonths[calendarViewMonth - 1]} ${calendarViewYear}`;
+  const calMonths = getCalMonthNames();
+  const monthTitle = `${calMonths[calendarViewMonth - 1]} ${calendarViewYear}`;
 
   const now = new Date();
   const realTodayIso = getLocalIsoDate(now);
@@ -3915,14 +3938,8 @@ function renderMiniCalendar() {
     })}
 
     <!-- Weekday Headers (Su, Mo, Tu, We, Th, Fr, Sa) -->
-    <div class="grid grid-cols-7 gap-1 text-center text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
-      <span>អា</span>
-      <span>ច</span>
-      <span>អ</span>
-      <span>ព</span>
-      <span>ព្រ</span>
-      <span>សុ</span>
-      <span>ស</span>
+    <div class="grid grid-cols-7 gap-1 text-center text-[10px] text-slate-400 font-semibold tracking-wider">
+      ${getCalWeekdaySpansHTML()}
     </div>
 
     <!-- Calendar Days Grid (7 cols) -->
@@ -3957,7 +3974,7 @@ function selectSpecificCalendarDay(dateIso, event) {
   const parts = dateIso.split('-');
   const labelEl = document.getElementById('day-pill-label');
   if (labelEl) {
-    labelEl.textContent = `ថ្ងៃទី ${parts[2]}`;
+    labelEl.textContent = appState.language === 'en' ? `Day ${parts[2]}` : `ថ្ងៃទី ${parts[2]}`;
   }
 
   setPeriodFilter('today');
@@ -3967,6 +3984,7 @@ function selectDayFilter(subMode, event) {
   if (event) event.stopPropagation();
   closeAllFilterDropdowns();
 
+  const isEn = appState.language === 'en';
   appState.daySubFilter = subMode; // 'today' or 'yesterday'
   appState.specificDate = null;
   
@@ -3985,15 +4003,18 @@ function selectDayFilter(subMode, event) {
 
     // Reset pill labels to defaults (ថ្ងៃទី + ទីលេខ គ្មានខែ)
     const labelEl = document.getElementById('day-pill-label');
-    if (labelEl) labelEl.textContent = `ថ្ងៃទី ${curDay}`;
+    if (labelEl) labelEl.textContent = isEn ? `Day ${curDay}` : `ថ្ងៃទី ${curDay}`;
     const monthLabelEl = document.getElementById('month-pill-label');
-    if (monthLabelEl) monthLabelEl.textContent = 'ខែ';
+    if (monthLabelEl) monthLabelEl.textContent = isEn ? 'Month' : 'ខែ';
     const yearLabelEl = document.getElementById('year-pill-label');
-    if (yearLabelEl) yearLabelEl.textContent = 'ឆ្នាំ';
+    if (yearLabelEl) yearLabelEl.textContent = isEn ? 'Year' : 'ឆ្នាំ';
   } else {
-    // Update Day Pill Label for yesterday
+    // Update Day Pill Label for yesterday — always show day number (ថ្ងៃទី DD / Day DD)
+    const yDate = new Date();
+    yDate.setDate(yDate.getDate() - 1);
+    const yDay = String(yDate.getDate()).padStart(2, '0');
     const labelEl = document.getElementById('day-pill-label');
-    if (labelEl) labelEl.textContent = appState.language === 'en' ? 'Yesterday' : 'ម្សិលមិញ';
+    if (labelEl) labelEl.textContent = isEn ? `Day ${yDay}` : `ថ្ងៃទី ${yDay}`;
   }
 
   setPeriodFilter('today');
@@ -4019,20 +4040,9 @@ function navigateMonthPickerYear(delta, event) {
 }
 
 function buildStandardMonthGridHTML({ calYear, onPrevYear, onNextYear, onSelectMonth, isMonthSelected }) {
-  const monthsList = [
-    { num: 1, name: 'មករា' },
-    { num: 2, name: 'កុម្ភៈ' },
-    { num: 3, name: 'មីនា' },
-    { num: 4, name: 'មេសា' },
-    { num: 5, name: 'ឧសភា' },
-    { num: 6, name: 'មិថុនា' },
-    { num: 7, name: 'កក្កដា' },
-    { num: 8, name: 'សីហា' },
-    { num: 9, name: 'កញ្ញា' },
-    { num: 10, name: 'តុលា' },
-    { num: 11, name: 'វិច្ឆិកា' },
-    { num: 12, name: 'ធ្នូ' }
-  ];
+  const isEn = appState.language === 'en';
+  const monthNames = getCalMonthNames(true);
+  const monthsList = monthNames.map((name, idx) => ({ num: idx + 1, name }));
   const now = new Date();
   const realCurYear = now.getFullYear();
   const realCurMonth = now.getMonth() + 1;
@@ -4044,12 +4054,12 @@ function buildStandardMonthGridHTML({ calYear, onPrevYear, onNextYear, onSelectM
   const yearHeader = `
     <div class="flex items-center justify-between pb-2 mb-2 border-b border-white/10 px-1">
       <button type="button" onclick="${onPrevYear}"
-              class="w-7 h-7 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 hover:text-white active:scale-90 transition" title="ឆ្នាំមុន">
+              class="w-7 h-7 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 hover:text-white active:scale-90 transition" title="${isEn ? 'Previous Year' : 'ឆ្នាំមុន'}">
         <i data-lucide="chevron-left" class="w-4 h-4"></i>
       </button>
-      <span class="text-xs font-bold font-mono text-white tracking-wide">ឆ្នាំ ${calYear}</span>
+      <span class="text-xs font-bold font-mono text-white tracking-wide">${isEn ? `Year ${calYear}` : `ឆ្នាំ ${calYear}`}</span>
       <button type="button" onclick="${onNextYear}"
-              class="w-7 h-7 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 hover:text-white active:scale-90 transition" title="ឆ្នាំបន្ទាប់">
+              class="w-7 h-7 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 hover:text-white active:scale-90 transition" title="${isEn ? 'Next Year' : 'ឆ្នាំបន្ទាប់'}">
         <i data-lucide="chevron-right" class="w-4 h-4"></i>
       </button>
     </div>
@@ -4073,6 +4083,7 @@ function buildStandardMonthGridHTML({ calYear, onPrevYear, onNextYear, onSelectM
 }
 
 function buildStandardYearListHTML({ isYearSelected, onSelectYear }) {
+  const isEn = appState.language === 'en';
   const realCurYear = (new Date()).getFullYear();
   const years = [2027, 2026, 2025];
   return years.map(y => {
@@ -4086,7 +4097,7 @@ function buildStandardYearListHTML({ isYearSelected, onSelectYear }) {
     return `
       <button type="button" onclick="${onSelectYear(y)}"
               class="w-full px-2.5 py-1.5 rounded-xl text-left text-xs flex items-center justify-between transition ${cls}">
-        <span>ឆ្នាំ ${y}</span>
+        <span>${isEn ? `Year ${y}` : `ឆ្នាំ ${y}`}</span>
         ${selected ? '<i data-lucide="check" class="w-3.5 h-3.5 text-orange-400 shrink-0"></i>' : ''}
       </button>
     `;
@@ -4127,7 +4138,7 @@ function selectMonthFilter(mNum, mKhmer, event) {
   
   const labelEl = document.getElementById('month-pill-label');
   if (labelEl) {
-    labelEl.textContent = `ខែ ${paddedMonth}`;
+    labelEl.textContent = appState.language === 'en' ? `M${paddedMonth}` : `ខែ ${paddedMonth}`;
   }
 
   setPeriodFilter('month');
@@ -4167,7 +4178,7 @@ function selectYearFilter(y, event) {
   
   const labelEl = document.getElementById('year-pill-label');
   if (labelEl) {
-    labelEl.textContent = `ឆ្នាំ ${y}`;
+    labelEl.textContent = appState.language === 'en' ? String(y) : `ឆ្នាំ ${y}`;
   }
 
   setPeriodFilter('year');
@@ -4266,10 +4277,10 @@ function renderCustomRangeCalendar() {
 
   const isEn = appState.language === 'en';
   const isCustomActive = appState.periodFilter === 'custom';
-  const khmerMonths = ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
+  const calMonths = getCalMonthNames();
   const y = customRangeCalState.calYear;
   const m = customRangeCalState.calMonth;
-  const monthTitle = `${khmerMonths[m - 1]} ${y}`;
+  const monthTitle = `${calMonths[m - 1]} ${y}`;
 
   const realTodayIso = getLocalIsoDate(new Date());
   const sIso = customRangeCalState.draftStart;
@@ -4346,8 +4357,8 @@ function renderCustomRangeCalendar() {
     </div>
 
     <!-- Weekday Headers -->
-    <div class="grid grid-cols-7 gap-1 text-center text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
-      <span>អា</span><span>ច</span><span>អ</span><span>ព</span><span>ព្រ</span><span>សុ</span><span>ស</span>
+    <div class="grid grid-cols-7 gap-1 text-center text-[10px] text-slate-400 font-semibold tracking-wider">
+      ${getCalWeekdaySpansHTML()}
     </div>
 
     <!-- Calendar Days Grid -->
@@ -4572,13 +4583,59 @@ function updateStaticLabels() {
   if (dockLearn) dockLearn.textContent = t('learningDock');
   if (dockSettings) dockSettings.textContent = t('settingsDock');
 
-  if (dayLabel && !appState.daySubFilter) {
-    const curDay = String((new Date()).getDate()).padStart(2, '0');
-    dayLabel.textContent = `${t('today')} ${curDay}`;
+  const isEn = appState.language === 'en';
+  const learnHeaderTitle = document.getElementById('header-learning-title');
+  const learnHeaderSub = document.getElementById('header-learning-sub');
+  const learnModalTitle = document.getElementById('learning-modal-title');
+  const learnModalSub = document.getElementById('learning-modal-sub');
+  if (learnHeaderTitle) learnHeaderTitle.textContent = isEn ? 'Documents' : 'ឯកសារ និងមេរៀន';
+  if (learnHeaderSub) learnHeaderSub.textContent = isEn ? 'Knowledge Library & Training' : 'បណ្ណាល័យចំណេះដឹង & វគ្គបណ្តុះបណ្តាល';
+  if (learnModalTitle) learnModalTitle.textContent = isEn ? 'Documents' : 'ឯកសារ និងមេរៀន';
+  if (learnModalSub) learnModalSub.textContent = isEn ? 'Knowledge Library & Training' : 'បណ្ណាល័យចំណេះដឹង & វគ្គបណ្តុះបណ្តាល';
+
+  if (dayLabel) {
+    if ((appState.periodFilter || 'today') !== 'today') {
+      dayLabel.textContent = t('today');
+    } else if (appState.daySubFilter === 'yesterday') {
+      const yDate = new Date();
+      yDate.setDate(yDate.getDate() - 1);
+      const yDay = String(yDate.getDate()).padStart(2, '0');
+      dayLabel.textContent = `${t('today')} ${yDay}`;
+    } else if (appState.specificDate) {
+      dayLabel.textContent = `${t('today')} ${appState.specificDate.split('-')[2]}`;
+    } else {
+      const curDay = String((new Date()).getDate()).padStart(2, '0');
+      dayLabel.textContent = `${t('today')} ${curDay}`;
+    }
   }
   if (monthLabel && !appState.selectedMonthKey) monthLabel.textContent = t('thisMonth');
   if (yearLabel && !appState.selectedYear) yearLabel.textContent = t('thisYear');
   if (filterCustom && appState.periodFilter !== 'custom') filterCustom.textContent = t('custom');
+
+  // Sync static modal & gate headers
+  const setTxt = (id, km, en) => { const el = document.getElementById(id); if (el) el.textContent = isEn ? en : km; };
+  setTxt('onb-subtitle', 'ប្រព័ន្ធគ្រប់គ្រងការលក់ និងហិរញ្ញវត្ថុ', 'Sales & Finance Management System');
+  setTxt('onb-tab-signin-label', 'ចូលប្រើ', 'Sign In');
+  setTxt('onb-tab-signup-label', 'ចុះឈ្មោះ', 'Register');
+  setTxt('sales-modal-title', 'តារាងការលក់ Personal Sales', 'Sales Orders');
+  setTxt('boost-modal-title', 'ចំនួនលុយ Boost & ផែនការ', 'Boost & Plan');
+  setTxt('boost-modal-subtitle', 'ចុចលើជួរខែដើម្បីកែប្រែ ឬដាក់ផែនការ', 'Tap a month to edit or set plan');
+  setTxt('cod-modal-title', 'លុយនៅអតិថិជន / COD មិនទាន់ទូទាត់', 'Pending COD');
+  setTxt('cod-modal-subtitle', 'បញ្ជីប្រាក់អតិថិជនមិនទាន់ទូទាត់', 'Pending customer receivables');
+  setTxt('cod-tab-summary-label', 'លុយភ្ញៀវមិនទាន់ទូទាត់', 'Receivables');
+  setTxt('cod-tab-thai-label', 'ទូទាត់ COD Thai', 'Thai COD');
+  setTxt('bank-modal-title', 'ឈ្មោះគណនី / ធនាគារ និងសមតុល្យ', 'Bank Accounts');
+  setTxt('bank-modal-subtitle', 'គណនីធនាគារ និងសមតុល្យសាច់ប្រាក់', 'Accounts & Cash Balances');
+  setTxt('notif-modal-title', 'ការជូនដំណឹង', 'Notifications');
+  setTxt('notif-modal-subtitle', 'របាយការណ៍បច្ចុប្បន្នភាព', 'Recent updates');
+  setTxt('notif-btn-clear-label', 'សម្អាត', 'Clear');
+  setTxt('notif-btn-read-label', 'បានអាន', 'Read All');
+  setTxt('exec-hierarchy-modal-title', 'រចនាសម្ព័ន្ធក្រុម', 'Team Structure');
+  setTxt('exec-hierarchy-modal-sub', 'តារាងសមាជិក និងគោលដៅក្រុម', 'Members & Team Targets');
+  setTxt('attendance-modal-title', 'កត់ត្រាវត្តមាន', 'Attendance');
+  setTxt('attendance-modal-sub', 'ប្រព័ន្ធកត់ត្រាវត្តមាន និងសុំច្បាប់', 'Check-in, Check-out & Leave');
+  setTxt('btn-daily-report-reset-label', 'សម្អាត', 'Clear');
+  if (typeof updateModalLanguage === 'function') updateModalLanguage();
 }
 
 // ==========================================
@@ -5643,8 +5700,8 @@ function renderExecMiniCalendar() {
   const menu = document.getElementById('exec-day-dropdown-menu');
   if (!menu) return;
 
-  const khmerMonths = ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
-  const monthTitle = `${khmerMonths[execHierarchyFilterState.calMonth - 1]} ${execHierarchyFilterState.calYear}`;
+  const calMonths = getCalMonthNames();
+  const monthTitle = `${calMonths[execHierarchyFilterState.calMonth - 1]} ${execHierarchyFilterState.calYear}`;
 
   const now = new Date();
   const realTodayIso = getLocalIsoDate(now);
@@ -5722,8 +5779,8 @@ function renderExecMiniCalendar() {
     })}
 
     <!-- Weekday Headers -->
-    <div class="grid grid-cols-7 gap-1 text-center text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
-      <span>អា</span><span>ច</span><span>អ</span><span>ព</span><span>ព្រ</span><span>សុ</span><span>ស</span>
+    <div class="grid grid-cols-7 gap-1 text-center text-[10px] text-slate-400 font-semibold tracking-wider">
+      ${getCalWeekdaySpansHTML()}
     </div>
 
     <!-- Calendar Days Grid (7 cols) -->
@@ -6322,28 +6379,25 @@ function renderExecutiveHierarchyDateFilterBar() {
   const currentIsoYear = currentIsoDay.slice(0, 4);
   const targetYear = appState.selectedYear ? String(appState.selectedYear) : currentIsoYear;
 
-  let dayLabel = 'ថ្ងៃទី';
+  const isEn = appState.language === 'en';
+  let dayLabel = isEn ? 'Day' : 'ថ្ងៃទី';
   if (mode === 'day') {
     const selectedDay = execHierarchyFilterState.selectedDate || currentIsoDay;
-    if (selectedDay === getYesterdayIso()) {
-      dayLabel = 'ម្សិលមិញ';
-    } else {
-      const parts = selectedDay.split('-');
-      dayLabel = `ថ្ងៃទី ${parts[2]}`;
-    }
+    const parts = selectedDay.split('-');
+    dayLabel = isEn ? `Day ${parts[2]}` : `ថ្ងៃទី ${parts[2]}`;
   }
 
-  let monthLabel = 'ខែ';
+  let monthLabel = isEn ? 'Month' : 'ខែ';
   if (mode === 'month') {
     const mKey = execHierarchyFilterState.selectedMonth || currentIsoMonth;
     const parts = mKey.split('-');
-    monthLabel = `ខែ ${parts[1]}`;
+    monthLabel = isEn ? `M${parts[1]}` : `ខែ ${parts[1]}`;
   }
 
-  let yearLabel = 'ឆ្នាំ';
+  let yearLabel = isEn ? 'Year' : 'ឆ្នាំ';
   if (mode === 'year') {
     const yStr = execHierarchyFilterState.selectedYear || currentIsoYear;
-    yearLabel = `ឆ្នាំ ${yStr}`;
+    yearLabel = isEn ? yStr : `ឆ្នាំ ${yStr}`;
   }
 
   const activeBtnClasses = 'accent-solid-btn shadow-md text-white';
@@ -6393,7 +6447,7 @@ function renderExecutiveHierarchyDateFilterBar() {
       <!-- 4. All Period Pill -->
       <button onclick="setExecPeriodFilter('all', null, event)" id="exec-filter-btn-all" 
               class="flex-1 py-1.5 px-1.5 rounded-xl text-xs font-semibold text-center transition dock-btn flex items-center justify-center gap-1 whitespace-nowrap ${mode === 'all' ? activeBtnClasses : inactiveBtnClasses}">
-        <span class="truncate">ទាំងអស់</span>
+        <span class="truncate">${isEn ? 'All' : 'ទាំងអស់'}</span>
         <i data-lucide="layers" class="w-3 h-3 opacity-80 shrink-0"></i>
       </button>
     </div>
@@ -8195,11 +8249,16 @@ function getStickyFilterBarHTML() {
 
   let dayLabel = isEn ? 'Day' : 'ថ្ងៃទី';
   if (isTodayActive) {
-    dayLabel = appState.daySubFilter === 'yesterday'
-      ? (isEn ? 'Yesterday' : 'ម្សិលមិញ')
-      : (appState.specificDate
-          ? (isEn ? `Day ${appState.specificDate.split('-')[2]}` : `ថ្ងៃទី ${appState.specificDate.split('-')[2]}`)
-          : (isEn ? `Day ${curDay}` : `ថ្ងៃទី ${curDay}`));
+    if (appState.daySubFilter === 'yesterday') {
+      const yDate = new Date(now);
+      yDate.setDate(yDate.getDate() - 1);
+      const yDay = String(yDate.getDate()).padStart(2, '0');
+      dayLabel = isEn ? `Day ${yDay}` : `ថ្ងៃទី ${yDay}`;
+    } else if (appState.specificDate) {
+      dayLabel = isEn ? `Day ${appState.specificDate.split('-')[2]}` : `ថ្ងៃទី ${appState.specificDate.split('-')[2]}`;
+    } else {
+      dayLabel = isEn ? `Day ${curDay}` : `ថ្ងៃទី ${curDay}`;
+    }
   }
 
   let monthLabel = isEn ? 'Month' : 'ខែ';
@@ -11234,6 +11293,7 @@ function getCustomerFollowUpInfo(c) {
 }
 
 function renderFollowUpVolumeBar(c) {
+  const isEn = appState.language === 'en';
   const fInfo = getCustomerFollowUpInfo(c);
   const day = fInfo.day;
   const milestone = fInfo.milestone;
@@ -11256,27 +11316,26 @@ function renderFollowUpVolumeBar(c) {
 
     if (isPastOrCurrent) {
       if (shouldGlow) {
-        // Active milestone dot: Calm soft breathing glow (No jump, no heart emoji)
-        dotsHTML += `<span class="inline-block w-[4px] h-[4px] rounded-full ${dotColor} animate-soft-glow ring-2 ring-current/30 shadow-sm" title="ថ្ងៃទី ${i} (ត្រូវតាមដាន)"></span>`;
+        dotsHTML += `<span class="inline-block w-[4px] h-[4px] rounded-full ${dotColor} animate-soft-glow ring-2 ring-current/30 shadow-sm" title="${isEn ? `Day ${i} (Follow-up)` : `ថ្ងៃទី ${i} (ត្រូវតាមដាន)`}"></span>`;
       } else {
-        // Solid micro dot (●)
-        dotsHTML += `<span class="inline-block w-[3.5px] h-[3.5px] rounded-full ${dotColor} ${i === day ? 'opacity-100' : 'opacity-70'}" title="ថ្ងៃទី ${i}"></span>`;
+        dotsHTML += `<span class="inline-block w-[3.5px] h-[3.5px] rounded-full ${dotColor} ${i === day ? 'opacity-100' : 'opacity-70'}" title="${isEn ? `Day ${i}` : `ថ្ងៃទី ${i}`}"></span>`;
       }
     } else {
-      // Future day: subtle hollow / outline dot (○)
-      dotsHTML += `<span class="inline-block w-[3px] h-[3px] rounded-full border border-white/25 bg-transparent opacity-40" title="ថ្ងៃទី ${i}"></span>`;
+      dotsHTML += `<span class="inline-block w-[3px] h-[3px] rounded-full border border-white/25 bg-transparent opacity-40" title="${isEn ? `Day ${i}` : `ថ្ងៃទី ${i}`}"></span>`;
     }
   }
 
   let labelHTML = '';
   if (hasHeartbeat && !isDone) {
-    const stageText = (day === 3 ? 'សួរសុខទុក្ខ' : (day === 7 ? 'តាមដានអាការៈ' : 'រំលឹកកុម្ម៉ង់បន្ត'));
+    const stageText = isEn
+      ? (day === 3 ? 'Check-in' : (day === 7 ? 'Progress' : 'Reorder'))
+      : (day === 3 ? 'សួរសុខទុក្ខ' : (day === 7 ? 'តាមដានអាការៈ' : 'រំលឹកកុម្ម៉ង់បន្ត'));
     const colorClass = (day === 3 ? 'text-emerald-400' : (day === 7 ? 'text-amber-400' : 'text-rose-400'));
-    labelHTML = `<span class="text-[9.5px] font-semibold ${colorClass} truncate">ថ្ងៃទី ${day} (${stageText})</span>`;
+    labelHTML = `<span class="text-[9.5px] font-semibold ${colorClass} truncate">${isEn ? `Day ${day}` : `ថ្ងៃទី ${day}`} (${stageText})</span>`;
   } else if (isDone) {
-    labelHTML = `<span class="text-[9px] font-medium text-emerald-400 truncate">✓ ថ្ងៃទី ${day} (បានសួររួច)</span>`;
+    labelHTML = `<span class="text-[9px] font-medium text-emerald-400 truncate">✓ ${isEn ? `Day ${day} (Checked)` : `ថ្ងៃទី ${day} (បានសួររួច)`}</span>`;
   } else {
-    labelHTML = `<span class="text-[9px] font-mono text-slate-400 truncate">ថ្ងៃទី ${day}${day > 15 ? '+' : ''}</span>`;
+    labelHTML = `<span class="text-[9px] font-mono text-slate-400 truncate">${isEn ? `Day ${day}` : `ថ្ងៃទី ${day}`}${day > 15 ? '+' : ''}</span>`;
   }
 
   return `
@@ -11304,7 +11363,7 @@ function toggleCustomerFollowUpDone(encodedKey, milestone) {
   } else {
     store[key].doneMilestones.push(targetMilestone);
     if (typeof showToast === 'function') {
-      showToast(`កត់ត្រាថាបានសួរសុខទុក្ខរួចរាល់ (Day ${targetMilestone}) ✅`);
+      showToast(appState.language === 'en' ? `Marked follow-up complete (Day ${targetMilestone}) ✅` : `កត់ត្រាថាបានសួរសុខទុក្ខរួចរាល់ (Day ${targetMilestone}) ✅`);
     }
   }
   saveFollowUpStorage(store);
@@ -11323,7 +11382,7 @@ function dismissCustomerFollowUp(encodedKey, milestone) {
   }
   saveFollowUpStorage(store);
   if (typeof showToast === 'function') {
-    showToast(`បានបិទការរំលឹកសម្រាប់ Day ${targetMilestone} (នឹងរំលឹកឡើងវិញនៅវគ្គបន្ទាប់)`);
+    showToast(appState.language === 'en' ? `Snoozed reminder for Day ${targetMilestone}` : `បានបិទការរំលឹកសម្រាប់ Day ${targetMilestone} (នឹងរំលឹកឡើងវិញនៅវគ្គបន្ទាប់)`);
   }
   renderCustomerViewList(true);
 }
@@ -11362,6 +11421,7 @@ function toggleCustomerViewFollowupFilter() {
 }
 
 function getCustomerViewHTML() {
+  const isEn = appState.language === 'en';
   const p = (typeof getProfileData === 'function') ? getProfileData() : {};
   const isMaster = (window.DataService && typeof window.DataService.isMasterSheet === 'function' && window.DataService.isMasterSheet());
   const avatarSrc = isMaster ? (p.avatar || 'profile.png') : (p.avatar || 'bostar-logo.png');
@@ -11371,7 +11431,7 @@ function getCustomerViewHTML() {
       <!-- Sticky Customer Top Header Bar (Tap empty or solid area to Scroll To Top) -->
       <div id="customer-view-header" 
            onclick="handleHeaderScrollToTop(event, 'main-content')"
-           title="ប៉ះកន្លែងទំនេរដើម្បីឡើងលើបង្អស់ (Scroll to Top)"
+           title="${isEn ? 'Tap empty area to scroll to top' : 'ប៉ះកន្លែងទំនេរដើម្បីឡើងលើបង្អស់ (Scroll to Top)'}"
            class="sticky top-0 z-30 w-full px-3 border-b border-white/5 bg-[#070D18] shrink-0 select-none flex items-center justify-between cursor-pointer">
         
         <!-- Header Bar: Title & Controls -->
@@ -11385,11 +11445,11 @@ function getCustomerViewHTML() {
               </div>
               <div id="customer-view-title-heading" class="min-w-0 flex-1 truncate">
                 <div class="flex items-center gap-1.5 min-w-0">
-                  <h1 class="font-bold text-[15.5px] text-white leading-tight brand-title truncate">បញ្ជីអតិថិជន</h1>
-                  <span id="customer-view-scope-badge" class="cust-plain-scope text-[11.5px] font-semibold text-blue-400 leading-tight shrink-0">(Sheet ផ្ទាល់ខ្លួន)</span>
+                  <h1 class="font-bold text-[15.5px] text-white leading-tight brand-title truncate">${isEn ? 'Customers' : 'បញ្ជីអតិថិជន'}</h1>
+                  <span id="customer-view-scope-badge" class="cust-plain-scope text-[11.5px] font-semibold text-blue-400 leading-tight shrink-0">${isEn ? '(Personal)' : '(ទិន្នន័យផ្ទាល់ខ្លួន)'}</span>
                 </div>
                 <p class="text-[11.5px] text-amber-400 font-semibold leading-tight truncate">
-                  ចំនួនសរុប: <span id="customer-view-count-text" class="font-mono text-blue-300">0 នាក់</span>
+                  ${isEn ? 'Total:' : 'ចំនួនសរុប:'} <span id="customer-view-count-text" class="font-mono text-blue-300">${isEn ? '0 Cust' : '0 នាក់'}</span>
                 </p>
               </div>
             </div>
@@ -11399,7 +11459,7 @@ function getCustomerViewHTML() {
               <!-- Search Toggle Button -->
               <button id="btn-customer-view-search-toggle" onclick="toggleCustomerViewSearch()" 
                       class="w-9 h-9 rounded-xl bg-[#0F1B2E] hover:bg-[#16253D] active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center transition shadow-sm shrink-0"
-                      title="ស្វែងរកអតិថិជន">
+                      title="${isEn ? 'Search Customers' : 'ស្វែងរកអតិថិជន'}">
                 <i data-lucide="search" class="w-4 h-4 text-orange-400"></i>
               </button>
 
@@ -11407,7 +11467,7 @@ function getCustomerViewHTML() {
               <div class="relative">
                 <button id="btn-customer-view-sort-trigger" onclick="toggleCustomerViewSortMenu(event)" 
                         class="w-9 h-9 rounded-xl bg-[#0F1B2E] hover:bg-[#16253D] active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center transition shadow-sm shrink-0"
-                        title="ជម្រើស និងការតម្រៀប">
+                        title="${isEn ? 'Sort & Scope' : 'ជម្រើស និងការតម្រៀប'}">
                   <i data-lucide="menu" class="w-4 h-4 text-orange-400"></i>
                 </button>
                 
@@ -11419,7 +11479,7 @@ function getCustomerViewHTML() {
                             class="w-full text-left px-3 py-2 text-xs text-white hover:bg-white/10 rounded-xl flex items-center justify-between transition">
                       <span class="flex items-center gap-2">
                         <i data-lucide="clock" class="w-3.5 h-3.5 text-orange-400"></i>
-                        <span>ថ្មីបំផុត (31 ➔ 01)</span>
+                        <span>${isEn ? 'Newest (31 ➔ 01)' : 'ថ្មីបំផុត (31 ➔ 01)'}</span>
                       </span>
                       <span id="cust-view-check-latest" class="text-orange-400 shrink-0"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
                     </button>
@@ -11427,7 +11487,7 @@ function getCustomerViewHTML() {
                             class="w-full text-left px-3 py-2 text-xs text-white hover:bg-white/10 rounded-xl flex items-center justify-between transition">
                       <span class="flex items-center gap-2">
                         <i data-lucide="trending-up" class="w-3.5 h-3.5 text-emerald-400"></i>
-                        <span>ទិញច្រើនបំផុត</span>
+                        <span>${isEn ? 'Top Buyers' : 'ទិញច្រើនបំផុត'}</span>
                       </span>
                       <span id="cust-view-check-top" class="text-orange-400 shrink-0 hidden"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
                     </button>
@@ -11435,17 +11495,17 @@ function getCustomerViewHTML() {
 
                   <!-- Data Scope Section -->
                   <div class="pt-1.5 mt-1 border-t border-white/10 space-y-0.5">
-                    <div class="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider flex items-center justify-between">
-                      <span>ប្រភពទិន្នន័យ</span>
+                    <div class="px-3 py-1 text-[10px] font-bold text-slate-400 tracking-wide flex items-center justify-between">
+                      <span>${isEn ? 'Data Source' : 'ប្រភពទិន្នន័យ'}</span>
                       <span class="text-[9px] text-slate-500 font-mono">Scope</span>
                     </div>
 
-                    <!-- Personal Sheet Option -->
+                    <!-- Personal Data Option -->
                     <button id="btn-cust-view-scope-personal" onclick="setCustomerViewScope('personal'); toggleCustomerViewSortMenu();" 
                             class="w-full text-left px-3 py-2 text-xs text-white hover:bg-white/10 rounded-xl flex items-center justify-between transition group">
                       <span class="flex items-center gap-2">
                         <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-blue-400 group-hover:scale-110 transition"></i>
-                        <span class="font-medium text-slate-200">Sheet ផ្ទាល់ខ្លួន</span>
+                        <span class="font-medium text-slate-200">${isEn ? 'Personal Data' : 'ទិន្នន័យផ្ទាល់ខ្លួន'}</span>
                       </span>
                       <span id="cust-view-check-scope-personal" class="text-orange-400 shrink-0"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
                     </button>
@@ -11455,7 +11515,7 @@ function getCustomerViewHTML() {
                             class="w-full text-left px-3 py-2 text-xs text-white hover:bg-white/10 rounded-xl flex items-center justify-between transition group">
                       <span class="flex items-center gap-2">
                         <i data-lucide="database" class="w-3.5 h-3.5 text-amber-400 group-hover:scale-110 transition"></i>
-                        <span class="font-bold text-amber-300">អតិថិជនទាំងអស់</span>
+                        <span class="font-bold text-amber-300">${isEn ? 'All Customers' : 'អតិថិជនទាំងអស់'}</span>
                       </span>
                       <span id="cust-view-check-scope-all" class="text-orange-400 shrink-0 hidden"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>
                     </button>
@@ -11476,10 +11536,10 @@ function getCustomerViewHTML() {
                      oninput="onCustomerViewSearchInput()"
                      onkeydown="if(event.key==='Enter'){this.blur();}"
                      enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"
-                     placeholder="ស្វែងរកឈ្មោះ, ទូរសព្ទ..." 
+                     placeholder="${isEn ? 'Search name, phone...' : 'ស្វែងរកឈ្មោះ, ទូរសព្ទ...'}" 
                      class="w-full bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none min-w-0 font-medium [&::-webkit-search-cancel-button]:hidden">
               <button type="button" id="customer-view-clear-btn" onclick="clearCustomerViewSearchInput()" 
-                      title="សម្អាត"
+                      title="${isEn ? 'Clear' : 'សម្អាត'}"
                       class="ios-search-clear-btn hidden w-5 h-5 rounded-full bg-white/20 text-slate-300 hover:text-white flex items-center justify-center text-[10px] shrink-0 active:scale-95 transition">
                 ✕
               </button>
@@ -11487,7 +11547,7 @@ function getCustomerViewHTML() {
             <!-- Unified Circular ✕ Button (w-9 h-9 matching Dock header buttons) -->
             <button type="button" onclick="clearAndHideCustomerViewSearch()" 
                     class="ios-search-close-btn w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center shrink-0 border border-white/15 transition-all"
-                    title="បិទ (Close)">
+                    title="${isEn ? 'Close' : 'បិទ (Close)'}">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M18 6 6 18"></path>
                 <path d="m6 6 12 12"></path>
@@ -11590,22 +11650,26 @@ function setCustomerViewSort(mode) {
 }
 
 function updateCustomerViewScopeUI() {
+  const isEn = appState.language === 'en';
   const checkPersonal = document.getElementById('cust-view-check-scope-personal');
   const checkAll = document.getElementById('cust-view-check-scope-all');
   const scopeBadge = document.getElementById('customer-view-scope-badge');
   const isAll = (customerViewScopeMode === 'all');
   if (checkPersonal) checkPersonal.classList.toggle('hidden', isAll);
   if (checkAll) checkAll.classList.toggle('hidden', !isAll);
-  if (scopeBadge) scopeBadge.textContent = isAll ? '(ទិន្នន័យរួម)' : '(Sheet ផ្ទាល់ខ្លួន)';
+  if (scopeBadge) scopeBadge.textContent = isAll
+    ? (isEn ? '(Master)' : '(ទិន្នន័យរួម)')
+    : (isEn ? '(Personal)' : '(ទិន្នន័យផ្ទាល់ខ្លួន)');
 }
 
 async function setCustomerViewScope(mode) {
+  const isEn = appState.language === 'en';
   if (mode === 'personal') {
     customerViewScopeMode = 'personal';
     updateCustomerViewScopeUI();
     renderCustomerViewList();
     if (typeof showToastNotification === 'function') {
-      showToastNotification('ត្រឡប់មកកាន់អតិថិជនផ្ទាល់ខ្លួន 📄');
+      showToastNotification(isEn ? 'Switched to Personal Customers 📄' : 'ត្រឡប់មកកាន់អតិថិជនផ្ទាល់ខ្លួន 📄');
     }
     return;
   }
@@ -11615,7 +11679,7 @@ async function setCustomerViewScope(mode) {
     updateCustomerViewScopeUI();
     renderCustomerViewList();
     if (typeof showToastNotification === 'function') {
-      showToastNotification('ទិន្នន័យអតិថិជនទាំងអស់ (Master Data) 🌐');
+      showToastNotification(isEn ? 'Switched to All Customers (Master) 🌐' : 'ទិន្នន័យអតិថិជនទាំងអស់ (Master Data) 🌐');
     }
   }
 }
@@ -11689,12 +11753,12 @@ function getCustomerViewCardHTML(c, idx, isEn) {
         <div class="mt-2 pt-2 border-t border-white/10 space-y-1.5 animate-fade-in">
           <div class="flex items-center justify-between text-[10px]">
             <div class="flex items-center gap-1.5 min-w-0">
-              <span class="text-slate-400 font-semibold truncate">ប្រវត្តិទិញទាំងអស់ (${sortedOrders.length} ប្រតិបត្តិការ)</span>
+              <span class="text-slate-400 font-semibold truncate">${isEn ? `Order History (${sortedOrders.length})` : `ប្រវត្តិទិញទាំងអស់ (${sortedOrders.length} ប្រតិបត្តិការ)`}</span>
               <!-- Follow-up Twin Vector Action Buttons: [ ✓ ] [ ✕ ] -->
               <div class="flex items-center gap-2 shrink-0 ml-1.5 select-none">
                 <!-- Twin 1: Vector Checkmark ✓ -->
                 <button onclick="event.stopPropagation(); toggleCustomerFollowUpDone('${encodedKey}', ${fInfo.milestone || fInfo.day})" 
-                        title="${fInfo.isDone ? 'បានសួរសុខទុក្ខរួចរាល់ (ចុចដើម្បីដោះធីក)' : 'ចុចដើម្បីកត់ត្រាថាបានសួរសុខទុក្ខ'}"
+                        title="${isEn ? (fInfo.isDone ? 'Follow-up complete (tap to undo)' : 'Mark follow-up complete') : (fInfo.isDone ? 'បានសួរសុខទុក្ខរួចរាល់ (ចុចដើម្បីដោះធីក)' : 'ចុចដើម្បីកត់ត្រាថាបានសួរសុខទុក្ខ')}"
                         class="w-7 h-7 rounded-xl border flex items-center justify-center transition-all active:scale-90 ${fInfo.isDone ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400 shadow-sm' : 'bg-white/5 border-white/10 text-slate-400 hover:text-white hover:bg-white/10'}">
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <polyline points="20 6 9 17 4 12"></polyline>
@@ -11702,7 +11766,7 @@ function getCustomerViewCardHTML(c, idx, isEn) {
                 </button>
                 <!-- Twin 2: Vector Cross ✕ -->
                 <button onclick="event.stopPropagation(); dismissCustomerFollowUp('${encodedKey}', ${fInfo.milestone || fInfo.day})" 
-                        title="រំលង/បិទការរំលឹកថ្ងៃនេះ រហូតដល់ថ្ងៃ Follow up បន្ទាប់"
+                        title="${isEn ? 'Snooze reminder until next milestone' : 'រំលង/បិទការរំលឹកថ្ងៃនេះ រហូតដល់ថ្ងៃ Follow up បន្ទាប់'}"
                         class="w-7 h-7 rounded-xl border bg-white/5 border-white/10 text-slate-400 hover:text-rose-300 hover:bg-rose-500/15 hover:border-rose-500/30 flex items-center justify-center transition-all active:scale-90">
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -11757,12 +11821,12 @@ function getCustomerViewCardHTML(c, idx, isEn) {
                   <!-- Line 2: Box qty, Seller/Delivery on Left | Static COD Status Badge on Right (View-Only) -->
                   <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/5 text-[10.5px]">
                     <div class="flex items-center gap-1.5 text-slate-400 truncate min-w-0">
-                      <span class="font-mono text-orange-400 font-bold shrink-0">${o.totalBoxQty || o.boxes || 1} ប្រអប់</span>
+                      <span class="font-mono text-orange-400 font-bold shrink-0">${o.totalBoxQty || o.boxes || 1} ${isEn ? 'boxes' : 'ប្រអប់'}</span>
                       ${o.deliveryMethod ? `<span>•</span><span class="truncate max-w-[80px] sm:max-w-[120px]">${o.deliveryMethod}</span>` : ''}
                       ${o.seller ? `<span>•</span><span class="truncate max-w-[80px] sm:max-w-[120px]">👤 ${o.seller}</span>` : ''}
                     </div>
                     <span class="text-[10px] font-semibold py-0.5 px-2 rounded-lg border shrink-0 ${getCodStatusBadgeClass(currentStatus)}">
-                      ${currentStatus}
+                      ${getCodStatusDisplayLabel(currentStatus)}
                     </span>
                   </div>
                 </div>
@@ -11791,10 +11855,10 @@ function renderCustomerViewBatch(isAppend = false, countOverride = null) {
           <div class="w-12 h-12 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto text-xl shadow-lg">
             ✓
           </div>
-          <p class="text-xs font-bold text-white">អស្ចារ្យណាស់! គ្មានអតិថិជនត្រូវតាមដានទេ</p>
-          <p class="text-[11px] text-slate-400 max-w-xs mx-auto leading-relaxed">រាល់អតិថិជនដល់កំណត់ថ្ងៃទី ៣, ៧ និង ១៥ នឹងលោតចង្វាក់បេះដូង និងបង្ហាញនៅទីនេះដោយស្វ័យប្រវត្តិ</p>
+          <p class="text-xs font-bold text-white">${isEn ? 'All Caught Up! No Follow-ups Due' : 'អស្ចារ្យណាស់! គ្មានអតិថិជនត្រូវតាមដានទេ'}</p>
+          <p class="text-[11px] text-slate-400 max-w-xs mx-auto leading-relaxed">${isEn ? 'Customers reaching Day 3, 7, and 15 milestones appear here automatically.' : 'រាល់អតិថិជនដល់កំណត់ថ្ងៃទី ៣, ៧ និង ១៥ នឹងលោតចង្វាក់បេះដូង និងបង្ហាញនៅទីនេះដោយស្វ័យប្រវត្តិ'}</p>
           <button onclick="toggleCustomerViewFollowupFilter()" class="mt-2 px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 text-xs text-slate-200 font-semibold transition">
-            ត្រឡប់ទៅបញ្ជីអតិថិជនទាំងអស់
+            ${isEn ? 'Back to All Customers' : 'ត្រឡប់ទៅបញ្ជីអតិថិជនទាំងអស់'}
           </button>
         </div>`;
       customerViewRenderedCount = 0;
@@ -11807,15 +11871,15 @@ function renderCustomerViewBatch(isAppend = false, countOverride = null) {
            <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/25 flex items-center justify-center mx-auto text-amber-400">
              <i data-lucide="database" class="w-5 h-5"></i>
            </div>
-           <p class="text-xs font-semibold text-slate-300">មិនទាន់មានទិន្នន័យអតិថិជនចាស់ក្នុង Master Data នៅឡើយទេ</p>
-           <p class="text-[11px] text-slate-500">អ្នកអាចប្តូរទៅកាន់ "Sheet ផ្ទាល់ខ្លួន" ដើម្បីពិនិត្យមើលទិន្នន័យបច្ចុប្បន្ន</p>
+           <p class="text-xs font-semibold text-slate-300">${isEn ? 'No customers found in Master Data' : 'មិនទាន់មានទិន្នន័យអតិថិជនចាស់ក្នុង Master Data នៅឡើយទេ'}</p>
+           <p class="text-[11px] text-slate-500">${isEn ? 'Switch to "Personal Data" to view your recent orders.' : 'អ្នកអាចប្តូរទៅកាន់ "ទិន្នន័យផ្ទាល់ខ្លួន" ដើម្បីពិនិត្យមើលទិន្នន័យបច្ចុប្បន្ន'}</p>
          </div>`
       : `<div class="text-center py-12 px-4 space-y-2">
            <div class="w-11 h-11 rounded-2xl bg-blue-500/15 border border-blue-500/25 flex items-center justify-center mx-auto text-blue-400">
              <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
            </div>
-           <p class="text-xs font-semibold text-slate-300">មិនទាន់មានទិន្នន័យអតិថិជនក្នុង Sheet ផ្ទាល់ខ្លួននៅឡើយទេ</p>
-           <p class="text-[11px] text-slate-500">រាល់ការកត់ត្រាការលក់ថ្មី អតិថិជននឹងបង្ហាញនៅទីនេះដោយស្វ័យប្រវត្តិ</p>
+           <p class="text-xs font-semibold text-slate-300">${isEn ? 'No customers in Personal Data yet' : 'មិនទាន់មានទិន្នន័យអតិថិជនក្នុងទិន្នន័យផ្ទាល់ខ្លួននៅឡើយទេ'}</p>
+           <p class="text-[11px] text-slate-500">${isEn ? 'Customers appear automatically whenever you record a new order.' : 'រាល់ការកត់ត្រាការលក់ថ្មី អតិថិជននឹងបង្ហាញនៅទីនេះដោយស្វ័យប្រវត្តិ'}</p>
          </div>`);
     customerViewRenderedCount = 0;
     if (window.lucide) window.lucide.createIcons();
@@ -11901,11 +11965,11 @@ function renderCustomerViewList(preserveCount = false) {
     if (customerViewHeartbeatFilterActive) {
       heading.innerHTML = `
         <div class="flex items-center gap-1.5 min-w-0">
-          <h1 class="font-bold text-[15.5px] text-white leading-tight brand-title truncate">តាមដានសុខភាព</h1>
-          <span class="followup-days-pill text-[11.5px] font-semibold text-rose-400 leading-tight shrink-0">(៣-៧-១៥ ថ្ងៃ)</span>
+          <h1 class="font-bold text-[15.5px] text-white leading-tight brand-title truncate">${isEn ? 'Follow-up' : 'តាមដានសុខភាព'}</h1>
+          <span class="followup-days-pill text-[11.5px] font-semibold text-rose-400 leading-tight shrink-0">${isEn ? '(3-7-15d)' : '(៣-៧-១៥ ថ្ងៃ)'}</span>
         </div>
         <p class="followup-subtitle text-[11.5px] text-sky-300 font-semibold leading-tight truncate">
-          អតិថិជនត្រូវតាមដាន និង សួរសុខទុក្ខ: <span class="font-mono text-white font-bold">${customers.length} នាក់</span>
+          ${isEn ? 'Due for check-in:' : 'អតិថិជនត្រូវតាមដាន និង សួរសុខទុក្ខ:'} <span class="font-mono text-white font-bold">${isEn ? customers.length : `${customers.length} នាក់`}</span>
         </p>
       `;
     } else if (customerViewScopeMode === 'all') {
@@ -11921,8 +11985,8 @@ function renderCustomerViewList(preserveCount = false) {
     } else {
       heading.innerHTML = `
         <div class="flex items-center gap-1.5 min-w-0">
-          <h1 class="font-bold text-[15.5px] text-white leading-tight brand-title truncate">${isEn ? 'Customer List' : 'បញ្ជីអតិថិជន'}</h1>
-          <span class="cust-plain-scope text-[11.5px] font-semibold text-blue-400 leading-tight shrink-0">(Sheet ផ្ទាល់ខ្លួន)</span>
+          <h1 class="font-bold text-[15.5px] text-white leading-tight brand-title truncate">${isEn ? 'Customers' : 'បញ្ជីអតិថិជន'}</h1>
+          <span id="customer-view-scope-badge" class="cust-plain-scope text-[11.5px] font-semibold text-blue-400 leading-tight shrink-0">${isEn ? '(Personal)' : '(ទិន្នន័យផ្ទាល់ខ្លួន)'}</span>
         </div>
         <p class="text-[11.5px] text-amber-400 font-semibold leading-tight truncate">
           ${isEn ? 'Total:' : 'ចំនួនសរុប:'} <span id="customer-view-count-text" class="font-mono text-blue-300">${countDisplay}</span>
@@ -11945,6 +12009,7 @@ function renderCustomerViewList(preserveCount = false) {
 // ==========================================
 function getLearningViewHTML() {
   const currentTab = appState.studyTab || 'sales_reset';
+  const isEn = appState.language === 'en';
 
   return `
     <div class="w-full pb-8" id="study-container">
@@ -11954,17 +12019,17 @@ function getLearningViewHTML() {
           <button onclick="setStudyTab('sales_reset')" 
                   class="flex-1 py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${currentTab === 'sales_reset' ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/30' : 'text-slate-400 hover:text-white'}">
             <i data-lucide="book-open" class="w-3.5 h-3.5 ${currentTab === 'sales_reset' ? 'text-white' : 'text-amber-400'}"></i>
-            <span class="truncate">សៀវភៅ & មេរៀន</span>
+            <span class="truncate">${isEn ? 'Guides' : 'សៀវភៅ & មេរៀន'}</span>
           </button>
           <button onclick="setStudyTab('quotes')" 
                   class="flex-1 py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${currentTab === 'quotes' ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/30' : 'text-slate-400 hover:text-white'}">
             <i data-lucide="sparkles" class="w-3.5 h-3.5 ${currentTab === 'quotes' ? 'text-white' : 'text-amber-400'}"></i>
-            <span class="truncate">ពាក្យស្លោកលក់</span>
+            <span class="truncate">${isEn ? 'Quotes' : 'ពាក្យស្លោកលក់'}</span>
           </button>
           <button onclick="setStudyTab('english')" 
                   class="flex-1 py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${currentTab === 'english' ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/30' : 'text-slate-400 hover:text-white'}">
             <i data-lucide="languages" class="w-3.5 h-3.5 ${currentTab === 'english' ? 'text-white' : 'text-blue-400'}"></i>
-            <span class="truncate">អង់គ្លេស ៥/ថ្ងៃ</span>
+            <span class="truncate">${isEn ? 'English 5/Day' : 'អង់គ្លេស ៥/ថ្ងៃ'}</span>
           </button>
         </div>
       </div>
@@ -11986,6 +12051,7 @@ function setStudyTab(tab) {
   if (learnBody) learnBody.scrollTo({ top: 0, behavior: 'instant' });
   const main = document.getElementById('main-content');
   if (main && appState.currentView === 'learning') main.scrollTo({ top: 0, behavior: 'instant' });
+  const isEn = appState.language === 'en';
   const container = document.getElementById('study-container');
   if (container) {
     container.innerHTML = `
@@ -11994,17 +12060,17 @@ function setStudyTab(tab) {
           <button onclick="setStudyTab('sales_reset')" 
                   class="flex-1 py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${tab === 'sales_reset' ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/30' : 'text-slate-400 hover:text-white'}">
             <i data-lucide="book-open" class="w-3.5 h-3.5 ${tab === 'sales_reset' ? 'text-white' : 'text-amber-400'}"></i>
-            <span class="truncate">សៀវភៅ & មេរៀន</span>
+            <span class="truncate">${isEn ? 'Guides' : 'សៀវភៅ & មេរៀន'}</span>
           </button>
           <button onclick="setStudyTab('quotes')" 
                   class="flex-1 py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${tab === 'quotes' ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/30' : 'text-slate-400 hover:text-white'}">
             <i data-lucide="sparkles" class="w-3.5 h-3.5 ${tab === 'quotes' ? 'text-white' : 'text-amber-400'}"></i>
-            <span class="truncate">ពាក្យស្លោកលក់</span>
+            <span class="truncate">${isEn ? 'Quotes' : 'ពាក្យស្លោកលក់'}</span>
           </button>
           <button onclick="setStudyTab('english')" 
                   class="flex-1 py-2 px-1 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${tab === 'english' ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white shadow-md shadow-orange-500/30' : 'text-slate-400 hover:text-white'}">
             <i data-lucide="languages" class="w-3.5 h-3.5 ${tab === 'english' ? 'text-white' : 'text-blue-400'}"></i>
-            <span class="truncate">អង់គ្លេស ៥/ថ្ងៃ</span>
+            <span class="truncate">${isEn ? 'English 5/Day' : 'អង់គ្លេស ៥/ថ្ងៃ'}</span>
           </button>
         </div>
       </div>
@@ -15369,7 +15435,12 @@ function openPersonalSalesModal() {
 
   const sortedSales = [...d.personalSales].sort((a, b) => b.isoDate.localeCompare(a.isoDate));
 
-  subtitle.textContent = `តារាងកុម្ម៉ង់ទាំងអស់ (${sortedSales.length} នាក់) - ពីថ្ងៃចុងក្រោយមកមុន`;
+  const isEn = appState.language === 'en';
+  const salesTitleEl = document.querySelector('#sales-modal h3');
+  if (salesTitleEl) salesTitleEl.textContent = isEn ? 'Sales Orders' : 'បញ្ជីការលក់លម្អិត';
+  subtitle.textContent = isEn
+    ? `All Orders (${sortedSales.length}) — Newest First`
+    : `តារាងកុម្ម៉ង់ទាំងអស់ (${sortedSales.length} នាក់) - ពីថ្ងៃចុងក្រោយមកមុន`;
 
   listEl.innerHTML = sortedSales.slice(0, 80).map(item => {
     const currentStatus = String(item.codStatus || 'បានដាក់ការកុម្ម៉ង់').trim();
@@ -15383,7 +15454,7 @@ function openPersonalSalesModal() {
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 min-w-0">
             ${formattedPhone ? `<span class="font-mono font-bold text-white text-xs shrink-0 whitespace-nowrap">📞 ${formattedPhone}</span><span class="text-slate-500 text-xs shrink-0">•</span>` : ''}
-            <span class="font-bold text-xs text-white truncate min-w-0" title="${escapeHtml(item.customer || '')}">${escapeHtml(item.customer || 'អតិថិជន')}</span>
+            <span class="font-bold text-xs text-white truncate min-w-0" title="${escapeHtml(item.customer || '')}">${escapeHtml(item.customer || (isEn ? 'Customer' : 'អតិថិជន'))}</span>
             ${item.note && item.note.includes('[SG Pro]') ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-purple-500/25 text-purple-300 font-bold border border-purple-500/40 shrink-0">SG Pro</span>' : ''}
           </div>
           <span class="font-mono text-emerald-400 font-bold text-xs sm:text-sm whitespace-nowrap shrink-0">${formatUSD(item.totalAmount)}</span>
@@ -15393,7 +15464,7 @@ function openPersonalSalesModal() {
         <div class="text-[11px] text-slate-400 flex items-center justify-between gap-2">
           <span class="truncate max-w-[180px] sm:max-w-[260px]">📍 ${escapeHtml(item.location || '—')}</span>
           <span class="text-[10px] font-semibold py-0.5 px-2 rounded-lg border shrink-0 ${getCodStatusBadgeClass(currentStatus)}">
-            ${currentStatus}
+            ${getCodStatusDisplayLabel(currentStatus)}
           </span>
         </div>
 
@@ -15403,17 +15474,17 @@ function openPersonalSalesModal() {
         <!-- Row 3: Left: Date & Box Qty | Right: Profit (replacing COD status) -->
         <div class="text-[10px] text-slate-400 flex items-center justify-between pt-1 border-t border-white/5">
           <div class="flex items-center gap-2">
-            <span>កាលបរិច្ឆេទ: <strong class="text-white font-mono">${item.date}</strong></span>
+            <span>${isEn ? 'Date:' : 'កាលបរិច្ឆេទ:'} <strong class="text-white font-mono">${item.date}</strong></span>
             <span>•</span>
-            <span>ប្រអប់: <strong class="text-white font-mono">${item.totalBoxQty || 1}</strong></span>
+            <span>${isEn ? 'Boxes:' : 'ប្រអប់:'} <strong class="text-white font-mono">${item.totalBoxQty || 1}</strong></span>
           </div>
-          <span class="font-mono text-[10.5px] whitespace-nowrap text-slate-300">ចំណេញ: <strong class="text-blue-400 font-bold">${formatUSD(item.profit)}</strong></span>
+          <span class="font-mono text-[10.5px] whitespace-nowrap text-slate-300">${isEn ? 'Profit:' : 'ចំណេញ:'} <strong class="text-blue-400 font-bold">${formatUSD(item.profit)}</strong></span>
         </div>
       </div>
     `;
   }).join('') || (DataService.isLoading
     ? sdRenderLoadingSkeleton(4)
-    : sdRenderEmptyState({ icon: 'shopping-bag', title: 'មិនទាន់មានទិន្នន័យការលក់ទេ', subtitle: 'រាល់ការកុម្ម៉ង់ដែលបានកត់ត្រានឹងបង្ហាញនៅទីនេះ' }));
+    : sdRenderEmptyState({ icon: 'shopping-bag', title: isEn ? 'No sales orders yet' : 'មិនទាន់មានទិន្នន័យការលក់ទេ', subtitle: isEn ? 'Recorded orders will appear here' : 'រាល់ការកុម្ម៉ង់ដែលបានកត់ត្រានឹងបង្ហាញនៅទីនេះ' }));
 
   const footer = document.getElementById('sales-modal-footer');
   if (footer) {
@@ -15421,12 +15492,12 @@ function openPersonalSalesModal() {
     const totalRevSum = sortedSales.reduce((acc, cur) => acc + (cur.totalAmount || 0), 0);
     footer.innerHTML = `
       <div class="flex items-center gap-2 text-slate-300 text-xs">
-        <span class="font-semibold">ចំនួនសរុប: ${sortedSales.length} កុម្ម៉ង់</span>
+        <span class="font-semibold">${isEn ? `Total: ${sortedSales.length} orders` : `ចំនួនសរុប: ${sortedSales.length} កុម្ម៉ង់`}</span>
         <span class="text-slate-500">|</span>
-        <span class="text-orange-400 font-mono font-bold">${formatInt(totalBoxSum)} ប្រអប់</span>
+        <span class="text-orange-400 font-mono font-bold">${formatInt(totalBoxSum)} ${isEn ? 'Boxes' : 'ប្រអប់'}</span>
       </div>
       <div class="flex items-center gap-1.5 font-mono font-bold text-sm text-emerald-400 text-right">
-        <span class="text-[11px] text-slate-400 font-sans font-normal">សរុបទឹកប្រាក់:</span>
+        <span class="text-[11px] text-slate-400 font-sans font-normal">${isEn ? 'Total:' : 'សរុបទឹកប្រាក់:'}</span>
         <span>${formatUSD(totalRevSum)}</span>
       </div>
     `;
@@ -16156,6 +16227,23 @@ const VALID_PENDING_COD_STATUSES = [
   'មិនទាន់ទូទាត់'
 ];
 
+function getCodStatusDisplayLabel(status) {
+  const s = String(status || '').trim();
+  if (appState.language !== 'en' || !s) return s;
+  if (s.includes('1st')) return 'Delivered 1st';
+  if (s.includes('2nd')) return 'Delivered 2nd';
+  if (s.includes('3rd')) return 'Delivered 3rd';
+  if (s.includes('បានទូទាត់')) return 'Paid';
+  if (s.includes('មិនទាន់ទូទាត់')) return 'Unpaid';
+  if (s.includes('រង់ចាំទូទាត់')) return 'Pending';
+  if (s.includes('បានរៀបចំ')) return 'Prepared';
+  if (s.includes('បានដាក់ការកុម្ម')) return 'Ordered';
+  if (s.includes('Canceled')) return 'Canceled';
+  if (s.includes('ហ្វ្រី') || s.toLowerCase().includes('free')) return 'Free';
+  return s;
+}
+window.getCodStatusDisplayLabel = getCodStatusDisplayLabel;
+
 function getCodStatusBadgeClass(status) {
   const s = String(status || '').trim();
   if (s.includes('1st')) return 'bg-blue-600/30 text-blue-200 border border-blue-500/50';
@@ -16465,7 +16553,7 @@ function renderCodSummary() {
             <span class="font-mono text-slate-300 whitespace-nowrap shrink-0">${item.qtyBoxes}</span>
           </div>
           <span class="text-[10px] font-semibold py-0.5 px-2 rounded-lg border shrink-0 ${getCodStatusBadgeClass(currentStatus)}">
-            ${currentStatus}
+            ${getCodStatusDisplayLabel(currentStatus)}
           </span>
         </div>
       </div>
@@ -16491,13 +16579,13 @@ function renderCodSummary() {
   if (footer) {
     footer.innerHTML = `
       <div class="flex items-center gap-2 text-slate-300 text-xs">
-        <span class="font-semibold">សរុប: ${items.length} មុខ</span>
+        <span class="font-semibold">${isEn ? `Total: ${items.length} orders` : `សរុប: ${items.length} មុខ`}</span>
         <span class="text-slate-500">|</span>
-        <span class="text-orange-400 font-mono font-bold">${totalBoxes} ប្រអប់</span>
+        <span class="text-orange-400 font-mono font-bold">${totalBoxes} ${isEn ? 'Boxes' : 'ប្រអប់'}</span>
       </div>
       <div class="flex flex-col items-end">
         <div class="flex items-center gap-1.5 font-mono font-bold text-sm text-amber-400 text-right">
-          <span class="text-[10px] text-slate-400 font-sans font-normal">រង់ចាំទូទាត់:</span>
+          <span class="text-[10px] text-slate-400 font-sans font-normal">${isEn ? 'Pending:' : 'រង់ចាំទូទាត់:'}</span>
           <span>${formatUSD(pendingAmount || totalAmount)}</span>
         </div>
         ${pendingAmount && pendingAmount !== totalAmount ? `
@@ -16908,7 +16996,7 @@ function renderThaiCodOrders() {
             <span class="font-mono text-slate-300 whitespace-nowrap shrink-0">${boxQty} ${isEn ? 'Boxes' : 'ប្រអប់'}</span>
           </div>
           <span class="text-[10px] font-semibold py-0.5 px-2 rounded-lg border shrink-0 ${getCodStatusBadgeClass(currentStatus)}">
-            ${currentStatus}
+            ${getCodStatusDisplayLabel(currentStatus)}
           </span>
         </div>
       </div>
@@ -18264,8 +18352,8 @@ function renderExpensesMiniCalendar() {
   const menu = document.getElementById('expenses-day-dropdown-menu');
   if (!menu) return;
 
-  const khmerMonths = ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
-  const monthTitle = `${khmerMonths[expensesFilterState.calMonth - 1]} ${expensesFilterState.calYear}`;
+  const calMonths = getCalMonthNames();
+  const monthTitle = `${calMonths[expensesFilterState.calMonth - 1]} ${expensesFilterState.calYear}`;
 
   const now = new Date();
   const realTodayIso = getLocalIsoDate(now);
@@ -18345,8 +18433,8 @@ function renderExpensesMiniCalendar() {
     })}
 
     <!-- Weekday Headers -->
-    <div class="grid grid-cols-7 gap-1 text-center text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
-      <span>អា</span><span>ច</span><span>អ</span><span>ព</span><span>ព្រ</span><span>សុ</span><span>ស</span>
+    <div class="grid grid-cols-7 gap-1 text-center text-[10px] text-slate-400 font-semibold tracking-wider">
+      ${getCalWeekdaySpansHTML()}
     </div>
 
     <!-- Calendar Days Grid (7 cols) -->
@@ -18532,42 +18620,45 @@ function applyExpensesFilterAndRender() {
     });
   }
 
+  const isEn = appState.language === 'en';
+  const lblAll = document.getElementById('expenses-all-pill-label');
+  if (lblAll) lblAll.textContent = isEn ? 'All' : 'ទាំងអស់';
   let filtered = d.expenses || [];
-  let periodLabel = 'ទាំងអស់';
+  let periodLabel = isEn ? 'All' : 'ទាំងអស់';
 
   if (expensesFilterState.mode === 'day') {
     setPillActive(btnDay);
     const targetDay = expensesFilterState.selectedDate || currentIsoDay;
     filtered = (d.expenses || []).filter(e => e.isoDate === targetDay);
     const dayNum = targetDay.slice(8, 10);
-    if (lblDay) lblDay.textContent = targetDay === getYesterdayIso() ? 'ម្សិលមិញ' : `ថ្ងៃទី ${dayNum}`;
-    if (lblMonth) lblMonth.textContent = 'ខែ';
-    if (lblYear) lblYear.textContent = 'ឆ្នាំ';
-    periodLabel = `ថ្ងៃ ${displayDDMMYYYY(targetDay)}`;
+    if (lblDay) lblDay.textContent = isEn ? `Day ${dayNum}` : `ថ្ងៃទី ${dayNum}`;
+    if (lblMonth) lblMonth.textContent = isEn ? 'Month' : 'ខែ';
+    if (lblYear) lblYear.textContent = isEn ? 'Year' : 'ឆ្នាំ';
+    periodLabel = isEn ? displayDDMMYYYY(targetDay) : `ថ្ងៃ ${displayDDMMYYYY(targetDay)}`;
   } else if (expensesFilterState.mode === 'month') {
     setPillActive(btnMonth);
     const targetMonth = expensesFilterState.selectedMonth || currentIsoMonth;
     filtered = (d.expenses || []).filter(e => e.isoDate && e.isoDate.startsWith(targetMonth));
     const parts = targetMonth.split('-');
-    if (lblDay) lblDay.textContent = 'ថ្ងៃទី';
-    if (lblMonth) lblMonth.textContent = `ខែ ${parts[1]}`;
-    if (lblYear) lblYear.textContent = 'ឆ្នាំ';
-    periodLabel = `ខែ ${parts[1]}/${parts[0]}`;
+    if (lblDay) lblDay.textContent = isEn ? 'Day' : 'ថ្ងៃទី';
+    if (lblMonth) lblMonth.textContent = isEn ? `M${parts[1]}` : `ខែ ${parts[1]}`;
+    if (lblYear) lblYear.textContent = isEn ? 'Year' : 'ឆ្នាំ';
+    periodLabel = isEn ? `Month ${parts[1]}/${parts[0]}` : `ខែ ${parts[1]}/${parts[0]}`;
   } else if (expensesFilterState.mode === 'year') {
     setPillActive(btnYear);
     const targetYear = expensesFilterState.selectedYear || currentIsoYear;
     filtered = (d.expenses || []).filter(e => e.isoDate && e.isoDate.startsWith(targetYear));
-    if (lblDay) lblDay.textContent = 'ថ្ងៃទី';
-    if (lblMonth) lblMonth.textContent = 'ខែ';
-    if (lblYear) lblYear.textContent = `ឆ្នាំ ${targetYear}`;
-    periodLabel = `ឆ្នាំ ${targetYear}`;
+    if (lblDay) lblDay.textContent = isEn ? 'Day' : 'ថ្ងៃទី';
+    if (lblMonth) lblMonth.textContent = isEn ? 'Month' : 'ខែ';
+    if (lblYear) lblYear.textContent = isEn ? String(targetYear) : `ឆ្នាំ ${targetYear}`;
+    periodLabel = isEn ? `Year ${targetYear}` : `ឆ្នាំ ${targetYear}`;
   } else {
     // Mode is 'all'
     setPillActive(btnAll);
-    if (lblDay) lblDay.textContent = 'ថ្ងៃទី';
-    if (lblMonth) lblMonth.textContent = 'ខែ';
-    if (lblYear) lblYear.textContent = 'ឆ្នាំ';
-    periodLabel = 'ទាំងអស់';
+    if (lblDay) lblDay.textContent = isEn ? 'Day' : 'ថ្ងៃទី';
+    if (lblMonth) lblMonth.textContent = isEn ? 'Month' : 'ខែ';
+    if (lblYear) lblYear.textContent = isEn ? 'Year' : 'ឆ្នាំ';
+    periodLabel = isEn ? 'All' : 'ទាំងអស់';
   }
 
   // Strict sorting from latest to earliest (Day 31 ➔ 01, Year latest ➔ earliest, highest rowIndex first)
@@ -18580,9 +18671,9 @@ function applyExpensesFilterAndRender() {
 
   expensesFilterState.currentPeriodLabel = periodLabel;
   if (subtitle) {
-    subtitle.textContent = periodLabel === 'ទាំងអស់'
-      ? `ចំណាយទាំងអស់ (${sortedExpenses.length} មុខ)`
-      : `ចំណាយតាម ${periodLabel} (${sortedExpenses.length} មុខ)`;
+    subtitle.textContent = (periodLabel === 'ទាំងអស់' || periodLabel === 'All')
+      ? (isEn ? `All Expenses (${sortedExpenses.length} items)` : `ចំណាយទាំងអស់ (${sortedExpenses.length} មុខ)`)
+      : (isEn ? `${periodLabel} (${sortedExpenses.length} items)` : `ចំណាយតាម ${periodLabel} (${sortedExpenses.length} មុខ)`);
   }
 
   currentLoadedExpenses = sortedExpenses;
@@ -22293,7 +22384,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.52';
+const CURRENT_APP_VERSION = '69.53';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -24040,6 +24131,29 @@ function recordLateCheckInLog(entry) {
 function openAttendanceLeaveModal() {
   const modal = document.getElementById('attendance-leave-modal');
   if (!modal) return;
+
+  const isEn = appState.language === 'en';
+  const setTxt = (id, km, en) => { const el = document.getElementById(id); if (el) el.textContent = isEn ? en : km; };
+  setTxt('att-leave-modal-title', 'ស្នើសុំច្បាប់ឈប់សម្រាក', 'Leave Request');
+  setTxt('att-leave-modal-sub', 'Leave Request • Bostar HR', 'Bostar HR Portal');
+  setTxt('att-leave-type-label', 'ប្រភេទច្បាប់ (Leave Type) ៖', 'Leave Type:');
+  setTxt('att-leave-opt-sick', '🤒 ច្បាប់ឈឺ', '🤒 Sick Leave');
+  setTxt('att-leave-opt-annual', '🏖️ ប្រចាំឆ្នាំ', '🏖️ Annual Leave');
+  setTxt('att-leave-opt-personal', '💼 ផ្ទាល់ខ្លួន/បន្ទាន់', '💼 Personal / Urgent');
+  setTxt('att-leave-opt-maternity', '👶 លំហែមាតុភាព', '👶 Maternity');
+  setTxt('att-leave-dur-label', 'ថិរវេលាឈប់សម្រាក (Duration) ៖', 'Duration:');
+  setTxt('leave-dur-btn-full_day', 'ពេញមួយថ្ងៃ', 'Full Day');
+  setTxt('leave-dur-btn-morning', 'កន្លះថ្ងៃ (ព្រឹក)', 'Half Day (AM)');
+  setTxt('leave-dur-btn-afternoon', 'កន្លះថ្ងៃ (រសៀល)', 'Half Day (PM)');
+  setTxt('leave-dur-btn-multi_days', 'ច្រើនថ្ងៃ', 'Multi-Day');
+  setTxt('att-leave-start-label', 'ចាប់ពីថ្ងៃ (Start Date) ៖', 'Start Date:');
+  setTxt('att-leave-end-label', 'រហូតដល់ថ្ងៃ (End Date) ៖', 'End Date:');
+  setTxt('att-leave-leader-label', 'ជ្រើសរើស Manager / Leader ទទួលបន្ទុកអនុម័ត (ក្រុម Bostar) ៖', 'Approving Manager / Leader:');
+  setTxt('att-leave-reason-label', 'មូលហេតុនៃការសុំច្បាប់ ៖', 'Reason:');
+  setTxt('att-leave-btn-cancel', 'បោះបង់', 'Cancel');
+  setTxt('att-leave-btn-submit', 'ដាក់ស្នើសុំច្បាប់', 'Submit Request');
+  const reasonEl = document.getElementById('att-leave-reason-input');
+  if (reasonEl) reasonEl.placeholder = isEn ? 'Enter reason for leave...' : 'សូមបញ្ជាក់មូលហេតុលម្អិត...';
 
   const p = (typeof getProfileData === 'function') ? getProfileData() : {};
   const cleanId = String(p.memberId || 'BG-001').replace(/^(ID:\s*)+/i, '').trim();
@@ -25978,10 +26092,10 @@ function renderAttendanceContent() {
         </div>
 
         <div class="mt-2 flex items-center justify-center">
-          <button type="button" onclick="syncAttendanceToBostarTrack(getAttendanceData().todayStatus === 'checked_out' ? 'out' : 'in'); showToastNotification('កំពុងបញ្ជូនទិន្នន័យទៅ BostarTrack... 🚀');" 
+          <button type="button" onclick="syncAttendanceToBostarTrack(getAttendanceData().todayStatus === 'checked_out' ? 'out' : 'in'); showToastNotification(appState.language === 'en' ? 'Syncing to BostarTrack... 🚀' : 'កំពុងបញ្ជូនទិន្នន័យទៅ BostarTrack... 🚀');" 
                   class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-[10px] text-sky-300 font-bold transition active:scale-95 shadow-sm">
             <i data-lucide="refresh-cw" class="w-3 h-3 text-sky-400"></i>
-            <span>BostarTrack Live Sync (Tab Check in) • ចុច Sync ភ្លាមៗ</span>
+            <span>${isEn ? 'BostarTrack Live Sync • Tap to Sync' : 'BostarTrack Live Sync (Tab Check in) • ចុច Sync ភ្លាមៗ'}</span>
           </button>
         </div>
 
@@ -25990,7 +26104,7 @@ function renderAttendanceContent() {
         ${data.todayStatus === 'checked_in' ? `
           <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-mono font-bold mb-2 shadow-sm animate-pulse">
             <i data-lucide="timer" class="w-3.5 h-3.5 text-amber-400"></i>
-            <span>ថិរវេលាធ្វើការផ្ទាល់៖ </span>
+            <span>${isEn ? 'Working Time: ' : 'ថិរវេលាធ្វើការផ្ទាល់៖ '}</span>
             <span id="attendance-live-shift-timer">${calculateAttendanceDuration(data.checkInTime, now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }))}</span>
           </div>
         ` : ''}
@@ -26036,7 +26150,7 @@ function renderAttendanceContent() {
         </div>
         <div class="min-w-0">
           <p class="text-[9.5px] text-slate-400 leading-tight">${isEn ? 'Working Time' : 'ថិរវេលា'}</p>
-          <h4 class="text-xs font-bold text-white font-mono mt-0.5 truncate">${data.duration || (data.todayStatus === 'checked_in' ? 'កំពុងធ្វើការ' : '—')}</h4>
+          <h4 class="text-xs font-bold text-white font-mono mt-0.5 truncate">${data.duration || (data.todayStatus === 'checked_in' ? (isEn ? 'Working' : 'កំពុងធ្វើការ') : '—')}</h4>
         </div>
       </div>
 
@@ -26047,7 +26161,7 @@ function renderAttendanceContent() {
         <div class="min-w-0">
           <p class="text-[9.5px] text-slate-400 leading-tight">${isEn ? 'Status' : 'ស្ថានភាព'}</p>
           <h4 class="text-xs font-bold ${data.todayLate ? 'text-yellow-400' : 'text-emerald-400'} mt-0.5 truncate">
-            ${data.todayStatus === 'not_checked' ? 'មិនទាន់' : (data.todayStatus === 'leave' ? 'សុំច្បាប់ (Leave)' : (data.todayLate ? 'យឺត (Late)' : 'ទាន់ពេល ✓'))}
+            ${data.todayStatus === 'not_checked' ? (isEn ? 'Not Yet' : 'មិនទាន់') : (data.todayStatus === 'leave' ? (isEn ? 'On Leave' : 'សុំច្បាប់ (Leave)') : (data.todayLate ? (isEn ? 'Late' : 'យឺត (Late)') : (isEn ? 'On Time ✓' : 'ទាន់ពេល ✓')))}
           </h4>
         </div>
       </div>
@@ -26061,8 +26175,8 @@ function renderAttendanceContent() {
             <i data-lucide="clock" class="w-3.5 h-3.5"></i>
           </div>
           <div class="min-w-0">
-            <h5 class="text-[11px] font-bold text-white truncate">ពាក្យសុំច្បាប់៖ ${currentPendingLeave.leaveType}</h5>
-            <p class="text-[9.5px] text-blue-200 truncate">រង់ចាំ Leader ${currentPendingLeave.leaderName || ''} អនុម័ត</p>
+            <h5 class="text-[11px] font-bold text-white truncate">${isEn ? 'Leave:' : 'ពាក្យសុំច្បាប់៖'} ${currentPendingLeave.leaveType}</h5>
+            <p class="text-[9.5px] text-blue-200 truncate">${isEn ? `Awaiting ${currentPendingLeave.leaderName || 'Leader'} approval` : `រង់ចាំ Leader ${currentPendingLeave.leaderName || ''} អនុម័ត`}</p>
           </div>
         </div>
         <span class="px-2 py-0.5 rounded-full bg-blue-500/30 text-blue-300 font-mono text-[9px] font-bold shrink-0">Pending</span>
@@ -26076,8 +26190,8 @@ function renderAttendanceContent() {
         <div class="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 group-hover:scale-110 transition flex items-center justify-center">
           <i data-lucide="file-text" class="w-4 h-4"></i>
         </div>
-        <span class="text-[11px] font-bold text-white leading-tight font-kantumruy">សុំច្បាប់</span>
-        <span class="text-[8.5px] text-blue-300 font-mono">Leave Request</span>
+        <span class="text-[11px] font-bold text-white leading-tight font-kantumruy">${isEn ? 'Leave Request' : 'សុំច្បាប់'}</span>
+        <span class="text-[8.5px] text-blue-300 font-mono">${isEn ? 'Apply' : 'Leave Request'}</span>
       </button>
 
       <button onclick="openAttendanceTop10Modal()" 
@@ -26085,8 +26199,8 @@ function renderAttendanceContent() {
         <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 group-hover:scale-110 transition flex items-center justify-center">
           <i data-lucide="trophy" class="w-4 h-4"></i>
         </div>
-        <span class="text-[11px] font-bold text-white leading-tight font-kantumruy">តារាងកិត្តិយស</span>
-        <span class="text-[8.5px] text-amber-300 font-mono">Top 10 On-Time</span>
+        <span class="text-[11px] font-bold text-white leading-tight font-kantumruy">${isEn ? 'Top 10' : 'តារាងកិត្តិយស'}</span>
+        <span class="text-[8.5px] text-amber-300 font-mono">${isEn ? 'On-Time Rank' : 'Top 10 On-Time'}</span>
       </button>
 
       <button onclick="openAttendanceDocumentsModal()" 
@@ -26094,17 +26208,17 @@ function renderAttendanceContent() {
         <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 group-hover:scale-110 transition flex items-center justify-center">
           <i data-lucide="file-badge" class="w-4 h-4"></i>
         </div>
-        <span class="text-[11px] font-bold text-white leading-tight font-kantumruy">លិខិត & ច្បាប់</span>
-        <span class="text-[8.5px] text-emerald-300 font-mono">HR Letters</span>
+        <span class="text-[11px] font-bold text-white leading-tight font-kantumruy">${isEn ? 'HR Letters' : 'លិខិត & ច្បាប់'}</span>
+        <span class="text-[8.5px] text-emerald-300 font-mono">${isEn ? 'Policies' : 'HR Letters'}</span>
       </button>
     </div>
 
     <!-- Card 2.5: DAILY MOTIVATIONAL LEADERSHIP CAPSULE -->
     <div class="ios-glass-card rounded-2xl p-3 border border-amber-500/20 bg-gradient-to-r from-amber-500/10 via-[#0B1528] to-emerald-500/10 space-y-1.5 shadow-md">
       <div class="flex items-center justify-between">
-        <span class="text-[10px] font-bold text-amber-400 uppercase tracking-wider flex items-center gap-1.5">
+        <span class="text-[10px] font-bold text-amber-400 tracking-wide flex items-center gap-1.5">
           <i data-lucide="sparkles" class="w-3 h-3 text-amber-400"></i>
-          <span>ពាក្យលើកទឹកចិត្តប្រចាំថ្ងៃ (Daily Motivation)</span>
+          <span>${isEn ? 'Daily Motivation' : 'ពាក្យលើកទឹកចិត្តប្រចាំថ្ងៃ (Daily Motivation)'}</span>
         </span>
         <span class="px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-mono text-[9px] font-bold">Bostar Culture</span>
       </div>
@@ -26122,16 +26236,16 @@ function renderAttendanceContent() {
           </div>
           <div>
             <h4 class="text-xs font-bold text-white leading-tight">${isEn ? 'Monthly Matrix' : 'ប្រតិទិនវត្តមានប្រចាំខែ'}</h4>
-            <p class="text-[9.5px] text-slate-400 mt-0.5">${monthName} ${String(yearNum).replace(/\d/g, d => '០១២៣៤៥៦៧៨៩'[d])} (${now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })})</p>
+            <p class="text-[9.5px] text-slate-400 mt-0.5">${isEn ? now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : `${monthName} ${String(yearNum).replace(/\d/g, d => '០១២៣៤៥៦៧៨៩'[d])} (${now.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })})`}</p>
           </div>
         </div>
 
         <div class="flex items-center gap-2 text-[9px] font-medium">
           <span class="flex items-center gap-1 text-emerald-400">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> វត្តមាន
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> ${isEn ? 'Present' : 'វត្តមាន'}
           </span>
           <span class="flex items-center gap-1 text-yellow-400">
-            <span class="w-1.5 h-1.5 rounded-full bg-yellow-400"></span> យឺត
+            <span class="w-1.5 h-1.5 rounded-full bg-yellow-400"></span> ${isEn ? 'Late' : 'យឺត'}
           </span>
         </div>
       </div>
@@ -26139,19 +26253,19 @@ function renderAttendanceContent() {
       <div class="grid grid-cols-4 gap-1.5 py-2 px-2.5 rounded-xl bg-black/40 border border-white/5 text-center">
         <div>
           <p class="text-[8.5px] text-slate-400">${isEn ? 'Present' : 'វត្តមាន'}</p>
-          <p class="text-xs font-bold text-emerald-400 font-mono mt-0.5">${presentCount} ថ្ងៃ</p>
+          <p class="text-xs font-bold text-emerald-400 font-mono mt-0.5">${presentCount} ${isEn ? 'd' : 'ថ្ងៃ'}</p>
         </div>
         <div>
           <p class="text-[8.5px] text-slate-400">${isEn ? 'Late' : 'យឺត'}</p>
-          <p class="text-xs font-bold text-yellow-400 font-mono mt-0.5">${lateCount} ថ្ងៃ</p>
+          <p class="text-xs font-bold text-yellow-400 font-mono mt-0.5">${lateCount} ${isEn ? 'd' : 'ថ្ងៃ'}</p>
         </div>
         <div>
           <p class="text-[8.5px] text-slate-400">${isEn ? 'Leave' : 'ច្បាប់'}</p>
-          <p class="text-xs font-bold text-blue-400 font-mono mt-0.5">${leaveCount} ថ្ងៃ</p>
+          <p class="text-xs font-bold text-blue-400 font-mono mt-0.5">${leaveCount} ${isEn ? 'd' : 'ថ្ងៃ'}</p>
         </div>
         <div>
           <p class="text-[8.5px] text-slate-400">${isEn ? 'Absent' : 'អវត្តមាន'}</p>
-          <p class="text-xs font-bold text-rose-400 font-mono mt-0.5">${absentCount} ថ្ងៃ</p>
+          <p class="text-xs font-bold text-rose-400 font-mono mt-0.5">${absentCount} ${isEn ? 'd' : 'ថ្ងៃ'}</p>
         </div>
       </div>
 
@@ -26439,6 +26553,11 @@ function openLearningModal(fromDrawer = false) {
   const modal = document.getElementById('learning-modal');
   const body = document.getElementById('learning-modal-body');
   if (!modal || !body) return;
+  const isEn = appState.language === 'en';
+  const learnModalTitle = document.getElementById('learning-modal-title');
+  const learnModalSub = document.getElementById('learning-modal-sub');
+  if (learnModalTitle) learnModalTitle.textContent = isEn ? 'Documents' : 'ឯកសារ និងមេរៀន';
+  if (learnModalSub) learnModalSub.textContent = isEn ? 'Knowledge Library & Training' : 'បណ្ណាល័យចំណេះដឹង & វគ្គបណ្តុះបណ្តាល';
   body.innerHTML = getLearningViewHTML();
   mountLearningTabsBar();
   modal.classList.remove('hidden');
@@ -26546,14 +26665,14 @@ function renderProfileDrawerContent() {
     ? formatKhmerPhone(p.phone)
     : String(p.phone || '').replace(/\D/g, '').replace(/^(\d{3})(\d{3})(\d{3,4})$/, '$1 $2 $3');
   const infoItems = [
-    { key: 'showGender', icon: 'user-check', color: 'text-amber-400', label: 'ភេទ', val: (p.gender === 'female' ? 'ស្រី' : 'ប្រុស') },
-    { key: 'showWork', icon: 'briefcase', color: 'text-orange-400', label: 'ធ្វើការនៅ', val: p.work },
-    { key: 'showStudy', icon: 'graduation-cap', color: 'text-blue-400', label: 'សិក្សានៅ', val: p.study },
-    { key: 'showLive', icon: 'home', color: 'text-emerald-400', label: 'រស់នៅ', val: p.live },
-    { key: 'showFrom', icon: 'map-pin', color: 'text-rose-400', label: 'មកពី', val: p.from },
-    { key: 'showStatus', icon: 'heart', color: 'text-pink-400', label: 'ស្ថានភាព', val: p.status },
-    { key: 'showBirth', icon: 'cake', color: 'text-purple-400', label: 'ថ្ងៃកំណើត', val: p.birthday },
-    { key: 'showPhone', icon: 'phone', color: 'text-amber-400', label: 'ទូរស័ព្ទ', val: formattedProfPhone }
+    { key: 'showGender', icon: 'user-check', color: 'text-amber-400', label: isEn ? 'Gender' : 'ភេទ', val: isEn ? (p.gender === 'female' ? 'Female' : 'Male') : (p.gender === 'female' ? 'ស្រី' : 'ប្រុស') },
+    { key: 'showWork', icon: 'briefcase', color: 'text-orange-400', label: isEn ? 'Work' : 'ធ្វើការនៅ', val: p.work },
+    { key: 'showStudy', icon: 'graduation-cap', color: 'text-blue-400', label: isEn ? 'Education' : 'សិក្សានៅ', val: p.study },
+    { key: 'showLive', icon: 'home', color: 'text-emerald-400', label: isEn ? 'Lives in' : 'រស់នៅ', val: p.live },
+    { key: 'showFrom', icon: 'map-pin', color: 'text-rose-400', label: isEn ? 'From' : 'មកពី', val: p.from },
+    { key: 'showStatus', icon: 'heart', color: 'text-pink-400', label: isEn ? 'Status' : 'ស្ថានភាព', val: p.status },
+    { key: 'showBirth', icon: 'cake', color: 'text-purple-400', label: isEn ? 'Birthday' : 'ថ្ងៃកំណើត', val: p.birthday },
+    { key: 'showPhone', icon: 'phone', color: 'text-amber-400', label: isEn ? 'Phone' : 'ទូរស័ព្ទ', val: formattedProfPhone }
   ].filter(item => item.val && String(item.val).trim() !== '');
   const isMemberInfoOpen = Boolean(window._drawerMemberInfoExpanded);
 
@@ -26608,12 +26727,12 @@ function renderProfileDrawerContent() {
               <img src="bostar-crest-clean.png" alt="BOSTAR GROUP" class="w-9 h-9 object-contain shrink-0 drop-shadow-sm">
               <div class="min-w-0">
                 <div class="font-black text-xs text-white tracking-wide truncate">BOSTAR GROUP</div>
-                <div class="text-[10px] text-slate-400 truncate mt-0.5">Bostar Group រីកចម្រើនជាមួយគ្នា</div>
+                <div class="text-[10px] text-slate-400 truncate mt-0.5">${isEn ? 'Growing Stronger Together' : 'Bostar Group រីកចម្រើនជាមួយគ្នា'}</div>
               </div>
             </div>
             <div class="text-right font-mono shrink-0">
-              <div class="font-bold text-xs text-amber-400 leading-tight">${todayGroupBoxes} ប្រអប់</div>
-              <div class="text-[10px] text-slate-400 leading-tight mt-0.5">${todayGroupOrders} កុម្ម៉ង់</div>
+              <div class="font-bold text-xs text-amber-400 leading-tight">${todayGroupBoxes} ${isEn ? 'boxes' : 'ប្រអប់'}</div>
+              <div class="text-[10px] text-slate-400 leading-tight mt-0.5">${todayGroupOrders} ${isEn ? 'orders' : 'កុម្ម៉ង់'}</div>
             </div>
           </div>
         </div>
@@ -26647,7 +26766,7 @@ function renderProfileDrawerContent() {
             </span>
           </div>
           <div>
-            <h3 class="font-bold text-xs text-white leading-tight">${isEn ? 'Documents & Study' : 'ឯកសារ និងមេរៀន'}</h3>
+            <h3 class="font-bold text-xs text-white leading-tight">${isEn ? 'Documents' : 'ឯកសារ និងមេរៀន'}</h3>
             <p class="text-[9.5px] text-slate-400 mt-0.5 card-subtitle">${isEn ? 'CEO · Gynecology · English' : 'មេរៀន CEO · រោគស្ត្រី · អង់គ្លេស'}</p>
           </div>
         </div>
@@ -26688,7 +26807,7 @@ function renderProfileDrawerContent() {
               <div class="flex items-center gap-2 min-w-0">
                 <i data-lucide="${item.icon}" class="w-3.5 h-3.5 ${item.color} shrink-0"></i>
                 <span class="text-slate-400 text-[10.5px] shrink-0">${item.label}:</span>
-                <span class="${isShown ? 'text-white' : 'text-slate-500 italic'} font-semibold truncate text-[11px]">${isShown ? item.val : 'បានលាក់'}</span>
+                <span class="${isShown ? 'text-white' : 'text-slate-500 italic'} font-semibold truncate text-[11px]">${isShown ? item.val : (isEn ? 'Hidden' : 'បានលាក់')}</span>
               </div>
               <button type="button" onclick="event.stopPropagation(); window.toggleMemberInfoPrivacy('${item.key}');"
                       title="${isShown ? 'ចុចដើម្បីលាក់' : 'ចុចដើម្បីបង្ហាញ'}"
@@ -26710,7 +26829,7 @@ function renderProfileDrawerContent() {
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">${isEn ? 'Custom Google Sheet' : 'Google Sheet ផ្ទាល់ខ្លួន'}</h4>
-              ${(typeof DataService !== 'undefined' && DataService.isUsingCustomSheet && DataService.isUsingCustomSheet()) ? '<span class="drawer-soft-pill-emerald px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-400">ភ្ជាប់រួច</span>' : ''}
+              ${(typeof DataService !== 'undefined' && DataService.isUsingCustomSheet && DataService.isUsingCustomSheet()) ? `<span class="drawer-soft-pill-emerald px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-400">${isEn ? 'Connected' : 'ភ្ជាប់រួច'}</span>` : ''}
             </div>
             <p class="text-[9.5px] text-slate-400 mt-0.5 truncate settings-subtitle">${isEn ? 'Sync private sales records' : 'ភ្ជាប់ទិន្នន័យពីគណនីផ្ទាល់'}</p>
           </div>
@@ -26813,6 +26932,35 @@ window.setEditProfileGender = setEditProfileGender;
 function openEditProfileModal(fromDrawer = false) {
   if (!window.navOpenedFromDrawer) window.navOpenedFromDrawer = {};
   window.navOpenedFromDrawer.editProfile = !!fromDrawer;
+  const isEn = appState.language === 'en';
+  const setTxt = (id, km, en) => { const el = document.getElementById(id); if (el) el.textContent = isEn ? en : km; };
+  setTxt('edit-prof-modal-title', 'កែប្រវត្តិរូប និង ព័ត៌មានសមាជិក', 'Edit Profile');
+  setTxt('edit-prof-modal-sub', 'ព័ត៌មានផ្ទាល់ខ្លួនរបស់សមាជិក', 'Personal Member Information');
+  setTxt('edit-prof-btn-photo', 'ប្តូររូបតំណាង', 'Change Photo');
+  setTxt('edit-prof-btn-default', 'រូបដើម', 'Default');
+  setTxt('edit-prof-lbl-name', 'ឈ្មោះបង្ហាញ (ចាក់សោរ)', 'Display Name (Locked)');
+  setTxt('edit-prof-lbl-id', 'អត្តលេខ (ចាក់សោរ)', 'Member ID (Locked)');
+  setTxt('edit-prof-lbl-gender', 'ភេទ', 'Gender');
+  setTxt('edit-prof-lbl-male', 'ប្រុស', 'Male');
+  setTxt('edit-prof-lbl-female', 'ស្រី', 'Female');
+  setTxt('edit-prof-lbl-sub', 'ឈ្មោះឡាតាំង / តួនាទី (ចាក់សោរ)', 'Latin Name / Role (Locked)');
+  setTxt('edit-prof-section-info', 'ព័ត៌មានសមាជិក', 'Member Details');
+  setTxt('edit-prof-lbl-work', 'ធ្វើការនៅ', 'Works at');
+  setTxt('edit-prof-lbl-study', 'សិក្សានៅ', 'Studied at');
+  setTxt('edit-prof-lbl-live', 'រស់នៅ', 'Lives in');
+  setTxt('edit-prof-lbl-from', 'មកពី', 'From');
+  setTxt('edit-prof-lbl-birth', 'ថ្ងៃទីខែឆ្នាំកំណើត', 'Date of Birth');
+  setTxt('edit-prof-lbl-status', 'ស្ថានភាព', 'Status');
+  setTxt('edit-prof-lbl-phone', 'លេខទូរសព្ទ', 'Phone');
+  setTxt('edit-prof-btn-cancel', 'បោះបង់', 'Cancel');
+  setTxt('edit-prof-btn-save', 'រក្សាទុកព័ត៌មាន', 'Save Profile');
+  const setPh = (id, km, en) => { const el = document.getElementById(id); if (el) el.placeholder = isEn ? en : km; };
+  setPh('edit-prof-work', 'ឧ. BostarGroup', 'e.g. BostarGroup');
+  setPh('edit-prof-study', 'ឧ. BostarGroup', 'e.g. BostarGroup');
+  setPh('edit-prof-live', 'ឧ. ភ្នំពេញ', 'e.g. Phnom Penh');
+  setPh('edit-prof-from', 'ឧ. កម្ពុជា', 'e.g. Cambodia');
+  setPh('edit-prof-birthday', 'ថ្ងៃទី / ខែ / ឆ្នាំ', 'DD / MM / YYYY');
+  setPh('edit-prof-status', 'ឧ. សកម្មក្នុងការងារ', 'e.g. Active');
   const isMaster = (window.DataService && typeof window.DataService.isMasterSheet === 'function' && window.DataService.isMasterSheet());
   const p = getProfileData();
   tempAvatarDataUrl = p.avatar || (isMaster ? 'profile.png' : 'bostar-logo.png');
@@ -27552,7 +27700,7 @@ function getAllCustomerCardHTML(c, idx, expandFirstFromUrl, isEn) {
           <div class="mt-2 pt-2 border-t border-white/10 space-y-1.5">
             <div class="flex items-center justify-between text-[10px]">
               <div class="flex items-center gap-1.5 min-w-0">
-                <span class="text-slate-400 font-semibold truncate">ប្រវត្តិទិញទាំងអស់ (${sortedOrders.length} ប្រតិបត្តិការ)</span>
+                <span class="text-slate-400 font-semibold truncate">${isEn ? `Order History (${sortedOrders.length})` : `ប្រវត្តិទិញទាំងអស់ (${sortedOrders.length} ប្រតិបត្តិការ)`}</span>
                 <!-- Follow-up Twin Vector Action Buttons: [ ✓ ] [ ✕ ] -->
                 <div class="flex items-center gap-2 shrink-0 ml-1.5 select-none">
                   <!-- Twin 1: Vector Checkmark ✓ -->
@@ -27620,12 +27768,12 @@ function getAllCustomerCardHTML(c, idx, expandFirstFromUrl, isEn) {
                     <!-- Line 2: Box qty, Seller/Delivery on Left | Static COD Status Badge on Right (View-Only) -->
                     <div class="flex items-center justify-between gap-2 pt-1 border-t border-white/5 text-[10.5px]">
                       <div class="flex items-center gap-1.5 text-slate-400 truncate min-w-0">
-                        <span class="font-mono text-orange-400 font-bold shrink-0">${o.totalBoxQty || 1} ប្រអប់</span>
+                        <span class="font-mono text-orange-400 font-bold shrink-0">${o.totalBoxQty || 1} ${isEn ? 'boxes' : 'ប្រអប់'}</span>
                         ${o.deliveryMethod ? `<span>•</span><span class="truncate max-w-[80px] sm:max-w-[120px]">${o.deliveryMethod}</span>` : ''}
                         ${o.seller ? `<span>•</span><span class="truncate max-w-[80px] sm:max-w-[120px]">👤 ${o.seller}</span>` : ''}
                       </div>
                       <span class="text-[10px] font-semibold py-0.5 px-2 rounded-lg border shrink-0 ${getCodStatusBadgeClass(currentStatus)}">
-                        ${currentStatus}
+                        ${getCodStatusDisplayLabel(currentStatus)}
                       </span>
                     </div>
                   </div>
@@ -28609,13 +28757,14 @@ function openProfileSubModal(type, fromDrawer) {
     window.navOpenedFromDrawer.profileSubModal = true;
   }
   const effectiveFromDrawer = !!window.navOpenedFromDrawer.profileSubModal;
+  const isEn = appState.language === 'en';
   if (type === 'logout' && typeof hasAuthenticatedAccount === 'function' && !hasAuthenticatedAccount()) {
-    showToastNotification('⚠️ លោកអ្នកមិនទាន់បានចូលប្រើប្រាស់គណនីនៅឡើយទេ');
+    showToastNotification(isEn ? '⚠️ No active account signed in' : '⚠️ លោកអ្នកមិនទាន់បានចូលប្រើប្រាស់គណនីនៅឡើយទេ');
     return;
   }
   if (type === 'members') {
     if (typeof hasAuthenticatedAccount === 'function' && !hasAuthenticatedAccount()) {
-      showToastNotification('⚠️ សម្រាប់តែសមាជិកដែលមានគណនីប៉ុណ្ណោះ');
+      showToastNotification(isEn ? '⚠️ Members only' : '⚠️ សម្រាប់តែសមាជិកដែលមានគណនីប៉ុណ្ណោះ');
       return;
     }
     openTeamMembersModal(null, effectiveFromDrawer);
@@ -28668,8 +28817,8 @@ function openProfileSubModal(type, fromDrawer) {
           ? 'submodal-status-demo bg-amber-500/10 border border-amber-500/25'
           : 'submodal-status-none bg-[#0F1B2E] border border-white/10'));
 
-    title = 'Google Sheet ផ្ទាល់ខ្លួន';
-    sub = 'ភ្ជាប់ និងគ្រប់គ្រងទិន្នន័យពី Google Sheet ផ្ទាល់ខ្លួន';
+    title = isEn ? 'Custom Google Sheet' : 'Google Sheet ផ្ទាល់ខ្លួន';
+    sub = isEn ? 'Connect & sync your personal Google Sheet' : 'ភ្ជាប់ និងគ្រប់គ្រងទិន្នន័យពី Google Sheet ផ្ទាល់ខ្លួន';
     icon = 'file-spreadsheet';
     iconBoxClass = 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
 
@@ -28678,15 +28827,15 @@ function openProfileSubModal(type, fromDrawer) {
         <!-- Status Card -->
         <div class="settings-list-card ios-glass-card p-3 rounded-2xl ${statusCardTone} space-y-1.5 shadow-lg">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">ស្ថានភាពទិន្នន័យបច្ចុប្បន្ន</span>
+            <span class="text-[11px] font-bold text-slate-400 tracking-wide">${isEn ? 'Current Status' : 'ស្ថានភាពទិន្នន័យបច្ចុប្បន្ន'}</span>
             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono ${isCustom ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : (isMaster ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' : (isDemo ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-slate-500/20 text-slate-400 border border-slate-500/30'))}">
-              ${isMaster ? '🏢 Master Admin' : (isDemo ? '✨ Demo Mode' : (isCustom ? '✅ ភ្ជាប់រួចរាល់' : '⚠️ មិនទាន់ភ្ជាប់'))}
+              ${isMaster ? '🏢 Master Admin' : (isDemo ? '✨ Demo Mode' : (isCustom ? (isEn ? '✅ Connected' : '✅ ភ្ជាប់រួចរាល់') : (isEn ? '⚠️ Not Connected' : '⚠️ មិនទាន់ភ្ជាប់')))}
             </span>
           </div>
           ${isDemo ? `
             <p class="text-xs text-amber-300 font-semibold pt-0.5 flex items-center gap-1.5">
               <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-              <span>បច្ចុប្បន្នស្ថិតក្នុងរបៀបសាកល្បង</span>
+              <span>${isEn ? 'Currently in Demo Mode' : 'បច្ចុប្បន្នស្ថិតក្នុងរបៀបសាកល្បង'}</span>
             </p>
           ` : (isCustom ? `
             <p class="text-xs font-mono text-slate-200 truncate pt-0.5" title="${currentId}">
@@ -28694,11 +28843,11 @@ function openProfileSubModal(type, fromDrawer) {
             </p>
           ` : (isMaster ? `
             <p class="text-xs text-slate-300 font-semibold pt-0.5">
-              គណនី Master Admin បានភ្ជាប់រួចរាល់ដោយសុវត្ថិភាព
+              ${isEn ? 'Master Admin account connected securely' : 'គណនី Master Admin បានភ្ជាប់រួចរាល់ដោយសុវត្ថិភាព'}
             </p>
           ` : `
             <p class="text-xs text-slate-400 pt-0.5">
-              ស្ថានភាព៖ មិនទាន់ភ្ជាប់ Google Sheet ផ្ទាល់ខ្លួនឡើយ
+              ${isEn ? 'Status: No custom Google Sheet linked' : 'ស្ថានភាព៖ មិនទាន់ភ្ជាប់ Google Sheet ផ្ទាល់ខ្លួនឡើយ'}
             </p>
           `))}
         </div>
@@ -28706,7 +28855,7 @@ function openProfileSubModal(type, fromDrawer) {
         <!-- Input Box -->
         <div class="settings-list-card submodal-surface-card ios-glass-card space-y-2.5 p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 shadow-lg">
           <label class="block text-xs font-bold text-white">
-            បិទភ្ជាប់ Google Sheet ID ឬតំណភ្ជាប់របស់អ្នក៖
+            ${isEn ? 'Paste your Google Sheet ID or URL:' : 'បិទភ្ជាប់ Google Sheet ID ឬតំណភ្ជាប់របស់អ្នក៖'}
           </label>
           <div class="relative">
             <input type="text" id="custom-sheet-input" value="${savedCustomId}" 
@@ -28722,12 +28871,12 @@ function openProfileSubModal(type, fromDrawer) {
             <button onclick="testCustomGoogleSheetConnection()" 
                     class="submodal-secondary-btn h-9 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-slate-200 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-              <span>សាកល្បងការតភ្ជាប់</span>
+              <span>${isEn ? 'Test Connection' : 'សាកល្បងការតភ្ជាប់'}</span>
             </button>
             <button onclick="saveCustomGoogleSheetId()" 
                     class="h-9 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-600/25">
               <i data-lucide="link" class="w-3.5 h-3.5"></i>
-              <span>រក្សាទុក & ភ្ជាប់</span>
+              <span>${isEn ? 'Save & Connect' : 'រក្សាទុក & ភ្ជាប់'}</span>
             </button>
           </div>
 
@@ -28735,13 +28884,13 @@ function openProfileSubModal(type, fromDrawer) {
             <button onclick="disconnectCustomSheet()" 
                     class="w-full mt-1 h-9 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5">
               <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-              <span>ផ្តាច់ការតភ្ជាប់ Sheet (Disconnect)</span>
+              <span>${isEn ? 'Disconnect Sheet' : 'ផ្តាច់ការតភ្ជាប់ Sheet (Disconnect)'}</span>
             </button>
           ` : (isMaster ? `
             <button onclick="disconnectCustomSheet()" 
                     class="submodal-secondary-btn w-full mt-1 h-9 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-slate-300 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5">
               <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-              <span>ចាកចេញពី Master Admin (Logout)</span>
+              <span>${isEn ? 'Log Out Master Admin' : 'ចាកចេញពី Master Admin (Logout)'}</span>
             </button>
           ` : '')}
         </div>
@@ -28750,13 +28899,19 @@ function openProfileSubModal(type, fromDrawer) {
         <div class="settings-list-card submodal-surface-card ios-glass-card p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 shadow-lg space-y-2 text-xs">
           <h4 class="font-bold text-amber-400 flex items-center gap-1.5">
             <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
-            <span>របៀបបង្កើត Google Sheet ផ្ទាល់ខ្លួនសម្រាប់សមាជិក៖</span>
+            <span>${isEn ? 'How to Set Up Your Personal Sheet:' : 'របៀបបង្កើត Google Sheet ផ្ទាល់ខ្លួនសម្រាប់សមាជិក៖'}</span>
           </h4>
+          ${isEn ? `
+          <ol class="space-y-1.5 text-slate-300 text-[11px] list-decimal list-inside leading-relaxed pl-0.5">
+            <li>Tap <strong>Make a copy</strong> of the template sheet into your own Google Drive.</li>
+            <li>Tap <strong>Share</strong> (top right) ➔ set to <strong>"Anyone with the link can view"</strong>.</li>
+            <li>Copy the Sheet link, paste it above, and tap <strong>"Save & Connect"</strong>.</li>
+          </ol>` : `
           <ol class="space-y-1.5 text-slate-300 text-[11px] list-decimal list-inside leading-relaxed pl-0.5">
             <li>ចុចបង្កើតច្បាប់ចម្លង <strong>Make a copy</strong> ពីតារាងគំរូ (Template) ទៅកាន់ Google Drive ផ្ទាល់ខ្លួនរបស់អ្នក។</li>
             <li>ចុចប៊ូតុង <strong>Share (ចែករំលែក)</strong> ខាងលើស្តាំ ➔ ប្តូរទៅជា <strong>«Anyone with the link can view (អ្នកមានតំណភ្ជាប់អាចមើលបាន)»</strong>។</li>
             <li>ចម្លងយកតំណភ្ជាប់នៃ Sheet នោះ មកបិទភ្ជាប់ក្នុងប្រអប់ខាងលើ រួចចុច <strong>«រក្សាទុក & ភ្ជាប់»</strong> ជាការស្រេច!</li>
-          </ol>
+          </ol>`}
         </div>
       </div>
     `;
@@ -28841,8 +28996,8 @@ function openProfileSubModal(type, fromDrawer) {
     const isAdmin = (typeof isDirectorOrAdminUser === 'function' && isDirectorOrAdminUser()) || Boolean(window._supportAdminUnlocked) || Boolean(window._attendanceAdminUnlocked) || (sessionStorage.getItem('master_admin_unlocked') === 'true');
     const isEditing = Boolean(window._supportAdminEditing);
 
-    title = 'ជំនួយ & មតិកែលម្អ';
-    sub = `ផ្ញើមតិកែលម្អប្រព័ន្ធ ឬទាក់ទង Telegram ${supportCfg.name} ផ្ទាល់`;
+    title = isEn ? 'Help & Feedback' : 'ជំនួយ & មតិកែលម្អ';
+    sub = isEn ? `Send feedback or message ${supportCfg.name} on Telegram` : `ផ្ញើមតិកែលម្អប្រព័ន្ធ ឬទាក់ទង Telegram ${supportCfg.name} ផ្ទាល់`;
     icon = 'message-square-heart';
     iconBoxClass = 'bg-sky-500/20 text-sky-400 border-sky-500/30';
     contentHTML = `
@@ -28855,16 +29010,16 @@ function openProfileSubModal(type, fromDrawer) {
                 <i data-lucide="send" class="w-4 h-4"></i>
               </div>
               <div class="min-w-0">
-                <h4 class="font-bold text-xs text-white truncate">ទំនាក់ទំនង Telegram ផ្ទាល់</h4>
+                <h4 class="font-bold text-xs text-white truncate">${isEn ? 'Direct Telegram Support' : 'ទំនាក់ទំនង Telegram ផ្ទាល់'}</h4>
                 <p class="text-[10.5px] text-sky-300 font-mono mt-0.5 truncate">${supportCfg.handle}</p>
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button onclick="toggleSupportTelegramAdminEdit()" 
-                      title="Admin កែសម្រួល Telegram ជំនួយការ"
+                      title="${isEn ? 'Admin Edit Support Telegram' : 'Admin កែសម្រួល Telegram ជំនួយការ'}"
                       class="submodal-secondary-btn px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white border border-white/10 text-[10px] font-bold flex items-center gap-1 transition active:scale-95">
                 <i data-lucide="settings" class="w-3 h-3 text-sky-400"></i>
-                <span>${isEditing ? 'បិទ' : 'កែប្រែ'}</span>
+                <span>${isEditing ? (isEn ? 'Close' : 'បិទ') : (isEn ? 'Edit' : 'កែប្រែ')}</span>
               </button>
               <span class="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/30 text-[9px] font-bold font-mono">
                 ONLINE
@@ -28873,13 +29028,15 @@ function openProfileSubModal(type, fromDrawer) {
           </div>
 
           <p class="text-[11.5px] text-slate-300 leading-relaxed">
-            លោកគ្រូ / អ្នកគ្រូ ឬសមាជិកក្រុមការងារ មានសំណូមពរ បញ្ហាបច្ចេកទេស ឬចង់កែលម្អប្រព័ន្ធ អាចឆាតទាក់ទងមកកាន់ <strong>${supportCfg.name}</strong> ដោយផ្ទាល់បានគ្រប់ពេលវេលា។
+            ${isEn
+              ? `Have questions, technical issues, or suggestions? Contact <strong>${supportCfg.name}</strong> directly anytime.`
+              : `លោកគ្រូ / អ្នកគ្រូ ឬសមាជិកក្រុមការងារ មានសំណូមពរ បញ្ហាបច្ចេកទេស ឬចង់កែលម្អប្រព័ន្ធ អាចឆាតទាក់ទងមកកាន់ <strong>${supportCfg.name}</strong> ដោយផ្ទាល់បានគ្រប់ពេលវេលា។`}
           </p>
 
           <a href="${supportCfg.link}" target="_blank" 
              class="submodal-tg-cta w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-sky-500/25 active:scale-95 transition">
             <i data-lucide="send" class="w-4 h-4"></i>
-            <span>បើកឆាត Telegram ${supportCfg.name} 🚀</span>
+            <span>${isEn ? `Message ${supportCfg.name} on Telegram 🚀` : `បើកឆាត Telegram ${supportCfg.name} 🚀`}</span>
           </a>
 
           ${isEditing ? `
@@ -28943,44 +29100,46 @@ function openProfileSubModal(type, fromDrawer) {
         <div class="settings-list-card submodal-surface-card ios-glass-card p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 shadow-lg space-y-2">
           <label class="block text-xs font-bold text-white flex items-center gap-1.5">
             <i data-lucide="message-square" class="w-3.5 h-3.5 text-amber-400"></i>
-            <span>ផ្ញើសារមតិយោបល់ ឬសំណូមពរ៖</span>
+            <span>${isEn ? 'Send Feedback or Suggestions:' : 'ផ្ញើសារមតិយោបល់ ឬសំណូមពរ៖'}</span>
           </label>
-          <textarea id="feedback-text-input" rows="3" placeholder="សូមសរសេរមតិយោបល់ ឬសំណូមពររបស់អ្នកនៅទីនេះ..." 
+          <textarea id="feedback-text-input" rows="3" placeholder="${isEn ? 'Write your feedback or suggestion here...' : 'សូមសរសេរមតិយោបល់ ឬសំណូមពររបស់អ្នកនៅទីនេះ...'}" 
                     oninput="autoResizeOrderTextarea(this)"
                     class="w-full text-xs bg-black/40 border border-white/10 rounded-xl p-2.5 text-white focus:outline-none focus:border-amber-500 leading-relaxed resize-none overflow-hidden"></textarea>
           <button onclick="submitUserFeedback()" 
                   class="w-full h-10 rounded-xl accent-solid-btn text-xs font-bold active:scale-95 transition flex items-center justify-center gap-1.5 shadow-md">
             <i data-lucide="check" class="w-3.5 h-3.5"></i>
-            <span>ផ្ញើមតិយោបល់</span>
+            <span>${isEn ? 'Submit Feedback' : 'ផ្ញើមតិយោបល់'}</span>
           </button>
         </div>
       </div>
     `;
   } else if (type === 'logout') {
-    title = 'ចាកចេញ (Clean Log Out)';
-    sub = 'ជម្រះទិន្នន័យ និងគណនីចេញពីឧបករណ៍';
+    title = isEn ? 'Log Out' : 'ចាកចេញ (Clean Log Out)';
+    sub = isEn ? 'Sign out and clear local device data' : 'ជម្រះទិន្នន័យ និងគណនីចេញពីឧបករណ៍';
     icon = 'log-out';
     contentHTML = `
       <div class="space-y-3.5 text-xs select-none">
         <div class="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-slate-200 leading-relaxed space-y-2">
           <div class="flex items-center gap-2 text-rose-400 font-bold">
             <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
-            <span>ជម្រះទិន្នន័យទាំងអស់ (Clean Logout)</span>
+            <span>${isEn ? 'Clean Logout' : 'ជម្រះទិន្នន័យទាំងអស់ (Clean Logout)'}</span>
           </div>
           <p class="text-[11px] text-slate-300 leading-relaxed">
-            មុខងារនេះនឹងលុបសម្អាត Cache, LocalStorage, Google Sheet ID, Profile និងទិន្នន័យ Offline ទាំងអស់ចេញពីឧបករណ៍នេះ ដើម្បីឱ្យកម្មវិធីក្លាយជាទំព័រថ្មីស្រឡាង សម្រាប់ឱ្យសមាជិកក្រុមផ្សេងអាច Login ភ្ជាប់ Google Sheet របស់គេវិញដោយសុវត្ថិភាព។
+            ${isEn
+              ? 'This clears cache, profile, and offline data from this device so another team member can sign in safely.'
+              : 'មុខងារនេះនឹងលុបសម្អាត Cache, LocalStorage, Google Sheet ID, Profile និងទិន្នន័យ Offline ទាំងអស់ចេញពីឧបករណ៍នេះ ដើម្បីឱ្យកម្មវិធីក្លាយជាទំព័រថ្មីស្រឡាង សម្រាប់ឱ្យសមាជិកក្រុមផ្សេងអាច Login ភ្ជាប់ Google Sheet របស់គេវិញដោយសុវត្ថិភាព។'}
           </p>
         </div>
         <div class="space-y-2 pt-1">
           <button onclick="performCleanLogout()" 
                   class="w-full py-3 rounded-2xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-bold text-xs active:scale-95 transition flex items-center justify-center gap-2 shadow-lg shadow-rose-600/30">
             <i data-lucide="log-out" class="w-4 h-4"></i>
-            <span>ចាកចេញ & ជម្រះទិន្នន័យទាំងអស់ (Clean Logout) 🚪</span>
+            <span>${isEn ? 'Sign Out & Clear Data 🚪' : 'ចាកចេញ & ជម្រះទិន្នន័យទាំងអស់ (Clean Logout) 🚪'}</span>
           </button>
           <button onclick="closeProfileSubModal(); lockAppNow();" 
                   class="w-full py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 text-slate-300 hover:text-white font-semibold text-xs active:scale-95 transition flex items-center justify-center gap-2">
             <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-            <span>គ្រាន់តែចាក់សោអេក្រង់ (Lock Screen)</span>
+            <span>${isEn ? 'Lock Screen Only' : 'គ្រាន់តែចាក់សោអេក្រង់ (Lock Screen)'}</span>
           </button>
         </div>
       </div>
@@ -29094,8 +29253,8 @@ function renderTeamMiniCalendar() {
   const menu = document.getElementById('team-day-dropdown-menu');
   if (!menu) return;
 
-  const khmerMonths = ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
-  const monthTitle = `${khmerMonths[teamMembersFilterState.calMonth - 1]} ${teamMembersFilterState.calYear}`;
+  const calMonths = getCalMonthNames();
+  const monthTitle = `${calMonths[teamMembersFilterState.calMonth - 1]} ${teamMembersFilterState.calYear}`;
 
   const now = new Date();
   const realTodayIso = getLocalIsoDate(now);
@@ -29173,8 +29332,8 @@ function renderTeamMiniCalendar() {
     })}
 
     <!-- Weekday Headers -->
-    <div class="grid grid-cols-7 gap-1 text-center text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
-      <span>អា</span><span>ច</span><span>អ</span><span>ព</span><span>ព្រ</span><span>សុ</span><span>ស</span>
+    <div class="grid grid-cols-7 gap-1 text-center text-[10px] text-slate-400 font-semibold tracking-wider">
+      ${getCalWeekdaySpansHTML()}
     </div>
 
     <!-- Calendar Days Grid (7 cols) -->
@@ -29581,37 +29740,35 @@ function renderTeamMembersList() {
     });
   }
 
-  const khmerMonths = ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
+  const isEn = appState.language === 'en';
+  const lblAll = document.getElementById('team-all-pill-label');
+  if (lblAll) lblAll.textContent = isEn ? 'All' : 'ទាំងអស់';
 
   if (teamMembersFilterState.mode === 'day') {
     setPillActive(btnDay);
     const selectedDay = teamMembersFilterState.selectedDate || currentIsoDay;
-    if (selectedDay === getYesterdayIso()) {
-      if (lblDay) lblDay.textContent = 'ម្សិលមិញ';
-    } else {
-      const parts = selectedDay.split('-');
-      if (lblDay) lblDay.textContent = `ថ្ងៃទី ${parts[2]}`;
-    }
-    if (lblMonth) lblMonth.textContent = 'ខែ';
-    if (lblYear) lblYear.textContent = 'ឆ្នាំ';
+    const parts = selectedDay.split('-');
+    if (lblDay) lblDay.textContent = isEn ? `Day ${parts[2]}` : `ថ្ងៃទី ${parts[2]}`;
+    if (lblMonth) lblMonth.textContent = isEn ? 'Month' : 'ខែ';
+    if (lblYear) lblYear.textContent = isEn ? 'Year' : 'ឆ្នាំ';
   } else if (teamMembersFilterState.mode === 'month') {
     setPillActive(btnMonth);
     const mKey = teamMembersFilterState.selectedMonth || currentIsoMonth;
     const parts = mKey.split('-');
-    if (lblDay) lblDay.textContent = 'ថ្ងៃទី';
-    if (lblMonth) lblMonth.textContent = `ខែ ${parts[1]}`;
-    if (lblYear) lblYear.textContent = 'ឆ្នាំ';
+    if (lblDay) lblDay.textContent = isEn ? 'Day' : 'ថ្ងៃទី';
+    if (lblMonth) lblMonth.textContent = isEn ? `M${parts[1]}` : `ខែ ${parts[1]}`;
+    if (lblYear) lblYear.textContent = isEn ? 'Year' : 'ឆ្នាំ';
   } else if (teamMembersFilterState.mode === 'year') {
     setPillActive(btnYear);
     const yStr = teamMembersFilterState.selectedYear || currentIsoYear;
-    if (lblDay) lblDay.textContent = 'ថ្ងៃទី';
-    if (lblMonth) lblMonth.textContent = 'ខែ';
-    if (lblYear) lblYear.textContent = `ឆ្នាំ ${yStr}`;
+    if (lblDay) lblDay.textContent = isEn ? 'Day' : 'ថ្ងៃទី';
+    if (lblMonth) lblMonth.textContent = isEn ? 'Month' : 'ខែ';
+    if (lblYear) lblYear.textContent = isEn ? String(yStr) : `ឆ្នាំ ${yStr}`;
   } else {
     setPillActive(btnAll);
-    if (lblDay) lblDay.textContent = 'ថ្ងៃទី';
-    if (lblMonth) lblMonth.textContent = 'ខែ';
-    if (lblYear) lblYear.textContent = 'ឆ្នាំ';
+    if (lblDay) lblDay.textContent = isEn ? 'Day' : 'ថ្ងៃទី';
+    if (lblMonth) lblMonth.textContent = isEn ? 'Month' : 'ខែ';
+    if (lblYear) lblYear.textContent = isEn ? 'Year' : 'ឆ្នាំ';
   }
 
   // Group sales by seller name for this filtered period
@@ -30083,7 +30240,7 @@ const PROFILE_SETTINGS_SEARCH_ITEMS = [
     group: 'Profile Dashboard',
     groupKm: 'មុខងារចម្បង',
     title: 'ឯកសារ និងមេរៀន',
-    titleEn: 'Documents & Study',
+    titleEn: 'Documents',
     subtitle: 'Profile > មេរៀន CEO · រោគស្ត្រី · អង់គ្លេស',
     subtitleEn: 'Profile > CEO · Gynecology · English Library',
     icon: 'book-open',
@@ -30673,7 +30830,7 @@ function calculateDailyReportMetrics() {
 
   const totalDisp = document.getElementById('rep-total-summary-disp');
   if (totalDisp) {
-    totalDisp.innerText = `${totalBoxes} ប្រអប់`;
+    totalDisp.innerText = appState.language === 'en' ? `${totalBoxes} Boxes` : `${totalBoxes} ប្រអប់`;
   }
 
   renderDailyReportMoraleCard(totalBoxes);
@@ -30683,47 +30840,58 @@ function renderDailyReportMoraleCard(totalBoxes) {
   const cardEl = document.getElementById('rep-morale-card');
   if (!cardEl) return;
 
+  const isEn = appState.language === 'en';
   const chatTarget = cleanNumber(document.getElementById('rep-field-chat-target')?.value);
   const buyOldB = cleanNumber(document.getElementById('rep-buy-old-b')?.value);
   const buyFollowB = cleanNumber(document.getElementById('rep-buy-follow-b')?.value);
 
   let badge = '🌱';
-  let title = 'ថ្ងៃស្អែកជាឱកាសថ្មី!';
-  let sub = 'លើកទឹកចិត្ត និងផ្តល់ថាមពលការងារ';
-  let message = 'មិនអីទេប្អូន! ការលក់តែងមានថ្ងៃឡើងថ្ងៃចុះ។ រាល់ការឆ្លើយឆាត និង Follow-up ថ្ងៃនេះ គឺជាគ្រាប់ពូជនៃការលក់នៅថ្ងៃស្អែក។ សម្រាកឱ្យស្រួលខ្លួន ស៊ូៗបន្តទៀត!';
+  let title = isEn ? 'Tomorrow Is a New Opportunity!' : 'ថ្ងៃស្អែកជាឱកាសថ្មី!';
+  let sub = isEn ? 'Daily encouragement & momentum' : 'លើកទឹកចិត្ត និងផ្តល់ថាមពលការងារ';
+  let message = isEn
+    ? 'Every chat reply and follow-up today plants the seed for tomorrow’s sales. Rest well and keep pushing!'
+    : 'មិនអីទេប្អូន! ការលក់តែងមានថ្ងៃឡើងថ្ងៃចុះ។ រាល់ការឆ្លើយឆាត និង Follow-up ថ្ងៃនេះ គឺជាគ្រាប់ពូជនៃការលក់នៅថ្ងៃស្អែក។ សម្រាកឱ្យស្រួលខ្លួន ស៊ូៗបន្តទៀត!';
   let borderClass = 'border-amber-500/30';
   let bgClass = 'bg-gradient-to-br from-amber-500/10 via-black/40 to-slate-900/60';
   let glowColor = 'text-amber-400';
 
   if (totalBoxes >= 10) {
     badge = '👑';
-    title = 'ជើងឯកប្រចាំថ្ងៃ Champion!';
-    sub = 'កំពូលអ្នកលក់ប្រចាំថ្ងៃ Bostar Group';
-    message = `🎉 វ៉ោវ! អស្ចារ្យហួសថ្លែង! លក់បាន ${totalBoxes} ប្រអប់ គឺជាលទ្ធផលកម្រិតជើងឯក (Champion Sales)! ប្អូនជាគំរូដ៏ឆ្នើមរបស់ក្រុមការងារ។ សូមអបអរសាទរចំពោះជ័យជម្នះថ្ងៃនេះ!`;
+    title = isEn ? 'Daily Sales Champion!' : 'ជើងឯកប្រចាំថ្ងៃ Champion!';
+    sub = isEn ? 'Top Daily Performer • Bostar Group' : 'កំពូលអ្នកលក់ប្រចាំថ្ងៃ Bostar Group';
+    message = isEn
+      ? `🎉 Outstanding! ${totalBoxes} boxes sold today is a Champion result! Congratulations on today’s victory!`
+      : `🎉 វ៉ោវ! អស្ចារ្យហួសថ្លែង! លក់បាន ${totalBoxes} ប្រអប់ គឺជាលទ្ធផលកម្រិតជើងឯក (Champion Sales)! ប្អូនជាគំរូដ៏ឆ្នើមរបស់ក្រុមការងារ។ សូមអបអរសាទរចំពោះជ័យជម្នះថ្ងៃនេះ!`;
     borderClass = 'border-amber-400/60 shadow-[0_0_25px_rgba(251,191,36,0.2)]';
     bgClass = 'bg-gradient-to-br from-amber-500/25 via-yellow-500/10 to-black/60';
     glowColor = 'text-amber-300';
   } else if (totalBoxes >= 6) {
     badge = '🌟';
-    title = 'កំពូលអ្នកលក់ឆ្នើម (High Performer)!';
-    sub = 'សមិទ្ធផលលេចធ្លោខ្លាំងគួរឱ្យកោតសរសើរ';
-    message = `អបអរសាទរ! លទ្ធផល ${totalBoxes} ប្រអប់ថ្ងៃនេះលេចធ្លោខ្លាំងណាស់។ ក្រុមការងារពិតជាមានមោទនភាពចំពោះការតស៊ូ និងភាពសកម្មរបស់ប្អូន។ រក្សាថាមពលដ៏អស្ចារ្យនេះបន្តទៀត!`;
+    title = isEn ? 'High Performer!' : 'កំពូលអ្នកលក់ឆ្នើម (High Performer)!';
+    sub = isEn ? 'Remarkable sales achievement' : 'សមិទ្ធផលលេចធ្លោខ្លាំងគួរឱ្យកោតសរសើរ';
+    message = isEn
+      ? `Congratulations! ${totalBoxes} boxes today is an impressive result. Keep this amazing energy going!`
+      : `អបអរសាទរ! លទ្ធផល ${totalBoxes} ប្រអប់ថ្ងៃនេះលេចធ្លោខ្លាំងណាស់។ ក្រុមការងារពិតជាមានមោទនភាពចំពោះការតស៊ូ និងភាពសកម្មរបស់ប្អូន។ រក្សាថាមពលដ៏អស្ចារ្យនេះបន្តទៀត!`;
     borderClass = 'border-purple-500/40 shadow-[0_0_20px_rgba(168,85,247,0.15)]';
     bgClass = 'bg-gradient-to-br from-purple-500/20 via-pink-500/10 to-black/60';
     glowColor = 'text-purple-300';
   } else if (totalBoxes >= 3) {
     badge = '🚀';
-    title = 'ស្តង់ដារលក់ល្អប្រសើរ!';
-    sub = 'ល្បឿន និងស្ថិរភាពលក់រឹងមាំ';
-    message = `ពិតជាធ្វើបានល្អណាស់! លទ្ធផល ${totalBoxes} ប្រអប់ថ្ងៃនេះបង្ហាញពីភាពប៉ិនប្រសប់ក្នុងការបិទការលក់។ បន្តទម្រង់លេងដ៏ល្អនេះទៅកាន់ថ្ងៃស្អែក!`;
+    title = isEn ? 'Strong Sales Pace!' : 'ស្តង់ដារលក់ល្អប្រសើរ!';
+    sub = isEn ? 'Consistent closing rhythm' : 'ល្បឿន និងស្ថិរភាពលក់រឹងមាំ';
+    message = isEn
+      ? `Great job! ${totalBoxes} boxes today shows solid closing skill. Carry this momentum into tomorrow!`
+      : `ពិតជាធ្វើបានល្អណាស់! លទ្ធផល ${totalBoxes} ប្រអប់ថ្ងៃនេះបង្ហាញពីភាពប៉ិនប្រសប់ក្នុងការបិទការលក់។ បន្តទម្រង់លេងដ៏ល្អនេះទៅកាន់ថ្ងៃស្អែក!`;
     borderClass = 'border-emerald-500/35';
     bgClass = 'bg-gradient-to-br from-emerald-500/15 via-teal-500/10 to-black/60';
     glowColor = 'text-emerald-400';
   } else if (totalBoxes >= 1) {
     badge = '🎯';
-    title = 'ចាប់ផ្តើមបំបែកពងមាន់ហើយ!';
-    sub = 'ការចាប់ផ្តើមដ៏រឹងមាំ និងមានសន្ទុះ';
-    message = `អស្ចារ្យណាស់! បានបំបែកពងមាន់ ${totalBoxes} ប្រអប់ថ្ងៃនេះហើយ។ ជំហានជោគជ័យតូចៗជារៀងរាល់ថ្ងៃ នឹងនាំយើងទៅរកគោលដៅធំ។ បន្តសន្ទុះនេះទៀតណា!`;
+    title = isEn ? 'Great Start Today!' : 'ចាប់ផ្តើមបំបែកពងមាន់ហើយ!';
+    sub = isEn ? 'Solid step forward' : 'ការចាប់ផ្តើមដ៏រឹងមាំ និងមានសន្ទុះ';
+    message = isEn
+      ? `Nice work! ${totalBoxes} box(es) sold today. Small daily wins build up to big goals!`
+      : `អស្ចារ្យណាស់! បានបំបែកពងមាន់ ${totalBoxes} ប្រអប់ថ្ងៃនេះហើយ។ ជំហានជោគជ័យតូចៗជារៀងរាល់ថ្ងៃ នឹងនាំយើងទៅរកគោលដៅធំ។ បន្តសន្ទុះនេះទៀតណា!`;
     borderClass = 'border-sky-500/35';
     bgClass = 'bg-gradient-to-br from-sky-500/15 via-blue-500/10 to-black/60';
     glowColor = 'text-sky-400';
@@ -30731,16 +30899,24 @@ function renderDailyReportMoraleCard(totalBoxes) {
 
   // Stable 1-line Smart Context Tip (Zero height jump and zero full-DOM Lucide scan on +/- tap)
   let tipColor = 'text-slate-300';
-  let tipHtml = '💡 រាល់ការកត់ត្រាត្រឹមត្រូវ ជួយឱ្យក្រុមការងារតាមដានលទ្ធផលលក់ប្រចាំថ្ងៃបានច្បាស់លាស់។';
+  let tipHtml = isEn
+    ? '💡 Accurate daily logging helps track team performance clearly.'
+    : '💡 រាល់ការកត់ត្រាត្រឹមត្រូវ ជួយឱ្យក្រុមការងារតាមដានលទ្ធផលលក់ប្រចាំថ្ងៃបានច្បាស់លាស់។';
   if (chatTarget >= 8 && totalBoxes === 0) {
     tipColor = 'text-amber-300';
-    tipHtml = `💡 ថ្ងៃនេះមានភ្ញៀវគោលដៅដល់ទៅ <strong>${chatTarget} នាក់</strong>! ជាទុនដ៏ល្អបំផុតសម្រាប់ព្រឹកស្អែក Follow-up បិទការលក់។`;
+    tipHtml = isEn
+      ? `💡 <strong>${chatTarget} target leads</strong> today — great pipeline to follow up and close tomorrow morning!`
+      : `💡 ថ្ងៃនេះមានភ្ញៀវគោលដៅដល់ទៅ <strong>${chatTarget} នាក់</strong>! ជាទុនដ៏ល្អបំផុតសម្រាប់ព្រឹកស្អែក Follow-up បិទការលក់។`;
   } else if (buyOldB >= 3) {
     tipColor = 'text-teal-300';
-    tipHtml = `🤝 ពូកែថែទាំភ្ញៀវចាស់មែនទែន! ភ្ញៀវចាស់ទិញថែម <strong>${buyOldB} ប្រអប់</strong> ថ្ងៃនេះ។`;
+    tipHtml = isEn
+      ? `🤝 Great customer care! Repeat customers ordered <strong>${buyOldB} boxes</strong> today.`
+      : `🤝 ពូកែថែទាំភ្ញៀវចាស់មែនទែន! ភ្ញៀវចាស់ទិញថែម <strong>${buyOldB} ប្រអប់</strong> ថ្ងៃនេះ។`;
   } else if (buyFollowB >= 3) {
     tipColor = 'text-sky-300';
-    tipHtml = `🔄 ជំនាញ Follow-up ខ្លាំងណាស់! តាមដានភ្ញៀវរហូតទិញបាន <strong>${buyFollowB} ប្រអប់</strong>។`;
+    tipHtml = isEn
+      ? `🔄 Strong follow-up! Converted <strong>${buyFollowB} boxes</strong> from follow-ups.`
+      : `🔄 ជំនាញ Follow-up ខ្លាំងណាស់! តាមដានភ្ញៀវរហូតទិញបាន <strong>${buyFollowB} ប្រអប់</strong>។`;
   }
 
   let innerEl = document.getElementById('rep-morale-card-inner');
@@ -30756,7 +30932,7 @@ function renderDailyReportMoraleCard(totalBoxes) {
             </div>
           </div>
           <span id="rep-morale-boxes" class="px-2 py-0.5 rounded-full bg-white/10 text-white font-mono font-bold text-[10px]">
-            ${totalBoxes} ប្រអប់
+            ${totalBoxes} ${isEn ? 'Boxes' : 'ប្រអប់'}
           </span>
         </div>
         <p id="rep-morale-msg" class="text-[11px] text-slate-200 leading-relaxed italic">
@@ -30981,18 +31157,20 @@ async function copyDailyReportText() {
     }
   } catch (_) {}
 
-  showToastNotification('កំពុងចម្លង & រក្សាទុករបាយការណ៍... ⏳');
+  const isEn = appState.language === 'en';
+  showToastNotification(isEn ? 'Copying & saving report... ⏳' : 'កំពុងចម្លង & រក្សាទុករបាយការណ៍... ⏳');
 
   // Seamless sync to Google Sheet
   const ok = await syncDailyReportToGoogleSheet({ source: 'copy' });
   if (ok) {
-    showToastNotification('បានចម្លង & រក្សាទុករបាយការណ៍ជោគជ័យ!');
+    showToastNotification(isEn ? 'Report copied & saved!' : 'បានចម្លង & រក្សាទុករបាយការណ៍ជោគជ័យ!');
   } else {
-    showToastNotification('បានចម្លងរបាយការណ៍ជោគជ័យ! 📋');
+    showToastNotification(isEn ? 'Report copied! 📋' : 'បានចម្លងរបាយការណ៍ជោគជ័យ! 📋');
   }
 }
 
 async function shareDailyReportToTelegram() {
+  const isEn = appState.language === 'en';
   const report = getDailyReportData();
   const text = generateDailyReportText();
   
@@ -31006,10 +31184,10 @@ async function shareDailyReportToTelegram() {
   // 2. Seamless background sync to Google Sheet (Deduplication prevents double entries)
   syncDailyReportToGoogleSheet({ source: 'telegram' });
 
-  showToastNotification('កំពុងផ្ញើទៅ Telegram & រក្សាទុករបាយការណ៍... ⏳');
+  showToastNotification(isEn ? 'Sending to Telegram & saving... ⏳' : 'កំពុងផ្ញើទៅ Telegram & រក្សាទុករបាយការណ៍... ⏳');
   const botSuccess = await sendDailyReportViaTelegramBot(text);
   if (botSuccess) {
-    showToastNotification('បានផ្ញើ & រក្សាទុករបាយការណ៍ជោគជ័យ!');
+    showToastNotification(isEn ? 'Report sent & saved!' : 'បានផ្ញើ & រក្សាទុករបាយការណ៍ជោគជ័យ!');
     if (navigator.vibrate) try { navigator.vibrate([40, 60, 40]); } catch(_) {}
   } else {
     const savedGroup = getReportTelegramGroupUrl();
@@ -31113,8 +31291,8 @@ function renderReportMiniCalendar() {
   const calEl = document.getElementById('rep-mini-calendar-container');
   if (!calEl) return;
 
-  const khmerMonths = ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
-  const monthTitle = `${khmerMonths[repCalendarState.calMonth - 1]} ${repCalendarState.calYear}`;
+  const calMonths = getCalMonthNames();
+  const monthTitle = `${calMonths[repCalendarState.calMonth - 1]} ${repCalendarState.calYear}`;
 
   const now = new Date();
   const realTodayIso = typeof getLocalIsoDate === 'function' ? getLocalIsoDate(now) : now.toISOString().slice(0, 10);
@@ -31194,14 +31372,8 @@ function renderReportMiniCalendar() {
     })}
 
     <!-- Weekday Headers (Su, Mo, Tu, We, Th, Fr, Sa) -->
-    <div class="grid grid-cols-7 gap-1 text-center text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
-      <span>អា</span>
-      <span>ច</span>
-      <span>អ</span>
-      <span>ព</span>
-      <span>ព្រ</span>
-      <span>សុ</span>
-      <span>ស</span>
+    <div class="grid grid-cols-7 gap-1 text-center text-[10px] text-slate-400 font-semibold tracking-wider">
+      ${getCalWeekdaySpansHTML()}
     </div>
 
     <!-- Calendar Days Grid (7 cols) -->
@@ -31288,11 +31460,12 @@ function renderDailyReportPagePills() {
     ? sdRenderLoadingSkeleton(4)
     : sdRenderEmptyState({ icon: 'shopping-bag', title: 'មិនទាន់មានទិន្នន័យការលក់ទេ', subtitle: 'រាល់ការកុម្ម៉ង់ដែលបានកត់ត្រានឹងបង្ហាញនៅទីនេះ' }));
 
+  const isEn = appState.language === 'en';
   html += `
     <button type="button" onclick="addDailyReportPage()" 
             class="px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 border border-dashed border-white/20 text-slate-300 text-[11px] font-semibold flex items-center gap-1.5 transition-colors">
       <i data-lucide="plus" class="w-3 h-3 text-emerald-400"></i>
-      <span>ថែមផេក</span>
+      <span>${isEn ? 'Add Page' : 'ថែមផេក'}</span>
     </button>
   `;
 
@@ -32331,24 +32504,29 @@ function renderDailyReportModal() {
   const savedPage = localStorage.getItem('sd_report_page') || savedPagesList[0] || 'Bostar Store';
   const savedStaff = localStorage.getItem('sd_report_staff') || p.name || 'សមាជិក Bostar';
 
+  const unitLeads = isEn ? 'leads' : 'នាក់';
+  const unitCalls = isEn ? 'calls' : 'នាក់';
+  const unitCust = isEn ? 'customers' : 'នាក់';
+  const unitBoxes = isEn ? 'boxes' : 'ប្រអប់';
+
   container.innerHTML = `
     <div class="space-y-2.5 text-xs select-none">
       <!-- Card 1: Meta Information -->
       <div class="settings-list-card p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 shadow-lg space-y-2.5">
         <div class="flex items-center justify-between">
-          <span class="text-xs text-emerald-400 font-bold uppercase tracking-wider flex items-center gap-2">
+          <span class="text-xs text-emerald-400 font-bold tracking-wide flex items-center gap-2">
             <i data-lucide="calendar" class="w-4 h-4"></i>
-            <span>កាលបរិច្ឆេទ & ព័ត៌មានផេក</span>
+            <span>${isEn ? 'Date & Page Info' : 'កាលបរិច្ឆេទ & ព័ត៌មានផេក'}</span>
           </span>
           <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-mono text-[9px] font-bold border border-emerald-500/30">
-            ៩:០០ យប់
+            ${isEn ? '9:00 PM' : '៩:០០ យប់'}
           </span>
         </div>
 
         <!-- Multi-page Quick Switching Pills -->
         <div class="space-y-1.5">
           <label class="block text-xs text-slate-300 font-bold">
-            <span>ជ្រើសរើសផេកលក់ (ប្តូររហ័ស 1-Tap)៖</span>
+            <span>${isEn ? 'Select Sales Page (1-Tap):' : 'ជ្រើសរើសផេកលក់ (ប្តូររហ័ស 1-Tap)៖'}</span>
           </label>
           <div id="rep-pages-pills-container" class="flex flex-wrap items-center gap-1.5">
             <!-- Rendered by renderDailyReportPagePills() -->
@@ -32360,9 +32538,9 @@ function renderDailyReportModal() {
           <div>
             <label class="block text-[11px] text-slate-300 mb-1 font-bold flex items-center gap-1.5">
               <img src="facebook-page-icon.png" class="w-3.5 h-3.5 object-contain shrink-0" alt="FB">
-              <span>ឈ្មោះផេក៖</span>
+              <span>${isEn ? 'Page Name:' : 'ឈ្មោះផេក៖'}</span>
             </label>
-            <input type="text" id="rep-field-page" value="${savedPage}" placeholder="ឧ. Bostar Store" 
+            <input type="text" id="rep-field-page" value="${savedPage}" placeholder="${isEn ? 'e.g. Bostar Store' : 'ឧ. Bostar Store'}" 
                    oninput="try { localStorage.setItem('sd_report_page', this.value); } catch(_) {}"
                    class="w-full h-9 bg-black/40 border border-white/10 rounded-xl px-3 text-white text-xs font-semibold focus:outline-none focus:border-emerald-500">
           </div>
@@ -32373,7 +32551,7 @@ function renderDailyReportModal() {
             <div>
               <label class="block text-[11px] text-slate-300 mb-1 font-bold flex items-center gap-1.5">
                 <i data-lucide="calendar" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
-                <span>កាលបរិច្ឆេទ៖</span>
+                <span>${isEn ? 'Date:' : 'កាលបរិច្ឆេទ៖'}</span>
               </label>
               <div class="relative">
                 <input type="text" id="rep-field-date" value="${defaultDate}" readonly 
@@ -32389,9 +32567,9 @@ function renderDailyReportModal() {
             <div>
               <label class="block text-[11px] text-slate-300 mb-1 font-bold flex items-center gap-1.5">
                 <i data-lucide="user" class="w-3.5 h-3.5 text-sky-400 shrink-0"></i>
-                <span>អ្នកលក់ / ទទួលខុសត្រូវ៖</span>
+                <span>${isEn ? 'Seller:' : 'អ្នកលក់ / ទទួលខុសត្រូវ៖'}</span>
               </label>
-              <input type="text" id="rep-field-staff" value="${savedStaff}" placeholder="ឈ្មោះអ្នកលក់" 
+              <input type="text" id="rep-field-staff" value="${savedStaff}" placeholder="${isEn ? 'Seller name' : 'ឈ្មោះអ្នកលក់'}" 
                      oninput="try { localStorage.setItem('sd_report_staff', this.value); } catch(_) {}"
                      class="w-full h-9 bg-black/40 border border-white/10 rounded-xl px-3 text-white text-xs font-semibold focus:outline-none focus:border-emerald-500">
             </div>
@@ -32408,25 +32586,25 @@ function renderDailyReportModal() {
       <!-- Card 2: Section 1 - 📥 ទិន្នន័យឆាត & ខល -->
       <div class="settings-list-card p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 shadow-lg space-y-2.5">
         <div class="flex items-center justify-between">
-          <span class="text-xs text-sky-400 font-bold uppercase tracking-wider flex items-center gap-2">
+          <span class="text-xs text-sky-400 font-bold tracking-wide flex items-center gap-2">
             <i data-lucide="inbox" class="w-4 h-4"></i>
-            <span>១. ទិន្នន័យឆាត & ខល (Traffic)</span>
+            <span>${isEn ? '1. Chat & Call Traffic' : '១. ទិន្នន័យឆាត & ខល (Traffic)'}</span>
           </span>
         </div>
         <div class="grid grid-cols-2 gap-2">
-          ${renderRulerNumberControl('rep-field-chat-target', 'ឆាតគោលដៅ', 0, 'នាក់', 0, 500, 'ឆាតគោលដៅ')}
-          ${renderRulerNumberControl('rep-field-chat-mistake', 'ឆាតប៉ះដៃ (Spam)', 0, 'នាក់', 0, 500, 'ឆាតប៉ះដៃ')}
-          ${renderAutoChatTotalControl('rep-field-chat-total', 'ឆាតថ្មីសរុប', 0, 'នាក់')}
-          ${renderRulerNumberControl('rep-field-call-direct', 'អតិថិជនខលផ្ទាល់', 0, 'នាក់', 0, 100, 'អតិថិជនខល')}
+          ${renderRulerNumberControl('rep-field-chat-target', isEn ? 'Target Chats' : 'ឆាតគោលដៅ', 0, unitLeads, 0, 500, 'ឆាតគោលដៅ')}
+          ${renderRulerNumberControl('rep-field-chat-mistake', isEn ? 'Spam / Mistake' : 'ឆាតប៉ះដៃ (Spam)', 0, unitLeads, 0, 500, 'ឆាតប៉ះដៃ')}
+          ${renderAutoChatTotalControl('rep-field-chat-total', isEn ? 'Total New Chats' : 'ឆាតថ្មីសរុប', 0, unitLeads)}
+          ${renderRulerNumberControl('rep-field-call-direct', isEn ? 'Direct Calls' : 'អតិថិជនខលផ្ទាល់', 0, unitCalls, 0, 100, 'អតិថិជនខល')}
         </div>
       </div>
 
       <!-- Card 3: Section 2 - 📦 លទ្ធផលនៃការលក់ជាក់ស្តែង -->
       <div class="settings-list-card p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 shadow-lg space-y-2.5">
         <div class="flex items-center justify-between">
-          <span class="text-xs text-emerald-400 font-bold uppercase tracking-wider flex items-center gap-2">
+          <span class="text-xs text-emerald-400 font-bold tracking-wide flex items-center gap-2">
             <i data-lucide="package" class="w-4 h-4"></i>
-            <span>២. លទ្ធផលលក់ជាក់ស្តែង (Sales)</span>
+            <span>${isEn ? '2. Actual Sales' : '២. លទ្ធផលលក់ជាក់ស្តែង (Sales)'}</span>
           </span>
         </div>
         
@@ -32435,11 +32613,11 @@ function renderDailyReportModal() {
           <div class="p-3 rounded-2xl bg-white/5 border border-white/5 space-y-2">
             <span class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span>ភ្ញៀវថ្មីទិញ៖</span>
+              <span>${isEn ? 'New Customers:' : 'ភ្ញៀវថ្មីទិញ៖'}</span>
             </span>
             <div class="grid grid-cols-2 gap-2.5">
-              ${renderRulerNumberControl('rep-buy-new-p', 'ចំនួនភ្ញៀវ', 0, 'នាក់', 0, 100, 'ភ្ញៀវថ្មីទិញ')}
-              ${renderRulerNumberControl('rep-buy-new-b', 'ចំនួនប្រអប់', 0, 'ប្រអប់', 0, 200, 'ភ្ញៀវថ្មីទិញ')}
+              ${renderRulerNumberControl('rep-buy-new-p', isEn ? 'Customers' : 'ចំនួនភ្ញៀវ', 0, unitCust, 0, 100, 'ភ្ញៀវថ្មីទិញ')}
+              ${renderRulerNumberControl('rep-buy-new-b', isEn ? 'Boxes' : 'ចំនួនប្រអប់', 0, unitBoxes, 0, 200, 'ភ្ញៀវថ្មីទិញ')}
             </div>
           </div>
 
@@ -32447,11 +32625,11 @@ function renderDailyReportModal() {
           <div class="p-3 rounded-2xl bg-white/5 border border-white/5 space-y-2">
             <span class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-teal-400"></span>
-              <span>ភ្ញៀវចាស់ទិញបន្ថែម (Repeat)៖</span>
+              <span>${isEn ? 'Repeat Customers:' : 'ភ្ញៀវចាស់ទិញបន្ថែម (Repeat)៖'}</span>
             </span>
             <div class="grid grid-cols-2 gap-2.5">
-              ${renderRulerNumberControl('rep-buy-old-p', 'ចំនួនភ្ញៀវ', 0, 'នាក់', 0, 100, 'ភ្ញៀវចាស់ទិញថែម')}
-              ${renderRulerNumberControl('rep-buy-old-b', 'ចំនួនប្រអប់', 0, 'ប្រអប់', 0, 200, 'ភ្ញៀវចាស់ទិញថែម')}
+              ${renderRulerNumberControl('rep-buy-old-p', isEn ? 'Customers' : 'ចំនួនភ្ញៀវ', 0, unitCust, 0, 100, 'ភ្ញៀវចាស់ទិញថែម')}
+              ${renderRulerNumberControl('rep-buy-old-b', isEn ? 'Boxes' : 'ចំនួនប្រអប់', 0, unitBoxes, 0, 200, 'ភ្ញៀវចាស់ទិញថែម')}
             </div>
           </div>
 
@@ -32459,11 +32637,11 @@ function renderDailyReportModal() {
           <div class="p-3 rounded-2xl bg-white/5 border border-white/5 space-y-2">
             <span class="text-xs sm:text-sm font-bold text-white flex items-center gap-2">
               <span class="w-2 h-2 rounded-full bg-sky-400"></span>
-              <span>ភ្ញៀវបាន Follow Up៖</span>
+              <span>${isEn ? 'Follow-up Customers:' : 'ភ្ញៀវបាន Follow Up៖'}</span>
             </span>
             <div class="grid grid-cols-2 gap-2.5">
-              ${renderRulerNumberControl('rep-buy-follow-p', 'ចំនួនភ្ញៀវ', 0, 'នាក់', 0, 100, 'ភ្ញៀវបាន Follow Up')}
-              ${renderRulerNumberControl('rep-buy-follow-b', 'ចំនួនប្រអប់', 0, 'ប្រអប់', 0, 200, 'ភ្ញៀវបាន Follow Up')}
+              ${renderRulerNumberControl('rep-buy-follow-p', isEn ? 'Customers' : 'ចំនួនភ្ញៀវ', 0, unitCust, 0, 100, 'ភ្ញៀវបាន Follow Up')}
+              ${renderRulerNumberControl('rep-buy-follow-b', isEn ? 'Boxes' : 'ចំនួនប្រអប់', 0, unitBoxes, 0, 200, 'ភ្ញៀវបាន Follow Up')}
             </div>
           </div>
         </div>
@@ -32472,10 +32650,10 @@ function renderDailyReportModal() {
         <div class="p-3 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-between text-xs sm:text-sm font-mono shadow-sm">
           <span class="text-emerald-300 font-bold flex items-center gap-2">
             <i data-lucide="award" class="w-4 h-4 text-emerald-400"></i>
-            <span>សរុបទំនិញលក់បានទាំងអស់៖</span>
+            <span>${isEn ? 'Total Boxes Sold:' : 'សរុបទំនិញលក់បានទាំងអស់៖'}</span>
           </span>
           <span id="rep-total-summary-disp" class="text-emerald-300 font-black text-base sm:text-lg drop-shadow">
-            0 ប្រអប់
+            ${isEn ? '0 Boxes' : '0 ប្រអប់'}
           </span>
         </div>
       </div>
@@ -32489,11 +32667,11 @@ function renderDailyReportModal() {
       <div class="pt-2 pb-1 flex items-center gap-2">
         <button type="button" onclick="copyDailyReportText()" class="flex-1 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors shadow-sm">
           <i data-lucide="copy" class="w-4 h-4 text-amber-400"></i>
-          <span>ចម្លងរបាយការណ៍ 📋</span>
+          <span>${isEn ? 'Copy Report 📋' : 'ចម្លងរបាយការណ៍ 📋'}</span>
         </button>
         <button type="button" onclick="shareDailyReportToTelegram()" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors shadow-lg shadow-emerald-500/25">
           <i data-lucide="send" class="w-4 h-4"></i>
-          <span>ផ្ញើទៅ Telegram 🚀</span>
+          <span>${isEn ? 'Send to Telegram 🚀' : 'ផ្ញើទៅ Telegram 🚀'}</span>
         </button>
       </div>
     </div>
@@ -33288,11 +33466,8 @@ function renderOrderMiniCalendar() {
   const popup = document.getElementById('order-mini-calendar-popup');
   if (!popup) return;
 
-  const khmerMonths = [
-    'មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា',
-    'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'
-  ];
-  const monthTitle = `${khmerMonths[miniCalMonth] || 'តុលា'} ${miniCalYear}`;
+  const calMonths = getCalMonthNames();
+  const monthTitle = `${calMonths[miniCalMonth] || calMonths[9]} ${miniCalYear}`;
   const firstDay = new Date(miniCalYear, miniCalMonth, 1).getDay(); // 0 = Sun
   const daysInMonth = new Date(miniCalYear, miniCalMonth + 1, 0).getDate();
 
@@ -33329,9 +33504,9 @@ function renderOrderMiniCalendar() {
       wrapCls: 'mb-2.5 pb-2 border-b border-white/10'
     })}
 
-    <!-- Day Headers: អា ច អ ពុ ព្រ សុ ស -->
+    <!-- Day Headers -->
     <div class="grid grid-cols-7 text-center mb-1 text-[11px] font-bold text-slate-400 font-kantumruy">
-      <span>អា</span><span>ច</span><span>អ</span><span>ពុ</span><span>ព្រ</span><span>សុ</span><span>ស</span>
+      ${getCalWeekdaySpansHTML()}
     </div>
 
     <!-- Days Grid -->
@@ -34270,8 +34445,8 @@ function openNewOrderModal(mode = 'dock') {
       stockCapsuleBtn.onclick = null;
       stockCapsuleBtn.style.cursor = 'default';
       stockCapsuleBtn.classList.remove('active:scale-95');
-      stockCapsuleBtn.title = 'ស្តុក';
-      stockCapsuleBtn.innerHTML = `<span id="label-order-stock-capsule">ស្តុក</span>`;
+      stockCapsuleBtn.title = isKm ? 'ស្តុក' : 'Stock';
+      stockCapsuleBtn.innerHTML = `<span id="label-order-stock-capsule">${isKm ? 'ស្តុក' : 'Stock'}</span>`;
     }
     const btnOriginalForm = document.getElementById('btn-order-original-form');
     if (btnOriginalForm) btnOriginalForm.classList.remove('hidden');
@@ -35480,7 +35655,7 @@ function updateProductQtyDisplay() {
                 (currentOrderProducts.emmi || 0) + (currentOrderProducts.sgp || 0);
 
   const badge = document.getElementById('order-total-boxes-badge');
-  if (badge) badge.innerText = `សរុប: ${total} ប្រអប់`;
+  if (badge) badge.innerText = appState.language === 'en' ? `Total: ${total} boxes` : `សរុប: ${total} ប្រអប់`;
 
   updateBonusCardState();
   syncTeamFieldForEmmi();
@@ -36553,18 +36728,16 @@ function renderExpenseMiniCalendar() {
   const popup = document.getElementById('expense-mini-calendar-popup');
   if (!popup) return;
 
-  const monthNames = [
-    'JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE',
-    'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'
-  ];
-  const monthName = monthNames[expenseMiniCalMonth] || 'OCTOBER';
+  const isEn = appState.language === 'en';
+  const calMonths = getCalMonthNames();
+  const monthName = calMonths[expenseMiniCalMonth] || calMonths[9];
   const firstDay = new Date(expenseMiniCalYear, expenseMiniCalMonth, 1).getDay();
   const daysInMonth = new Date(expenseMiniCalYear, expenseMiniCalMonth + 1, 0).getDate();
 
   let html = `
     <!-- Header with Rose Month Name and Navigation -->
     <div class="flex items-center justify-between mb-3 px-1">
-      <span class="text-xs font-black tracking-wider text-rose-500 uppercase font-sans">
+      <span class="text-xs font-black tracking-wider text-rose-500 font-sans">
         ${monthName}
       </span>
       <div class="flex items-center gap-1.5">
@@ -36574,9 +36747,9 @@ function renderExpenseMiniCalendar() {
       </div>
     </div>
 
-    <!-- Day Headers: S M T W T F S -->
+    <!-- Day Headers -->
     <div class="grid grid-cols-7 text-center mb-1 text-[11px] font-bold text-slate-400 font-sans">
-      <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+      ${getCalWeekdaySpansHTML()}
     </div>
 
     <!-- Days Grid -->
@@ -36716,7 +36889,7 @@ function renderExpenseItemRows(highlightIdx = -1) {
         <div class="flex-1 relative">
           <input type="text" 
                  value="${safeDesc}" 
-                 placeholder="ឧ. កាហ្វេ, បាយ, សាំង..." 
+                 placeholder="${appState.language === 'en' ? 'e.g. Coffee, Lunch, Fuel...' : 'ឧ. កាហ្វេ, បាយ, សាំង...'}" 
                  onfocus="activeExpenseRowFocusIdx = ${idx}; updateActiveCurrencyButtons(); if (typeof ensureExpenseInputAboveKeyboard === 'function') ensureExpenseInputAboveKeyboard(this);"
                  oninput="onExpenseItemRowChange(${idx}, 'desc', this.value)"
                  class="expense-row-desc-input w-full h-9 bg-black/40 border border-white/10 rounded-xl px-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 font-medium text-xs transition">
@@ -36759,7 +36932,9 @@ function renderExpenseItemRows(highlightIdx = -1) {
   // Update badge count
   const badge = document.getElementById('expense-items-count-badge');
   if (badge) {
-    badge.textContent = `${expenseItems.length} មុខ`;
+    badge.textContent = appState.language === 'en'
+      ? `${expenseItems.length} ${expenseItems.length === 1 ? 'item' : 'items'}`
+      : `${expenseItems.length} មុខ`;
   }
 
   updateActiveCurrencyButtons();
@@ -37447,7 +37622,15 @@ function syncOrderCodStatusUI() {
   const disp = document.getElementById('order-cod-status-disp');
   const dot = document.getElementById('order-cod-status-dot');
   const val = hiddenInput?.value || 'បានដាក់ការកុម្ម៉ង់';
-  if (disp) disp.textContent = val;
+  if (disp) disp.textContent = getCodStatusDisplayLabel(val);
+
+  const isEn = appState.language === 'en';
+  const optOrd = document.getElementById('order-status-opt-ordered');
+  const optUnp = document.getElementById('order-status-opt-unpaid');
+  const optPd = document.getElementById('order-status-opt-paid');
+  if (optOrd) optOrd.textContent = isEn ? 'Ordered' : 'បានដាក់ការកុម្ម៉ង់';
+  if (optUnp) optUnp.textContent = isEn ? 'Unpaid' : 'មិនទាន់ទូទាត់';
+  if (optPd) optPd.textContent = isEn ? 'Paid' : 'បានទូទាត់';
 
   if (dot) {
     if (val === 'បានទូទាត់') dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
@@ -37586,20 +37769,49 @@ function updateModalLanguage() {
   const expFieldNote = document.getElementById('expense-field-note');
   const btnSubmitExp = document.getElementById('btn-submit-expense');
 
-  if (expTitle) expTitle.textContent = isKm ? 'កត់ត្រាចំណាយថ្មី' : 'Record New Expense';
-  if (expSubtitle) expSubtitle.textContent = isKm ? 'បញ្ចូលចំណាយប្រចាំថ្ងៃដោយផ្ទាល់' : 'Daily Expenses Direct Entry';
+  if (expTitle) expTitle.textContent = isKm ? 'កត់ត្រាចំណាយថ្មី' : 'New Expense';
+  if (expSubtitle) expSubtitle.textContent = isKm ? 'បញ្ចូលចំណាយប្រចាំថ្ងៃដោយផ្ទាល់' : 'Daily Expense Entry';
   if (expPresetsLabel) expPresetsLabel.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i><span>${isKm ? 'ចំណាយញឹកញាប់៖' : 'Quick Presets:'}</span>`;
   if (expPresetsHint) expPresetsHint.textContent = isKm ? 'ចុច ១ដើម្បីបំពេញ' : 'Tap to auto-fill';
-  if (expLabelDate) expLabelDate.textContent = isKm ? 'កាលបរិច្ឆេទ (dd/mm/yyyy):' : 'Date (dd/mm/yyyy):';
+  if (expLabelDate) expLabelDate.textContent = isKm ? 'កាលបរិច្ឆេទ:' : 'Date:';
   if (expLabelTime) expLabelTime.textContent = isKm ? 'ម៉ោង:' : 'Time:';
-  if (expLabelDesc) expLabelDesc.innerHTML = `<i data-lucide="receipt" class="w-3.5 h-3.5 text-rose-400"></i><span>${isKm ? 'មុខចំណាយ:' : 'Expenses:'}</span>`;
-  if (expFieldDesc) expFieldDesc.placeholder = isKm ? 'ឧ. កាហ្វេ, បាយ, សាំង...' : 'e.g. Coffee, Lunch, Gas...';
+  if (expLabelDesc) expLabelDesc.innerHTML = `<i data-lucide="receipt" class="w-3.5 h-3.5 text-rose-400 shrink-0"></i><span>${isKm ? 'មុខចំណាយ' : 'Expense Items'}</span>`;
+  if (expFieldDesc) expFieldDesc.placeholder = isKm ? 'ឧ. កាហ្វេ, បាយ, សាំង...' : 'e.g. Coffee, Lunch, Fuel...';
   if (expLabelCategory) expLabelCategory.textContent = isKm ? 'ប្រភេទចំណាយ:' : 'Category:';
   if (expLabelAmount) expLabelAmount.innerHTML = `${isKm ? 'ចំនួនទឹកប្រាក់ ($):' : 'Amount ($):'} <span class="text-rose-400">*</span>`;
   if (expQuickAmt) expQuickAmt.innerHTML = `<i data-lucide="zap" class="w-3.5 h-3.5 text-amber-400"></i><span>${isKm ? 'កម្រិតទឹកប្រាក់រហ័ស:' : 'Quick Amounts:'}</span>`;
   if (expLabelNote) expLabelNote.textContent = isKm ? 'សម្គាល់បន្ថែម (ស្រេចចិត្ត):' : 'Note (Optional):';
   if (expFieldNote) expFieldNote.placeholder = isKm ? 'ឧ. ទីតាំង ឬហាង...' : 'e.g. Location or store...';
-  if (btnSubmitExp) btnSubmitExp.innerHTML = `<i data-lucide="check" class="w-4 h-4"></i><span>${isKm ? 'រក្សាទុកចំណាយ 💸' : 'Save Expense 💸'}</span>`;
+  if (btnSubmitExp) btnSubmitExp.innerHTML = `<i data-lucide="check" class="w-4 h-4 stroke-[2.5]"></i><span>${isKm ? 'រក្សាទុកចំណាយ' : 'Save Expense'}</span>`;
+  const expPresetMap = {
+    'exp-preset-coffee': ['☕ កាហ្វេ', '☕ Coffee'],
+    'exp-preset-breakfast': ['🍚 បាយព្រឹក', '🍚 Breakfast'],
+    'exp-preset-lunch': ['🍛 ថ្ងៃត្រង់', '🍛 Lunch'],
+    'exp-preset-dinner': ['🍲 បាយល្ងាច', '🍲 Dinner'],
+    'exp-preset-fuel': ['⛽ ចាក់សាំង', '⛽ Fuel'],
+    'exp-preset-tuktuk': ['🛺 កង់បី', '🛺 TukTuk'],
+    'exp-preset-water': ['🥤 ទឹកសុទ្ធ', '🥤 Water'],
+    'exp-preset-net': ['📶 កាតទូរស័ព្ទ', '📶 Mobile/Net'],
+    'exp-preset-snack': ['🍰 នំចំណី', '🍰 Snacks']
+  };
+  Object.entries(expPresetMap).forEach(([id, [kmTxt, enTxt]]) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = isKm ? kmTxt : enTxt;
+  });
+  const btnAddExpLabel = document.getElementById('btn-add-expense-row-label');
+  if (btnAddExpLabel) btnAddExpLabel.textContent = isKm ? 'ថែមមុខចំណាយ' : 'Add Item';
+  const expTotLabel = document.getElementById('expense-total-label');
+  if (expTotLabel) expTotLabel.textContent = isKm ? 'សរុប:' : 'Total:';
+  const expRateLabel = document.getElementById('expense-khr-rate-label');
+  if (expRateLabel) expRateLabel.textContent = isKm ? '(អត្រាប្តូរប្រាក់ 4000៛/$1)' : '(Rate 4000៛/$1)';
+  const expQuickClose = document.getElementById('expense-quick-close-btn');
+  if (expQuickClose) expQuickClose.textContent = isKm ? '✕ បិទ' : '✕ Close';
+  const expBadge = document.getElementById('expense-items-count-badge');
+  if (expBadge) {
+    expBadge.textContent = isKm
+      ? `${expenseItems.length} មុខ`
+      : `${expenseItems.length} ${expenseItems.length === 1 ? 'item' : 'items'}`;
+  }
 
   // 2. Order modal
   const orderTitle = document.getElementById('order-modal-title');
@@ -37693,9 +37905,28 @@ function updateModalLanguage() {
   const sliderText = document.getElementById('order-slider-text');
   if (sliderText) {
     sliderText.innerHTML = isKm 
-      ? '<span>អូសដើម្បីបញ្ជូន</span><span class="animate-pulse text-orange-400 font-mono text-xs tracking-tighter">❯❯</span>'
+      ? '<span>អូសដើម្បីដាក់ការកុម្ម៉ង់</span><span class="animate-pulse text-orange-400 font-mono text-xs tracking-tighter">❯❯</span>'
       : '<span>Slide to Submit</span><span class="animate-pulse text-orange-400 font-mono text-xs tracking-tighter">❯❯</span>';
   }
+  const setOrdTxt = (id, km, en) => { const el = document.getElementById(id); if (el) el.textContent = isKm ? km : en; };
+  setOrdTxt('label-order-stock-capsule', 'ស្តុក', 'Stock');
+  setOrdTxt('label-step-1', 'ទិន្នន័យផ្ទាល់ខ្លួន', 'Personal');
+  setOrdTxt('label-step-2', 'ទិន្នន័យក្រុមហ៊ុន', 'Company');
+  setOrdTxt('telegram-label-text', 'ពិនិត្យតេលេក្រាម', 'Check TG');
+  setOrdTxt('btn-order-original-form', 'ទម្រង់ដើម', 'Original Form');
+  setOrdTxt('order-seller-phone-required-badge', '* (ទាមទារ)', '* (Req)');
+  setOrdTxt('order-label-cod-status', 'ស្ថានភាព:', 'Status:');
+  setOrdTxt('order-submit-btn-text', 'បញ្ចូលបញ្ជីអតិថិជន', 'Save Order');
+  setOrdTxt('btn-order-copy-tg-label', 'ចម្លង', 'Copy');
+  setOrdTxt('order-slider-hint-text', 'អូសបញ្ជូនទៅក្រុមហ៊ុន | ចុច «ចម្លង» ទៅ Telegram (Leader ផ្ទាល់ខ្លួន)', 'Slide to submit | Tap "Copy" for Telegram');
+  setOrdTxt('thai-cod-note-title', 'អំពី Thai COD', 'About Thai COD');
+  setOrdTxt('thai-cod-note-line1-prefix', '- លុយបាត − សេវា 3% ÷ អត្រាប្ដូរប្រាក់ = តម្លៃសរុប', '- THB − 3% Fee ÷ Exchange Rate = Total');
+  setOrdTxt('thai-cod-note-line2-prefix', '- លុយទទួលបាន = តម្លៃសរុប', '- Net Received = Total');
+  setOrdTxt('thai-cod-note-line2-mid', '− ថ្លៃដឹក', '− Shipping');
+  if (typeof syncOrderCodStatusUI === 'function') syncOrderCodStatusUI();
+  const totalBoxesOrder = (currentOrderProducts.yl || 0) + (currentOrderProducts.ylp || 0) + (currentOrderProducts.kn || 0) + (currentOrderProducts.pdo || 0) + (currentOrderProducts.emmi || 0) + (currentOrderProducts.sgp || 0);
+  const ordBoxBadge = document.getElementById('order-total-boxes-badge');
+  if (ordBoxBadge) ordBoxBadge.innerText = isKm ? `សរុប: ${totalBoxesOrder} ប្រអប់` : `Total: ${totalBoxesOrder} boxes`;
 
   if (window.lucide) window.lucide.createIcons();
 }
