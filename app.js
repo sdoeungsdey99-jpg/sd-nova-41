@@ -2638,11 +2638,21 @@ function hookScrollableForDock(el, isMain = false) {
       }
     }
 
-    // 1. Scrolling content down (finger dragging up, reading down) -> Smoothly hide Bottom Dock only (Matching All Customers list)
-    if (diff > 14 && currentScrollTop > 60) {
+    // 1. Check if scrolled all the way to the bottom on outer main views -> smoothly reveal Bottom Dock
+    const distFromBottom = el.scrollHeight - currentScrollTop - el.clientHeight;
+    const hasMoreCustomers = (isMain && appState.currentView === 'customer' && typeof customerViewRenderedCount !== 'undefined' && Array.isArray(currentCustomerViewList) && customerViewRenderedCount < currentCustomerViewList.length);
+    const isAtBottomOfMain = isMain && appState.currentView !== 'learning' && !hasMoreCustomers && el.scrollHeight > el.clientHeight + 20 && distFromBottom <= 24;
+
+    if (isAtBottomOfMain) {
+      if (!isDialogModalOpen()) {
+        setDockVisible(true);
+      }
+    }
+    // 2. Scrolling content down (finger dragging up, reading down) -> Smoothly hide Bottom Dock only (Matching All Customers list)
+    else if (diff > 14 && currentScrollTop > 60) {
       setDockVisible(false);
     }
-    // 2. Actively scrolling content up (finger dragging down) OR near top -> Smoothly restore Bottom Dock (Matching All Customers list)
+    // 3. Actively scrolling content up (finger dragging down) OR near top -> Smoothly restore Bottom Dock (Matching All Customers list)
     else if (diff < -12 || currentScrollTop <= 20) {
       if (!isDialogModalOpen()) {
         setDockVisible(true);
@@ -22210,7 +22220,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.47';
+const CURRENT_APP_VERSION = '69.48';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
