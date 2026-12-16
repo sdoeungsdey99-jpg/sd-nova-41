@@ -15,7 +15,7 @@
       var textSize = 'md';
       var hideSub = true;
       try {
-        var t = localStorage.getItem('sd_theme') || 'dark';
+        var t = localStorage.getItem('sd_theme') || 'auto';
         if (t === 'light') {
           isLight = true;
         } else if (t === 'auto') {
@@ -97,10 +97,6 @@
     html.lock-pending #app-container,
     html.lock-pending #bottom-dock,
     html.lock-pending #dock-blur-backdrop { visibility: hidden !important; }
-    .onb-theme-btn { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); color: #FBBF24; }
-    html.light-theme .onb-theme-btn { background: #FFFFFF; border-color: #E2E8F0; color: #475569; box-shadow: 0 1px 3px rgba(15,23,42,0.06); }
-    html:not(.light-theme) .onb-theme-moon { display: none; }
-    html.light-theme .onb-theme-sun { display: none; }
     html.theme-switching *,
     html.theme-switching *::before,
     html.theme-switching *::after { transition: none !important; }
@@ -118,7 +114,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="bostar-icon-512.png">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="shortcut icon" href="bostar-touch-icon-180.png">
-  <link rel="manifest" href="manifest.json?v=69.51">
+  <link rel="manifest" href="manifest.json?v=69.52">
   <meta name="screen-orientation" content="portrait">
   <meta name="x5-orientation" content="portrait">
 
@@ -133,7 +129,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=69.51">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.52">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -6311,10 +6307,6 @@
   <!-- ======================================================== -->
   <div id="onboarding-gate" class="hidden fixed inset-0 z-[80] bg-[#070D18] flex flex-col items-center justify-start px-5 pb-8 overflow-y-auto no-scrollbar select-none" style="padding-top: max(calc(env(safe-area-inset-top, 0px) + 28px), 40px);">
 
-    <button type="button" onclick="toggleTheme(document.documentElement.classList.contains('light-theme') ? 'dark' : 'light')" class="onb-theme-btn absolute right-4 w-8 h-8 rounded-xl flex items-center justify-center active:scale-95 transition z-20" style="top: max(calc(env(safe-area-inset-top, 0px) + 10px), 20px);" title="Dark / Light Mode" aria-label="Dark / Light Mode">
-      <i data-lucide="sun" class="onb-theme-sun w-4 h-4"></i>
-      <i data-lucide="moon" class="onb-theme-moon w-4 h-4"></i>
-    </button>
     <div class="w-full max-w-sm relative z-10 flex flex-col items-center">
       <!-- Unframed Clean Gold Crest Logo (Larger, zero border/box, 5-tap Master Admin PIN) -->
       <img src="bostar-crest-clean.png" alt="BostarGroup" onclick="handleOnboardingLogoTap()" class="w-28 h-28 object-contain mb-3 drop-shadow-[0_8px_22px_rgba(245,158,11,0.3)] shrink-0 cursor-pointer">
@@ -10883,7 +10875,7 @@
 
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="dataService.js?v=69.51"></script>
-  <script src="app.min.js?v=69.51"></script>
+  <script src="dataService.js?v=69.52"></script>
+  <script src="app.min.js?v=69.52"></script>
 </body>
 </html>

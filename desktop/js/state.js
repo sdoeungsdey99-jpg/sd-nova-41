@@ -16,7 +16,7 @@
 
   window.AppState = {
     currentView: 'dashboard',
-    theme: localStorage.getItem('sd_theme') || 'dark',
+    theme: localStorage.getItem('sd_theme') || 'auto',
     language: localStorage.getItem('sd_lang') || 'km',
 
     // Global Period Filter: 'day' | 'month' | 'year' | 'custom'

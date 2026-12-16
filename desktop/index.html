@@ -28,7 +28,7 @@
   <script>
     (function () {
       try {
-        var t = localStorage.getItem('sd_theme') || 'dark';
+        var t = localStorage.getItem('sd_theme') || 'auto';
         var isLight = (t === 'light') || (t === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
         if (isLight) {
           document.documentElement.classList.add('light-mode');
