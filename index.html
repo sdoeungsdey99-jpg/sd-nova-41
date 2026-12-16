@@ -87,7 +87,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Bokor&family=Freehand&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@300;400;500;600;700&family=Koh+Santepheap:wght@400;700&family=Koulen&family=Noto+Sans+Khmer:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Siemreap&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=69.43">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.44">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -164,11 +164,11 @@
       box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
     }
     .telegram-dock {
-      background: rgba(15, 27, 46, 0.72);
+      background: rgba(15, 27, 46, 0.74);
       backdrop-filter: blur(24px) saturate(180%);
       -webkit-backdrop-filter: blur(24px) saturate(180%);
       border: 1px solid rgba(255, 255, 255, 0.22);
-      box-shadow: 0 18px 42px -10px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }
     .progressive-blur-dock {
       backdrop-filter: blur(20px);
@@ -546,7 +546,7 @@
       padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px)) !important;
     }
     .main-dock-safe-bottom {
-      padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)) !important;
+      padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px)) !important;
     }
     /* Unified Zero-Shadow 1px Hairline Bar Standard across all Modal Headers, Header Buttons/Icons & Sub-Bars */
     .stock-2027-header,
@@ -1468,7 +1468,7 @@
       height: 100%;
       justify-content: flex-end !important;
       padding-top: 0 !important;
-      padding-bottom: 9px !important;
+      padding-bottom: 6px !important;
       border-radius: 9999px;
       transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
     }
@@ -1476,7 +1476,7 @@
       color: #F8FAFC;
     }
     #bottom-dock .dock-btn .dock-label {
-      font-size: 11px !important;
+      font-size: 10.5px !important;
       line-height: 1.15 !important;
       font-weight: 600;
       letter-spacing: 0;
@@ -1518,15 +1518,15 @@
       font-weight: 700 !important;
     }
     .light-theme #bottom-dock .dock-btn {
-      color: #64748B;
+      color: #475569;
     }
     .light-theme #bottom-dock .dock-btn:hover {
       color: #0F172A;
     }
     .light-theme #bottom-dock .dock-btn.active-tab {
       color: var(--accent-solid) !important;
-      background-color: rgba(15, 23, 42, 0.065);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      background-color: rgba(15, 23, 42, 0.08);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
     }
     .light-theme #bottom-dock .dock-order-ring {
       background: linear-gradient(145deg, rgba(255, 237, 213, 0.96) 0%, rgba(254, 215, 170, 0.85) 100%);
@@ -3296,11 +3296,11 @@
       background-color: #F1F5F9 !important;
     }
     .light-theme .telegram-dock {
-      background: rgba(255, 255, 255, 0.78) !important;
+      background: rgba(255, 255, 255, 0.86) !important;
       backdrop-filter: blur(24px) saturate(180%) !important;
       -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-      border-color: rgba(255, 255, 255, 0.85) !important;
-      box-shadow: 0 14px 36px -8px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+      border-color: rgba(15, 23, 42, 0.10) !important;
+      box-shadow: 0 10px 30px -4px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
     }
     .light-theme #dock-blur-backdrop {
       background: linear-gradient(to top, rgba(248, 250, 252, 0.92) 0%, rgba(248, 250, 252, 0.40) 50%, transparent 100%) !important;
@@ -3869,11 +3869,11 @@
 
     /* 11. Bottom Floating Dock & Progressive Blur in Light Mode */
     .light-theme #bottom-dock {
-      background: rgba(255, 255, 255, 0.78) !important;
+      background: rgba(255, 255, 255, 0.86) !important;
       backdrop-filter: blur(24px) saturate(180%) !important;
       -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
-      border-color: rgba(255, 255, 255, 0.85) !important;
-      box-shadow: 0 14px 36px -8px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+      border-color: rgba(15, 23, 42, 0.10) !important;
+      box-shadow: 0 10px 30px -4px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
     }
     .light-theme #dock-blur-backdrop {
       background: linear-gradient(to top, rgba(248, 250, 252, 0.96), rgba(248, 250, 252, 0)) !important;
@@ -5754,16 +5754,16 @@
       pointer-events: none !important;
       overflow: hidden !important;
     }
-    /* Bottom Dock iOS App Store / Telegram Liquid Glass Capsule & Smooth In-Place Opacity Fade */
+    /* Bottom Dock iOS App Store / Telegram Liquid Glass Capsule (55px height) & Smooth In-Place Opacity Fade */
     #bottom-dock {
-      bottom: max(20px, env(safe-area-inset-bottom, 0px)) !important;
+      bottom: 12px !important;
       left: 1rem !important;
       right: 1rem !important;
       margin-left: auto !important;
       margin-right: auto !important;
       max-width: 23.25rem !important;
-      height: 4.125rem !important;
-      padding: 4px 5px !important;
+      height: 55px !important;
+      padding: 3px 5px !important;
       border-radius: 9999px !important;
       transition: opacity 0.22s ease !important;
       will-change: opacity;
@@ -5772,7 +5772,7 @@
       bottom: 0 !important;
       left: 0 !important;
       right: 0 !important;
-      height: calc(6rem + env(safe-area-inset-bottom, 0px)) !important;
+      height: calc(5rem + env(safe-area-inset-bottom, 0px)) !important;
       pointer-events: none !important;
     }
     #bottom-dock.dock-hidden {
@@ -6552,12 +6552,12 @@
     <!-- TELEGRAM FLOATING CAPSULE BOTTOM DOCK & FROSTED BLUR BACKDROP -->
     <!-- ======================================================== -->
     <div id="dock-blur-backdrop" class="fixed bottom-0 inset-x-0 h-24 pointer-events-none z-[88] progressive-blur-dock transition-opacity duration-200"></div>
-    <nav id="bottom-dock" class="fixed inset-x-4 max-w-[23.25rem] mx-auto h-[66px] rounded-full telegram-dock flex items-center justify-between gap-0.5 px-1.5 py-1 z-[90]">
+    <nav id="bottom-dock" class="fixed inset-x-4 max-w-[23.25rem] mx-auto h-[55px] rounded-full telegram-dock flex items-center justify-between gap-0.5 px-1.5 z-[90]">
       
       <!-- 1. Home (Classic House with Micro Celestial Sparkle/Sun/Moon Glow) -->
       <button onclick="handleHomeClick(event)" id="dock-btn-dashboard" 
               class="dock-btn active-tab flex-1 flex flex-col items-center justify-end rounded-full transition relative">
-        <div class="w-7 h-7 mb-1 relative flex items-center justify-center shrink-0">
+        <div class="w-6 h-6 mb-0.5 relative flex items-center justify-center shrink-0">
           <!-- Mode 1: ✨ Micro Diamond Sparkle (Default) -->
           <svg id="home-celestial-sparkle" class="absolute -top-0.5 right-0.5 w-2.5 h-2.5 text-amber-300 sparkle-sun-micro pointer-events-none" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 0L14.2 9.8L24 12L14.2 14.2L12 24L9.8 14.2L0 12L9.8 9.8L12 0Z"/>
@@ -6584,7 +6584,7 @@
       <!-- 2. Analytics (L-axis + 4 Static Bars + Upward Growth Arrow Continuous Loop) -->
       <button onclick="handleAnalyticsClick(event)" id="dock-btn-analytics" 
               class="dock-btn flex-1 flex flex-col items-center justify-end rounded-full transition">
-        <div class="w-7 h-7 mb-1 relative flex items-center justify-center shrink-0">
+        <div class="w-6 h-6 mb-0.5 relative flex items-center justify-center shrink-0">
           <svg class="w-6 h-6 text-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
             <!-- L-axis (Left vertical & Bottom horizontal) -->
             <path d="M2.5 2.5v16.5a2 2 0 0 0 2 2h17" stroke-width="2.3" />
@@ -6603,12 +6603,12 @@
         <span id="dock-label-analytics" class="dock-label">វិភាគ</span>
       </button>
 
-      <!-- 3. CENTER ORDER BUTTON (Raised 36px Floating Orange Ring, label aligned on same baseline) -->
+      <!-- 3. CENTER ORDER BUTTON (Raised 32px Floating Orange Ring, label aligned on same baseline) -->
       <button type="button" 
          onclick="openNewOrderModal('dock')" 
          class="dock-btn dock-order-btn flex-1 flex flex-col items-center justify-end rounded-full transition cursor-pointer select-none outline-none">
-        <div class="w-9 h-9 mb-1 rounded-full dock-order-ring flex items-center justify-center shrink-0">
-          <svg class="w-[19px] h-[19px] text-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <div class="w-8 h-8 mb-0.5 rounded-full dock-order-ring flex items-center justify-center shrink-0">
+          <svg class="w-[17px] h-[17px] text-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="8" cy="21" r="1"></circle>
             <circle cx="19" cy="21" r="1"></circle>
             <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
@@ -6620,7 +6620,7 @@
       <!-- 4. Customer Duo (On-Click Step-by-Step 3D Swap Micro-Animation) -->
       <button onclick="handleCustomerTabClick(event)" id="dock-btn-customer" 
               class="dock-btn flex-1 flex flex-col items-center justify-end rounded-full transition cursor-pointer select-none outline-none">
-        <div class="w-7 h-7 mb-1 relative flex items-center justify-center shrink-0 gpu-layer">
+        <div class="w-6 h-6 mb-0.5 relative flex items-center justify-center shrink-0 gpu-layer">
           <!-- Person 1 (Front initially) -->
           <div id="dock-person-1" class="gpu-layer absolute inset-0 flex items-center justify-center pointer-events-none state-a-front">
             <svg class="w-6 h-6 text-current person-cutout" viewBox="0 0 24 24" fill="currentColor">
@@ -6642,7 +6642,7 @@
       <!-- 5. Settings (Gear ⚙️ with Spin Animation) -->
       <button onclick="switchView('settings')" id="dock-btn-settings" 
               class="dock-btn flex-1 flex flex-col items-center justify-end rounded-full transition">
-        <div class="w-7 h-7 mb-1 relative flex items-center justify-center shrink-0">
+        <div class="w-6 h-6 mb-0.5 relative flex items-center justify-center shrink-0">
           <svg class="w-6 h-6 gear-spin text-current" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
             <circle cx="12" cy="12" r="3" />
@@ -10810,7 +10810,7 @@
 
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="dataService.js?v=69.43"></script>
-  <script src="app.min.js?v=69.43"></script>
+  <script src="dataService.js?v=69.44"></script>
+  <script src="app.min.js?v=69.44"></script>
 </body>
 </html>
