@@ -7081,7 +7081,7 @@ function openMemberDailyBreakdownModal(memberName, monthOverride = null) {
     </div>
 
     <!-- Scrollable Body (Image 2) with ID for tap-to-scroll-to-top -->
-    <div id="member-daily-breakdown-scroll-body" class="flex-1 overflow-y-auto no-scrollbar pb-32">
+    <div id="member-daily-breakdown-scroll-body" class="flex-1 overflow-y-auto no-scrollbar modal-scroll-safe-bottom">
       <!-- 3 Summary KPI Cards (Image 2) with padding -->
       <div class="p-3.5 pb-2.5">
         <div class="grid grid-cols-3 gap-2">
@@ -9279,7 +9279,7 @@ function getDashboardViewHTML() {
   const renderedCards = cardsInOrder.filter(c => c.show).map(c => c.html).join('');
   if (!renderedCards.trim()) {
     return `
-      <div id="dashboard-view-container" class="w-full p-3 space-y-2.5 pb-28">
+      <div id="dashboard-view-container" class="w-full p-3 space-y-2.5 main-dock-safe-bottom">
         ${getStickyFilterBarHTML()}
         ${periodBanner}
         <div class="ios-glass-card rounded-3xl p-6 border border-white/10 text-center py-12">
@@ -9297,7 +9297,7 @@ function getDashboardViewHTML() {
     `;
   }
   return `
-    <div id="dashboard-view-container" class="w-full p-3 space-y-2.5 pb-28">
+    <div id="dashboard-view-container" class="w-full p-3 space-y-2.5 main-dock-safe-bottom">
       ${renderedCards}
     </div>
   `;
@@ -10481,7 +10481,7 @@ function getAnalyticsViewHTML() {
     }
 
     return `
-      <div id="analytics-view-container" class="w-full p-3 space-y-2.5 pb-28">
+      <div id="analytics-view-container" class="w-full p-3 space-y-2.5 main-dock-safe-bottom">
         <!-- Combined Year (Bar 2) & Month (Bar 3) Block (Scrolls naturally) -->
         ${analyticsYearMonthBlockHtml}
 
@@ -11040,7 +11040,7 @@ function getAnalyticsViewHTML() {
   }
 
   return `
-    <div id="analytics-view-container" class="w-full p-3 space-y-2.5 pb-28">
+    <div id="analytics-view-container" class="w-full p-3 space-y-2.5 main-dock-safe-bottom">
       <!-- Combined Year (Bar 2) & Month (Bar 3) Block (Scrolls naturally) -->
       ${analyticsYearMonthBlockHtml}
 
@@ -11312,7 +11312,7 @@ function getCustomerViewHTML() {
   const avatarSrc = isMaster ? (p.avatar || 'profile.png') : (p.avatar || 'bostar-logo.png');
 
   return `
-    <div class="w-full pb-28 sm:pb-32" id="customer-view-container">
+    <div class="w-full" id="customer-view-container">
       <!-- Sticky Customer Top Header Bar (Tap empty or solid area to Scroll To Top) -->
       <div id="customer-view-header" 
            onclick="handleHeaderScrollToTop(event, 'main-content')"
@@ -11443,7 +11443,7 @@ function getCustomerViewHTML() {
       </div>
 
       <!-- Customer Cards List (Directly below header, NO summary cards) -->
-      <div id="customer-view-list" class="p-3 space-y-1.5 pb-28">
+      <div id="customer-view-list" class="p-3 space-y-1.5 main-dock-safe-bottom">
         <!-- Injected dynamically by renderCustomerViewList() -->
       </div>
     </div>
@@ -14805,7 +14805,7 @@ function getSettingsViewHTML() {
   const prof = getProfileData();
 
   return `
-    <div id="settings-view-container" class="w-full p-3 space-y-3 pb-28 relative">
+    <div id="settings-view-container" class="w-full p-3 space-y-3 main-dock-safe-bottom relative">
       
       <!-- Animated Khmer Apsara Motif with Twinkling Stars Behind (ផ្កាយក្រោយទេវតា និង Animation ទាំងទេវតា និងផ្កាយ) -->
       <div class="absolute -top-3 right-3 w-28 h-32 pointer-events-none select-none overflow-hidden z-0 flex items-start justify-end">
@@ -22209,7 +22209,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.37';
+const CURRENT_APP_VERSION = '69.38';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -26710,7 +26710,7 @@ function getProfileViewHTML() {
   ].filter(item => p.privacy[item.key] !== false && item.val && String(item.val).trim() !== '');
 
   return `
-    <div id="profile-view-container" class="w-full p-3 space-y-2.5 pb-28 relative">
+    <div id="profile-view-container" class="w-full p-3 space-y-2.5 main-dock-safe-bottom relative">
 
       <!-- ======================================================== -->
       <!-- ZONE 1: CENTERED PROFILE HERO (ឈ្មោះ និង ID នៅពីក្រោម)   -->
@@ -29365,7 +29365,7 @@ function openProfileSubModal(type, fromDrawer) {
       card.className = 'w-full max-w-lg mx-auto flex flex-col h-full overflow-hidden relative';
     }
     header.className = 'modal-header-safe p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 cursor-pointer select-none';
-    body.className = 'flex-1 overflow-y-auto no-scrollbar p-3 space-y-2.5 pb-28';
+    body.className = 'flex-1 overflow-y-auto no-scrollbar p-3 space-y-2.5 modal-scroll-safe-bottom';
 
     header.innerHTML = `
       <div class="flex items-center gap-2.5 min-w-0">
@@ -30273,7 +30273,7 @@ function openTeamMemberDetail(sellerKmName) {
     </div>
 
     <!-- 3. Detailed Daily Breakdown Table (Sticky Lock exactly like «តារាងលម្អិតលក់ប្រចាំថ្ងៃ») -->
-    <div class="px-3.5 space-y-1.5 pb-20">
+    <div class="px-3.5 space-y-1.5 pb-2">
       <div class="flex items-center justify-between px-1">
         <div class="flex items-center gap-1.5">
           <div class="w-4 h-4 rounded-md bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
@@ -34452,9 +34452,11 @@ function openNewOrderModal(mode = 'dock') {
     }
     updateTelegramAppsAssistantUI();
 
+    // Keep #order-paste-box permanently hidden (Header 'Pass' button reads clipboard directly)
     if (pasteBox) {
-      pasteBox.hidden = false;
-      pasteBox.classList.remove('hidden');
+      pasteBox.hidden = true;
+      pasteBox.classList.add('hidden');
+      pasteBox.style.setProperty('display', 'none', 'important');
     }
     if (btnHeaderPass) btnHeaderPass.classList.remove('hidden');
     if (card3in1) {
@@ -34500,6 +34502,7 @@ function openNewOrderModal(mode = 'dock') {
     if (pasteBox) {
       pasteBox.hidden = true;
       pasteBox.classList.add('hidden');
+      pasteBox.style.setProperty('display', 'none', 'important');
     }
     if (btnHeaderPass) btnHeaderPass.classList.add('hidden');
     if (card3in1) {
@@ -34697,9 +34700,11 @@ function openNewOrderModal(mode = 'dock') {
   const orderTypeCardEl = document.getElementById('order-type-card');
   if (orderTypeCardEl) {
     if (currentOrderEntryMode === 'telegram') {
+      orderTypeCardEl.hidden = false;
       orderTypeCardEl.classList.remove('hidden');
       orderTypeCardEl.style.setProperty('display', 'block', 'important');
     } else {
+      orderTypeCardEl.hidden = true;
       orderTypeCardEl.classList.add('hidden');
       orderTypeCardEl.style.setProperty('display', 'none', 'important');
     }
@@ -34726,6 +34731,7 @@ function openNewOrderModal(mode = 'dock') {
   if (orderBody && typeof hookScrollableForDock === 'function') {
     hookScrollableForDock(orderBody, false);
   }
+  requestAnimationFrame(syncOrderAutoTextareas);
   if (currentOrderEntryMode === 'dock') {
     if (typeof initOrderSubmitSlider === 'function') initOrderSubmitSlider();
     if (typeof resetOrderSubmitSlider === 'function') resetOrderSubmitSlider();
@@ -35333,10 +35339,16 @@ function clearOrderInput() {
   if (phoneInput) phoneInput.value = '';
 
   const locInput = document.getElementById('order-field-location');
-  if (locInput) locInput.value = '';
+  if (locInput) {
+    locInput.value = '';
+    autoResizeOrderTextarea(locInput);
+  }
 
   const noteInput = document.getElementById('order-field-note');
-  if (noteInput) noteInput.value = '';
+  if (noteInput) {
+    noteInput.value = '';
+    autoResizeOrderTextarea(noteInput);
+  }
 
   const prof = (typeof getProfileData === 'function') ? getProfileData() : {};
   const sellerInput = document.getElementById('order-field-seller');
@@ -35454,6 +35466,7 @@ function updateAutoOrderNote() {
   } else {
     noteInput.value = cleanedVal;
   }
+  autoResizeOrderTextarea(noteInput);
 }
 
 function setOrderType(type) {
@@ -35785,7 +35798,34 @@ function calculateOrderFinancials() {
     }
   }
   if (profitDisp) profitDisp.innerText = `$${profit.toFixed(2)}`;
+
+  // Live update for subtle Thai COD formula note (ⓘ អំពី Thai COD)
+  const netReceivedUsd = Math.max(0, totalUsd - shipFee);
+  const thaiNoteTot1 = document.getElementById('thai-cod-note-total-1');
+  const thaiNoteTot2 = document.getElementById('thai-cod-note-total-2');
+  const thaiNoteShip = document.getElementById('thai-cod-note-ship');
+  const thaiNoteNet = document.getElementById('thai-cod-note-net');
+  const fmtTotal = `$${totalUsd.toFixed(2)}`;
+  if (thaiNoteTot1) thaiNoteTot1.textContent = fmtTotal;
+  if (thaiNoteTot2) thaiNoteTot2.textContent = fmtTotal;
+  if (thaiNoteShip) thaiNoteShip.textContent = `$${shipFee.toFixed(2)}`;
+  if (thaiNoteNet) thaiNoteNet.textContent = `$${netReceivedUsd.toFixed(2)}`;
 }
+
+function autoResizeOrderTextarea(el) {
+  if (!el) return;
+  el.style.height = '36px';
+  if (el.value && el.scrollHeight > 36) {
+    el.style.height = `${el.scrollHeight}px`;
+  }
+}
+
+function syncOrderAutoTextareas() {
+  autoResizeOrderTextarea(document.getElementById('order-field-location'));
+  autoResizeOrderTextarea(document.getElementById('order-field-note'));
+}
+window.autoResizeOrderTextarea = autoResizeOrderTextarea;
+window.syncOrderAutoTextareas = syncOrderAutoTextareas;
 
 function expandOrderPasteInput() {
   const pasteInput = document.getElementById('order-paste-input');
@@ -35800,15 +35840,14 @@ function scrollOrderModalToForm() {
   setTimeout(() => {
     const pasteBox = document.getElementById('order-paste-box');
     const modalBody = document.getElementById('new-order-modal-body');
-    if (pasteBox && modalBody) {
-      const targetScroll = pasteBox.offsetTop + pasteBox.offsetHeight - 8;
-      modalBody.scrollTo({ top: targetScroll, behavior: 'smooth' });
+    if (modalBody) {
+      const boxHeight = (pasteBox && !pasteBox.hidden && pasteBox.offsetHeight > 0) ? (pasteBox.offsetTop + pasteBox.offsetHeight - 8) : 0;
+      modalBody.scrollTo({ top: boxHeight, behavior: 'smooth' });
     }
   }, 100);
 }
 
 async function pasteClipboardToOrderInput() {
-  expandOrderPasteInput();
   const btn = document.getElementById('btn-header-pass');
   if (btn) {
     btn.classList.add('scale-90', 'bg-emerald-600');
@@ -35819,20 +35858,14 @@ async function pasteClipboardToOrderInput() {
 
   const input = document.getElementById('order-paste-input');
 
-  // 1. បើមានអត្ថបទស្រាប់ក្នុងប្រអប់ Parse ភ្លាមៗ (ចុចតែ ១ ដង)
-  if (input && input.value.trim().length > 10) {
-    parsePastedOrderText(false);
-    scrollOrderModalToForm();
-    return;
-  }
-
-  // 2. បើប្រអប់ទំនេរ អានពី Clipboard មក Parse
+  // 1. Always read fresh Clipboard text first when tapping 'Pass'
   try {
     if (navigator.clipboard && navigator.clipboard.readText) {
       const text = await navigator.clipboard.readText();
       if (text && text.trim()) {
         if (input) input.value = text;
         parsePastedOrderText(false);
+        syncOrderAutoTextareas();
         scrollOrderModalToForm();
         return;
       }
@@ -35841,11 +35874,13 @@ async function pasteClipboardToOrderInput() {
     console.warn('Clipboard read error:', e);
   }
 
+  // 2. Fallback if clipboard permission unavailable but hidden input has text
   if (input && input.value.trim()) {
     parsePastedOrderText(false);
+    syncOrderAutoTextareas();
     scrollOrderModalToForm();
   } else {
-    showToastNotification('សូមចម្លងសារ ឬចុចបិទភ្ជាប់ក្នុងប្រអប់');
+    showToastNotification('សូមចម្លងសារពី Telegram ជាមុនសិន!');
   }
 }
 
@@ -36082,6 +36117,7 @@ function parsePastedOrderText(silent = false) {
   updateProductQtyDisplay();
   calculateOrderFinancials();
   checkOrderSubmitValidation();
+  syncOrderAutoTextareas();
 
   if (!silent) {
     showToastNotification('Pass ជោគជ័យ ✓');
