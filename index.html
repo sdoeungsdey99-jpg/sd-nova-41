@@ -87,7 +87,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Bokor&family=Freehand&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@300;400;500;600;700&family=Koh+Santepheap:wght@400;700&family=Koulen&family=Noto+Sans+Khmer:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Siemreap&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=69.39">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.40">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -853,7 +853,7 @@
       overscroll-behavior-x: none !important;
       touch-action: pan-y !important;
       scroll-behavior: auto !important;
-      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 16px)) !important;
+      padding-bottom: 0 !important;
       margin: 0 !important;
     }
     #main-content > :not([hidden]) ~ :not([hidden]) {
@@ -1144,7 +1144,7 @@
     }
     #main-content.settings-view-active {
       padding-top: calc(0.75rem + env(safe-area-inset-top, 0px)) !important;
-      padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 16px)) !important;
+      padding-bottom: 0 !important;
       overscroll-behavior-y: contain !important;
       -webkit-overflow-scrolling: touch !important;
     }
@@ -4724,17 +4724,6 @@
     .light-theme #profile-sub-modal.profile-sub-fullscreen button[onclick*="handleSaveSupportTelegram"],
     .light-theme #profile-sub-modal.profile-sub-fullscreen button[onclick*="handleSaveSupportTelegram"] * {
       color: #FFFFFF !important;
-    }
-    .light-theme [onclick*="togglePrivacyField"] {
-      background-color: #FFFFFF !important;
-      border-color: #E2E8F0 !important;
-      color: #0F172A !important;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
-    }
-    .light-theme [onclick*="togglePrivacyField"] .bg-white\/5 {
-      background-color: #F1F5F9 !important;
-      border-color: #CBD5E1 !important;
-      color: #64748B !important;
     }
 
     /* 13.6. ផ្ទាំងកាតកិត្តិយស & ការដឹងគុណ (Honors & Gratitude Modal) */
@@ -8818,17 +8807,17 @@
   <!-- ======================================================== -->
   <!-- FULL-SCREEN DAILY SALES REPORT MODAL (100% SCREEN VIEW)   -->
   <!-- ======================================================== -->
-  <div id="daily-report-modal" class="fixed inset-0 z-[95] bg-[#070D18] hidden flex flex-col overflow-hidden font-kantumruy select-none transition-all duration-300">
+  <div id="daily-report-modal" class="fixed inset-0 z-[95] bg-[#070D18] hidden flex flex-col overflow-hidden font-kantumruy select-none">
     <div class="w-full max-w-lg mx-auto flex flex-col h-full overflow-hidden shadow-2xl relative">
       
       <!-- Top Modal Header -->
       <div onclick="handleHeaderScrollToTop(event, 'daily-report-body-content')" 
            class="modal-header-safe p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 cursor-pointer select-none">
         <div class="flex items-center gap-2.5 min-w-0">
-          <button type="button" onclick="closeDailyReportModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
+          <button type="button" onclick="closeDailyReportModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition-colors" title="ត្រឡប់">
             <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
           </button>
-          <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30 shrink-0 shadow-sm">
+          <div id="daily-report-header-icon-box" class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center border border-emerald-500/30 shrink-0 shadow-sm">
             <i data-lucide="layout-grid" id="daily-report-header-icon" class="w-4 h-4"></i>
           </div>
           <div class="min-w-0 truncate">
@@ -8838,10 +8827,10 @@
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0" id="daily-report-header-actions">
-          <button type="button" id="btn-daily-report-refresh" onclick="refreshDailyReportData()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-emerald-400 border border-white/10 flex items-center justify-center active:scale-95 transition" title="Refresh">
+          <button type="button" id="btn-daily-report-refresh" onclick="refreshDailyReportData()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-emerald-400 border border-white/10 flex items-center justify-center transition-colors" title="Refresh">
             <i data-lucide="rotate-cw" class="w-4 h-4"></i>
           </button>
-          <button type="button" id="btn-daily-report-reset" onclick="resetDailyReportFields()" class="hidden px-2.5 py-1.5 rounded-full text-slate-400 hover:text-emerald-400 bg-white/5 border border-white/10 text-[11px] font-semibold active:scale-95 transition flex items-center gap-1.5" title="កំណត់ឡើងវិញ">
+          <button type="button" id="btn-daily-report-reset" onclick="resetDailyReportFields()" class="hidden h-8 px-2.5 rounded-xl text-slate-300 hover:text-emerald-400 bg-white/5 border border-white/10 text-[11px] font-semibold transition-colors flex items-center gap-1.5" title="កំណត់ឡើងវិញ">
             <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
             <span>សម្អាត</span>
           </button>
@@ -8854,7 +8843,7 @@
       </div>
 
       <!-- Scrollable Modal Body (Cards & Views) -->
-      <div id="daily-report-body-content" class="p-3 pb-8 overflow-y-auto flex-1 no-scrollbar space-y-2.5" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;">
+      <div id="daily-report-body-content" class="p-3 modal-scroll-safe-bottom overflow-y-auto flex-1 no-scrollbar space-y-2.5" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;">
         <!-- Injected dynamically by renderDailyReportModal() -->
       </div>
 
@@ -10809,7 +10798,7 @@
 
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="dataService.js?v=69.39"></script>
-  <script src="app.min.js?v=69.39"></script>
+  <script src="dataService.js?v=69.40"></script>
+  <script src="app.min.js?v=69.40"></script>
 </body>
 </html>

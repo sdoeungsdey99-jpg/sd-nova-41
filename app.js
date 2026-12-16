@@ -2114,8 +2114,8 @@ function setupSwipeToBack() {
     } else if (isExecModalOpen && touchStartX <= 80) {
       isPotentialSwipe = true;
       swipeOrigin = 'executive-hierarchy-modal';
-    } else if (isReportOpen && e.target && e.target.closest('#daily-report-modal')) {
-      // Swiping inside Daily Report Modal -> Dismiss/Back
+    } else if (isReportOpen && touchStartX <= 80) {
+      // Edge-swipe Left-to-Right from screen left edge (<= 80px) on Daily Report Modal -> Dismiss/Back
       isPotentialSwipe = true;
       swipeOrigin = 'daily-report-modal';
     } else if (isHonorsOpen && touchStartX <= 80) {
@@ -2358,7 +2358,7 @@ function setupSwipeToBack() {
       mouseStartY = e.clientY;
       isMouseDown = true;
       mouseOrigin = 'executive-hierarchy-modal';
-    } else if (isReportOpen && e.target && e.target.closest('#daily-report-modal')) {
+    } else if (isReportOpen && e.clientX <= 80) {
       mouseStartX = e.clientX;
       mouseStartY = e.clientY;
       isMouseDown = true;
@@ -3885,7 +3885,7 @@ function renderMiniCalendar() {
     </div>
   `;
 
-  if (window.lucide) window.lucide.createIcons();
+  if (window.lucide) window.lucide.createIcons({ root: menu });
 }
 
 function navigateCalendarMonth(delta, event) {
@@ -4481,7 +4481,8 @@ function renderCurrentView() {
         container.innerHTML = getSettingsViewHTML();
         break;
       case 'profile':
-        container.innerHTML = getProfileViewHTML();
+        container.innerHTML = getDashboardViewHTML();
+        if (typeof openProfileDrawer === 'function') openProfileDrawer();
         break;
     }
   } catch (err) {
@@ -5681,7 +5682,7 @@ function renderExecMiniCalendar() {
     </div>
   `;
 
-  if (window.lucide) window.lucide.createIcons();
+  if (window.lucide) window.lucide.createIcons({ root: menu });
 }
 
 function navigateExecCalendarMonth(delta, event) {
@@ -18300,7 +18301,7 @@ function renderExpensesMiniCalendar() {
     </div>
   `;
 
-  if (window.lucide) window.lucide.createIcons();
+  if (window.lucide) window.lucide.createIcons({ root: menu });
 }
 
 function navigateExpensesCalendarMonth(delta, event) {
@@ -22209,7 +22210,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.39';
+const CURRENT_APP_VERSION = '69.40';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -26407,7 +26408,6 @@ window.returnFromLearningToProfileDrawer = returnFromLearningToProfileDrawer;
 function renderProfileDrawerContent() {
   const p = getProfileData();
   const customers = getAllUniqueCustomers();
-  const notes = getProfileNotes();
   const d = DataService.data;
   const membersCount = BOSTAR_TEAM_SELLERS.length;
 
@@ -26692,287 +26692,6 @@ function renderProfileDrawerContent() {
       console.warn('Lucide drawer createIcons error:', e);
     }
   }
-}
-
-function getProfileViewHTML() {
-  const p = getProfileData();
-  const customers = getAllUniqueCustomers();
-  const notes = getProfileNotes();
-  const d = DataService.data;
-  const membersCount = BOSTAR_TEAM_SELLERS.length;
-
-  const formattedProfPhone = (typeof formatKhmerPhone === 'function' && p.phone)
-    ? formatKhmerPhone(p.phone)
-    : String(p.phone || '').replace(/\D/g, '').replace(/^(\d{3})(\d{3})(\d{3,4})$/, '$1 $2 $3');
-  const infoItems = [
-    { key: 'showGender', icon: 'user-check', color: 'text-amber-400', label: 'ភេទ', val: (p.gender === 'female' ? 'ស្រី' : 'ប្រុស') },
-    { key: 'showWork', icon: 'briefcase', color: 'text-orange-400', label: 'ធ្វើការនៅ', val: p.work },
-    { key: 'showStudy', icon: 'graduation-cap', color: 'text-blue-400', label: 'សិក្សានៅ', val: p.study },
-    { key: 'showLive', icon: 'home', color: 'text-emerald-400', label: 'រស់នៅ', val: p.live },
-    { key: 'showFrom', icon: 'map-pin', color: 'text-rose-400', label: 'មកពី', val: p.from },
-    { key: 'showStatus', icon: 'heart', color: 'text-pink-400', label: 'ស្ថានភាព', val: p.status },
-    { key: 'showBirth', icon: 'cake', color: 'text-purple-400', label: 'ថ្ងៃកំណើត', val: p.birthday },
-    { key: 'showPhone', icon: 'phone', color: 'text-amber-400', label: 'ទូរស័ព្ទ', val: formattedProfPhone }
-  ].filter(item => p.privacy[item.key] !== false && item.val && String(item.val).trim() !== '');
-
-  return `
-    <div id="profile-view-container" class="w-full p-3 space-y-2.5 main-dock-safe-bottom relative">
-
-      <!-- ======================================================== -->
-      <!-- ZONE 1: CENTERED PROFILE HERO (ឈ្មោះ និង ID នៅពីក្រោម)   -->
-      <!-- ======================================================== -->
-      <div class="ios-glass-card rounded-3xl p-5 border border-white/10 relative overflow-hidden text-center">
-        <div class="absolute -top-14 left-1/2 -translate-x-1/2 w-48 h-36 bg-orange-500/15 rounded-full blur-2xl pointer-events-none"></div>
-
-        <!-- Centered Avatar with Camera Quick Upload -->
-        <div class="relative inline-block mx-auto mb-2.5">
-          <img src="${p.avatar || 'profile.png'}" alt="${p.name}" 
-               onclick="openEditProfileModal()"
-               class="w-20 h-20 rounded-full object-cover border-[2.5px] border-amber-500 shadow-xl cursor-pointer mx-auto">
-          <span class="absolute bottom-1 right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-[#070D18]" title="Online"></span>
-          <button onclick="openEditProfileModal()" 
-                  title="ប្តូររូប Profile"
-                  class="absolute -bottom-0.5 -left-1 w-7 h-7 rounded-full bg-[#16243D] hover:bg-orange-500 text-slate-200 hover:text-white border border-white/15 flex items-center justify-center shadow-lg active:scale-90 transition">
-            <i data-lucide="camera" class="w-3.5 h-3.5"></i>
-          </button>
-        </div>
-
-        <!-- Centered Name + Verified Badge (Only for the 6 verified users) -->
-        <div class="flex items-center justify-center gap-1.5">
-          <h2 class="text-lg font-black text-white leading-tight">${p.name}</h2>
-          ${getMemberTickBadgeHTML(p.name, p.subtitle, 'w-4 h-4')}
-        </div>
-
-        <!-- Centered Member ID & Subtitle Below Name -->
-        <p class="text-xs font-mono font-bold text-orange-400 mt-0.5">ID: ${String(p.memberId || 'BG-001').replace(/^(ID:\s*)+/i, '').trim()}</p>
-        ${p.subtitle ? `<p class="text-[11px] text-slate-400 mt-0.5">${p.subtitle}</p>` : ''}
-
-
-
-        <!-- Member Info (Live, Study, Work, From, Status, Phone - Collapsible Bar) -->
-        <div class="mt-4 pt-3.5 border-t border-white/10 text-left">
-          <div onclick="toggleProfileViewMemberInfo()" 
-               class="flex items-center justify-between mb-2 cursor-pointer select-none hover:bg-white/[0.03] p-1.5 -mx-1.5 rounded-xl transition">
-            <span class="text-[11px] font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-              <i data-lucide="id-card" class="w-3.5 h-3.5 text-orange-400"></i>
-              <span>${appState.language === 'en' ? 'Member Info' : 'ព័ត៌មានសមាជិក (Info)'}</span>
-            </span>
-            <div class="flex items-center gap-2">
-              <button onclick="event.stopPropagation(); openEditProfileModal()" 
-                      class="text-[11px] font-bold text-orange-400 hover:underline flex items-center gap-1 px-2 py-0.5 rounded-lg bg-orange-500/10 border border-orange-500/20 active:scale-95 transition">
-                <i data-lucide="pencil" class="w-3 h-3"></i>
-                <span>${appState.language === 'en' ? 'Edit' : 'កែប្រែ'}</span>
-              </button>
-              <i id="prof-view-member-info-chevron" data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 transition-transform duration-300"></i>
-            </div>
-          </div>
-
-          <div id="prof-view-member-info-body" class="hidden space-y-1.5 pt-1 transition-all">
-            ${infoItems.map(item => `
-              <div class="flex items-center gap-2.5 text-xs py-1 px-2 rounded-xl bg-black/20 border border-white/5">
-                <i data-lucide="${item.icon}" class="w-3.5 h-3.5 ${item.color} shrink-0"></i>
-                <span class="text-slate-400 text-[11px] shrink-0">${item.label}:</span>
-                <span class="text-white font-semibold truncate">${item.val}</span>
-              </div>
-            `).join('') || `<p class="text-xs text-slate-400 text-center py-2">មិនទាន់បង្ហាញព័ត៌មានផ្ទាល់ខ្លួន</p>`}
-          </div>
-        </div>
-      </div>
-
-      <!-- ======================================================== -->
-      <!-- ZONE 2: FACEBOOK-STYLE 2x3 SHORTCUTS GRID                -->
-      <!-- ======================================================== -->
-      <div>
-        <div class="flex items-center justify-between px-1 mb-2">
-          <span class="text-xs font-bold text-slate-300">មុខងារក្នុង Dashboard</span>
-          <span class="text-[10px] text-slate-400 font-mono">All Shortcuts</span>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          
-          <!-- 1. បញ្ជីអតិថិជនទាំងអស់ (ពេញអេក្រង់) -->
-          <div onclick="openAllCustomersModal()" 
-               class="ios-glass-card rounded-2xl p-3.5 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-orange-500/40">
-            <div class="flex items-center justify-between mb-2">
-              <div class="w-9 h-9 rounded-xl bg-orange-500/20 text-orange-400 border border-orange-500/30 flex items-center justify-center">
-                <i data-lucide="users" class="w-4.5 h-4.5"></i>
-              </div>
-              <span class="px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400 font-mono font-bold text-[10px]">
-                ${customers.length} នាក់
-              </span>
-            </div>
-            <div>
-              <h3 class="font-bold text-xs text-white leading-tight">បញ្ជីអតិថិជនទាំងអស់</h3>
-              <p class="text-[10px] text-slate-400 mt-0.5 card-subtitle">បង្ហាញពេញអេក្រង់ 100%</p>
-            </div>
-          </div>
-
-          <!-- 2. ផែនការ (Note) -->
-          <div onclick="openProfileSubModal('note')" 
-               class="ios-glass-card rounded-2xl p-3.5 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-amber-500/40">
-            <div class="flex items-center justify-between mb-2">
-              <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center">
-                <i data-lucide="notebook-pen" class="w-4.5 h-4.5"></i>
-              </div>
-              <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 font-mono font-bold text-[10px]">
-                ${notes.length} Note
-              </span>
-            </div>
-            <div>
-              <h3 class="font-bold text-xs text-white leading-tight">ផែនការ (Note)</h3>
-              <p class="text-[10px] text-slate-400 mt-0.5 card-subtitle">កត់ត្រាផែនការ & គោលដៅ</p>
-            </div>
-          </div>
-
-          <!-- 3. សៀវភៅ (ជីវិតជាការរៀនសូត្រ) -->
-          <div onclick="openProfileSubModal('book')" 
-               class="ios-glass-card rounded-2xl p-3.5 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-emerald-500/40">
-            <div class="flex items-center justify-between mb-2">
-              <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
-                <i data-lucide="book-open" class="w-4.5 h-4.5"></i>
-              </div>
-              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-mono font-bold text-[10px]">
-                អាន
-              </span>
-            </div>
-            <div>
-              <h3 class="font-bold text-xs text-white leading-tight">សៀវភៅ</h3>
-              <p class="text-[10px] text-slate-400 mt-0.5 card-subtitle">ជីវិតជាការរៀនសូត្រ</p>
-            </div>
-          </div>
-
-          ${hasAuthenticatedAccount() ? `
-          <!-- 4. សមាជិកក្រុម (Team Members - បង្ហាញតែចំពោះអ្នកមានគណនី) -->
-          <div onclick="openTeamMembersModal()" 
-               class="ios-glass-card rounded-2xl p-3.5 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-blue-500/40">
-            <div class="flex items-center justify-between mb-2">
-              <div class="w-9 h-9 rounded-xl bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center">
-                <i data-lucide="contact-round" class="w-4.5 h-4.5"></i>
-              </div>
-              <span class="px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 font-mono font-bold text-[10px]">
-                ${membersCount} ${appState.language === 'en' ? 'Members' : 'នាក់'}
-              </span>
-            </div>
-            <div>
-              <h3 class="font-bold text-xs text-white leading-tight">${appState.language === 'en' ? 'Team Members' : 'សមាជិកក្រុម'}</h3>
-              <p class="text-[10px] text-slate-400 mt-0.5 card-subtitle">${appState.language === 'en' ? 'Team Members' : 'បញ្ជីសមាជិកក្រុម'}</p>
-            </div>
-          </div>
-          ` : ''}
-
-          <!-- 5. របាយការណ៍ប្រចាំថ្ងៃ (Daily Sales Report) -->
-          <div onclick="openDailyReportModal(true)" 
-               class="ios-glass-card rounded-2xl p-3.5 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-emerald-500/40">
-            <div class="flex items-center justify-between mb-2">
-              <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
-                <i data-lucide="clipboard-check" class="w-4.5 h-4.5"></i>
-              </div>
-              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-mono font-bold text-[10px]">
-                9:00 PM
-              </span>
-            </div>
-            <div>
-              <h3 class="font-bold text-xs text-white leading-tight">របាយការណ៍ប្រចាំថ្ងៃ</h3>
-              <p class="text-[10px] text-slate-400 mt-0.5 card-subtitle">សង្ខេបការលក់ ម៉ោង ៩:០០ យប់</p>
-            </div>
-          </div>
-
-          <!-- 6. តារាងចំណាយមេ (Master Expenses Shortcut) -->
-          <div onclick="openExpensesModal('all')" 
-               class="ios-glass-card rounded-2xl p-3.5 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-rose-500/40">
-            <div class="flex items-center justify-between mb-2">
-              <div class="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/30 flex items-center justify-center">
-                <i data-lucide="receipt" class="w-4.5 h-4.5"></i>
-              </div>
-              <span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-400 font-mono font-bold text-[10px]">
-                ${(d.expenses || []).length} មុខ
-              </span>
-            </div>
-            <div>
-              <h3 class="font-bold text-xs text-white leading-tight">តារាងចំណាយមេ</h3>
-              <p class="text-[10px] text-slate-400 mt-0.5 card-subtitle">ស្វែងរក និងត្រងគ្រប់កាលបរិច្ឆេទ</p>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- ======================================================== -->
-      <!-- ZONE 3: BOTTOM MENU ROWS (Settings, Privacy, Feedback, Support) -->
-      <!-- ======================================================== -->
-      <div class="settings-list-card bg-[#0F1B2E] rounded-2xl border border-white/10 overflow-hidden divide-y divide-white/5 shadow-xl">
-        
-        <!-- 0. ការកំណត់ (Settings - ពណ៌, ពុម្ពអក្សរ, ទំហំអក្សរ, សុវត្ថិភាព) -->
-        <div onclick="switchView('settings')" 
-             class="settings-row p-3.5 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
-          <div class="settings-row-left flex items-center gap-3 min-w-0">
-            <div class="settings-icon-box w-8 h-8 rounded-xl bg-orange-500/20 border border-orange-500/30 flex items-center justify-center shrink-0">
-              <i data-lucide="settings" class="w-4 h-4 text-orange-400"></i>
-            </div>
-            <div class="min-w-0">
-              <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">ការកំណត់ (Settings)</h4>
-              <p class="text-[10px] text-slate-400 mt-0.5 truncate settings-subtitle">ភាសា ពន្លឺ ពណ៌ និងពុម្ពអក្សរ</p>
-            </div>
-          </div>
-          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
-        </div>
-
-        <!-- 1. ឯកជនភាព (Privacy - សិទ្ធិរក្សាព័ត៌មានផ្ទាល់ខ្លួន ដាច់ពី Setting របស់ Dock) -->
-        <div onclick="openProfileSubModal('privacy')" 
-             class="settings-row p-3.5 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
-          <div class="settings-row-left flex items-center gap-3 min-w-0">
-            <div class="settings-icon-box w-8 h-8 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0">
-              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
-            </div>
-            <div class="min-w-0">
-              <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">ឯកជនភាព (Privacy)</h4>
-              <p class="text-[10px] text-slate-400 mt-0.5 truncate settings-subtitle">កំណត់ការបង្ហាញព័ត៌មានផ្ទាល់ខ្លួន</p>
-            </div>
-          </div>
-          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
-        </div>
-
-        <!-- 2. ជំនួយ & មតិកែលម្អ (Help & Feedback) -->
-        <div onclick="openProfileSubModal('feedback_support')" 
-             class="settings-row p-3.5 flex items-center justify-between cursor-pointer hover:bg-white/[0.02] active:scale-[0.99] transition select-none">
-          <div class="settings-row-left flex items-center gap-3 min-w-0">
-            <div class="settings-icon-box w-8 h-8 rounded-xl bg-sky-500/20 border border-sky-500/30 flex items-center justify-center shrink-0">
-              <i data-lucide="message-square-heart" class="w-4 h-4 text-sky-400"></i>
-            </div>
-            <div class="min-w-0">
-              <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">ជំនួយ & មតិកែលម្អ</h4>
-              <p class="text-[10px] text-slate-400 mt-0.5 truncate settings-subtitle">ផ្ញើសារ ឬទាក់ទង Telegram ផ្ទាល់</p>
-            </div>
-          </div>
-          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
-        </div>
-
-      </div>
-
-      <!-- ======================================================== -->
-      <!-- ZONE 4: LOG OUT BUTTON (បង្ហាញតែចំពោះអ្នកដែលមានគណនីចូលប្រើប៉ុណ្ណោះ) -->
-      <!-- ======================================================== -->
-      ${hasAuthenticatedAccount() ? `
-      <button onclick="openProfileSubModal('logout')" 
-              class="w-full p-3.5 rounded-2xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/25 flex items-center justify-between transition active:scale-[0.99]">
-        <div class="flex items-center gap-3">
-          <div class="w-8 h-8 rounded-xl bg-rose-500/20 border border-rose-500/30 flex items-center justify-center text-rose-400">
-            <i data-lucide="log-out" class="w-4 h-4"></i>
-          </div>
-          <div class="text-left">
-            <div class="flex items-center gap-1.5">
-              <span class="text-xs font-bold text-rose-400">ចាកចេញ (Log out)</span>
-              <span class="px-1.5 py-0.2 rounded-md bg-rose-500/20 border border-rose-500/30 text-[9px] font-mono font-bold text-rose-300 uppercase">Beta</span>
-            </div>
-            <p class="text-[10px] text-slate-400 mt-0.5 card-subtitle">ប្តូរគណនី ដើម្បីប្រើអ៊ីមែលផ្សេង</p>
-          </div>
-        </div>
-        <i data-lucide="chevron-right" class="w-4 h-4 text-rose-400"></i>
-      </button>
-      ` : ''}
-
-    </div>
-  `;
 }
 
 // =========================================================
@@ -27418,23 +27137,6 @@ window.toggleMemberInfoPrivacy = function (key) {
   const body = document.getElementById('drawer-member-info-body');
   if (body) body.classList.remove('hidden');
 };
-
-function toggleProfileViewMemberInfo() {
-  const body = document.getElementById('prof-view-member-info-body');
-  const chevron = document.getElementById('prof-view-member-info-chevron');
-  if (!body) return;
-  const isHidden = body.classList.contains('hidden');
-  if (isHidden) {
-    body.classList.remove('hidden');
-    if (chevron) chevron.style.transform = 'rotate(180deg)';
-    if (window.lucide && typeof window.lucide.createIcons === 'function') {
-      window.lucide.createIcons();
-    }
-  } else {
-    body.classList.add('hidden');
-    if (chevron) chevron.style.transform = 'rotate(0deg)';
-  }
-}
 
 function closeAllCustomersModal() {
   document.getElementById('all-customers-modal')?.classList?.add('hidden');
@@ -28036,49 +27738,6 @@ function saveTelegramGroupUrl(openImmediately = false) {
   if (openImmediately && val) {
     window.open(val, '_blank');
   }
-}
-
-function togglePrivacyField(fieldKey) {
-  const p = getProfileData();
-  p.privacy[fieldKey] = p.privacy[fieldKey] === false ? true : false;
-  localStorage.setItem('sd_profile_data', JSON.stringify(p));
-  openProfileSubModal('privacy');
-  if (appState.currentView === 'profile') renderCurrentView();
-}
-
-function addProfileNote() {
-  const titleEl = document.getElementById('new-note-title');
-  const textEl = document.getElementById('new-note-text');
-  const title = (titleEl?.value || '').trim();
-  const text = (textEl?.value || '').trim();
-  if (!title && !text) return;
-  const notes = getProfileNotes();
-  notes.unshift({
-    id: Date.now(),
-    title: title || 'ផែនការថ្មី',
-    text: text,
-    date: new Date().toLocaleDateString('en-GB')
-  });
-  localStorage.setItem('sd_profile_notes', JSON.stringify(notes));
-  window._activeBookNotesTab = 'notes';
-  openProfileSubModal('book_notes');
-  if (appState.currentView === 'profile') renderCurrentView();
-  renderProfileDrawerContent();
-  showToastNotification('បានរក្សាទុកផែនការថ្មីជោគជ័យ!');
-}
-
-function deleteProfileNote(id) {
-  const notes = getProfileNotes().filter(n => n.id !== id);
-  localStorage.setItem('sd_profile_notes', JSON.stringify(notes));
-  window._activeBookNotesTab = 'notes';
-  openProfileSubModal('book_notes');
-  if (appState.currentView === 'profile') renderCurrentView();
-  renderProfileDrawerContent();
-}
-
-function switchBookNotesTab(tab) {
-  window._activeBookNotesTab = tab;
-  openProfileSubModal('book_notes');
 }
 
 async function saveCustomGoogleSheetId() {
@@ -28925,8 +28584,8 @@ function openProfileSubModal(type, fromDrawer) {
           ? 'submodal-status-demo bg-amber-500/10 border border-amber-500/25'
           : 'submodal-status-none bg-[#0F1B2E] border border-white/10'));
 
-    title = 'ទិន្នន័យផ្ទាល់ខ្លួន';
-    sub = 'ភ្ជាប់ និងគ្រប់គ្រងទិន្នន័យផ្ទាល់ខ្លួនបម្រុងទុក';
+    title = 'Google Sheet ផ្ទាល់ខ្លួន';
+    sub = 'ភ្ជាប់ និងគ្រប់គ្រងទិន្នន័យពី Google Sheet ផ្ទាល់ខ្លួន';
     icon = 'file-spreadsheet';
     iconBoxClass = 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
 
@@ -28947,7 +28606,7 @@ function openProfileSubModal(type, fromDrawer) {
             </p>
           ` : (isCustom ? `
             <p class="text-xs font-mono text-slate-200 truncate pt-0.5" title="${currentId}">
-              ID: <span class="text-amber-300 font-bold">${currentId}</span>
+              Sheet ID: <span class="text-amber-300 font-bold">${currentId}</span>
             </p>
           ` : (isMaster ? `
             <p class="text-xs text-slate-300 font-semibold pt-0.5">
@@ -28955,7 +28614,7 @@ function openProfileSubModal(type, fromDrawer) {
             </p>
           ` : `
             <p class="text-xs text-slate-400 pt-0.5">
-              ស្ថានភាព៖ ដំណើរការលើប្រព័ន្ធទិន្នន័យស្នូល (អាចភ្ជាប់ឯកសារបម្រុងទុកបន្ថែម)
+              ស្ថានភាព៖ មិនទាន់ភ្ជាប់ Google Sheet ផ្ទាល់ខ្លួនឡើយ
             </p>
           `))}
         </div>
@@ -28963,7 +28622,7 @@ function openProfileSubModal(type, fromDrawer) {
         <!-- Input Box -->
         <div class="settings-list-card submodal-surface-card ios-glass-card space-y-2.5 p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 shadow-lg">
           <label class="block text-xs font-bold text-white">
-            បិទភ្ជាប់លេខសម្គាល់ ឬតំណភ្ជាប់ទិន្នន័យបម្រុងទុករបស់អ្នក៖
+            បិទភ្ជាប់ Google Sheet ID ឬតំណភ្ជាប់របស់អ្នក៖
           </label>
           <div class="relative">
             <input type="text" id="custom-sheet-input" value="${savedCustomId}" 
@@ -28992,7 +28651,7 @@ function openProfileSubModal(type, fromDrawer) {
             <button onclick="disconnectCustomSheet()" 
                     class="w-full mt-1 h-9 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5">
               <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-              <span>ផ្តាច់ការតភ្ជាប់ (Disconnect)</span>
+              <span>ផ្តាច់ការតភ្ជាប់ Sheet (Disconnect)</span>
             </button>
           ` : (isMaster ? `
             <button onclick="disconnectCustomSheet()" 
@@ -29007,47 +28666,14 @@ function openProfileSubModal(type, fromDrawer) {
         <div class="settings-list-card submodal-surface-card ios-glass-card p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 shadow-lg space-y-2 text-xs">
           <h4 class="font-bold text-amber-400 flex items-center gap-1.5">
             <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
-            <span>របៀបភ្ជាប់តារាងទិន្នន័យបម្រុងទុកផ្ទាល់ខ្លួន៖</span>
+            <span>របៀបបង្កើត Google Sheet ផ្ទាល់ខ្លួនសម្រាប់សមាជិក៖</span>
           </h4>
           <ol class="space-y-1.5 text-slate-300 text-[11px] list-decimal list-inside leading-relaxed pl-0.5">
             <li>ចុចបង្កើតច្បាប់ចម្លង <strong>Make a copy</strong> ពីតារាងគំរូ (Template) ទៅកាន់ Google Drive ផ្ទាល់ខ្លួនរបស់អ្នក។</li>
             <li>ចុចប៊ូតុង <strong>Share (ចែករំលែក)</strong> ខាងលើស្តាំ ➔ ប្តូរទៅជា <strong>«Anyone with the link can view (អ្នកមានតំណភ្ជាប់អាចមើលបាន)»</strong>។</li>
-            <li>ចម្លងយកតំណភ្ជាប់នោះ មកបិទភ្ជាប់ក្នុងប្រអប់ខាងលើ រួចចុច <strong>«រក្សាទុក & ភ្ជាប់»</strong> ជាការស្រេច!</li>
+            <li>ចម្លងយកតំណភ្ជាប់នៃ Sheet នោះ មកបិទភ្ជាប់ក្នុងប្រអប់ខាងលើ រួចចុច <strong>«រក្សាទុក & ភ្ជាប់»</strong> ជាការស្រេច!</li>
           </ol>
         </div>
-      </div>
-    `;
-  } else if (type === 'privacy') {
-    const p = getProfileData();
-    title = 'ឯកជនភាព (Privacy)';
-    sub = 'សិទ្ធិគ្រប់គ្រងការបង្ហាញព័ត៌មានផ្ទាល់ខ្លួន';
-    icon = 'shield-check';
-    const items = [
-      { key: 'showWork', label: '💼 បង្ហាញកន្លែងធ្វើការ (Work)' },
-      { key: 'showStudy', label: '🎓 បង្ហាញកន្លែងសិក្សា (Study)' },
-      { key: 'showLive', label: '🏠 បង្ហាញទីកន្លែងរស់នៅ (Live)' },
-      { key: 'showFrom', label: '📍 បង្ហាញស្រុកកំណើត (From)' },
-      { key: 'showStatus', label: '❤️ បង្ហាញស្ថានភាព (Status)' },
-      { key: 'showBirth', label: '🎂 បង្ហាញថ្ងៃខែឆ្នាំកំណើត (Birthday)' },
-      { key: 'showPhone', label: '📞 បង្ហាញលេខទូរស័ព្ទ (Phone)' }
-    ];
-    contentHTML = `
-      <p class="text-[11px] text-slate-400 leading-relaxed mb-2">
-        បងអាចបិទ ឬបើកសិទ្ធិបង្ហាញព័ត៌មានផ្ទាល់ខ្លួននៅលើផ្ទាំង Profile Dashboard បានតាមចិត្ត៖
-      </p>
-      <div class="space-y-2">
-        ${items.map(it => {
-          const isOn = p.privacy[it.key] !== false;
-          return `
-            <div onclick="togglePrivacyField('${it.key}')" 
-                 class="settings-list-card p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 shadow-sm flex items-center justify-between cursor-pointer">
-              <span class="text-xs font-semibold text-white">${it.label}</span>
-              <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${isOn ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-white/5 text-slate-400 border border-white/10'}">
-                ${isOn ? 'បង្ហាញ (Public)' : 'លាក់ទុក (Only Me)'}
-              </span>
-            </div>
-          `;
-        }).join('')}
       </div>
     `;
   } else if (type === 'telegram_edit') {
@@ -29070,96 +28696,6 @@ function openProfileSubModal(type, fromDrawer) {
                   class="flex-1 h-9 rounded-xl accent-solid-btn font-bold text-xs transition active:scale-95">
             រក្សាទុក & បើក Group
           </button>
-        </div>
-      </div>
-    `;
-  } else if (type === 'book_notes' || type === 'book' || type === 'note') {
-    const notes = getProfileNotes();
-    const activeTab = (type === 'note') ? 'notes' : (type === 'book' ? 'books' : (window._activeBookNotesTab || 'books'));
-    window._activeBookNotesTab = activeTab;
-
-    title = (appState.language === 'en') ? 'Documents & Plans' : 'ឯកសារ និងផែនការ';
-    sub = 'មេរៀនអគ្គនាយក វណ្ណ ស៊ីថា និងការប្តេជ្ញាចិត្តប្រចាំថ្ងៃ';
-    icon = 'crown';
-
-    contentHTML = `
-      <div class="space-y-3">
-        <!-- iOS Style Segmented Control Tab Switcher -->
-        <div class="flex items-center p-1 rounded-2xl bg-black/40 border border-white/10 select-none">
-          <button onclick="switchBookNotesTab('books')" 
-                  class="flex-1 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${activeTab === 'books' ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/30' : 'text-slate-400 hover:text-white'}">
-            <i data-lucide="crown" class="w-3.5 h-3.5"></i>
-            <span>SALES RESET</span>
-          </button>
-          <button onclick="switchBookNotesTab('notes')" 
-                  class="flex-1 py-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${activeTab === 'notes' ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/30' : 'text-slate-400 hover:text-white'}">
-            <i data-lucide="target" class="w-3.5 h-3.5"></i>
-            <span>ផែនការប្តេជ្ញាចិត្ត (${notes.length})</span>
-          </button>
-        </div>
-
-        <!-- Section 1: Books (Executive Sales Reset by CEO Vann Sitha) -->
-        <div id="book-notes-panel-books" class="${activeTab === 'books' ? '' : 'hidden'} space-y-2.5">
-          <!-- CEO Card Summary -->
-          <div class="p-3.5 rounded-2xl bg-gradient-to-br from-amber-500/20 via-orange-500/10 to-transparent border border-amber-500/30 relative overflow-hidden">
-            <div class="flex items-center gap-2.5 mb-2">
-              <img src="ceo-vann-sitha.jpg?v=2" alt="CEO" class="w-9 h-9 rounded-xl object-cover border border-amber-400/60 shadow-md">
-              <div>
-                <span class="text-[10px] font-bold text-amber-400 uppercase tracking-wider block">Vann Sitha Trading • តុលា ២០២៦</span>
-                <h4 class="text-xs font-bold text-white">SALES RESET ពេលការលក់ធ្លាក់ចុះ</h4>
-              </div>
-            </div>
-            <p class="text-xs text-amber-200 font-medium italic mb-2">
-              “ការលក់ធ្លាក់ ≠ យើងធ្លាក់! គោលដៅគឺឱ្យសកម្មភាព ជំនាញ វិន័យ និងលទ្ធផលចាប់ផ្តើមផ្លាស់ប្តូរ។”
-            </p>
-            <div class="space-y-1.5 text-[11px] text-slate-300">
-              <div class="flex items-start gap-1.5">
-                <span class="text-emerald-400">✓</span>
-                <span><strong>ផ្តោតលើអ្វីដែលគ្រប់គ្រងបាន៖</strong> សកម្មភាព, ជំនាញ, ការតាមដាន, និងផ្នត់គំនិត។</span>
-              </div>
-              <div class="flex items-start gap-1.5">
-                <span class="text-amber-400">✓</span>
-                <span><strong>រូបមន្ត L.U.C.A.៖</strong> ស្តាប់ • ស្វែងយល់ • សួរបញ្ជាក់ • ឆ្លើយ និងសួរបន្ត។</span>
-              </div>
-              <div class="flex items-start gap-1.5">
-                <span class="text-sky-400">✓</span>
-                <span><strong>លទ្ធផល = សកម្មភាព × ជំនាញ៖</strong> បើជំនាញខ្វះ ត្រូវបង្កើនសកម្មភាព!</span>
-              </div>
-            </div>
-            
-            <button onclick="openFullSalesResetInLearning()" 
-                    class="mt-3 w-full py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-orange-500/25 active:scale-95 transition">
-              <i data-lucide="book-open" class="w-4 h-4"></i>
-              <span>បើកមើលមេរៀនពេញលេញទាំង ១០ ចំណុច</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Section 2: Notes & Plans (Interactive Add, List, Delete) -->
-        <div id="book-notes-panel-notes" class="${activeTab === 'notes' ? '' : 'hidden'} space-y-2.5">
-          <div class="settings-list-card space-y-2 p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 shadow-lg">
-            <input type="text" id="new-note-title" placeholder="គោលដៅ ឬសកម្មភាពប្តេជ្ញាចិត្តថ្ងៃនេះ..." 
-                   class="w-full h-9 text-xs font-bold bg-black/40 border border-white/10 rounded-xl px-3 text-white focus:outline-none focus:border-amber-500">
-            <textarea id="new-note-text" rows="2" placeholder="ឧទាហរណ៍៖ Call ភ្ញៀវចាស់ ១០ នាក់, Follow-up Inbox ៥ នាក់..." 
-                      oninput="autoResizeOrderTextarea(this)"
-                      class="w-full text-xs bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500 resize-none overflow-hidden"></textarea>
-            <button onclick="addProfileNote()" class="w-full h-9 rounded-xl accent-solid-btn text-xs font-bold active:scale-95 transition flex items-center justify-center gap-1.5">
-              <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-              <span>រក្សាទុកការប្តេជ្ញាចិត្ត</span>
-            </button>
-          </div>
-          <div class="space-y-2 max-h-60 overflow-y-auto no-scrollbar">
-            ${notes.map(n => `
-              <div class="p-3 rounded-2xl bg-white/5 border border-white/5 flex items-start justify-between gap-2">
-                <div>
-                  <h5 class="text-xs font-bold text-white">${n.title}</h5>
-                  <p class="text-[11px] text-slate-300 mt-0.5 leading-relaxed">${n.text}</p>
-                  <span class="text-[9px] text-slate-500 font-mono mt-1 block">${n.date}</span>
-                </div>
-                <button onclick="deleteProfileNote(${n.id})" class="text-rose-400 hover:text-rose-300 text-xs px-1.5">✕</button>
-              </div>
-            `).join('') || `<p class="text-xs text-slate-400 text-center py-4">មិនទាន់មានផែនការទេ</p>`}
-          </div>
         </div>
       </div>
     `;
@@ -29563,7 +29099,7 @@ function renderTeamMiniCalendar() {
     </div>
   `;
 
-  if (window.lucide) window.lucide.createIcons();
+  if (window.lucide) window.lucide.createIcons({ root: menu });
 }
 
 function navigateTeamCalendarMonth(delta, event) {
@@ -30494,7 +30030,7 @@ const PROFILE_SETTINGS_SEARCH_ITEMS = [
     subtitleEn: 'Profile > Connect personal data source',
     icon: 'file-spreadsheet',
     iconBg: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
-    keywords: 'personal data sync custom ទិន្នន័យ ផ្ទាល់ខ្លួន ភ្ជាប់',
+    keywords: 'personal data sync custom google sheet ទិន្នន័យ ផ្ទាល់ខ្លួន ភ្ជាប់',
     action: () => { closeProfileSettingsSearch(); closeProfileDrawer(); openProfileSubModal('custom_sheet', true); }
   },
   {
@@ -30700,15 +30236,6 @@ function changeReportFieldVal(fieldId, delta) {
   if (val < 0) val = 0;
   input.value = val;
 
-  // Subtle highlight card when clicked
-  const card = document.getElementById(`card-${fieldId}`);
-  if (card) {
-    card.classList.add('border-amber-400/80', 'bg-amber-500/10');
-    setTimeout(() => {
-      if (card) card.classList.remove('border-amber-400/80', 'bg-amber-500/10');
-    }, 200);
-  }
-
   calculateDailyReportMetrics();
   if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) {}
 }
@@ -30769,7 +30296,7 @@ function renderRulerNumberControl(id, label, defaultVal, unit, min, max, fieldTi
                 onpointerleave="stepFieldRelease(event)"
                 onpointercancel="stepFieldRelease(event)"
                 onclick="event.stopPropagation();"
-                class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/10 hover:bg-white/20 active:bg-amber-500 active:text-black text-white font-black text-lg flex items-center justify-center transition active:scale-90 shrink-0 select-none shadow-sm touch-manipulation"
+                class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/10 hover:bg-white/20 active:bg-amber-500 active:text-black text-white font-black text-lg flex items-center justify-center transition-colors shrink-0 select-none shadow-sm touch-manipulation"
                 title="បន្ថយ">
           −
         </button>
@@ -30795,7 +30322,7 @@ function renderRulerNumberControl(id, label, defaultVal, unit, min, max, fieldTi
                 onpointerleave="stepFieldRelease(event)"
                 onpointercancel="stepFieldRelease(event)"
                 onclick="event.stopPropagation();"
-                class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/10 hover:bg-white/20 active:bg-amber-500 active:text-black text-white font-black text-lg flex items-center justify-center transition active:scale-90 shrink-0 select-none shadow-sm touch-manipulation"
+                class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/10 hover:bg-white/20 active:bg-amber-500 active:text-black text-white font-black text-lg flex items-center justify-center transition-colors shrink-0 select-none shadow-sm touch-manipulation"
                 title="បន្ថែម">
           +
         </button>
@@ -31072,7 +30599,6 @@ function renderDailyReportMoraleCard(totalBoxes) {
   const cardEl = document.getElementById('rep-morale-card');
   if (!cardEl) return;
 
-  const chatTotal = cleanNumber(document.getElementById('rep-field-chat-total')?.value);
   const chatTarget = cleanNumber(document.getElementById('rep-field-chat-target')?.value);
   const buyOldB = cleanNumber(document.getElementById('rep-buy-old-b')?.value);
   const buyFollowB = cleanNumber(document.getElementById('rep-buy-follow-b')?.value);
@@ -31119,53 +30645,66 @@ function renderDailyReportMoraleCard(totalBoxes) {
     glowColor = 'text-sky-400';
   }
 
-  // Smart Context Tips
-  let smartTip = '';
+  // Stable 1-line Smart Context Tip (Zero height jump and zero full-DOM Lucide scan on +/- tap)
+  let tipColor = 'text-slate-300';
+  let tipHtml = '💡 រាល់ការកត់ត្រាត្រឹមត្រូវ ជួយឱ្យក្រុមការងារតាមដានលទ្ធផលលក់ប្រចាំថ្ងៃបានច្បាស់លាស់។';
   if (chatTarget >= 8 && totalBoxes === 0) {
-    smartTip = `
-      <div class="mt-2 pt-2 border-t border-white/10 flex items-start gap-1.5 text-[10.5px] text-amber-300 leading-relaxed">
-        <i data-lucide="lightbulb" class="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-400"></i>
-        <span>ថ្ងៃនេះមានភ្ញៀវគោលដៅដល់ទៅ <strong>${chatTarget} នាក់</strong>! នេះជាទុនដ៏ល្អបំផុតសម្រាប់ព្រឹកស្អែក Follow-up បិទការលក់។</span>
-      </div>
-    `;
+    tipColor = 'text-amber-300';
+    tipHtml = `💡 ថ្ងៃនេះមានភ្ញៀវគោលដៅដល់ទៅ <strong>${chatTarget} នាក់</strong>! ជាទុនដ៏ល្អបំផុតសម្រាប់ព្រឹកស្អែក Follow-up បិទការលក់។`;
   } else if (buyOldB >= 3) {
-    smartTip = `
-      <div class="mt-2 pt-2 border-t border-white/10 flex items-start gap-1.5 text-[10.5px] text-teal-300 leading-relaxed">
-        <i data-lucide="heart-handshake" class="w-3.5 h-3.5 shrink-0 mt-0.5 text-teal-400"></i>
-        <span>ពូកែថែទាំភ្ញៀវចាស់មែនទែន! ភ្ញៀវចាស់ទិញថែម <strong>${buyOldB} ប្រអប់</strong> ថ្ងៃនេះ។</span>
-      </div>
-    `;
+    tipColor = 'text-teal-300';
+    tipHtml = `🤝 ពូកែថែទាំភ្ញៀវចាស់មែនទែន! ភ្ញៀវចាស់ទិញថែម <strong>${buyOldB} ប្រអប់</strong> ថ្ងៃនេះ។`;
   } else if (buyFollowB >= 3) {
-    smartTip = `
-      <div class="mt-2 pt-2 border-t border-white/10 flex items-start gap-1.5 text-[10.5px] text-sky-300 leading-relaxed">
-        <i data-lucide="refresh-cw" class="w-3.5 h-3.5 shrink-0 mt-0.5 text-sky-400"></i>
-        <span>ជំនាញ Follow-up ខ្លាំងណាស់! តាមដានភ្ញៀវរហូតទិញបាន <strong>${buyFollowB} ប្រអប់</strong>។</span>
-      </div>
-    `;
+    tipColor = 'text-sky-300';
+    tipHtml = `🔄 ជំនាញ Follow-up ខ្លាំងណាស់! តាមដានភ្ញៀវរហូតទិញបាន <strong>${buyFollowB} ប្រអប់</strong>។`;
   }
 
-  cardEl.innerHTML = `
-    <div class="p-3 rounded-2xl ${bgClass} border ${borderClass} transition-all duration-300 select-none space-y-2">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <span class="text-2xl filter drop-shadow animate-pulse">${badge}</span>
-          <div>
-            <h4 class="font-bold text-xs ${glowColor} leading-tight">${title}</h4>
-            <p class="text-[10px] text-slate-400 mt-0.5">${sub}</p>
+  let innerEl = document.getElementById('rep-morale-card-inner');
+  if (!innerEl) {
+    cardEl.innerHTML = `
+      <div id="rep-morale-card-inner" class="p-3 rounded-2xl ${bgClass} border ${borderClass} select-none space-y-2">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span id="rep-morale-badge" class="text-2xl filter drop-shadow">${badge}</span>
+            <div>
+              <h4 id="rep-morale-title" class="font-bold text-xs ${glowColor} leading-tight">${title}</h4>
+              <p id="rep-morale-sub" class="text-[10px] text-slate-400 mt-0.5">${sub}</p>
+            </div>
           </div>
+          <span id="rep-morale-boxes" class="px-2 py-0.5 rounded-full bg-white/10 text-white font-mono font-bold text-[10px]">
+            ${totalBoxes} ប្រអប់
+          </span>
         </div>
-        <span class="px-2 py-0.5 rounded-full bg-white/10 text-white font-mono font-bold text-[10px]">
-          ${totalBoxes} ប្រអប់
-        </span>
+        <p id="rep-morale-msg" class="text-[11px] text-slate-200 leading-relaxed italic">
+          « ${message} »
+        </p>
+        <div id="rep-morale-tip" class="pt-2 border-t border-white/10 text-[10.5px] ${tipColor} leading-relaxed">
+          ${tipHtml}
+        </div>
       </div>
-      <p class="text-[11px] text-slate-200 leading-relaxed italic">
-        « ${message} »
-      </p>
-      ${smartTip}
-    </div>
-  `;
+    `;
+    return;
+  }
 
-  if (window.lucide) window.lucide.createIcons();
+  innerEl.className = `p-3 rounded-2xl ${bgClass} border ${borderClass} select-none space-y-2`;
+  const badgeEl = document.getElementById('rep-morale-badge');
+  if (badgeEl && badgeEl.textContent !== badge) badgeEl.textContent = badge;
+  const titleEl = document.getElementById('rep-morale-title');
+  if (titleEl) {
+    titleEl.className = `font-bold text-xs ${glowColor} leading-tight`;
+    if (titleEl.textContent !== title) titleEl.textContent = title;
+  }
+  const subEl = document.getElementById('rep-morale-sub');
+  if (subEl && subEl.textContent !== sub) subEl.textContent = sub;
+  const boxesEl = document.getElementById('rep-morale-boxes');
+  if (boxesEl) boxesEl.textContent = `${totalBoxes} ប្រអប់`;
+  const msgEl = document.getElementById('rep-morale-msg');
+  if (msgEl) msgEl.textContent = `« ${message} »`;
+  const tipEl = document.getElementById('rep-morale-tip');
+  if (tipEl) {
+    tipEl.className = `pt-2 border-t border-white/10 text-[10.5px] ${tipColor} leading-relaxed`;
+    tipEl.innerHTML = tipHtml;
+  }
 }
 
 function generateDailyReportText() {
@@ -31587,7 +31126,7 @@ function renderReportMiniCalendar() {
     </div>
   `;
 
-  if (window.lucide) window.lucide.createIcons();
+  if (window.lucide) window.lucide.createIcons({ root: calEl });
 }
 
 function navigateReportCalendarMonth(delta, event) {
@@ -31667,14 +31206,14 @@ function renderDailyReportPagePills() {
 
   html += `
     <button type="button" onclick="addDailyReportPage()" 
-            class="px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-dashed border-white/20 text-slate-300 text-[11px] font-semibold flex items-center gap-1.5 transition">
+            class="px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 border border-dashed border-white/20 text-slate-300 text-[11px] font-semibold flex items-center gap-1.5 transition-colors">
       <i data-lucide="plus" class="w-3 h-3 text-emerald-400"></i>
       <span>ថែមផេក</span>
     </button>
   `;
 
   container.innerHTML = html;
-  if (window.lucide) window.lucide.createIcons();
+  if (window.lucide) window.lucide.createIcons({ root: container });
 }
 
 window.getDailyReportPagesList = getDailyReportPagesList;
@@ -31738,7 +31277,7 @@ function setPagesReportSpecificDate(isoDate) {
   pagesReportState.userExplicitDate = true;
   pagesReportState.selectedDate = isoDate;
   pagesReportState.timeFilter = 'day';
-  renderDailyReportModal();
+  if (!updatePagesReportViewInPlace()) renderDailyReportModal();
 }
 window.setPagesReportSpecificDate = setPagesReportSpecificDate;
 
@@ -31974,23 +31513,26 @@ function filterDailyReportEntriesForCurrentUser(entries = []) {
 }
 
 function setPagesReportTab(tab) {
+  if (pagesReportState.currentTab === tab) return;
   pagesReportState.currentTab = tab;
   renderDailyReportModal();
 }
 
 function setPagesReportTimeFilter(filter) {
+  if (pagesReportState.timeFilter === filter) return;
   pagesReportState.timeFilter = filter;
-  renderDailyReportModal();
+  if (!updatePagesReportViewInPlace()) renderDailyReportModal();
 }
 
 function setPagesReportSubView(view) {
+  if (pagesReportState.subView === view) return;
   pagesReportState.subView = view;
-  renderDailyReportModal();
+  if (!updatePagesReportViewInPlace()) renderDailyReportModal();
 }
 
 function setPagesReportMember(member) {
   pagesReportState.selectedMember = member;
-  renderDailyReportModal();
+  if (!updatePagesReportViewInPlace()) renderDailyReportModal();
 }
 
 function stepPagesReportDate(delta) {
@@ -32004,13 +31546,13 @@ function stepPagesReportDate(delta) {
     current.setMonth(current.getMonth() + delta);
   }
   pagesReportState.selectedDate = getLocalIsoDate(current);
-  renderDailyReportModal();
+  if (!updatePagesReportViewInPlace()) renderDailyReportModal();
 }
 
 function resetPagesReportDateToToday() {
   pagesReportState.userExplicitDate = true;
   pagesReportState.selectedDate = getLocalIsoDate(new Date());
-  renderDailyReportModal();
+  if (!updatePagesReportViewInPlace()) renderDailyReportModal();
 }
 
 async function refreshDailyReportData() {
@@ -32023,23 +31565,25 @@ async function refreshDailyReportData() {
   if (window.DataService && typeof window.DataService.fetchData === 'function') {
     await window.DataService.fetchData(true);
   }
-  renderDailyReportModal();
+  if (!updatePagesReportViewInPlace()) renderDailyReportModal();
   showToastNotification('ទិន្នន័យរបាយការណ៍ Pages ត្រូវបាន Update រួចរាល់! ✅');
 }
 
 function renderDailyReportHeaderTabs() {
   const isEn = appState.language === 'en';
   const tab = pagesReportState.currentTab;
+  const activeCls = 'flex-1 py-1.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-colors bg-emerald-500 text-white shadow-lg shadow-emerald-500/30';
+  const inactiveCls = 'flex-1 py-1.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-colors bg-white/5 text-slate-300 hover:bg-white/10 theme-light-tab';
 
   return `
-    <div class="flex items-center gap-1.5 w-full">
-      <button type="button" onclick="setPagesReportTab('view')" 
-              class="flex-1 py-1.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-95 ${tab === 'view' ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/30' : 'bg-white/5 text-slate-300 hover:bg-white/10 theme-light-tab'}">
+    <div class="flex items-center gap-1.5 w-full" data-lang="${isEn ? 'en' : 'km'}">
+      <button type="button" id="daily-rep-tab-view" onclick="setPagesReportTab('view')" 
+              class="${tab === 'view' ? activeCls : inactiveCls}">
         <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
         <span>${isEn ? 'Pages Report' : 'របាយការណ៍ Pages'}</span>
       </button>
-      <button type="button" onclick="setPagesReportTab('entry')" 
-              class="flex-1 py-1.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition active:scale-95 ${tab === 'entry' ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/30' : 'bg-white/5 text-slate-300 hover:bg-white/10 theme-light-tab'}">
+      <button type="button" id="daily-rep-tab-entry" onclick="setPagesReportTab('entry')" 
+              class="${tab === 'entry' ? activeCls : inactiveCls}">
         <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
         <span>${isEn ? 'Daily Entry' : 'ចុះរបាយការណ៍'}</span>
       </button>
@@ -32047,17 +31591,36 @@ function renderDailyReportHeaderTabs() {
   `;
 }
 
-function renderPagesReportViewContent() {
+function syncDailyReportHeaderTabsInPlace() {
+  const headerTabsContainer = document.getElementById('daily-report-top-tabs');
+  if (!headerTabsContainer) return;
+  const isEn = appState.language === 'en';
+  const langKey = isEn ? 'en' : 'km';
+  const btnView = document.getElementById('daily-rep-tab-view');
+  const btnEntry = document.getElementById('daily-rep-tab-entry');
+  const existingWrap = headerTabsContainer.firstElementChild;
+
+  if (!btnView || !btnEntry || !existingWrap || existingWrap.dataset.lang !== langKey) {
+    headerTabsContainer.innerHTML = renderDailyReportHeaderTabs();
+    if (window.lucide) window.lucide.createIcons({ root: headerTabsContainer });
+    return;
+  }
+
+  const tab = pagesReportState.currentTab;
+  const activeCls = 'flex-1 py-1.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-colors bg-emerald-500 text-white shadow-lg shadow-emerald-500/30';
+  const inactiveCls = 'flex-1 py-1.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-colors bg-white/5 text-slate-300 hover:bg-white/10 theme-light-tab';
+  btnView.className = (tab === 'view') ? activeCls : inactiveCls;
+  btnEntry.className = (tab === 'entry') ? activeCls : inactiveCls;
+}
+
+function computePagesReportMetrics() {
   initPagesReportMemberState();
   const isEn = appState.language === 'en';
   const d = (window.DataService && window.DataService.data) ? window.DataService.data : {};
   const allEntries = Array.isArray(d.dailyReportEntries) ? d.dailyReportEntries : [];
   let entries = filterDailyReportEntriesForCurrentUser(allEntries);
 
-  // Time Label
   let targetIso = getPagesReportCurrentIsoDate();
-
-  // Smart fallback: if entries for day filter is 0, user hasn't explicitly chosen a date, but allEntries has data
   if (pagesReportState.timeFilter === 'day' && !pagesReportState.userExplicitDate && entries.length === 0 && allEntries.length > 0) {
     const dates = allEntries.map(e => e.isoDate).filter(Boolean).sort();
     if (dates.length > 0) {
@@ -32070,7 +31633,6 @@ function renderPagesReportViewContent() {
   const userRole = getPagesReportUserRole();
   const managedMembers = getManagedMembersForCurrentUser();
 
-  // Aggregate Totals
   const totalBoxes = entries.reduce((sum, e) => sum + (e.totalBoxes || 0), 0);
   const totalChat = entries.reduce((sum, e) => sum + (e.chatTotal || 0), 0);
   const totalChatTarget = entries.reduce((sum, e) => sum + (e.chatTarget || 0), 0);
@@ -32100,13 +31662,101 @@ function renderPagesReportViewContent() {
     timeDisplayLabel = isEn ? `Month ${mm}/${yyyy}` : `ខែ ${mm}/${yyyy}`;
   }
 
-  // Dynamic Stepper Button Label
   let stepperLabel = isEn ? 'Today' : 'ថ្ងៃនេះ';
   if (pagesReportState.timeFilter === 'week') {
     stepperLabel = isEn ? 'This Week' : 'សប្តាហ៍នេះ';
   } else if (pagesReportState.timeFilter === 'month') {
     stepperLabel = isEn ? 'This Month' : 'ខែនេះ';
   }
+
+  let macroBoxBadgeClass = 'text-slate-400 bg-white/5 border border-white/10 box-badge-muted';
+  if (totalBoxes >= 5) {
+    macroBoxBadgeClass = 'text-emerald-300 bg-emerald-500/25 border border-emerald-500/40 shadow-emerald-500/20 box-badge-gold';
+  } else if (totalBoxes > 0) {
+    macroBoxBadgeClass = 'text-sky-300 bg-sky-500/20 border border-sky-500/30 box-badge-sky';
+  }
+
+  return {
+    isEn, entries, userRole, managedMembers,
+    totalBoxes, totalChat, totalChatTarget, totalChatMistake, totalCalls,
+    buyNewB, buyOldB, buyFollowB,
+    timeDisplayLabel, stepperLabel, macroBoxBadgeClass
+  };
+}
+
+function updatePagesReportViewInPlace() {
+  if (pagesReportState.currentTab !== 'view') return false;
+  const rootEl = document.getElementById('pages-report-view-root');
+  const detailSlot = document.getElementById('pages-report-detail-slot');
+  if (!rootEl || !detailSlot) return false;
+
+  const m = computePagesReportMetrics();
+  const timeBtnBase = 'h-8 flex-1 px-2 rounded-lg font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 ';
+  ['day', 'week', 'month'].forEach(f => {
+    const btn = document.getElementById(`pages-rep-filter-${f}`);
+    if (btn) {
+      btn.className = timeBtnBase + (pagesReportState.timeFilter === f
+        ? 'bg-emerald-500 text-white shadow-md'
+        : 'text-slate-300 hover:text-white theme-light-text-sub');
+    }
+  });
+
+  const subBtnBase = 'h-8 flex-1 rounded-lg font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-colors ';
+  ['pages', 'members'].forEach(sv => {
+    const btn = document.getElementById(`pages-rep-subview-${sv}`);
+    if (btn) {
+      btn.className = subBtnBase + (pagesReportState.subView === sv
+        ? 'bg-emerald-500 text-white shadow-md'
+        : 'text-slate-300 hover:text-white theme-light-text-sub');
+    }
+  });
+
+  const stepperEl = document.getElementById('pages-rep-stepper-label');
+  if (stepperEl) stepperEl.textContent = m.stepperLabel;
+  const timeEl = document.getElementById('pages-rep-time-label');
+  if (timeEl) timeEl.textContent = m.timeDisplayLabel;
+  const countEl = document.getElementById('pages-rep-count-label');
+  if (countEl) countEl.textContent = `(${m.entries.length} ${m.isEn ? 'Reports' : 'របាយការណ៍'})`;
+
+  const boxesEl = document.getElementById('pages-rep-macro-boxes');
+  if (boxesEl) {
+    boxesEl.className = `px-2.5 py-1 rounded-xl font-mono font-black text-sm sm:text-base ${m.macroBoxBadgeClass}`;
+    boxesEl.textContent = `${m.totalBoxes} ${m.isEn ? 'Boxes' : 'ប្រអប់'} 🏆`;
+  }
+  const chatEl = document.getElementById('pages-rep-macro-chat');
+  if (chatEl) {
+    chatEl.innerHTML = `
+      <span>${m.totalChat}</span>
+      <span class="text-xs font-mono font-normal text-slate-400">
+        (<span class="text-emerald-400 font-bold text-xs theme-light-target">${m.totalChatTarget}</span> | <span class="${m.totalChatMistake > 0 ? 'text-amber-400 font-bold theme-light-mistake' : 'text-slate-400'} text-xs font-bold">${m.totalChatMistake}</span>)
+      </span>
+    `;
+  }
+  const callsEl = document.getElementById('pages-rep-macro-calls');
+  if (callsEl) callsEl.textContent = `${m.totalCalls} ${m.isEn ? 'Calls' : 'នាក់'}`;
+
+  const salesEl = document.getElementById('pages-rep-macro-sales');
+  if (salesEl) {
+    salesEl.innerHTML = `
+      <span class="text-slate-300 theme-light-text-sub">${m.isEn ? 'New' : 'ថ្មី'}</span> <span class="${m.buyNewB > 0 ? 'text-emerald-300 font-bold theme-light-target' : 'text-slate-400'}">${m.buyNewB}</span> | 
+      <span class="text-slate-300 theme-light-text-sub">${m.isEn ? 'Repeat' : 'ចាស់'}</span> <span class="${m.buyOldB > 0 ? 'text-teal-300 font-bold' : 'text-slate-400'}">${m.buyOldB}</span> | 
+      <span class="text-slate-300 theme-light-text-sub">Follow</span> <span class="${m.buyFollowB > 0 ? 'text-sky-300 font-bold' : 'text-slate-400'}">${m.buyFollowB}</span>
+    `;
+  }
+
+  detailSlot.innerHTML = renderPagesReportDetailSection(m.entries);
+  if (window.lucide) window.lucide.createIcons({ root: detailSlot });
+  return true;
+}
+
+function renderPagesReportViewContent() {
+  const m = computePagesReportMetrics();
+  const {
+    isEn, entries, userRole, managedMembers,
+    totalBoxes, totalChat, totalChatTarget, totalChatMistake, totalCalls,
+    buyNewB, buyOldB, buyFollowB,
+    timeDisplayLabel, stepperLabel, macroBoxBadgeClass
+  } = m;
 
   // Label for Group All vs Self
   const allTeamLabel = userRole.role === 'manager' 
@@ -32115,34 +31765,26 @@ function renderPagesReportViewContent() {
         ? (isEn ? '👥 All Team (Leader)' : '👥 ក្រុមការងារទាំងអស់ (Leader)')
         : (isEn ? '👥 All Team' : '👥 ក្រុមការងារទាំងអស់'));
 
-  // Macro Boxes Badge Style
-  let macroBoxBadgeClass = 'text-slate-400 bg-white/5 border border-white/10 box-badge-muted';
-  if (totalBoxes >= 5) {
-    macroBoxBadgeClass = 'text-emerald-300 bg-emerald-500/25 border border-emerald-500/40 shadow-emerald-500/20 box-badge-gold';
-  } else if (totalBoxes > 0) {
-    macroBoxBadgeClass = 'text-sky-300 bg-sky-500/20 border border-sky-500/30 box-badge-sky';
-  }
-
   return `
-    <div class="space-y-2.5 select-none">
+    <div id="pages-report-view-root" class="space-y-2.5 select-none">
       
       <!-- Top Time Filter Pills (Day | Week | Month) -->
       <div class="settings-list-card p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 shadow-lg space-y-2.5 theme-light-card">
         <div class="flex items-center justify-between gap-2">
           <!-- Time Filter Segmented Control -->
           <div class="flex items-center p-1 rounded-xl bg-white/5 border border-white/10 flex-1 theme-light-tab-bar">
-            <button type="button" onclick="setPagesReportTimeFilter('day')" 
-                    class="h-8 flex-1 px-2 rounded-lg font-bold text-xs sm:text-sm transition active:scale-95 flex items-center justify-center gap-1.5 ${pagesReportState.timeFilter === 'day' ? 'bg-emerald-500 text-white shadow-md' : 'text-slate-300 hover:text-white theme-light-text-sub'}">
+            <button type="button" id="pages-rep-filter-day" onclick="setPagesReportTimeFilter('day')" 
+                    class="h-8 flex-1 px-2 rounded-lg font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 ${pagesReportState.timeFilter === 'day' ? 'bg-emerald-500 text-white shadow-md' : 'text-slate-300 hover:text-white theme-light-text-sub'}">
               <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
               <span>${isEn ? 'Day' : 'ថ្ងៃ'}</span>
             </button>
-            <button type="button" onclick="setPagesReportTimeFilter('week')" 
-                    class="h-8 flex-1 px-2 rounded-lg font-bold text-xs sm:text-sm transition active:scale-95 flex items-center justify-center gap-1.5 ${pagesReportState.timeFilter === 'week' ? 'bg-emerald-500 text-white shadow-md' : 'text-slate-300 hover:text-white theme-light-text-sub'}">
+            <button type="button" id="pages-rep-filter-week" onclick="setPagesReportTimeFilter('week')" 
+                    class="h-8 flex-1 px-2 rounded-lg font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 ${pagesReportState.timeFilter === 'week' ? 'bg-emerald-500 text-white shadow-md' : 'text-slate-300 hover:text-white theme-light-text-sub'}">
               <i data-lucide="calendar-range" class="w-3.5 h-3.5"></i>
               <span>${isEn ? 'Week' : 'សប្តាហ៍'}</span>
             </button>
-            <button type="button" onclick="setPagesReportTimeFilter('month')" 
-                    class="h-8 flex-1 px-2 rounded-lg font-bold text-xs sm:text-sm transition active:scale-95 flex items-center justify-center gap-1.5 ${pagesReportState.timeFilter === 'month' ? 'bg-emerald-500 text-white shadow-md' : 'text-slate-300 hover:text-white theme-light-text-sub'}">
+            <button type="button" id="pages-rep-filter-month" onclick="setPagesReportTimeFilter('month')" 
+                    class="h-8 flex-1 px-2 rounded-lg font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 ${pagesReportState.timeFilter === 'month' ? 'bg-emerald-500 text-white shadow-md' : 'text-slate-300 hover:text-white theme-light-text-sub'}">
               <i data-lucide="pie-chart" class="w-3.5 h-3.5"></i>
               <span>${isEn ? 'Month' : 'ខែ'}</span>
             </button>
@@ -32151,17 +31793,17 @@ function renderPagesReportViewContent() {
           <!-- Date Stepper Button (< ថ្ងៃនេះ >) with Perfect Height & Colors -->
           <div class="inline-flex items-center p-1 rounded-xl bg-white/5 border border-white/10 shrink-0 theme-light-tab-bar">
             <button type="button" onclick="stepPagesReportDate(-1)" 
-                    class="h-8 w-8 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center active:scale-95 transition theme-light-stepper-btn" 
+                    class="h-8 w-8 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center transition-colors theme-light-stepper-btn" 
                     title="${isEn ? 'Previous' : 'ថយក្រោយ'}">
               <i data-lucide="chevron-left" class="w-4 h-4"></i>
             </button>
             <button type="button" onclick="resetPagesReportDateToToday()" 
-                    class="h-8 px-2.5 sm:px-3 rounded-lg hover:bg-white/10 text-emerald-400 font-bold text-xs sm:text-sm active:scale-95 transition flex items-center justify-center border-x border-white/10 theme-light-stepper-text theme-light-divider" 
+                    class="h-8 px-2.5 sm:px-3 rounded-lg hover:bg-white/10 text-emerald-400 font-bold text-xs sm:text-sm transition-colors flex items-center justify-center border-x border-white/10 theme-light-stepper-text theme-light-divider" 
                     title="${stepperLabel}">
-              <span>${stepperLabel}</span>
+              <span id="pages-rep-stepper-label">${stepperLabel}</span>
             </button>
             <button type="button" onclick="stepPagesReportDate(1)" 
-                    class="h-8 w-8 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center active:scale-95 transition theme-light-stepper-btn" 
+                    class="h-8 w-8 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center transition-colors theme-light-stepper-btn" 
                     title="${isEn ? 'Next' : 'ទៅមុខ'}">
               <i data-lucide="chevron-right" class="w-4 h-4"></i>
             </button>
@@ -32172,15 +31814,15 @@ function renderPagesReportViewContent() {
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/5 text-xs theme-light-divider">
           <div class="flex items-center gap-1.5 text-slate-300 font-semibold theme-light-text">
             <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            <span class="font-mono text-emerald-400 font-bold text-xs sm:text-sm theme-light-stepper-text">${timeDisplayLabel}</span>
-            <span class="text-[11px] text-slate-400 font-medium theme-light-text-sub">(${entries.length} ${isEn ? 'Reports' : 'របាយការណ៍'})</span>
+            <span id="pages-rep-time-label" class="font-mono text-emerald-400 font-bold text-xs sm:text-sm theme-light-stepper-text">${timeDisplayLabel}</span>
+            <span id="pages-rep-count-label" class="text-[11px] text-slate-400 font-medium theme-light-text-sub">(${entries.length} ${isEn ? 'Reports' : 'របាយការណ៍'})</span>
           </div>
 
           ${userRole.isExecutive && managedMembers.length > 1 ? `
           <div class="flex items-center gap-1.5">
             <label class="text-xs text-slate-400 font-medium theme-light-text-sub">${isEn ? 'Filter:' : 'សមាជិក៖'}</label>
             <button type="button" id="pages-report-member-btn" onclick="toggleUnifiedSelectDropdown('pages-report-member-select', 'pages-report-member-btn', event)"
-                    class="sd-unified-trigger h-8 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white flex items-center gap-1.5 transition max-w-[170px]">
+                    class="sd-unified-trigger h-8 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white flex items-center gap-1.5 transition-colors max-w-[170px]">
               <span id="pages-report-member-select-label" class="truncate">…</span>
               <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-orange-400 shrink-0 transition-transform duration-200"></i>
             </button>
@@ -32206,7 +31848,7 @@ function renderPagesReportViewContent() {
             <i data-lucide="award" class="w-4 h-4 text-emerald-400"></i>
             <span>${isEn ? 'Total Boxes Sold' : 'សរុបលក់បានទាំងអស់'}</span>
           </span>
-          <span class="px-2.5 py-1 rounded-xl font-mono font-black text-sm sm:text-base ${macroBoxBadgeClass}">
+          <span id="pages-rep-macro-boxes" class="px-2.5 py-1 rounded-xl font-mono font-black text-sm sm:text-base ${macroBoxBadgeClass}">
             ${totalBoxes} ${isEn ? 'Boxes' : 'ប្រអប់'} 🏆
           </span>
         </div>
@@ -32214,7 +31856,7 @@ function renderPagesReportViewContent() {
         <div class="grid grid-cols-2 gap-2 pt-1 text-xs border-t border-white/5 theme-light-divider">
           <div class="p-2 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between">
             <span class="text-slate-300 font-medium theme-light-text-sub">💬 ${isEn ? 'Total Chat' : 'ឆាតសរុប'}៖</span>
-            <span class="font-mono font-bold text-white theme-light-text flex items-center gap-1">
+            <span id="pages-rep-macro-chat" class="font-mono font-bold text-white theme-light-text flex items-center gap-1">
               <span>${totalChat}</span>
               <span class="text-xs font-mono font-normal text-slate-400">
                 (<span class="text-emerald-400 font-bold text-xs theme-light-target">${totalChatTarget}</span> | <span class="${totalChatMistake > 0 ? 'text-amber-400 font-bold theme-light-mistake' : 'text-slate-400'} text-xs font-bold">${totalChatMistake}</span>)
@@ -32223,13 +31865,13 @@ function renderPagesReportViewContent() {
           </div>
           <div class="p-2 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between">
             <span class="text-slate-300 font-medium theme-light-text-sub">📞 ${isEn ? 'Direct Calls' : 'ខលផ្ទាល់'}៖</span>
-            <span class="font-mono font-bold text-white theme-light-text">${totalCalls} ${isEn ? 'Calls' : 'នាក់'}</span>
+            <span id="pages-rep-macro-calls" class="font-mono font-bold text-white theme-light-text">${totalCalls} ${isEn ? 'Calls' : 'នាក់'}</span>
           </div>
         </div>
 
         <div class="p-2 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between text-xs">
           <span class="text-slate-300 font-medium theme-light-text-sub">📦 ${isEn ? 'Sales Breakdown' : 'លក់ជាក់ស្តែង'}៖</span>
-          <span class="font-mono font-semibold text-xs">
+          <span id="pages-rep-macro-sales" class="font-mono font-semibold text-xs">
             <span class="text-slate-300 theme-light-text-sub">${isEn ? 'New' : 'ថ្មី'}</span> <span class="${buyNewB > 0 ? 'text-emerald-300 font-bold theme-light-target' : 'text-slate-400'}">${buyNewB}</span> | 
             <span class="text-slate-300 theme-light-text-sub">${isEn ? 'Repeat' : 'ចាស់'}</span> <span class="${buyOldB > 0 ? 'text-teal-300 font-bold' : 'text-slate-400'}">${buyOldB}</span> | 
             <span class="text-slate-300 theme-light-text-sub">Follow</span> <span class="${buyFollowB > 0 ? 'text-sky-300 font-bold' : 'text-slate-400'}">${buyFollowB}</span>
@@ -32239,20 +31881,22 @@ function renderPagesReportViewContent() {
 
       <!-- Sub-view Switcher (By Pages vs By Members) - Always Visible across Day, Week & Month -->
       <div class="flex items-center gap-1.5 p-1 rounded-xl bg-white/5 border border-white/10 theme-light-tab-bar">
-        <button type="button" onclick="setPagesReportSubView('pages')" 
-                class="h-8 flex-1 rounded-lg font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-95 ${pagesReportState.subView === 'pages' ? 'bg-emerald-500 text-white shadow-md' : 'text-slate-300 hover:text-white theme-light-text-sub'}">
+        <button type="button" id="pages-rep-subview-pages" onclick="setPagesReportSubView('pages')" 
+                class="h-8 flex-1 rounded-lg font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-colors ${pagesReportState.subView === 'pages' ? 'bg-emerald-500 text-white shadow-md' : 'text-slate-300 hover:text-white theme-light-text-sub'}">
           <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
           <span>${isEn ? 'By Pages' : 'តាមផេក'}</span>
         </button>
-        <button type="button" onclick="setPagesReportSubView('members')" 
-                class="h-8 flex-1 rounded-lg font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-95 ${pagesReportState.subView === 'members' ? 'bg-emerald-500 text-white shadow-md' : 'text-slate-300 hover:text-white theme-light-text-sub'}">
+        <button type="button" id="pages-rep-subview-members" onclick="setPagesReportSubView('members')" 
+                class="h-8 flex-1 rounded-lg font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-colors ${pagesReportState.subView === 'members' ? 'bg-emerald-500 text-white shadow-md' : 'text-slate-300 hover:text-white theme-light-text-sub'}">
           <i data-lucide="users" class="w-3.5 h-3.5"></i>
           <span>${isEn ? 'By Members' : 'តាមសមាជិក'}</span>
         </button>
       </div>
 
       <!-- Detailed Content Section -->
-      ${renderPagesReportDetailSection(entries)}
+      <div id="pages-report-detail-slot">
+        ${renderPagesReportDetailSection(entries)}
+      </div>
 
     </div>
   `;
@@ -32556,32 +32200,40 @@ function renderDailyReportModal() {
   if (!container) return;
 
   const isEn = appState.language === 'en';
-  const headerTabsContainer = document.getElementById('daily-report-top-tabs');
-  if (headerTabsContainer) {
-    headerTabsContainer.innerHTML = renderDailyReportHeaderTabs();
-  }
+  syncDailyReportHeaderTabsInPlace();
 
   const headerTitle = document.getElementById('daily-report-header-title');
   const headerSubtitle = document.getElementById('daily-report-header-subtitle');
-  const headerIcon = document.getElementById('daily-report-header-icon');
+  const headerIconBox = document.getElementById('daily-report-header-icon-box');
   const refreshBtn = document.getElementById('btn-daily-report-refresh');
   const resetBtn = document.getElementById('btn-daily-report-reset');
+
+  const syncHeaderIcon = (iconName) => {
+    if (!headerIconBox || headerIconBox.dataset.activeIcon === iconName) return;
+    headerIconBox.dataset.activeIcon = iconName;
+    headerIconBox.innerHTML = `<i data-lucide="${iconName}" id="daily-report-header-icon" class="w-4 h-4"></i>`;
+    if (window.lucide) window.lucide.createIcons({ root: headerIconBox });
+  };
 
   if (pagesReportState.currentTab === 'view') {
     if (headerTitle) headerTitle.textContent = isEn ? 'Pages Report' : 'របាយការណ៍ Pages';
     if (headerSubtitle) headerSubtitle.textContent = isEn ? 'Real-time sync from Tab Report' : 'ស្រង់ទិន្នន័យជាក់ស្តែងតាមផេក និងសមាជិក';
-    if (headerIcon) headerIcon.setAttribute('data-lucide', 'layout-grid');
+    syncHeaderIcon('layout-grid');
     if (refreshBtn) refreshBtn.classList.remove('hidden');
     if (resetBtn) resetBtn.classList.add('hidden');
     container.innerHTML = renderPagesReportViewContent();
-    if (window.lucide) window.lucide.createIcons();
+    container.scrollTop = 0;
+    if (window.lucide) window.lucide.createIcons({ root: container });
+    if (typeof syncUnifiedSelectLabel === 'function' && document.getElementById('pages-report-member-select')) {
+      syncUnifiedSelectLabel('pages-report-member-select');
+    }
     return;
   }
 
   // Otherwise, render Entry Form
   if (headerTitle) headerTitle.textContent = isEn ? 'Daily Sales Report' : 'របាយការណ៍លក់ប្រចាំថ្ងៃ';
   if (headerSubtitle) headerSubtitle.textContent = isEn ? 'Quick [+] or [-] input' : 'បំពេញទិន្នន័យរហ័សដោយចុច [+] ឬ [-]';
-  if (headerIcon) headerIcon.setAttribute('data-lucide', 'clipboard-check');
+  syncHeaderIcon('clipboard-check');
   if (refreshBtn) refreshBtn.classList.add('hidden');
   if (resetBtn) resetBtn.classList.remove('hidden');
 
@@ -32745,17 +32397,17 @@ function renderDailyReportModal() {
       </div>
 
       <!-- Card 4: សារលើកទឹកចិត្ត និងអបអរសាទរ (App-Only Motivational Morale Card) -->
-      <div id="rep-morale-card" class="transition-all duration-300">
+      <div id="rep-morale-card">
         <!-- Rendered dynamically by renderDailyReportMoraleCard() -->
       </div>
 
       <!-- Action Buttons Footer in Scroll View -->
       <div class="pt-2 pb-1 flex items-center gap-2">
-        <button type="button" onclick="copyDailyReportText()" class="flex-1 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition shadow-sm">
+        <button type="button" onclick="copyDailyReportText()" class="flex-1 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors shadow-sm">
           <i data-lucide="copy" class="w-4 h-4 text-amber-400"></i>
           <span>ចម្លងរបាយការណ៍ 📋</span>
         </button>
-        <button type="button" onclick="shareDailyReportToTelegram()" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition shadow-lg shadow-emerald-500/25">
+        <button type="button" onclick="shareDailyReportToTelegram()" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors shadow-lg shadow-emerald-500/25">
           <i data-lucide="send" class="w-4 h-4"></i>
           <span>ផ្ញើទៅ Telegram 🚀</span>
         </button>
@@ -32765,7 +32417,8 @@ function renderDailyReportModal() {
 
   renderDailyReportPagePills();
   calculateDailyReportMetrics();
-  if (window.lucide) window.lucide.createIcons();
+  container.scrollTop = 0;
+  if (window.lucide) window.lucide.createIcons({ root: container });
 }
 function openDailyReportModal(fromDrawer = false) {
   const modal = document.getElementById('daily-report-modal');
@@ -32815,7 +32468,6 @@ function openDailyReportModal(fromDrawer = false) {
 
   const bodyEl = document.getElementById('daily-report-body-content');
   if (bodyEl) bodyEl.scrollTop = 0;
-  if (window.lucide) window.lucide.createIcons();
   if (navigator.vibrate) try { navigator.vibrate(15); } catch (_) {}
 }
 
@@ -37911,7 +37563,15 @@ function updateModalLanguage() {
   if (btnTypeRwdText) btnTypeRwdText.textContent = isKm ? 'លក់រង្វាន់' : 'Reward Sale';
   const btnTypeRetText = document.getElementById('btn-type-return-text');
   if (btnTypeRetText) btnTypeRetText.textContent = isKm ? 'លក់អីវ៉ាន់ត្រឡប់' : 'Returned Resale';
-  if (orderTypeDesc) orderTypeDesc.textContent = isKm ? 'គិតថ្លៃដើមស្តុកធម្មតា ($24/ប្រអប់) និងបញ្ចូលលេខ Order ID ផ្លូវការ។' : 'Standard stock cost ($24/box) with official Order ID.';
+  if (orderTypeDesc) {
+    if (currentOrderType === 'reward') {
+      orderTypeDesc.textContent = isKm ? 'ថ្លៃដើមផលិតផលរង្វាន់៖ $5/ប្រអប់' : 'Reward product cost: $5/box';
+    } else if (currentOrderType === 'return') {
+      orderTypeDesc.textContent = isKm ? 'ថ្លៃដើមផលិតផលត្រឡប់៖ $0.00 (បានទូទាត់ថ្លៃដើមរួច)' : 'Returned product cost: $0.00 (already paid)';
+    } else {
+      orderTypeDesc.textContent = isKm ? 'ថ្លៃដើមផលិតផលធម្មតា៖ $24/ប្រអប់ (Emmi $19/ប្រអប់)' : 'Standard product cost: $24/box (Emmi $19/box)';
+    }
+  }
   if (orderLabelTeam) orderLabelTeam.textContent = isKm ? 'ថ្នាក់ដឹកនាំ (Team):' : 'Team Leader:';
   if (orderLabelId) orderLabelId.textContent = isKm ? 'លេខកុម្ម៉ង់:' : 'Order ID:';
   if (orderLabelDate) orderLabelDate.textContent = isKm ? 'កាលបរិច្ឆេទ:' : 'Date:';
