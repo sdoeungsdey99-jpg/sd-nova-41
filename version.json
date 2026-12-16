@@ -1,5 +1,5 @@
 {
-  "version": "69.41",
+  "version": "69.42",
   "released": "2026-12-16",
-  "notes": "v69.41: សម្រួលជួរ «💬 ឆាត៖ / 📞 ខល៖ / 📦 លក់ជាក់ស្តែង៖» ក្នុងរបាយការណ៍ 9PM កុំឱ្យបាក់ជួរលើ iPhone 17 Pro, ប្តូរការបង្ហាញ/លាក់ Bottom Dock មកជា Opacity Fade នៅនឹងកន្លែង (គ្មានការលោតញាក់) និងបង្រួមប្រវែង Dock មកទំហំ iOS Mirroring Capsule (~308px × 56px)។"
+  "notes": "v69.42: អាប់ដេត Bottom Dock មកទំហំស្តង់ដារ iOS App Store Liquid Glass Capsule (344px × 62px, bottom: 20px, Icon 24px, អក្សរ 11px) ជាមួយស្រទាប់ Active Pill ឱបថេបសកម្មទាំង Dark Mode និង Light Mode។"
 }
