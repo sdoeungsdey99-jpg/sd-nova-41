@@ -21496,29 +21496,16 @@ let systemThemeMediaQueryListener = null;
 
 function applyTheme(theme) {
   const metaTheme = document.getElementById('theme-color-meta');
-  
+  let isLight = false;
+
   if (theme === 'auto') {
     const isSystemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    const effectiveTheme = isSystemDark ? 'dark' : 'light';
-    
-    if (effectiveTheme === 'light') {
-      document.documentElement.classList.add('light-theme');
-      document.body.classList.add('light-theme');
-      document.documentElement.style.colorScheme = 'light';
-      document.body.style.colorScheme = 'light';
-      if (metaTheme) metaTheme.setAttribute('content', '#FFFFFF');
-    } else {
-      document.documentElement.classList.remove('light-theme');
-      document.body.classList.remove('light-theme');
-      document.documentElement.style.colorScheme = 'dark';
-      document.body.style.colorScheme = 'dark';
-      if (metaTheme) metaTheme.setAttribute('content', '#070D18');
-    }
+    isLight = !isSystemDark;
 
     // Set up continuous system listener if not already attached
     if (window.matchMedia && !systemThemeMediaQueryListener) {
       const mq = window.matchMedia('(prefers-color-scheme: dark)');
-      systemThemeMediaQueryListener = (e) => {
+      systemThemeMediaQueryListener = () => {
         if (appState.theme === 'auto') {
           applyTheme('auto');
           renderCurrentView();
@@ -21531,20 +21518,41 @@ function applyTheme(theme) {
       }
     }
   } else {
-    const isLight = (theme === 'light');
-    if (isLight) {
+    isLight = (theme === 'light');
+  }
+
+  const nextHex = isLight ? '#FFFFFF' : '#070D18';
+  const nextScheme = isLight ? 'light' : 'dark';
+
+  if (isLight) {
+    if (!document.documentElement.classList.contains('light-theme')) {
       document.documentElement.classList.add('light-theme');
-      document.body.classList.add('light-theme');
-      document.documentElement.style.colorScheme = 'light';
-      document.body.style.colorScheme = 'light';
-      if (metaTheme) metaTheme.setAttribute('content', '#FFFFFF');
-    } else {
-      document.documentElement.classList.remove('light-theme');
-      document.body.classList.remove('light-theme');
-      document.documentElement.style.colorScheme = 'dark';
-      document.body.style.colorScheme = 'dark';
-      if (metaTheme) metaTheme.setAttribute('content', '#070D18');
     }
+    if (document.body && !document.body.classList.contains('light-theme')) {
+      document.body.classList.add('light-theme');
+    }
+  } else {
+    if (document.documentElement.classList.contains('light-theme')) {
+      document.documentElement.classList.remove('light-theme');
+    }
+    if (document.body && document.body.classList.contains('light-theme')) {
+      document.body.classList.remove('light-theme');
+    }
+  }
+
+  if (document.documentElement.style.colorScheme !== nextScheme) {
+    document.documentElement.style.colorScheme = nextScheme;
+  }
+  if (document.documentElement.style.backgroundColor !== nextHex) {
+    document.documentElement.style.backgroundColor = nextHex;
+  }
+  if (document.body && document.body.style.colorScheme !== nextScheme) {
+    document.body.style.colorScheme = nextScheme;
+  }
+
+  // Only mutate theme-color meta when value actually differs (prevents iOS Status Bar clock/signal/battery repaint flash)
+  if (metaTheme && metaTheme.getAttribute('content') !== nextHex) {
+    metaTheme.setAttribute('content', nextHex);
   }
 }
 
@@ -22220,7 +22228,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.48';
+const CURRENT_APP_VERSION = '69.49';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
