@@ -310,7 +310,7 @@ const appState = {
   activeQuoteIndex: 0,
   lessonCategory: 'all',
   expandedLessons: { 1: true, 5: true },
-  fontFamily: ['font-kantumruy', 'font-koh-santepheap', 'font-noto-sans-khmer', 'font-battambang', 'font-sn-simple', 'font-hanuman', 'font-bokor', 'font-jakarta', 'font-siemreap'].includes(localStorage.getItem('sd_font')) ? localStorage.getItem('sd_font') : 'font-kantumruy',
+  fontFamily: ['font-kantumruy', 'font-koh-santepheap', 'font-noto-sans-khmer', 'font-battambang', 'font-sn-simple', 'font-hanuman', 'font-bokor', 'font-jakarta', 'font-siemreap'].includes(localStorage.getItem('sd_font')) ? localStorage.getItem('sd_font') : 'font-battambang',
   textSize: ['sm', 'md', 'lg'].includes(localStorage.getItem('sd_text_size')) ? localStorage.getItem('sd_text_size') : 'md',
   hideSubtitles: localStorage.getItem('sd_hide_subtitles') !== 'false', // Default: true (Hide Subtitles is ON)
   notificationsEnabled: localStorage.getItem('sd_notif_enabled') !== 'false',
@@ -387,8 +387,32 @@ function toggleHideSubtitles() {
   renderCurrentView();
 }
 
+const OPTIONAL_FONT_QUERIES = {
+  'font-koh-santepheap': 'Koh+Santepheap:wght@400;700',
+  'font-noto-sans-khmer': 'Noto+Sans+Khmer:wght@400;600;700',
+  'font-bokor': 'Bokor',
+  'font-freehand': 'Freehand',
+  'font-koulen': 'Koulen',
+  'font-siemreap': 'Siemreap'
+};
+function loadOptionalFonts(classes) {
+  try {
+    const list = (classes && classes.length ? classes : Object.keys(OPTIONAL_FONT_QUERIES)).filter(c => OPTIONAL_FONT_QUERIES[c]);
+    list.forEach(c => {
+      const id = 'sd-lazy-font-' + c;
+      if (document.getElementById(id)) return;
+      const link = document.createElement('link');
+      link.id = id;
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?family=' + OPTIONAL_FONT_QUERIES[c] + '&display=swap';
+      document.head.appendChild(link);
+    });
+  } catch (_) {}
+}
+
 function applyAppFont(fontClass) {
-  const target = fontClass || 'font-kantumruy';
+  const target = fontClass || 'font-battambang';
+  loadOptionalFonts([target]);
   const allFonts = [
     'font-kantumruy', 'font-koh-santepheap', 'font-jakarta',
     'font-battambang', 'font-hanuman', 'font-koulen', 'font-noto-sans-khmer',
@@ -451,7 +475,7 @@ function resetAppSettings() {
 
   // Reset in appState
   appState.themeAccent = 'orange';
-  appState.fontFamily = 'font-kantumruy';
+  appState.fontFamily = 'font-battambang';
   appState.textSize = 'md';
   appState.hideSubtitles = true;
   appState.cardLayout = '1';
@@ -471,7 +495,7 @@ function resetAppSettings() {
 
   // Apply to DOM
   applyThemeAccent('orange');
-  applyAppFont('font-kantumruy');
+  applyAppFont('font-battambang');
   applyAppTextSize('md');
   applyHideSubtitles(true);
   applyTheme('dark');
@@ -505,6 +529,7 @@ function setThemeAccent(accent) {
 }
 
 function toggleSettingsItem(itemName) {
+  if (itemName === 'fonts') loadOptionalFonts();
   if (itemName === 'cardLayout' || itemName === 'cardVisibility') {
     itemName = 'cardPreferences';
   }
@@ -1224,6 +1249,7 @@ function initApp() {
 
   const urlParams = new URLSearchParams(window.location.search);
   const lockScreen = document.getElementById('lock-screen');
+  document.documentElement.classList.remove('lock-pending');
   if (lockScreen) {
     if (!appState.pinEnabled || sessionStorage.getItem('sd_unlocked') === 'true' || urlParams.get('unlock') === '1') {
       lockScreen.classList.add('hidden');
@@ -22258,7 +22284,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.50';
+const CURRENT_APP_VERSION = '69.51';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -27865,6 +27891,7 @@ function checkOnboardingGate() {
   // ធានាភាពស្ថិតស្ថេរ ១០០%៖ ពេល Login រួចរាល់ មិនដែលលោតផ្ទាំង Onboarding សួរម្តងទៀតពេល Refresh ឬអូសចោលឡើយ
   const isUserAuthenticated = isMasterAdminAuth || isDemo || hasOnboardingDone || hasCustomSheet;
 
+  document.documentElement.classList.remove('gate-pending');
   if (!skipGate && !isUserAuthenticated) {
     gate.classList.remove('hidden');
     if (dock) dock.classList.add('hidden');

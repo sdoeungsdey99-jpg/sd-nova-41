@@ -38,6 +38,19 @@
         root.style.colorScheme = scheme;
         root.style.backgroundColor = themeHex;
       } catch (e) {}
+      try {
+        var q0 = new URLSearchParams(window.location.search || '');
+        var skipUnlock = q0.get('unlock') === '1';
+        var skipGate = skipUnlock || q0.get('skip_gate') === '1' || q0.get('admin') === '1';
+        var authed = Boolean(localStorage.getItem('sd_custom_sheet_id'))
+          || localStorage.getItem('sd_onboarding_completed') === 'true'
+          || localStorage.getItem('sd_master_admin_authenticated') === 'true'
+          || localStorage.getItem('sd_demo_mode') === 'true';
+        if (!skipGate && !authed) document.documentElement.classList.add('gate-pending');
+        if (!skipUnlock && localStorage.getItem('sd_pin_enabled') === 'true' && sessionStorage.getItem('sd_unlocked') !== 'true') {
+          document.documentElement.classList.add('lock-pending');
+        }
+      } catch (e) {}
       document.write('<meta name="theme-color" id="theme-color-meta" content="' + themeHex + '">');
       try {
         var params = new URLSearchParams(window.location.search || '');
@@ -76,6 +89,18 @@
     html.light-theme #customer-view-header,
     html.light-theme #profile-drawer-header,
     html.light-theme #study-sticky-header { background-color: #FFFFFF !important; }
+    html.gate-pending #onboarding-gate { display: flex !important; }
+    html.gate-pending #app-container,
+    html.gate-pending #bottom-dock,
+    html.gate-pending #dock-blur-backdrop { visibility: hidden !important; }
+    html.lock-pending #lock-screen { display: flex !important; }
+    html.lock-pending #app-container,
+    html.lock-pending #bottom-dock,
+    html.lock-pending #dock-blur-backdrop { visibility: hidden !important; }
+    .onb-theme-btn { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14); color: #FBBF24; }
+    html.light-theme .onb-theme-btn { background: #FFFFFF; border-color: #E2E8F0; color: #475569; box-shadow: 0 1px 3px rgba(15,23,42,0.06); }
+    html:not(.light-theme) .onb-theme-moon { display: none; }
+    html.light-theme .onb-theme-sun { display: none; }
     html.theme-switching *,
     html.theme-switching *::before,
     html.theme-switching *::after { transition: none !important; }
@@ -93,7 +118,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="bostar-icon-512.png">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="shortcut icon" href="bostar-touch-icon-180.png">
-  <link rel="manifest" href="manifest.json?v=69.50">
+  <link rel="manifest" href="manifest.json?v=69.51">
   <meta name="screen-orientation" content="portrait">
   <meta name="x5-orientation" content="portrait">
 
@@ -102,13 +127,13 @@
   <meta property="og:description" content="BostarGroup Performance Dashboard & Fintech ERP">
   <meta property="og:image" content="bostar-touch-icon-180.png">
 
-  <!-- Google Fonts CDN: Kantumruy Pro, Battambang, Koulen, Noto Sans Khmer, Hanuman, Koh Santepheap, Siemreap, Bokor, Freehand -->
+  <!-- Google Fonts (essentials only: Battambang default, Hanuman brand, Kantumruy Pro, Plus Jakarta Sans). Other fonts load lazily on selection -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Bokor&family=Freehand&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@300;400;500;600;700&family=Koh+Santepheap:wght@400;700&family=Koulen&family=Noto+Sans+Khmer:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Siemreap&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=69.50">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.51">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -3321,7 +3346,7 @@
       backdrop-filter: blur(22px) saturate(180%) !important;
       -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
       border: 1.5px solid rgba(148, 163, 184, 0.36) !important;
-      box-shadow: 0 8px 22px -6px rgba(15, 23, 42, 0.065), 0 2px 5px rgba(15, 23, 42, 0.025), inset 0 0 0 1.75px rgba(255, 255, 255, 0.96), inset 0 2.5px 5px rgba(255, 255, 255, 0.95), inset 0 -1.5px 3px rgba(148, 163, 184, 0.16) !important;
+      box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.032), 0 1px 4px rgba(15, 23, 42, 0.012), inset 0 0 0 1.75px rgba(255, 255, 255, 0.96), inset 0 2.5px 5px rgba(255, 255, 255, 0.95), inset 0 -1.5px 3px rgba(148, 163, 184, 0.08) !important;
     }
     .light-theme #dock-blur-backdrop {
       background: linear-gradient(to top, rgba(248, 250, 252, 0.92) 0%, rgba(248, 250, 252, 0.40) 50%, transparent 100%) !important;
@@ -3894,7 +3919,7 @@
       backdrop-filter: blur(22px) saturate(180%) !important;
       -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
       border: 1.5px solid rgba(148, 163, 184, 0.36) !important;
-      box-shadow: 0 8px 22px -6px rgba(15, 23, 42, 0.065), 0 2px 5px rgba(15, 23, 42, 0.025), inset 0 0 0 1.75px rgba(255, 255, 255, 0.96), inset 0 2.5px 5px rgba(255, 255, 255, 0.95), inset 0 -1.5px 3px rgba(148, 163, 184, 0.16) !important;
+      box-shadow: 0 6px 18px -6px rgba(15, 23, 42, 0.032), 0 1px 4px rgba(15, 23, 42, 0.012), inset 0 0 0 1.75px rgba(255, 255, 255, 0.96), inset 0 2.5px 5px rgba(255, 255, 255, 0.95), inset 0 -1.5px 3px rgba(148, 163, 184, 0.08) !important;
     }
     .light-theme #dock-blur-backdrop {
       background: linear-gradient(to top, rgba(248, 250, 252, 0.96), rgba(248, 250, 252, 0)) !important;
@@ -4860,6 +4885,8 @@
     }
     .light-theme #rep-morale-card h4 { color: #92400E !important; font-weight: 800 !important; }
     .light-theme #rep-morale-card p { color: #78350F !important; }
+    .light-theme #rep-morale-tip { color: #78350F !important; border-top-color: #FDE68A !important; }
+    .light-theme #rep-morale-tip strong { color: #92400E !important; }
     .light-theme #rep-morale-card p.italic { color: #78350F !important; font-weight: 600 !important; }
     .light-theme #rep-morale-card span.bg-white\/10 {
       background-color: #FEF3C7 !important;
@@ -6151,7 +6178,7 @@
         b.classList.add('theme-' + (['orange', 'blue', 'emerald'].indexOf(acc) !== -1 ? acc : 'orange'));
         var validFonts = ['font-kantumruy', 'font-koh-santepheap', 'font-noto-sans-khmer', 'font-battambang', 'font-sn-simple', 'font-hanuman', 'font-bokor', 'font-jakarta', 'font-siemreap'];
         var ff = localStorage.getItem('sd_font');
-        b.classList.add(validFonts.indexOf(ff) !== -1 ? ff : 'font-kantumruy');
+        b.classList.add(validFonts.indexOf(ff) !== -1 ? ff : 'font-battambang');
       } catch (e) {}
     })();
   </script>
@@ -6284,6 +6311,10 @@
   <!-- ======================================================== -->
   <div id="onboarding-gate" class="hidden fixed inset-0 z-[80] bg-[#070D18] flex flex-col items-center justify-start px-5 pb-8 overflow-y-auto no-scrollbar select-none" style="padding-top: max(calc(env(safe-area-inset-top, 0px) + 28px), 40px);">
 
+    <button type="button" onclick="toggleTheme(document.documentElement.classList.contains('light-theme') ? 'dark' : 'light')" class="onb-theme-btn absolute right-4 w-8 h-8 rounded-xl flex items-center justify-center active:scale-95 transition z-20" style="top: max(calc(env(safe-area-inset-top, 0px) + 10px), 20px);" title="Dark / Light Mode" aria-label="Dark / Light Mode">
+      <i data-lucide="sun" class="onb-theme-sun w-4 h-4"></i>
+      <i data-lucide="moon" class="onb-theme-moon w-4 h-4"></i>
+    </button>
     <div class="w-full max-w-sm relative z-10 flex flex-col items-center">
       <!-- Unframed Clean Gold Crest Logo (Larger, zero border/box, 5-tap Master Admin PIN) -->
       <img src="bostar-crest-clean.png" alt="BostarGroup" onclick="handleOnboardingLogoTap()" class="w-28 h-28 object-contain mb-3 drop-shadow-[0_8px_22px_rgba(245,158,11,0.3)] shrink-0 cursor-pointer">
@@ -10852,7 +10883,7 @@
 
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="dataService.js?v=69.50"></script>
-  <script src="app.min.js?v=69.50"></script>
+  <script src="dataService.js?v=69.51"></script>
+  <script src="app.min.js?v=69.51"></script>
 </body>
 </html>
