@@ -22210,7 +22210,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.40';
+const CURRENT_APP_VERSION = '69.41';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -31727,8 +31727,8 @@ function updatePagesReportViewInPlace() {
   if (chatEl) {
     chatEl.innerHTML = `
       <span>${m.totalChat}</span>
-      <span class="text-xs font-mono font-normal text-slate-400">
-        (<span class="text-emerald-400 font-bold text-xs theme-light-target">${m.totalChatTarget}</span> | <span class="${m.totalChatMistake > 0 ? 'text-amber-400 font-bold theme-light-mistake' : 'text-slate-400'} text-xs font-bold">${m.totalChatMistake}</span>)
+      <span class="text-[10.5px] sm:text-xs font-mono font-normal text-slate-400">
+        (<span class="text-emerald-400 font-bold theme-light-target">${m.totalChatTarget}</span>|<span class="${m.totalChatMistake > 0 ? 'text-amber-400 font-bold theme-light-mistake' : 'text-slate-400'} font-bold">${m.totalChatMistake}</span>)
       </span>
     `;
   }
@@ -31853,25 +31853,25 @@ function renderPagesReportViewContent() {
           </span>
         </div>
 
-        <div class="grid grid-cols-2 gap-2 pt-1 text-xs border-t border-white/5 theme-light-divider">
-          <div class="p-2 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between">
-            <span class="text-slate-300 font-medium theme-light-text-sub">💬 ${isEn ? 'Total Chat' : 'ឆាតសរុប'}៖</span>
-            <span id="pages-rep-macro-chat" class="font-mono font-bold text-white theme-light-text flex items-center gap-1">
+        <div class="grid grid-cols-2 gap-1.5 text-[11px] sm:text-xs pt-1 border-t border-white/5 theme-light-divider">
+          <div class="px-2 py-1.5 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between gap-1 min-w-0">
+            <span class="text-slate-300 font-medium theme-light-text-sub whitespace-nowrap shrink-0">💬 ${isEn ? 'Chat' : 'ឆាត'}៖</span>
+            <span id="pages-rep-macro-chat" class="font-mono font-bold text-white theme-light-text inline-flex items-center gap-0.5 whitespace-nowrap shrink-0">
               <span>${totalChat}</span>
-              <span class="text-xs font-mono font-normal text-slate-400">
-                (<span class="text-emerald-400 font-bold text-xs theme-light-target">${totalChatTarget}</span> | <span class="${totalChatMistake > 0 ? 'text-amber-400 font-bold theme-light-mistake' : 'text-slate-400'} text-xs font-bold">${totalChatMistake}</span>)
+              <span class="text-[10.5px] sm:text-xs font-mono font-normal text-slate-400">
+                (<span class="text-emerald-400 font-bold theme-light-target">${totalChatTarget}</span>|<span class="${totalChatMistake > 0 ? 'text-amber-400 font-bold theme-light-mistake' : 'text-slate-400'} font-bold">${totalChatMistake}</span>)
               </span>
             </span>
           </div>
-          <div class="p-2 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between">
-            <span class="text-slate-300 font-medium theme-light-text-sub">📞 ${isEn ? 'Direct Calls' : 'ខលផ្ទាល់'}៖</span>
-            <span id="pages-rep-macro-calls" class="font-mono font-bold text-white theme-light-text">${totalCalls} ${isEn ? 'Calls' : 'នាក់'}</span>
+          <div class="px-2 py-1.5 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between gap-1 min-w-0">
+            <span class="text-slate-300 font-medium theme-light-text-sub whitespace-nowrap shrink-0">📞 ${isEn ? 'Calls' : 'ខល'}៖</span>
+            <span id="pages-rep-macro-calls" class="font-mono font-bold text-white theme-light-text whitespace-nowrap shrink-0">${totalCalls} ${isEn ? 'Calls' : 'នាក់'}</span>
           </div>
         </div>
 
-        <div class="p-2 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between text-xs">
-          <span class="text-slate-300 font-medium theme-light-text-sub">📦 ${isEn ? 'Sales Breakdown' : 'លក់ជាក់ស្តែង'}៖</span>
-          <span id="pages-rep-macro-sales" class="font-mono font-semibold text-xs">
+        <div class="px-2 py-1.5 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between gap-1.5 text-[11px] sm:text-xs">
+          <span class="text-slate-300 font-medium theme-light-text-sub whitespace-nowrap shrink-0">📦 ${isEn ? 'Sales' : 'លក់ជាក់ស្តែង'}៖</span>
+          <span id="pages-rep-macro-sales" class="font-mono font-semibold text-[11px] sm:text-xs whitespace-nowrap shrink-0">
             <span class="text-slate-300 theme-light-text-sub">${isEn ? 'New' : 'ថ្មី'}</span> <span class="${buyNewB > 0 ? 'text-emerald-300 font-bold theme-light-target' : 'text-slate-400'}">${buyNewB}</span> | 
             <span class="text-slate-300 theme-light-text-sub">${isEn ? 'Repeat' : 'ចាស់'}</span> <span class="${buyOldB > 0 ? 'text-teal-300 font-bold' : 'text-slate-400'}">${buyOldB}</span> | 
             <span class="text-slate-300 theme-light-text-sub">Follow</span> <span class="${buyFollowB > 0 ? 'text-sky-300 font-bold' : 'text-slate-400'}">${buyFollowB}</span>
@@ -32008,19 +32008,19 @@ function renderPagesReportDetailSection(entries = []) {
                 </span>
               </div>
 
-              <div class="grid grid-cols-2 gap-2 text-xs pt-1.5 border-t border-white/5 theme-light-divider">
-                <div class="p-2 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between">
-                  <span class="text-slate-300 font-medium theme-light-text-sub">💬 ឆាត៖</span>
-                  <span class="font-mono font-bold text-white theme-light-text flex items-center gap-1">
+              <div class="grid grid-cols-2 gap-1.5 text-[11px] sm:text-xs pt-1.5 border-t border-white/5 theme-light-divider">
+                <div class="px-2 py-1.5 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between gap-1 min-w-0">
+                  <span class="text-slate-300 font-medium theme-light-text-sub whitespace-nowrap shrink-0">💬 ឆាត៖</span>
+                  <span class="font-mono font-bold text-white theme-light-text inline-flex items-center gap-0.5 whitespace-nowrap shrink-0">
                     <span>${g.chat}</span>
-                    <span class="text-xs font-mono font-normal text-slate-400">
-                      (<span class="text-emerald-400 font-bold text-xs theme-light-target">${g.chatTarget}</span> | <span class="${g.chatMistake > 0 ? 'text-amber-400 font-bold theme-light-mistake' : 'text-slate-400'} text-xs font-bold">${g.chatMistake}</span>)
+                    <span class="text-[10.5px] sm:text-xs font-mono font-normal text-slate-400">
+                      (<span class="text-emerald-400 font-bold theme-light-target">${g.chatTarget}</span>|<span class="${g.chatMistake > 0 ? 'text-amber-400 font-bold theme-light-mistake' : 'text-slate-400'} font-bold">${g.chatMistake}</span>)
                     </span>
                   </span>
                 </div>
-                <div class="p-2 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between">
-                  <span class="text-slate-300 font-medium theme-light-text-sub">📞 ខល៖</span>
-                  <span class="font-mono font-bold text-white theme-light-text">${g.calls} នាក់</span>
+                <div class="px-2 py-1.5 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between gap-1 min-w-0">
+                  <span class="text-slate-300 font-medium theme-light-text-sub whitespace-nowrap shrink-0">📞 ខល៖</span>
+                  <span class="font-mono font-bold text-white theme-light-text whitespace-nowrap shrink-0">${g.calls} នាក់</span>
                 </div>
               </div>
 
@@ -32092,19 +32092,19 @@ function renderPagesReportDetailSection(entries = []) {
               </span>
             </div>
 
-            <div class="grid grid-cols-2 gap-2 text-xs pt-1.5 border-t border-white/5 theme-light-divider">
-              <div class="p-2 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between">
-                <span class="text-slate-300 font-medium theme-light-text-sub">💬 ឆាត៖</span>
-                <span class="font-mono font-bold text-white theme-light-text flex items-center gap-1">
+            <div class="grid grid-cols-2 gap-1.5 text-[11px] sm:text-xs pt-1.5 border-t border-white/5 theme-light-divider">
+              <div class="px-2 py-1.5 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between gap-1 min-w-0">
+                <span class="text-slate-300 font-medium theme-light-text-sub whitespace-nowrap shrink-0">💬 ឆាត៖</span>
+                <span class="font-mono font-bold text-white theme-light-text inline-flex items-center gap-0.5 whitespace-nowrap shrink-0">
                   <span>${g.chat}</span>
-                  <span class="text-xs font-mono font-normal text-slate-400">
-                    (<span class="text-emerald-400 font-bold text-xs theme-light-target">${g.chatTarget}</span> | <span class="${g.chatMistake > 0 ? 'text-amber-400 font-bold theme-light-mistake' : 'text-slate-400'} text-xs font-bold">${g.chatMistake}</span>)
+                  <span class="text-[10.5px] sm:text-xs font-mono font-normal text-slate-400">
+                    (<span class="text-emerald-400 font-bold theme-light-target">${g.chatTarget}</span>|<span class="${g.chatMistake > 0 ? 'text-amber-400 font-bold theme-light-mistake' : 'text-slate-400'} font-bold">${g.chatMistake}</span>)
                   </span>
                 </span>
               </div>
-              <div class="p-2 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between">
-                <span class="text-slate-300 font-medium theme-light-text-sub">📞 ខល៖</span>
-                <span class="font-mono font-bold text-white theme-light-text">${g.calls} នាក់</span>
+              <div class="px-2 py-1.5 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between gap-1 min-w-0">
+                <span class="text-slate-300 font-medium theme-light-text-sub whitespace-nowrap shrink-0">📞 ខល៖</span>
+                <span class="font-mono font-bold text-white theme-light-text whitespace-nowrap shrink-0">${g.calls} នាក់</span>
               </div>
             </div>
 
@@ -32166,26 +32166,26 @@ function renderSingleCompactPageReportCard(e) {
       </div>
 
       <!-- Traffic Line (Chat & Call) -->
-      <div class="grid grid-cols-2 gap-2 text-xs pt-1.5 border-t border-white/5 theme-light-divider">
-        <div class="p-2 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between">
-          <span class="text-slate-300 font-medium theme-light-text-sub">💬 ឆាត៖</span>
-          <span class="font-mono font-bold text-white theme-light-text flex items-center gap-1">
+      <div class="grid grid-cols-2 gap-1.5 text-[11px] sm:text-xs pt-1.5 border-t border-white/5 theme-light-divider">
+        <div class="px-2 py-1.5 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between gap-1 min-w-0">
+          <span class="text-slate-300 font-medium theme-light-text-sub whitespace-nowrap shrink-0">💬 ឆាត៖</span>
+          <span class="font-mono font-bold text-white theme-light-text inline-flex items-center gap-0.5 whitespace-nowrap shrink-0">
             <span>${e.chatTotal || 0}</span>
-            <span class="text-xs font-mono font-normal text-slate-400">
-              (<span class="text-emerald-400 font-bold text-xs theme-light-target">${targetCount}</span> | <span class="${mistakeCount > 0 ? 'text-amber-400 font-bold theme-light-mistake' : 'text-slate-400'} text-xs font-bold">${mistakeCount}</span>)
+            <span class="text-[10.5px] sm:text-xs font-mono font-normal text-slate-400">
+              (<span class="text-emerald-400 font-bold theme-light-target">${targetCount}</span>|<span class="${mistakeCount > 0 ? 'text-amber-400 font-bold theme-light-mistake' : 'text-slate-400'} font-bold">${mistakeCount}</span>)
             </span>
           </span>
         </div>
-        <div class="p-2 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between">
-          <span class="text-slate-300 font-medium theme-light-text-sub">📞 ខល៖</span>
-          <span class="font-mono font-bold text-white theme-light-text">${e.callDirect || 0} នាក់</span>
+        <div class="px-2 py-1.5 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between gap-1 min-w-0">
+          <span class="text-slate-300 font-medium theme-light-text-sub whitespace-nowrap shrink-0">📞 ខល៖</span>
+          <span class="font-mono font-bold text-white theme-light-text whitespace-nowrap shrink-0">${e.callDirect || 0} នាក់</span>
         </div>
       </div>
 
       <!-- Sales Breakdown Line -->
-      <div class="p-2 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between text-xs">
-        <span class="text-slate-300 font-medium theme-light-text-sub">📦 លទ្ធផលលក់៖</span>
-        <span class="font-mono font-semibold text-xs">
+      <div class="px-2 py-1.5 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between gap-1.5 text-[11px] sm:text-xs">
+        <span class="text-slate-300 font-medium theme-light-text-sub whitespace-nowrap shrink-0">📦 លទ្ធផលលក់៖</span>
+        <span class="font-mono font-semibold text-[11px] sm:text-xs whitespace-nowrap shrink-0">
           <span class="text-slate-300 theme-light-text-sub">ថ្មី</span> <span class="${(e.buyNewB || 0) > 0 ? 'text-emerald-300 font-bold theme-light-target' : 'text-slate-400'}">${e.buyNewB || 0}</span> | 
           <span class="text-slate-300 theme-light-text-sub">ចាស់</span> <span class="${(e.buyOldB || 0) > 0 ? 'text-teal-300 font-bold' : 'text-slate-400'}">${e.buyOldB || 0}</span> | 
           <span class="text-slate-300 theme-light-text-sub">Follow</span> <span class="${(e.buyFollowB || 0) > 0 ? 'text-sky-300 font-bold' : 'text-slate-400'}">${e.buyFollowB || 0}</span>
