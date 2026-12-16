@@ -1,5 +1,5 @@
 {
-  "version": "69.46",
+  "version": "69.47",
   "released": "2026-12-16",
-  "notes": "v69.46: លើក Bottom Dock ឡើង 4px (bottom: 16px) និងបង្រួមទទឹងសរុប 6px (ម្ខាង 3px) ដោយរក្សាកម្ពស់ និងទំហំខាងក្នុងដូចដើម ១០០%។"
+  "notes": "v69.47: លើក Bottom Dock ឡើងលើ 1px បន្ថែម (bottom: 17px) និងបង្រួមទទឹងម្ខាង 1px បន្ថែម (left/right: 20px, max-width: 376px)។"
 }
