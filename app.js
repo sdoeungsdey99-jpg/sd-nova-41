@@ -22209,7 +22209,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.38';
+const CURRENT_APP_VERSION = '69.39';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -23995,7 +23995,10 @@ function openAttendanceLeaveModal() {
   selectLeaveDurationType('full_day');
 
   const reasonInput = document.getElementById('att-leave-reason-input');
-  if (reasonInput) reasonInput.value = '';
+  if (reasonInput) {
+    reasonInput.value = '';
+    reasonInput.style.height = '36px';
+  }
 
   modal.classList.remove('hidden');
   setDockVisible(true);
@@ -24042,7 +24045,10 @@ function selectLeaveDurationType(type) {
 
 function selectLeaveReasonChip(text) {
   const input = document.getElementById('att-leave-reason-input');
-  if (input) input.value = text;
+  if (input) {
+    input.value = text;
+    if (typeof autoResizeOrderTextarea === 'function') autoResizeOrderTextarea(input);
+  }
 }
 
 function getEnglishStaffName(p) {
@@ -28919,15 +28925,15 @@ function openProfileSubModal(type, fromDrawer) {
           ? 'submodal-status-demo bg-amber-500/10 border border-amber-500/25'
           : 'submodal-status-none bg-[#0F1B2E] border border-white/10'));
 
-    title = 'Google Sheet ផ្ទាល់ខ្លួន';
-    sub = 'ភ្ជាប់ និងគ្រប់គ្រងទិន្នន័យពី Google Sheet ផ្ទាល់ខ្លួន';
+    title = 'ទិន្នន័យផ្ទាល់ខ្លួន';
+    sub = 'ភ្ជាប់ និងគ្រប់គ្រងទិន្នន័យផ្ទាល់ខ្លួនបម្រុងទុក';
     icon = 'file-spreadsheet';
     iconBoxClass = 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
 
     contentHTML = `
       <div class="space-y-2.5 select-none">
         <!-- Status Card -->
-        <div class="ios-glass-card p-4 rounded-3xl ${statusCardTone} space-y-1.5">
+        <div class="settings-list-card ios-glass-card p-3 rounded-2xl ${statusCardTone} space-y-1.5 shadow-lg">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">ស្ថានភាពទិន្នន័យបច្ចុប្បន្ន</span>
             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold font-mono ${isCustom ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : (isMaster ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' : (isDemo ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-slate-500/20 text-slate-400 border border-slate-500/30'))}">
@@ -28941,7 +28947,7 @@ function openProfileSubModal(type, fromDrawer) {
             </p>
           ` : (isCustom ? `
             <p class="text-xs font-mono text-slate-200 truncate pt-0.5" title="${currentId}">
-              Sheet ID: <span class="text-amber-300 font-bold">${currentId}</span>
+              ID: <span class="text-amber-300 font-bold">${currentId}</span>
             </p>
           ` : (isMaster ? `
             <p class="text-xs text-slate-300 font-semibold pt-0.5">
@@ -28949,34 +28955,34 @@ function openProfileSubModal(type, fromDrawer) {
             </p>
           ` : `
             <p class="text-xs text-slate-400 pt-0.5">
-              ស្ថានភាព៖ មិនទាន់ភ្ជាប់ Google Sheet ផ្ទាល់ខ្លួនឡើយ
+              ស្ថានភាព៖ ដំណើរការលើប្រព័ន្ធទិន្នន័យស្នូល (អាចភ្ជាប់ឯកសារបម្រុងទុកបន្ថែម)
             </p>
           `))}
         </div>
 
         <!-- Input Box -->
-        <div class="submodal-surface-card ios-glass-card space-y-2.5 p-4 rounded-3xl bg-[#0F1B2E] border border-white/10">
+        <div class="settings-list-card submodal-surface-card ios-glass-card space-y-2.5 p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 shadow-lg">
           <label class="block text-xs font-bold text-white">
-            បិទភ្ជាប់ Google Sheet ID ឬតំណភ្ជាប់របស់អ្នក៖
+            បិទភ្ជាប់លេខសម្គាល់ ឬតំណភ្ជាប់ទិន្នន័យបម្រុងទុករបស់អ្នក៖
           </label>
           <div class="relative">
             <input type="text" id="custom-sheet-input" value="${savedCustomId}" 
                    placeholder="https://docs.google.com/spreadsheets/d/.../edit" 
-                   class="w-full text-xs font-mono bg-black/40 border border-white/10 rounded-xl p-3 pr-8 text-white focus:outline-none focus:border-emerald-500 transition">
+                   class="w-full h-9 text-xs font-mono bg-black/40 border border-white/10 rounded-xl px-3 pr-8 text-white focus:outline-none focus:border-emerald-500 transition">
             <button type="button" onclick="document.getElementById('custom-sheet-input').value = ''" 
                      class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">✕</button>
           </div>
           
-          <div id="custom-sheet-status-box" class="min-h-[20px] pt-0.5"></div>
+          <div id="custom-sheet-status-box" class="min-h-[16px]"></div>
 
-          <div class="grid grid-cols-2 gap-2 pt-0.5">
+          <div class="grid grid-cols-2 gap-2">
             <button onclick="testCustomGoogleSheetConnection()" 
-                    class="submodal-secondary-btn py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-slate-200 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5">
+                    class="submodal-secondary-btn h-9 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-slate-200 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
               <span>សាកល្បងការតភ្ជាប់</span>
             </button>
             <button onclick="saveCustomGoogleSheetId()" 
-                    class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-600/25">
+                    class="h-9 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-600/25">
               <i data-lucide="link" class="w-3.5 h-3.5"></i>
               <span>រក្សាទុក & ភ្ជាប់</span>
             </button>
@@ -28984,13 +28990,13 @@ function openProfileSubModal(type, fromDrawer) {
 
           ${isCustom ? `
             <button onclick="disconnectCustomSheet()" 
-                    class="w-full mt-1 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5">
+                    class="w-full mt-1 h-9 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5">
               <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
-              <span>ផ្តាច់ការតភ្ជាប់ Sheet (Disconnect)</span>
+              <span>ផ្តាច់ការតភ្ជាប់ (Disconnect)</span>
             </button>
           ` : (isMaster ? `
             <button onclick="disconnectCustomSheet()" 
-                    class="submodal-secondary-btn w-full mt-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-slate-300 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5">
+                    class="submodal-secondary-btn w-full mt-1 h-9 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-slate-300 font-bold text-xs active:scale-95 transition flex items-center justify-center gap-1.5">
               <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
               <span>ចាកចេញពី Master Admin (Logout)</span>
             </button>
@@ -28998,15 +29004,15 @@ function openProfileSubModal(type, fromDrawer) {
         </div>
 
         <!-- Guide for Members (Step by Step) -->
-        <div class="submodal-surface-card ios-glass-card p-4 rounded-3xl bg-[#0F1B2E] border border-white/10 space-y-2 text-xs">
+        <div class="settings-list-card submodal-surface-card ios-glass-card p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 shadow-lg space-y-2 text-xs">
           <h4 class="font-bold text-amber-400 flex items-center gap-1.5">
             <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
-            <span>របៀបបង្កើត Google Sheet ផ្ទាល់ខ្លួនសម្រាប់សមាជិក៖</span>
+            <span>របៀបភ្ជាប់តារាងទិន្នន័យបម្រុងទុកផ្ទាល់ខ្លួន៖</span>
           </h4>
           <ol class="space-y-1.5 text-slate-300 text-[11px] list-decimal list-inside leading-relaxed pl-0.5">
             <li>ចុចបង្កើតច្បាប់ចម្លង <strong>Make a copy</strong> ពីតារាងគំរូ (Template) ទៅកាន់ Google Drive ផ្ទាល់ខ្លួនរបស់អ្នក។</li>
             <li>ចុចប៊ូតុង <strong>Share (ចែករំលែក)</strong> ខាងលើស្តាំ ➔ ប្តូរទៅជា <strong>«Anyone with the link can view (អ្នកមានតំណភ្ជាប់អាចមើលបាន)»</strong>។</li>
-            <li>ចម្លងយកតំណភ្ជាប់នៃ Sheet នោះ មកបិទភ្ជាប់ក្នុងប្រអប់ខាងលើ រួចចុច <strong>«រក្សាទុក & ភ្ជាប់»</strong> ជាការស្រេច!</li>
+            <li>ចម្លងយកតំណភ្ជាប់នោះ មកបិទភ្ជាប់ក្នុងប្រអប់ខាងលើ រួចចុច <strong>«រក្សាទុក & ភ្ជាប់»</strong> ជាការស្រេច!</li>
           </ol>
         </div>
       </div>
@@ -29034,7 +29040,7 @@ function openProfileSubModal(type, fromDrawer) {
           const isOn = p.privacy[it.key] !== false;
           return `
             <div onclick="togglePrivacyField('${it.key}')" 
-                 class="p-3 rounded-2xl bg-black/30 border border-white/5 flex items-center justify-between cursor-pointer">
+                 class="settings-list-card p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 shadow-sm flex items-center justify-between cursor-pointer">
               <span class="text-xs font-semibold text-white">${it.label}</span>
               <span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${isOn ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-white/5 text-slate-400 border border-white/10'}">
                 ${isOn ? 'បង្ហាញ (Public)' : 'លាក់ទុក (Only Me)'}
@@ -29050,18 +29056,18 @@ function openProfileSubModal(type, fromDrawer) {
     sub = 'កែដាក់ Link Telegram Group ខ្លួនឯង';
     icon = 'send';
     contentHTML = `
-      <div class="space-y-2.5">
+      <div class="settings-list-card p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 shadow-lg space-y-2.5">
         <label class="block text-xs text-slate-300 font-semibold">បញ្ចូល Link Telegram Group របស់ក្រុម៖</label>
         <input type="url" id="tg-group-url-input" value="${saved}" 
                placeholder="https://t.me/+..." 
-               class="w-full text-xs font-mono bg-black/40 border border-white/10 rounded-xl p-2.5 text-white focus:outline-none focus:border-sky-500">
-        <div class="flex items-center gap-2 pt-2">
+               class="w-full h-9 text-xs font-mono bg-black/40 border border-white/10 rounded-xl px-3 text-white focus:outline-none focus:border-sky-500">
+        <div class="flex items-center gap-2 pt-1">
           <button onclick="saveTelegramGroupUrl(false)" 
-                  class="flex-1 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs transition active:scale-95">
+                  class="flex-1 h-9 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs transition active:scale-95">
             រក្សាទុក Link
           </button>
           <button onclick="saveTelegramGroupUrl(true)" 
-                  class="flex-1 py-2.5 rounded-xl accent-solid-btn font-bold text-xs transition active:scale-95">
+                  class="flex-1 h-9 rounded-xl accent-solid-btn font-bold text-xs transition active:scale-95">
             រក្សាទុក & បើក Group
           </button>
         </div>
@@ -29130,13 +29136,14 @@ function openProfileSubModal(type, fromDrawer) {
         </div>
 
         <!-- Section 2: Notes & Plans (Interactive Add, List, Delete) -->
-        <div id="book-notes-panel-notes" class="${activeTab === 'notes' ? '' : 'hidden'} space-y-3">
-          <div class="space-y-2 p-3 rounded-2xl bg-black/30 border border-white/10">
+        <div id="book-notes-panel-notes" class="${activeTab === 'notes' ? '' : 'hidden'} space-y-2.5">
+          <div class="settings-list-card space-y-2 p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 shadow-lg">
             <input type="text" id="new-note-title" placeholder="គោលដៅ ឬសកម្មភាពប្តេជ្ញាចិត្តថ្ងៃនេះ..." 
-                   class="w-full text-xs font-bold bg-black/40 border border-white/10 rounded-xl p-2 text-white focus:outline-none focus:border-amber-500">
+                   class="w-full h-9 text-xs font-bold bg-black/40 border border-white/10 rounded-xl px-3 text-white focus:outline-none focus:border-amber-500">
             <textarea id="new-note-text" rows="2" placeholder="ឧទាហរណ៍៖ Call ភ្ញៀវចាស់ ១០ នាក់, Follow-up Inbox ៥ នាក់..." 
-                      class="w-full text-xs bg-black/40 border border-white/10 rounded-xl p-2 text-white focus:outline-none focus:border-amber-500"></textarea>
-            <button onclick="addProfileNote()" class="w-full py-2 rounded-xl accent-solid-btn text-xs font-bold active:scale-95 transition flex items-center justify-center gap-1.5">
+                      oninput="autoResizeOrderTextarea(this)"
+                      class="w-full text-xs bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-amber-500 resize-none overflow-hidden"></textarea>
+            <button onclick="addProfileNote()" class="w-full h-9 rounded-xl accent-solid-btn text-xs font-bold active:scale-95 transition flex items-center justify-center gap-1.5">
               <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
               <span>រក្សាទុកការប្តេជ្ញាចិត្ត</span>
             </button>
@@ -29187,7 +29194,7 @@ function openProfileSubModal(type, fromDrawer) {
           const isSdoeung = (seller.km && (seller.km.includes('ស្ដី ស្ដើង') || seller.km.includes('ស្តី ស្តើង')));
           return `
             <div onclick="openMemberDetailCard('${seller.km}')" 
-                 class="p-3 rounded-2xl bg-black/30 hover:bg-white/5 border border-white/10 hover:border-orange-500/30 flex items-center justify-between cursor-pointer active:scale-98 transition group">
+                 class="settings-list-card p-3 rounded-2xl bg-[#0F1B2E] hover:bg-white/5 border border-white/10 hover:border-orange-500/30 flex items-center justify-between cursor-pointer active:scale-98 transition group shadow-sm">
               <div class="flex items-center gap-2.5 min-w-0">
                 <span class="w-8 h-8 rounded-xl bg-orange-500/15 border border-orange-500/25 text-orange-400 font-mono font-bold text-xs flex items-center justify-center shrink-0">
                   ${String(idx + 1).padStart(2, '0')}
@@ -29221,7 +29228,7 @@ function openProfileSubModal(type, fromDrawer) {
     contentHTML = `
       <div class="space-y-2.5 select-none text-xs">
         <!-- Telegram Contact Card (Highlight Telegram ជំនួយការ/បងស្តើង) -->
-        <div class="submodal-telegram-card ios-glass-card p-4 rounded-3xl bg-gradient-to-r from-sky-500/15 via-blue-500/10 to-indigo-500/15 border border-sky-500/30 space-y-2.5">
+        <div class="submodal-telegram-card ios-glass-card p-3 rounded-2xl bg-gradient-to-r from-sky-500/15 via-blue-500/10 to-indigo-500/15 border border-sky-500/30 space-y-2 shadow-lg">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
               <div class="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center border border-sky-500/30 shrink-0">
@@ -29287,13 +29294,13 @@ function openProfileSubModal(type, fromDrawer) {
                     <label class="block text-[10.5px] text-slate-300 mb-1 font-medium">ឈ្មោះអ្នកទទួលបន្ទុក / ជំនួយការ៖</label>
                     <input type="text" id="support-name-input" value="${supportCfg.name}" 
                            placeholder="ឧ. ជំនួយការបងស្តើង ឬ បងស្តើង"
-                           class="w-full text-xs bg-black/60 border border-white/10 rounded-xl p-2.5 text-white focus:outline-none focus:border-sky-500">
+                           class="w-full h-9 text-xs bg-black/60 border border-white/10 rounded-xl px-3 text-white focus:outline-none focus:border-sky-500">
                   </div>
                   <div>
                     <label class="block text-[10.5px] text-slate-300 mb-1 font-medium">Telegram Username ឬ Link៖</label>
                     <input type="text" id="support-link-input" value="${supportCfg.handle}" 
                            placeholder="ឧ. @username ឬ https://t.me/username"
-                           class="w-full text-xs font-mono bg-black/60 border border-white/10 rounded-xl p-2.5 text-white focus:outline-none focus:border-sky-500">
+                           class="w-full h-9 text-xs font-mono bg-black/60 border border-white/10 rounded-xl px-3 text-white focus:outline-none focus:border-sky-500">
                   </div>
                   <div class="flex items-center gap-2 pt-1">
                     <button type="button" onclick="handleSaveSupportTelegram()" 
@@ -29313,15 +29320,16 @@ function openProfileSubModal(type, fromDrawer) {
         </div>
 
         <!-- Feedback Form Box -->
-        <div class="submodal-surface-card ios-glass-card p-4 rounded-3xl bg-[#0F1B2E] border border-white/10 space-y-2.5">
+        <div class="settings-list-card submodal-surface-card ios-glass-card p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 shadow-lg space-y-2">
           <label class="block text-xs font-bold text-white flex items-center gap-1.5">
             <i data-lucide="message-square" class="w-3.5 h-3.5 text-amber-400"></i>
             <span>ផ្ញើសារមតិយោបល់ ឬសំណូមពរ៖</span>
           </label>
-          <textarea id="feedback-text-input" rows="4" placeholder="សូមសរសេរមតិយោបល់ ឬសំណូមពររបស់អ្នកនៅទីនេះ..." 
-                    class="w-full text-xs bg-black/40 border border-white/10 rounded-xl p-3 text-white focus:outline-none focus:border-amber-500 leading-relaxed"></textarea>
+          <textarea id="feedback-text-input" rows="3" placeholder="សូមសរសេរមតិយោបល់ ឬសំណូមពររបស់អ្នកនៅទីនេះ..." 
+                    oninput="autoResizeOrderTextarea(this)"
+                    class="w-full text-xs bg-black/40 border border-white/10 rounded-xl p-2.5 text-white focus:outline-none focus:border-amber-500 leading-relaxed resize-none overflow-hidden"></textarea>
           <button onclick="submitUserFeedback()" 
-                  class="w-full py-2.5 rounded-xl accent-solid-btn text-xs font-bold active:scale-95 transition flex items-center justify-center gap-1.5 shadow-md">
+                  class="w-full h-10 rounded-xl accent-solid-btn text-xs font-bold active:scale-95 transition flex items-center justify-center gap-1.5 shadow-md">
             <i data-lucide="check" class="w-3.5 h-3.5"></i>
             <span>ផ្ញើមតិយោបល់</span>
           </button>
@@ -31137,7 +31145,7 @@ function renderDailyReportMoraleCard(totalBoxes) {
   }
 
   cardEl.innerHTML = `
-    <div class="p-3.5 rounded-2xl ${bgClass} border ${borderClass} transition-all duration-300 select-none space-y-2">
+    <div class="p-3 rounded-2xl ${bgClass} border ${borderClass} transition-all duration-300 select-none space-y-2">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <span class="text-2xl filter drop-shadow animate-pulse">${badge}</span>
@@ -32119,7 +32127,7 @@ function renderPagesReportViewContent() {
     <div class="space-y-2.5 select-none">
       
       <!-- Top Time Filter Pills (Day | Week | Month) -->
-      <div class="p-2.5 rounded-2xl bg-black/40 border border-white/10 space-y-2.5 theme-light-card">
+      <div class="settings-list-card p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 shadow-lg space-y-2.5 theme-light-card">
         <div class="flex items-center justify-between gap-2">
           <!-- Time Filter Segmented Control -->
           <div class="flex items-center p-1 rounded-xl bg-white/5 border border-white/10 flex-1 theme-light-tab-bar">
@@ -32192,7 +32200,7 @@ function renderPagesReportViewContent() {
       </div>
 
       <!-- Macro Summary Badge (Boxes, Chat, Calls) -->
-      <div class="p-4 rounded-3xl bg-gradient-to-br from-[#0E1C38] to-[#0A1325] border border-emerald-500/30 space-y-2.5 shadow-lg theme-light-card">
+      <div class="p-3 rounded-2xl bg-gradient-to-br from-[#0E1C38] to-[#0A1325] border border-emerald-500/30 space-y-2 shadow-lg theme-light-card">
         <div class="flex items-center justify-between">
           <span class="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5 theme-light-text">
             <i data-lucide="award" class="w-4 h-4 text-emerald-400"></i>
@@ -32590,9 +32598,9 @@ function renderDailyReportModal() {
   container.innerHTML = `
     <div class="space-y-2.5 text-xs select-none">
       <!-- Card 1: Meta Information -->
-      <div class="p-4 rounded-3xl bg-black/40 border border-white/10 space-y-2.5">
+      <div class="settings-list-card p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 shadow-lg space-y-2.5">
         <div class="flex items-center justify-between">
-          <span class="text-xs sm:text-sm text-emerald-400 font-bold uppercase tracking-wider flex items-center gap-2">
+          <span class="text-xs text-emerald-400 font-bold uppercase tracking-wider flex items-center gap-2">
             <i data-lucide="calendar" class="w-4 h-4"></i>
             <span>កាលបរិច្ឆេទ & ព័ត៌មានផេក</span>
           </span>
@@ -32603,7 +32611,7 @@ function renderDailyReportModal() {
 
         <!-- Multi-page Quick Switching Pills -->
         <div class="space-y-1.5">
-          <label class="block text-xs sm:text-sm text-slate-300 font-bold">
+          <label class="block text-xs text-slate-300 font-bold">
             <span>ជ្រើសរើសផេកលក់ (ប្តូររហ័ស 1-Tap)៖</span>
           </label>
           <div id="rep-pages-pills-container" class="flex flex-wrap items-center gap-1.5">
@@ -32611,30 +32619,30 @@ function renderDailyReportModal() {
           </div>
         </div>
 
-        <div class="space-y-2.5 pt-1">
+        <div class="space-y-2 pt-0.5">
           <!-- ឈ្មោះផេក (Full width with single clean Page Icon) -->
           <div>
-            <label class="block text-xs text-slate-300 mb-1 font-bold flex items-center gap-1.5">
+            <label class="block text-[11px] text-slate-300 mb-1 font-bold flex items-center gap-1.5">
               <img src="facebook-page-icon.png" class="w-3.5 h-3.5 object-contain shrink-0" alt="FB">
               <span>ឈ្មោះផេក៖</span>
             </label>
             <input type="text" id="rep-field-page" value="${savedPage}" placeholder="ឧ. Bostar Store" 
                    oninput="try { localStorage.setItem('sd_report_page', this.value); } catch(_) {}"
-                   class="w-full bg-black/50 border border-white/10 rounded-xl px-3 py-2.5 text-white text-xs sm:text-sm font-semibold focus:outline-none focus:border-emerald-500">
+                   class="w-full h-9 bg-black/40 border border-white/10 rounded-xl px-3 text-white text-xs font-semibold focus:outline-none focus:border-emerald-500">
           </div>
 
           <!-- ជួរកាលបរិច្ឆេទ & ឈ្មោះអ្នកលក់ / អ្នកទទួលខុសត្រូវ (2 Columns) -->
-          <div class="grid grid-cols-2 gap-2.5">
+          <div class="grid grid-cols-2 gap-2">
             <!-- Date Field with Integrated iOS Mini Calendar Trigger -->
             <div>
-              <label class="block text-xs text-slate-300 mb-1 font-bold flex items-center gap-1.5">
+              <label class="block text-[11px] text-slate-300 mb-1 font-bold flex items-center gap-1.5">
                 <i data-lucide="calendar" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i>
                 <span>កាលបរិច្ឆេទ៖</span>
               </label>
               <div class="relative">
                 <input type="text" id="rep-field-date" value="${defaultDate}" readonly 
                        onclick="toggleReportMiniCalendar()"
-                       class="w-full bg-black/50 border border-white/10 rounded-xl px-3 py-2.5 text-white text-xs sm:text-sm font-semibold font-mono focus:outline-none focus:border-emerald-500 cursor-pointer text-left pr-8">
+                       class="w-full h-9 bg-black/40 border border-white/10 rounded-xl px-3 text-white text-xs font-semibold font-mono focus:outline-none focus:border-emerald-500 cursor-pointer text-left pr-8">
                 <button type="button" onclick="toggleReportMiniCalendar()" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-emerald-400 transition">
                   <i data-lucide="calendar-days" class="w-4 h-4"></i>
                 </button>
@@ -32643,13 +32651,13 @@ function renderDailyReportModal() {
 
             <!-- Staff Field -->
             <div>
-              <label class="block text-xs text-slate-300 mb-1 font-bold flex items-center gap-1.5">
+              <label class="block text-[11px] text-slate-300 mb-1 font-bold flex items-center gap-1.5">
                 <i data-lucide="user" class="w-3.5 h-3.5 text-sky-400 shrink-0"></i>
                 <span>អ្នកលក់ / ទទួលខុសត្រូវ៖</span>
               </label>
               <input type="text" id="rep-field-staff" value="${savedStaff}" placeholder="ឈ្មោះអ្នកលក់" 
                      oninput="try { localStorage.setItem('sd_report_staff', this.value); } catch(_) {}"
-                     class="w-full bg-black/50 border border-white/10 rounded-xl px-3 py-2.5 text-white text-xs sm:text-sm font-semibold focus:outline-none focus:border-emerald-500">
+                     class="w-full h-9 bg-black/40 border border-white/10 rounded-xl px-3 text-white text-xs font-semibold focus:outline-none focus:border-emerald-500">
             </div>
           </div>
 
@@ -32662,14 +32670,14 @@ function renderDailyReportModal() {
       </div>
 
       <!-- Card 2: Section 1 - 📥 ទិន្នន័យឆាត & ខល -->
-      <div class="p-4 rounded-3xl bg-black/40 border border-white/10 space-y-2.5">
+      <div class="settings-list-card p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 shadow-lg space-y-2.5">
         <div class="flex items-center justify-between">
-          <span class="text-xs sm:text-sm text-sky-400 font-bold uppercase tracking-wider flex items-center gap-2">
+          <span class="text-xs text-sky-400 font-bold uppercase tracking-wider flex items-center gap-2">
             <i data-lucide="inbox" class="w-4 h-4"></i>
             <span>១. ទិន្នន័យឆាត & ខល (Traffic)</span>
           </span>
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-2 gap-2">
           ${renderRulerNumberControl('rep-field-chat-target', 'ឆាតគោលដៅ', 0, 'នាក់', 0, 500, 'ឆាតគោលដៅ')}
           ${renderRulerNumberControl('rep-field-chat-mistake', 'ឆាតប៉ះដៃ (Spam)', 0, 'នាក់', 0, 500, 'ឆាតប៉ះដៃ')}
           ${renderAutoChatTotalControl('rep-field-chat-total', 'ឆាតថ្មីសរុប', 0, 'នាក់')}
@@ -32678,9 +32686,9 @@ function renderDailyReportModal() {
       </div>
 
       <!-- Card 3: Section 2 - 📦 លទ្ធផលនៃការលក់ជាក់ស្តែង -->
-      <div class="p-4 rounded-3xl bg-black/40 border border-white/10 space-y-3">
+      <div class="settings-list-card p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 shadow-lg space-y-2.5">
         <div class="flex items-center justify-between">
-          <span class="text-xs sm:text-sm text-emerald-400 font-bold uppercase tracking-wider flex items-center gap-2">
+          <span class="text-xs text-emerald-400 font-bold uppercase tracking-wider flex items-center gap-2">
             <i data-lucide="package" class="w-4 h-4"></i>
             <span>២. លទ្ធផលលក់ជាក់ស្តែង (Sales)</span>
           </span>
@@ -35505,7 +35513,7 @@ function setOrderType(type) {
       capsuleBtn.innerHTML = `<span id="label-order-stock-capsule">រង្វាន់</span>`;
       capsuleBtn.onclick = toggleOrderTypeCapsule;
     }
-    if (desc) desc.innerText = 'លក់រង្វាន់: គិតថ្លៃដើម $5/ប្រអប់, បូកសរុបចូលជួរ V (Reward QTY) និងដកថ្លៃដឹក (មិនទាមទារលេខកុម្ម៉ង់)។';
+    if (desc) desc.innerText = 'ថ្លៃដើមផលិតផលរង្វាន់៖ $5/ប្រអប់';
     if (orderIdGroup) orderIdGroup.classList.remove('opacity-40', 'pointer-events-none');
     const idInput = document.getElementById('order-field-id');
     if (idInput) {
@@ -35519,7 +35527,7 @@ function setOrderType(type) {
       capsuleBtn.innerHTML = `<span id="label-order-stock-capsule">ត្រឡប់</span>`;
       capsuleBtn.onclick = toggleOrderTypeCapsule;
     }
-    if (desc) desc.innerText = 'លក់អីវ៉ាន់ត្រឡប់: គិតថ្លៃដើម $0.00 (បានទូទាត់ថ្លៃដើមរួចហើយ) និងដកថ្លៃដឹក (អនុញ្ញាតលេខកុម្ម៉ង់ចាស់)។';
+    if (desc) desc.innerText = 'ថ្លៃដើមផលិតផលត្រឡប់៖ $0.00 (បានទូទាត់ថ្លៃដើមរួច)';
     if (orderIdGroup) orderIdGroup.classList.remove('opacity-40', 'pointer-events-none');
     const idInput = document.getElementById('order-field-id');
     if (idInput) {
@@ -35534,7 +35542,7 @@ function setOrderType(type) {
       capsuleBtn.innerHTML = `<span id="label-order-stock-capsule">ស្តុក</span>`;
       capsuleBtn.onclick = toggleOrderTypeCapsule;
     }
-    if (desc) desc.innerText = 'ស្តុកក្រុមហ៊ុន: គិតថ្លៃដើមស្តុកធម្មតា ($24/ប្រអប់, Emmi $19/ប្រអប់) និងបញ្ចូលលេខ Order ID ផ្លូវការ (មិនឱ្យស្ទួន)។';
+    if (desc) desc.innerText = 'ថ្លៃដើមផលិតផលធម្មតា៖ $24/ប្រអប់ (Emmi $19/ប្រអប់)';
     if (orderIdGroup) orderIdGroup.classList.remove('opacity-40', 'pointer-events-none');
     const idInput = document.getElementById('order-field-id');
     if (idInput) {
@@ -36967,7 +36975,7 @@ function renderExpenseItemRows(highlightIdx = -1) {
     const safeCat = typeof escapeHtml === 'function' ? escapeHtml(item.category || 'ហូបចុក & ប្រចាំថ្ងៃ') : (item.category || 'ហូបចុក & ប្រចាំថ្ងៃ');
 
     return `
-      <div class="expense-item-row flex items-center gap-2 group rounded-xl transition ${isHighlight ? 'expense-row-flash' : ''}" data-idx="${idx}">
+      <div class="expense-item-row flex items-center gap-1.5 group rounded-xl transition ${isHighlight ? 'expense-row-flash' : ''}" data-idx="${idx}">
         <!-- Description input (flex-1) -->
         <div class="flex-1 relative">
           <input type="text" 
@@ -36975,7 +36983,7 @@ function renderExpenseItemRows(highlightIdx = -1) {
                  placeholder="ឧ. កាហ្វេ, បាយ, សាំង..." 
                  onfocus="activeExpenseRowFocusIdx = ${idx}; updateActiveCurrencyButtons(); if (typeof ensureExpenseInputAboveKeyboard === 'function') ensureExpenseInputAboveKeyboard(this);"
                  oninput="onExpenseItemRowChange(${idx}, 'desc', this.value)"
-                 class="expense-row-desc-input w-full h-10 bg-black/50 border border-white/10 rounded-xl px-3 text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 font-medium text-xs sm:text-sm transition">
+                 class="expense-row-desc-input w-full h-9 bg-black/40 border border-white/10 rounded-xl px-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 font-medium text-xs transition">
           <input type="hidden" class="expense-row-cat-input" value="${safeCat}">
         </div>
 
@@ -36984,7 +36992,7 @@ function renderExpenseItemRows(highlightIdx = -1) {
           <button type="button" 
                   onclick="toggleRowCurrency(${idx})" 
                   title="ចុចដើម្បីប្តូរ ($ ឬ ៛)"
-                  class="expense-curr-inline-btn absolute left-1.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 hover:text-white active:scale-90 font-bold font-mono text-xs transition flex items-center justify-center shadow-sm">
+                  class="expense-curr-inline-btn absolute left-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 hover:text-white active:scale-90 font-bold font-mono text-xs transition flex items-center justify-center shadow-sm">
             ${sym}
           </button>
           <input type="number" 
@@ -36996,13 +37004,13 @@ function renderExpenseItemRows(highlightIdx = -1) {
                  onfocus="showExpenseQuickAmount(${idx}); if (typeof ensureExpenseInputAboveKeyboard === 'function') ensureExpenseInputAboveKeyboard(this);"
                  onclick="showExpenseQuickAmount(${idx})"
                  oninput="onExpenseItemRowChange(${idx}, 'amount', this.value)"
-                 class="expense-row-amt-input w-full h-10 bg-black/50 border border-white/10 rounded-xl pl-9 pr-2 text-white font-mono font-bold text-sm focus:outline-none focus:border-rose-500 transition [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
+                 class="expense-row-amt-input w-full h-9 bg-black/40 border border-white/10 rounded-xl pl-8 pr-2 text-white font-mono font-bold text-xs sm:text-sm focus:outline-none focus:border-rose-500 transition [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
         </div>
 
         <!-- Delete / Clear Button (X) -->
         <button type="button" 
                 onclick="removeExpenseItemRow(${idx})" 
-                class="w-10 h-10 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-white/10 hover:border-rose-500/30 flex items-center justify-center shrink-0 active:scale-95 transition" 
+                class="w-9 h-9 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-white/10 hover:border-rose-500/30 flex items-center justify-center shrink-0 active:scale-95 transition" 
                 title="${expenseItems.length > 1 ? 'លុបមុខនេះ' : 'សម្អាតទិន្នន័យ'}">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
@@ -37256,7 +37264,10 @@ function openNewExpenseModal() {
   if (dateTextInput) dateTextInput.value = ddmmyyyy;
   if (hiddenDateInput) hiddenDateInput.value = iso;
   if (timeInput) timeInput.value = timeStr;
-  if (noteInput) noteInput.value = '';
+  if (noteInput) {
+    noteInput.value = '';
+    if (typeof autoResizeOrderTextarea === 'function') autoResizeOrderTextarea(noteInput);
+  }
 
   expenseMiniCalSelectedDay = parseInt(dy, 10);
   expenseMiniCalMonth = parseInt(mo, 10) - 1;
