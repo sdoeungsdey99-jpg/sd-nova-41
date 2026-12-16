@@ -2153,7 +2153,7 @@ window.DataService = {
 
         const customer = String(r[2] || 'អតិថិជនទូទៅ').trim();
         const seller = String(r[3] || '').trim();
-        const orderId = String(r[4] || `#${i}`).trim();
+        const orderId = String(r[4] || '').trim();
         const location = String(r[5] || '').trim();
         const phone = String(r[6] || '').trim();
 

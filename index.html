@@ -87,7 +87,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Bokor&family=Freehand&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@300;400;500;600;700&family=Koh+Santepheap:wght@400;700&family=Koulen&family=Noto+Sans+Khmer:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Siemreap&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=69.36">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.37">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -5271,10 +5271,13 @@
       border-color: #E2E8F0 !important;
     }
 
-    /* Tabs Bar in COD Modal */
+    /* Tabs Bar in COD Modal (Unified Single-Surface Header — Zero intermediate divider lines) */
+    .light-theme #cod-modal .modal-header-safe {
+      border-bottom: none !important;
+    }
     .light-theme #cod-modal-tabs-bar {
-      background-color: #FFFFFF !important;
-      border-bottom: 1px solid #E2E8F0 !important;
+      background-color: rgba(255, 255, 255, 0.95) !important;
+      border-bottom: none !important;
     }
     .light-theme #cod-modal-tabs-bar > div {
       background-color: #F1F5F9 !important;
@@ -5300,9 +5303,9 @@
 
     /* Top Summary Bar */
     .light-theme #cod-modal-footer {
-      background-color: #FFFFFF !important;
+      background-color: rgba(255, 255, 255, 0.95) !important;
       border-bottom: 1px solid #E2E8F0 !important;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02) !important;
+      box-shadow: none !important;
     }
     .light-theme #cod-modal-footer .text-slate-300 {
       color: #0F172A !important;
@@ -5373,8 +5376,8 @@
 
     /* Thai COD Filter Bar & Dropdown */
     .light-theme #cod-thai-filter-bar {
-      background-color: #FFFFFF !important;
-      border-bottom: 1px solid #E2E8F0 !important;
+      background-color: rgba(255, 255, 255, 0.95) !important;
+      border-bottom: none !important;
     }
     .light-theme #btn-phase-tick.bg-emerald-500\/20 {
       background-color: #ECFDF5 !important;
@@ -5434,8 +5437,9 @@
     }
 
     /* Thai COD Summary Box */
-    .light-theme #cod-thai-view .p-3.border-b {
-      background-color: #FFFFFF !important;
+    .light-theme #cod-thai-summary-bar,
+    .light-theme #cod-thai-view .border-b {
+      background-color: rgba(255, 255, 255, 0.95) !important;
       border-bottom: 1px solid #E2E8F0 !important;
     }
     .light-theme #cod-thai-view .p-2.rounded-xl.bg-white\/5 {
@@ -5683,6 +5687,12 @@
     .light-theme #order-slider-hint span.text-emerald-300 {
       color: #047857 !important;
       font-weight: 600 !important;
+    }
+    .light-theme #order-thai-cod-formula-note {
+      color: #64748B !important;
+    }
+    .light-theme #order-thai-cod-formula-note > div:first-child {
+      color: #475569 !important;
     }
 
     /* Copy Telegram Button Capsule (#btn-order-copy-tg-capsule) */
@@ -6963,8 +6973,8 @@
         </div>
       </div>
 
-      <!-- Header matching iOS Standard -->
-      <div onclick="handleHeaderScrollToTop(event)" class="modal-header-safe relative z-50 p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 cursor-pointer">
+      <!-- Header matching iOS Standard (Unified Top Surface — Single border-b at bottom of sticky summary) -->
+      <div onclick="handleHeaderScrollToTop(event)" class="modal-header-safe relative z-50 px-3 pt-3 pb-2 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 cursor-pointer">
         <div class="flex items-center gap-2.5 min-w-0">
           <button onclick="closeCodModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
             <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
@@ -6986,7 +6996,7 @@
       </div>
 
       <!-- Segmented Control Tabs (Bank 5 Rows vs Thai COD) -->
-      <div id="cod-modal-tabs-bar" class="px-3 pt-2.5 pb-2 border-b border-white/10 bg-[#0B1528]/95 backdrop-blur-md flex items-center gap-2 shrink-0">
+      <div id="cod-modal-tabs-bar" class="px-3 pt-0 pb-2 bg-[#0B1528]/95 backdrop-blur-md flex items-center gap-2 shrink-0">
         <div class="grid grid-cols-2 p-1 bg-black/40 rounded-xl border border-white/10 flex-1">
           <button id="cod-tab-summary-btn" onclick="switchCodModalTab('summary')" class="py-1.5 px-2.5 rounded-lg text-xs font-semibold transition active:scale-95 bg-orange-500/20 text-orange-400 border border-orange-500/30 flex items-center justify-center gap-1.5">
             <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
@@ -7002,7 +7012,7 @@
       <!-- VIEW 1: Summary Table (Bank & Cash Balance) -->
       <div id="cod-summary-view" class="flex flex-col flex-1 overflow-hidden">
         <!-- Total Summary Row at TOP (លើកមកលើកុំឲបាំង Dock) -->
-        <div id="cod-modal-footer" class="px-3 py-2 border-b border-white/10 bg-black/40 flex items-center justify-between text-xs shrink-0">
+        <div id="cod-modal-footer" class="px-3 pt-0 pb-2.5 border-b border-white/10 bg-[#0B1528]/95 flex items-center justify-between text-xs shrink-0">
           <!-- Injected dynamically -->
         </div>
 
@@ -7016,9 +7026,9 @@
 
       <!-- VIEW 2: Thai COD Detailed Settlement (1st, 2nd, 3rd Phases) -->
       <div id="cod-thai-view" class="hidden flex flex-col flex-1 overflow-hidden">
-        <!-- Filter Pills Bar (Ticked Pill + Phase Dropdown) -->
-        <div id="cod-thai-filter-bar" class="px-3 py-2 border-b border-white/10 bg-black/30 shrink-0">
-          <div class="grid grid-cols-2 gap-2 max-w-sm mx-auto" id="cod-thai-filter-pills">
+        <!-- Filter Pills Bar (Ticked Pill + Phase Dropdown — Unified flush 12px edges & 8px gap) -->
+        <div id="cod-thai-filter-bar" class="px-3 pt-0 pb-2 bg-[#0B1528]/95 shrink-0">
+          <div class="grid grid-cols-2 gap-2 w-full" id="cod-thai-filter-pills">
             <!-- Left: Ticked Pill -->
             <button onclick="setThaiCodPhaseFilter('tick')" data-phase="tick" id="btn-phase-tick" 
                     class="thai-cod-pill w-full h-9 px-3 rounded-xl font-bold text-xs whitespace-nowrap transition active:scale-95 bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center gap-1.5 shadow-sm">
@@ -7071,8 +7081,8 @@
           </div>
         </div>
 
-        <!-- Total Summary Card at TOP (លើកមកលើកុំឲបាំង Dock ដូចផ្ទាំងដទៃ) -->
-        <div class="p-3 border-b border-white/10 bg-black/40 shrink-0 space-y-2">
+        <!-- Total Summary Card at TOP (Single clean bottom border separating sticky header from list) -->
+        <div id="cod-thai-summary-bar" class="px-3 pt-0 pb-3 border-b border-white/10 bg-[#0B1528]/95 shrink-0 space-y-2">
           <div class="grid grid-cols-2 gap-2 text-xs">
             <div class="p-2 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between">
               <span class="text-slate-400 text-[11px]">ចំនួនកញ្ចប់សរុប៖</span>
@@ -9056,17 +9066,17 @@
         </div>
 
         <!-- Date & Mini Calendar (Outside Card, Left-aligned above ថ្នាក់ដឹកនាំ) -->
-        <div class="px-1 space-y-1">
+        <div id="order-date-section-block" class="px-1 space-y-1">
           <label id="order-label-date" class="block text-[11px] text-slate-400 font-semibold">កាលបរិច្ឆេទ:</label>
           <div class="flex items-center justify-between gap-2">
             <div class="relative flex items-center w-36 max-w-full">
               <input type="text" id="order-field-date-text" value="" placeholder="DD/MM/YYYY" 
                      onfocus="openOrderDatePicker()" oninput="onOrderDateTextInput(this.value)" 
-                     class="w-full bg-black/50 border border-white/10 rounded-xl py-2 pl-3 pr-9 text-white font-mono text-xs focus:outline-none focus:border-orange-500 transition cursor-pointer">
+                     class="w-full h-9 bg-black/50 border border-white/10 rounded-xl pl-3 pr-8 text-white font-mono text-xs focus:outline-none focus:border-orange-500 transition cursor-pointer">
               <button type="button" onclick="toggleOrderMiniCalendar(event)" id="btn-toggle-mini-calendar" 
-                      class="absolute right-1 w-7 h-7 rounded-lg text-orange-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition" 
+                      class="absolute right-1.5 w-6 h-6 rounded-lg text-orange-400 hover:text-white flex items-center justify-center transition" 
                       title="ជ្រើសរើសប្រតិទិន">
-                <i data-lucide="calendar" class="w-4 h-4 pointer-events-none"></i>
+                <i data-lucide="calendar" class="w-3.5 h-3.5 pointer-events-none"></i>
               </button>
               <input type="hidden" id="order-field-date" value="">
 
@@ -9105,11 +9115,11 @@
               <div class="relative flex items-center w-full">
                 <input type="text" id="order-field-team" value="Bech_Nora" placeholder="ជ្រើសរើស / វាយឈ្មោះ..." 
                        onfocus="openOrderTeamDropdown()" oninput="filterOrderTeamDropdown(this.value)"
-                       class="w-full bg-black/50 border border-white/10 rounded-xl py-2 pl-2.5 pr-7 text-white text-[11px] sm:text-xs focus:outline-none focus:border-orange-500 font-mono transition tracking-tight">
+                       class="w-full h-9 bg-black/50 border border-white/10 rounded-xl pl-2.5 pr-6 text-white text-[11px] sm:text-xs focus:outline-none focus:border-orange-500 font-mono transition tracking-tight">
                 <button type="button" onclick="toggleOrderTeamDropdown(event)" id="btn-toggle-team-dropdown" 
-                        class="absolute right-1 w-7 h-7 rounded-lg bg-white/5 hover:bg-white/10 text-slate-400 hover:text-white flex items-center justify-center transition" 
+                        class="absolute right-1.5 inset-y-0 my-auto w-5 h-5 text-slate-400 hover:text-white flex items-center justify-center transition" 
                         title="ជ្រើសរើសថ្នាក់ដឹកនាំ">
-                  <i data-lucide="chevron-down" class="w-3.5 h-3.5 transition-transform duration-200" id="team-dropdown-arrow"></i>
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5 shrink-0 transition-transform duration-200" id="team-dropdown-arrow"></i>
                 </button>
               </div>
               
@@ -9121,7 +9131,7 @@
 
             <div id="group-order-id">
               <label id="order-label-id" class="block text-[11px] text-slate-400 mb-1 font-semibold truncate">លេខកុម្ម៉ង់:</label>
-              <input type="text" id="order-field-id" placeholder="#B001" class="w-full bg-black/50 border border-white/10 rounded-xl p-2 text-white font-mono focus:outline-none focus:border-orange-500 text-xs">
+              <input type="text" id="order-field-id" placeholder="#B001" class="w-full h-9 bg-black/50 border border-white/10 rounded-xl px-2.5 text-white font-mono focus:outline-none focus:border-orange-500 text-xs">
             </div>
           </div>
 
@@ -9542,12 +9552,12 @@
               <div class="flex items-center justify-between mb-1 h-5">
                 <label id="order-label-ship" class="text-[10px] text-slate-400 font-semibold truncate">ថ្លៃដឹកជញ្ជូន ($):</label>
               </div>
-              <div class="relative">
-                <input type="number" step="0.25" id="order-field-ship" placeholder="0.00" oninput="calculateOrderFinancials(); syncOrderShipUI();" class="w-full h-9 bg-black/50 border border-white/10 rounded-xl pl-2.5 pr-8 py-1.5 text-white font-mono focus:outline-none focus:border-orange-500 text-xs [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
+              <div class="relative flex items-center">
+                <input type="number" step="0.25" id="order-field-ship" placeholder="0.00" oninput="calculateOrderFinancials(); syncOrderShipUI();" class="w-full h-9 bg-black/50 border border-white/10 rounded-xl pl-2.5 pr-6 py-1.5 text-white font-mono focus:outline-none focus:border-orange-500 text-xs [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
                 <button type="button" onclick="toggleOrderShipPresetsDropdown(event)" 
-                        class="absolute right-1 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg bg-white/5 hover:bg-white/15 text-slate-400 hover:text-white flex items-center justify-center active:scale-90 transition" 
+                        class="absolute right-1.5 inset-y-0 my-auto w-5 h-5 text-slate-400 hover:text-white flex items-center justify-center active:scale-90 transition" 
                         title="ជ្រើសរើសថ្លៃដឹកជញ្ជូន">
-                  <i data-lucide="chevron-down" class="w-3.5 h-3.5 pointer-events-none"></i>
+                  <i data-lucide="chevron-down" class="w-3.5 h-3.5 shrink-0 pointer-events-none"></i>
                 </button>
               </div>
 
@@ -9625,8 +9635,8 @@
           </div>
         </div>
 
-        <!-- Order Submit & Copy Dual-Capsule (Unified Side-by-Side Matching Brand Identity) -->
-        <div id="order-submit-container" class="pt-3 pb-32 sm:pb-36 flex flex-col items-center justify-center select-none font-kantumruy">
+        <!-- Order Submit & Copy Dual-Capsule (Unified Side-by-Side Matching Brand Identity, equal 12px gaps) -->
+        <div id="order-submit-container" class="pt-0.5 pb-32 sm:pb-36 flex flex-col items-center justify-center gap-3 select-none font-kantumruy">
           
           <!-- Dual Capsule Bar -->
           <div class="w-full max-w-[340px] mx-auto flex items-center justify-center gap-2 px-1">
@@ -9676,10 +9686,17 @@
           </div>
 
           <!-- Guidance Hint Centered Under Slider -->
-          <p id="order-slider-hint" class="text-[10px] sm:text-[10.5px] text-slate-400 text-center mt-2.5 flex items-center justify-center gap-1.5 leading-tight transition-colors">
+          <p id="order-slider-hint" class="text-[10px] sm:text-[10.5px] text-slate-400 text-center flex items-center justify-center gap-1.5 leading-tight transition-colors">
             <i data-lucide="shield-check" class="w-3 h-3 text-orange-400 shrink-0"></i>
             <span>អូសបញ្ជូនទៅក្រុមហ៊ុន | ចុច «ចម្លង» ទៅ Telegram (Leader ផ្ទាល់ខ្លួន)</span>
           </p>
+
+          <!-- Subtle Thai COD Formula Note (Shown ONLY when Thai ✅COD is selected, centered below Button/Slide with equal 12px spacing) -->
+          <div id="order-thai-cod-formula-note" class="hidden text-[10px] sm:text-[10.5px] text-slate-400/90 text-center leading-relaxed max-w-[330px] mx-auto space-y-0.5 transition-colors">
+            <div class="font-semibold text-slate-300/95">អំពី Thai COD៖</div>
+            <div>- (លុយបាត − សេវា 3%) ÷ អត្រាប្ដូរប្រាក់ = តម្លៃសរុប ($)</div>
+            <div>- លុយទទួលបាន = តម្លៃសរុប ($) − ថ្លៃដឹក ($5.50) = ($)</div>
+          </div>
 
         </div>
 
@@ -10765,7 +10782,7 @@
 
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="dataService.js?v=68.61"></script>
-  <script src="app.min.js?v=69.36"></script>
+  <script src="dataService.js?v=69.37"></script>
+  <script src="app.min.js?v=69.37"></script>
 </body>
 </html>

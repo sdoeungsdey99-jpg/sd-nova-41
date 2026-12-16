@@ -2816,7 +2816,7 @@ function openSearchBar() {
     if (appState.currentView === 'learning' || (typeof isLearningModalOpen === 'function' && isLearningModalOpen())) {
       input.placeholder = 'ស្វែងរកមេរៀន, រោគស្ត្រី, CEO, ស្លោក, អង់គ្លេស...';
     } else {
-      input.placeholder = 'ស្វែងរកអតិថិជន, Order, ចំណាយ...';
+      input.placeholder = 'ស្វែងរកអតិថិជន, ចំណាយ, សមាជិក, មេរៀន, មុខងារ...';
     }
     if (clearBtn) clearBtn.classList.toggle('hidden', !input.value.trim());
     input.focus();
@@ -2880,7 +2880,7 @@ function handleGlobalSearch(query) {
         <div class="py-16 text-center text-slate-400">
           <i data-lucide="search" class="w-8 h-8 mx-auto mb-2 opacity-40 text-orange-400"></i>
           <p class="text-xs">វាយបញ្ចូលពាក្យដើម្បីស្វែងរកទិន្នន័យ...</p>
-          <p class="text-[10px] text-slate-500 mt-1">ស្វែងរកអតិថិជន, លេខទូរស័ព្ទ, ទីតាំង, Order, ឬការចំណាយពី Google Sheet</p>
+          <p class="text-[10px] text-slate-500 mt-1">ស្វែងរកអតិថិជន, ចំណាយ, ធនាគារ, សមាជិកក្រុម, មេរៀន និងមុខងារទាំងអស់</p>
         </div>
       `;
     }
@@ -3016,13 +3016,9 @@ function handleGlobalSearch(query) {
   }
 
   const d = DataService.data;
-  if (!d) {
-    container.innerHTML = '<p class="text-xs text-slate-400 text-center py-10">មិនទាន់មានទិន្នន័យពី Google Sheet...</p>';
-    return;
-  }
 
   // 1. Search in Personal Sales (Customer, OrderID, Phone, Location, Date)
-  const matchedSales = (d.personalSales || []).filter(s => {
+  const matchedSales = (d?.personalSales || []).filter(s => {
     return (s.customer && s.customer.toLowerCase().includes(q)) ||
            (s.orderId && s.orderId.toLowerCase().includes(q)) ||
            (s.phone && s.phone.toLowerCase().includes(q)) ||
@@ -3033,26 +3029,104 @@ function handleGlobalSearch(query) {
   });
 
   // 2. Search in Expenses (Description, Category, Date)
-  const matchedExpenses = (d.expenses || []).filter(e => {
+  const matchedExpenses = (d?.expenses || []).filter(e => {
     return (e.description && e.description.toLowerCase().includes(q)) ||
            (e.category && e.category.toLowerCase().includes(q)) ||
            (e.date && e.date.toLowerCase().includes(q));
   });
 
-  // 3. Search in Bank Accounts
-  const matchedBank = (d.bank?.accounts || []).filter(b => {
-    return (b.bank && b.bank.toLowerCase().includes(q)) ||
-           (b.accountName && b.accountName.toLowerCase().includes(q));
+  // 3. Search in Bank Accounts (DataService.data.bank.accounts uses { no, name, usd, khr })
+  const matchedBank = (d?.bank?.accounts || []).filter(b => {
+    const bName = String(b.name || b.bank || '').toLowerCase();
+    const accName = String(b.accountName || '').toLowerCase();
+    return bName.includes(q) || accName.includes(q);
   });
 
-  const totalMatches = matchedSales.length + matchedExpenses.length + matchedBank.length;
+  // 4. Search in Team Members (Khmer & Latin names)
+  const normQ = (typeof normalizeSellerName === 'function') ? normalizeSellerName(query) : q;
+  const memberPool = (d?.teamHierarchy?.members && d.teamHierarchy.members.length > 0)
+    ? d.teamHierarchy.members
+    : (typeof BOSTAR_TEAM_SELLERS !== 'undefined' ? BOSTAR_TEAM_SELLERS : []);
+  const seenMem = new Set();
+  const matchedMembers = memberPool.filter(m => {
+    if (!m || !m.km) return false;
+    const key = (typeof normalizeSellerName === 'function') ? normalizeSellerName(m.km) : m.km;
+    if (seenMem.has(key)) return false;
+    const hit = m.km.toLowerCase().includes(q) ||
+                (m.en && m.en.toLowerCase().includes(q)) ||
+                (m.leader && m.leader.toLowerCase().includes(q)) ||
+                (normQ && key.includes(normQ)) ||
+                (normQ && m.en && normalizeSellerName(m.en).includes(normQ));
+    if (hit) seenMem.add(key);
+    return hit;
+  });
+
+  // 5. Search in App Features & Settings
+  const homeExtraFeatures = [
+    { id: 'home_new_order', title: 'បញ្ចូលការកុម្ម៉ង់ថ្មី', subtitle: 'ទំព័រដើម > កត់ត្រាការកុម្ម៉ង់ថ្មី', keywords: 'order new កុម្ម៉ង់ លក់ ថ្មី', run: () => openNewOrderModal('dock') },
+    { id: 'home_tg_order', title: 'ពិនិត្យតេលេក្រាម', subtitle: 'ទំព័រដើម > កត់ត្រាការកុម្ម៉ង់ពី Telegram', keywords: 'telegram paste ពិនិត្យ តេលេក្រាម កត់ត្រា', run: () => openNewOrderModal('telegram') },
+    { id: 'home_stock_2027', title: 'គ្រប់គ្រងស្តុក', subtitle: 'ទំព័រដើម > គ្រប់គ្រងស្តុក (វគ្គ ៤ ថ្ងៃ & ពិនិត្យ)', keywords: 'stock verify ពិនិត្យ ស្តុក វគ្គ row id', run: () => openStock2027Modal() },
+    { id: 'home_daily_9pm', title: 'របាយការណ៍លក់ប្រចាំថ្ងៃ 9PM', subtitle: 'ទំព័រដើម > របាយការណ៍លក់ប្រចាំថ្ងៃ', keywords: 'report 9pm daily របាយការណ៍ ប្រចាំថ្ងៃ', run: () => openDailyReportModal() },
+    { id: 'home_cod_thai', title: 'លុយនៅអតិថិជន & COD Thai', subtitle: 'ទំព័រដើម > បញ្ជី COD មិនទាន់ទូទាត់', keywords: 'cod thai ថៃ លុយភ្ញៀវ មិនទាន់ទូទាត់', run: () => openCodModal() },
+    { id: 'home_customers', title: 'បញ្ជីអតិថិជនទាំងអស់', subtitle: 'ទំព័រដើម > បញ្ជីអតិថិជន & ប្រវត្តិកុម្ម៉ង់', keywords: 'customer អតិថិជន លេខទូរស័ព្ទ', run: () => openAllCustomersModal() }
+  ];
+  const allSearchFeatures = [
+    ...homeExtraFeatures,
+    ...(typeof PROFILE_SETTINGS_SEARCH_ITEMS !== 'undefined' ? PROFILE_SETTINGS_SEARCH_ITEMS.map(it => ({
+      id: `ps_${it.id}`,
+      title: it.title,
+      subtitle: it.subtitle,
+      keywords: `${it.titleEn || ''} ${it.keywords || ''}`,
+      run: it.action
+    })) : [])
+  ];
+  window._homeSearchFeatureRunners = {};
+  const matchedFeatures = allSearchFeatures.filter(f => {
+    const hay = `${f.title} ${f.subtitle} ${f.keywords}`.toLowerCase();
+    const hit = hay.includes(q);
+    if (hit) window._homeSearchFeatureRunners[f.id] = f.run;
+    return hit;
+  });
+
+  // 6. Search in Learning Lessons & Daily English
+  const matchedLessons = [];
+  (typeof SOT_MASYA_HEALTH_TOPICS !== 'undefined' ? SOT_MASYA_HEALTH_TOPICS : []).forEach(t => {
+    const hay = `${t.title || ''} ${t.tag || ''} ${t.summary || ''}`.toLowerCase();
+    if (hay.includes(q)) matchedLessons.push({ title: t.title, tag: 'សៀវភៅ រោគស្ត្រី', summary: t.summary, trainer: 'masya', num: t.num });
+  });
+  (typeof CEO_SALES_RESET_LESSONS !== 'undefined' ? CEO_SALES_RESET_LESSONS : []).forEach(l => {
+    const hay = `${l.title || ''} ${l.tag || ''} ${l.summary || ''} ${l.motto || ''}`.toLowerCase();
+    if (hay.includes(q)) matchedLessons.push({ title: `${l.num}. ${l.title}`, tag: 'មេរៀន CEO', summary: l.summary, trainer: 'ceo', num: l.num });
+  });
+  [
+    { id: 'founder', label: 'លោក ប៊ិច នោរ៉ា', list: typeof BECH_NORA_FOUNDER_TOPICS !== 'undefined' ? BECH_NORA_FOUNDER_TOPICS : [] },
+    { id: 'yaith', label: 'លោក ហ៊ួរ យ៉ារិទ្ធ', list: typeof HOUR_YAITH_CLOSING_TOPICS !== 'undefined' ? HOUR_YAITH_CLOSING_TOPICS : [] },
+    { id: 'chanthy', label: 'លោក ហែម ចន្ធី', list: typeof HEM_CHANTHY_TOPICS !== 'undefined' ? HEM_CHANTHY_TOPICS : [] },
+    { id: 'udom', label: 'លោក ប៊ិច ឧត្តម', list: typeof BECH_UDOM_TOPICS !== 'undefined' ? BECH_UDOM_TOPICS : [] },
+    { id: 'leanghak', label: 'លោក ស្រឿន លាងហាក់', list: typeof SROEUN_LEANGHAK_TOPICS !== 'undefined' ? SROEUN_LEANGHAK_TOPICS : [] },
+    { id: 'sdoeung', label: 'លោក ស្ដី ស្ដើង', list: typeof SDEY_SDOEUNG_TOPICS !== 'undefined' ? SDEY_SDOEUNG_TOPICS : [] }
+  ].forEach(b => {
+    b.list.forEach(item => {
+      const hay = `${item.title || ''} ${item.tag || ''} ${item.summary || ''} ${b.label}`.toLowerCase();
+      if (hay.includes(q)) matchedLessons.push({ title: item.title, tag: b.label, summary: item.summary, trainer: b.id, num: item.num || 0 });
+    });
+  });
+  const matchedWords = (typeof DAILY_ENGLISH_WORDS !== 'undefined' ? DAILY_ENGLISH_WORDS : []).map((w, idx) => ({
+    ...w, wordIndex: idx + 1
+  })).filter(w =>
+    (w.en && w.en.toLowerCase().includes(q)) ||
+    (w.km && w.km.toLowerCase().includes(q)) ||
+    (w.pron && w.pron.toLowerCase().includes(q))
+  );
+
+  const totalMatches = matchedSales.length + matchedExpenses.length + matchedBank.length + matchedMembers.length + matchedFeatures.length + matchedLessons.length + matchedWords.length;
 
   if (totalMatches === 0) {
     container.innerHTML = `
       <div class="py-16 text-center text-slate-400">
         <i data-lucide="alert-circle" class="w-8 h-8 mx-auto mb-2 opacity-40 text-rose-400"></i>
-        <p class="text-xs">រកមិនឃើញទិន្នន័យដែលត្រូវនឹង “${query}” ទេ</p>
-        <p class="text-[10px] text-slate-500 mt-1">សូមសាកល្បងវាយឈ្មោះអតិថិជន ឬលេខទូរស័ព្ទផ្សេងទៀត</p>
+        <p class="text-xs">រកមិនឃើញទិន្នន័យដែលត្រូវនឹង “${escapeHtml(query)}” ទេ</p>
+        <p class="text-[10px] text-slate-500 mt-1">សូមសាកល្បងវាយឈ្មោះអតិថិជន, សមាជិក, ចំណាយ, មេរៀន ឬមុខងារផ្សេងទៀត</p>
       </div>
     `;
     if (window.lucide) window.lucide.createIcons();
@@ -3061,8 +3135,8 @@ function handleGlobalSearch(query) {
 
   let html = `
     <div class="text-[11px] text-slate-400 pb-1 border-b border-white/10 flex items-center justify-between">
-      <span>លទ្ធផលស្វែងរក: <strong class="text-white">${totalMatches}</strong> ជួរ</span>
-      <span class="text-[10px] text-orange-400">Google Sheet Live</span>
+      <span>លទ្ធផលស្វែងរក: <strong class="text-white">${totalMatches}</strong> លទ្ធផល</span>
+      <span class="text-[10px] text-orange-400">ទំព័រដើម</span>
     </div>
   `;
 
@@ -3135,12 +3209,94 @@ function handleGlobalSearch(query) {
         </div>
         <div class="space-y-2">
           ${matchedBank.map(item => `
-            <div class="p-3 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-between">
+            <div onclick="closeSearchBar(); openBankModal();" class="p-3 rounded-2xl bg-white/5 border border-white/5 hover:border-blue-500/30 cursor-pointer transition flex items-center justify-between">
               <div>
-                <span class="font-bold text-xs text-white">${highlightSearchText(item.bank, q)}</span>
-                <p class="text-[10px] text-slate-400">${highlightSearchText(item.accountName, q)}</p>
+                <span class="font-bold text-xs text-white">${highlightSearchText(escapeHtml(item.name || item.bank || 'គណនី'), q)}</span>
+                ${item.khr ? `<p class="text-[10px] text-slate-400 font-mono">${formatInt(item.khr)} ៛</p>` : ''}
               </div>
-              <span class="font-mono text-emerald-400 font-bold text-xs">${formatUSD(item.usdBalance || 0)}</span>
+              <span class="font-mono text-emerald-400 font-bold text-xs">${formatUSD(item.usd ?? item.usdBalance ?? 0)}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  if (matchedMembers.length > 0) {
+    html += `
+      <div class="pt-4">
+        <div class="flex items-center gap-1.5 text-xs font-bold text-emerald-400 mb-2">
+          <i data-lucide="users" class="w-3.5 h-3.5"></i>
+          <span>សមាជិកក្រុម (${matchedMembers.length})</span>
+        </div>
+        <div class="space-y-1.5">
+          ${matchedMembers.slice(0, 15).map(m => {
+            const safeMem = String(m.km || '').replace(/'/g, "\\'");
+            return `
+              <div onclick="closeSearchBar(); openMemberDailyBreakdownModal('${safeMem}');" class="p-3 rounded-2xl bg-white/5 border border-white/5 hover:border-emerald-500/30 cursor-pointer transition flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-bold text-xs text-white">${highlightSearchText(escapeHtml(m.km), q)}</span>
+                    ${m.en ? `<span class="text-[10px] text-slate-400 font-mono">(${highlightSearchText(escapeHtml(m.en), q)})</span>` : ''}
+                  </div>
+                  ${m.leader ? `<p class="text-[10px] text-slate-400 mt-0.5">Leader: <span class="text-amber-300">${highlightSearchText(escapeHtml(m.leader), q)}</span></p>` : ''}
+                </div>
+                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  if (matchedFeatures.length > 0) {
+    html += `
+      <div class="pt-4">
+        <div class="flex items-center gap-1.5 text-xs font-bold text-amber-400 mb-2">
+          <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+          <span>មុខងារ & ការកំណត់ (${matchedFeatures.length})</span>
+        </div>
+        <div class="space-y-1.5">
+          ${matchedFeatures.slice(0, 12).map(f => `
+            <div onclick="closeSearchBar(); if (window._homeSearchFeatureRunners && window._homeSearchFeatureRunners['${f.id}']) window._homeSearchFeatureRunners['${f.id}']();" class="p-3 rounded-2xl bg-white/5 border border-white/5 hover:border-amber-500/30 cursor-pointer transition flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold text-xs text-white">${highlightSearchText(escapeHtml(f.title), q)}</div>
+                <p class="text-[10px] text-slate-400 mt-0.5 truncate">${highlightSearchText(escapeHtml(f.subtitle || ''), q)}</p>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  if (matchedLessons.length > 0 || matchedWords.length > 0) {
+    html += `
+      <div class="pt-4 pb-8">
+        <div class="flex items-center gap-1.5 text-xs font-bold text-purple-400 mb-2">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+          <span>មេរៀន & ពាក្យអង់គ្លេស (${matchedLessons.length + matchedWords.length})</span>
+        </div>
+        <div class="space-y-1.5">
+          ${matchedLessons.slice(0, 12).map(item => `
+            <div onclick="jumpToLibrarySearchResult('lesson', '${item.trainer}', ${item.num || 0})" class="p-3 rounded-2xl bg-white/5 border border-white/5 hover:border-purple-500/30 cursor-pointer transition space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-xs text-white">${highlightSearchText(escapeHtml(item.title || ''), q)}</span>
+                <span class="text-[9.5px] text-purple-300 font-semibold shrink-0">${escapeHtml(item.tag || '')}</span>
+              </div>
+              ${item.summary ? `<p class="text-[10.5px] text-slate-400 line-clamp-2">${highlightSearchText(escapeHtml(item.summary), q)}</p>` : ''}
+            </div>
+          `).join('')}
+          ${matchedWords.slice(0, 10).map(w => `
+            <div onclick="jumpToLibrarySearchResult('english', '', ${w.wordIndex})" class="p-2.5 px-3 rounded-2xl bg-white/5 border border-white/5 hover:border-purple-500/30 cursor-pointer transition flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span class="text-xs font-bold text-white font-mono">${w.wordIndex}. ${highlightSearchText(escapeHtml(w.en || ''), q)}</span>
+                <span class="text-[10.5px] text-orange-400 ml-1">(${highlightSearchText(escapeHtml(w.pron || ''), q)})</span>
+                <p class="text-[11px] text-emerald-300 font-semibold mt-0.5">➔ ${highlightSearchText(escapeHtml(w.km || ''), q)}</p>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
             </div>
           `).join('')}
         </div>
@@ -6025,15 +6181,46 @@ function filterExecutiveHierarchyList() {
   const inp = document.getElementById('exec-hierarchy-search-input');
   const body = document.getElementById('executive-hierarchy-scroll-body');
   if (!body) return;
-  const q = (inp ? inp.value : '').trim().toLowerCase();
-  body.querySelectorAll('[data-exec-card], .ios-glass-card, [data-member-name], .exec-member-row').forEach((card) => {
+  const rawQ = (inp ? inp.value : '').trim();
+  const q = rawQ.toLowerCase();
+  const normQ = (typeof normalizeSellerName === 'function') ? normalizeSellerName(rawQ) : q;
+  const cards = body.querySelectorAll('[data-exec-card]');
+  let matchedCount = 0;
+
+  cards.forEach((card) => {
     if (!q) {
       card.style.display = '';
+      matchedCount++;
       return;
     }
-    const txt = (card.textContent || '').toLowerCase();
-    card.style.display = txt.includes(q) ? '' : 'none';
+    const rawTxt = (card.textContent || '');
+    const txt = rawTxt.toLowerCase();
+    const normTxt = (typeof normalizeSellerName === 'function') ? normalizeSellerName(rawTxt) : txt;
+    const isMatch = txt.includes(q) || (normQ && normTxt.includes(normQ));
+    card.style.display = isMatch ? '' : 'none';
+    if (isMatch) matchedCount++;
   });
+
+  let emptyEl = document.getElementById('exec-hierarchy-search-empty');
+  if (q && matchedCount === 0) {
+    if (!emptyEl) {
+      emptyEl = document.createElement('div');
+      emptyEl.id = 'exec-hierarchy-search-empty';
+      emptyEl.className = 'py-10 text-center text-slate-400 select-none';
+      body.appendChild(emptyEl);
+    }
+    emptyEl.innerHTML = `
+      <div class="w-11 h-11 mx-auto mb-2 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-400">
+        <i data-lucide="search-x" class="w-5 h-5"></i>
+      </div>
+      <p class="text-xs font-semibold text-white">រកមិនឃើញឈ្មោះ «${escapeHtml(rawQ)}» ទេ</p>
+      <p class="text-[10.5px] text-slate-400 mt-0.5">សូមពិនិត្យអក្ខរាវិរុទ្ធឈ្មោះខ្មែរ ឬឡាតាំងម្តងទៀត</p>
+    `;
+    emptyEl.style.display = '';
+    if (window.lucide) window.lucide.createIcons();
+  } else if (emptyEl) {
+    emptyEl.style.display = 'none';
+  }
 }
 window.toggleExecutiveHierarchySearch = toggleExecutiveHierarchySearch;
 window.filterExecutiveHierarchyList = filterExecutiveHierarchyList;
@@ -6651,9 +6838,15 @@ function renderExecutiveLeaderTeamTargetCard(selectedL, d, targetMonth = null) {
   if (!selectedL) return '';
   const now = new Date();
   const currentIsoMonth = getLocalIsoDate(now).slice(0, 7);
-  const activeMonth = targetMonth 
-    || (typeof execHierarchyFilterState !== 'undefined' && execHierarchyFilterState.selectedMonth)
-    || currentIsoMonth;
+  const validTargetMonth = (targetMonth && targetMonth !== 'null' && targetMonth !== 'undefined' && /^\d{4}-\d{2}$/.test(String(targetMonth)))
+    ? String(targetMonth)
+    : null;
+  const execFallbackMonth = (typeof execHierarchyFilterState !== 'undefined')
+    ? ((execHierarchyFilterState.mode === 'day' && execHierarchyFilterState.selectedDate)
+        ? String(execHierarchyFilterState.selectedDate).slice(0, 7)
+        : execHierarchyFilterState.selectedMonth)
+    : null;
+  const activeMonth = validTargetMonth || execFallbackMonth || currentIsoMonth;
 
   const hierarchy = (d && d.teamHierarchy) ? d.teamHierarchy : null;
   const rawMembers = (hierarchy && Array.isArray(hierarchy.members) && hierarchy.members.length > 0) ? hierarchy.members : (window.BOSTAR_TEAM_SELLERS || []);
@@ -6721,7 +6914,7 @@ function renderExecutiveLeaderTeamTargetCard(selectedL, d, targetMonth = null) {
           const displayTargetText = item.targetDisplay || (hasTarget ? item.target : '--');
 
           return `
-            <div onclick="openMemberDailyBreakdownModal('${safeName}', '${activeMonth}')" 
+            <div data-exec-card="1" onclick="openMemberDailyBreakdownModal('${safeName}', '${activeMonth}')" 
                  class="ios-glass-card rounded-2xl p-2.5 px-3 border border-white/10 hover:border-amber-500/30 hover:bg-white/5 cursor-pointer active:scale-[0.99] transition duration-150 space-y-1.5 group select-none shadow-sm">
               <!-- Top Row: Name + Verified + Target pill (Left) | Boxes + % + Chevron (Right) -->
               <div class="flex items-center justify-between gap-2">
@@ -6810,9 +7003,17 @@ function openMemberDailyBreakdownModal(memberName, monthOverride = null) {
   const d = window.DataService && window.DataService.data ? window.DataService.data : null;
   const now = new Date();
   const currentIsoMonth = getLocalIsoDate(now).slice(0, 7);
-  const activeMonth = monthOverride 
-    || (typeof execHierarchyFilterState !== 'undefined' && execHierarchyFilterState.selectedMonth)
-    || window.currentMemberBreakdownMonth 
+  const validOverride = (monthOverride && monthOverride !== 'null' && monthOverride !== 'undefined' && /^\d{4}-\d{2}$/.test(String(monthOverride)))
+    ? String(monthOverride)
+    : null;
+  const execFallbackMonth = (typeof execHierarchyFilterState !== 'undefined')
+    ? ((execHierarchyFilterState.mode === 'day' && execHierarchyFilterState.selectedDate)
+        ? String(execHierarchyFilterState.selectedDate).slice(0, 7)
+        : execHierarchyFilterState.selectedMonth)
+    : null;
+  const activeMonth = validOverride
+    || execFallbackMonth
+    || window.currentMemberBreakdownMonth
     || currentIsoMonth;
   window.currentMemberBreakdownMonth = activeMonth;
   const data = getMemberBostarTrackSetsAndDaily(memberName, d, activeMonth);
@@ -7159,7 +7360,11 @@ function editMemberPersonalBoost(memberName, monthOverride = null) {
 function renderManagerDrilldownLayout(selectedM, d, contextRole = 'manager', isCardE = false, prevParsed = null) {
   if (!selectedM) return '';
   const curIso = getLocalIsoDate(new Date()).slice(0, 7);
-  const activeMonth = (typeof execHierarchyFilterState !== 'undefined' && execHierarchyFilterState.selectedMonth) ? execHierarchyFilterState.selectedMonth : curIso;
+  const activeMonth = (typeof execHierarchyFilterState !== 'undefined')
+    ? ((execHierarchyFilterState.mode === 'day' && execHierarchyFilterState.selectedDate)
+        ? String(execHierarchyFilterState.selectedDate).slice(0, 7)
+        : (execHierarchyFilterState.selectedMonth || curIso))
+    : curIso;
   const isSdoeung = (selectedM.km && (selectedM.km.includes('ស្ដី ស្ដើង') || selectedM.km.includes('ស្តី ស្តើង')));
   const isBechNora = (selectedM.km && (selectedM.km.includes('ប៊ិច នោរ៉ា') || (selectedM.en && selectedM.en.toLowerCase().includes('bech nora'))));
   const origRank = (d && d.managersList && Array.isArray(d.managersList)) ? (d.managersList.findIndex(m => m.km === selectedM.km) + 1 || 1) : 1;
@@ -7255,7 +7460,7 @@ function renderManagerDrilldownLayout(selectedM, d, contextRole = 'manager', isC
                 tooltip: `ធៀបនឹងខែមុន (${tlGrowth ? tlGrowth.text : '0%'}) • ${tl.displayOrders} កុម្ម៉ង់`
               });
               return `
-                <div class="space-y-2">
+                <div data-exec-card="1" class="space-y-2">
                   <div onclick="selectExecutiveSubLeader('${tl.km}', event)" 
                        class="p-2.5 rounded-xl ${isSelectedSub ? 'bg-sky-500/15 border-sky-400/50 shadow-md shadow-sky-500/10' : 'bg-black/40 border-white/5 hover:border-sky-400/30'} border flex items-center justify-between text-xs cursor-pointer active:scale-[0.99] transition group">
                     <div>
@@ -7309,7 +7514,7 @@ function renderManagerDrilldownLayout(selectedM, d, contextRole = 'manager', isC
               tooltip: `ធៀបនឹងខែមុន (${memGrowth ? memGrowth.text : '0%'}) • ${mem.displayOrders} កុម្ម៉ង់`
             });
             return `
-              <div onclick="openMemberDailyBreakdownModal('${safeMemName}', '${activeMonth}')" 
+              <div data-exec-card="1" onclick="openMemberDailyBreakdownModal('${safeMemName}', '${activeMonth}')" 
                    class="p-2.5 rounded-xl bg-black/40 border border-white/5 hover:border-emerald-400/30 flex items-center justify-between gap-2 hover:bg-white/[0.04] cursor-pointer active:scale-[0.99] transition group shadow-sm"
                    title="ចុចដើម្បីមើលតារាងលម្អិតលក់តាមឈុត">
                 <div class="flex items-center gap-2 min-w-0">
@@ -7368,6 +7573,9 @@ function renderExecutiveHierarchyModalContent() {
   const targetMonth = (execHierarchyFilterState.mode === 'month')
     ? (execHierarchyFilterState.selectedMonth || curIsoMonth)
     : null;
+  const breakdownMonth = (execHierarchyFilterState.mode === 'day' && execHierarchyFilterState.selectedDate)
+    ? String(execHierarchyFilterState.selectedDate).slice(0, 7)
+    : (execHierarchyFilterState.selectedMonth || curIsoMonth);
 
   let prevParsed = null;
   if (targetMonth) {
@@ -7442,7 +7650,7 @@ function renderExecutiveHierarchyModalContent() {
         });
 
         return `
-          <div onclick="selectExecutiveLeader('${l.km}')" 
+          <div data-exec-card="1" onclick="selectExecutiveLeader('${l.km}')" 
                class="p-3.5 rounded-2xl bg-black/40 border ${borderAccent} cursor-pointer active:scale-[0.99] transition select-none space-y-2.5 hover:bg-white/[0.03] group shadow-sm">
             <div class="flex items-center justify-between gap-2.5">
               <div class="flex items-center gap-2.5 min-w-0">
@@ -7571,7 +7779,7 @@ function renderExecutiveHierarchyModalContent() {
             </div>
 
             <!-- 👥 គោលដៅលក់តាមក្រុម (Image 1) - Shown directly under Selected Leader! -->
-            ${renderExecutiveLeaderTeamTargetCard(selectedL, d, targetMonth)}
+            ${renderExecutiveLeaderTeamTargetCard(selectedL, d, breakdownMonth)}
           </div>
         `;
       }
@@ -7604,7 +7812,7 @@ function renderExecutiveHierarchyModalContent() {
       });
 
       return `
-        <div onclick="openMemberDailyBreakdownModal('${safeMemName}', '${targetMonth}')"
+        <div data-exec-card="1" onclick="openMemberDailyBreakdownModal('${safeMemName}', '${breakdownMonth}')"
              class="p-3 rounded-2xl bg-black/40 border ${borderAccent} space-y-2 hover:bg-white/[0.04] hover:border-emerald-400/40 cursor-pointer active:scale-[0.99] transition shadow-sm group"
              title="ចុចដើម្បីមើលតារាងលម្អិតលក់តាមឈុត">
           <div class="flex items-center justify-between gap-2.5">
@@ -7691,7 +7899,7 @@ function renderExecutiveHierarchyModalContent() {
         });
 
         return `
-          <div onclick="selectExecutiveManager('${m.km}')" 
+          <div data-exec-card="1" onclick="selectExecutiveManager('${m.km}')" 
                class="p-3.5 rounded-2xl bg-black/40 border ${borderAccent} cursor-pointer active:scale-[0.99] transition select-none space-y-2.5 hover:bg-white/[0.03] group shadow-sm">
             <div class="flex items-center justify-between gap-2.5">
               <div class="flex items-center gap-2.5 min-w-0">
@@ -7761,6 +7969,10 @@ function renderExecutiveHierarchyModalContent() {
   `;
 
   if (window.lucide) window.lucide.createIcons();
+  const activeSearchInp = document.getElementById('exec-hierarchy-search-input');
+  if (activeSearchInp && activeSearchInp.value.trim()) {
+    filterExecutiveHierarchyList();
+  }
 }
 
 
@@ -21997,7 +22209,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.36';
+const CURRENT_APP_VERSION = '69.37';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -30208,204 +30420,141 @@ function performCleanLogout() {
 }
 
 // ==========================================
-// iOS Settings Search Engine (Profile & Settings)
+// iOS Settings Search Engine (Strictly Profile Drawer & Settings)
 // ==========================================
 const PROFILE_SETTINGS_SEARCH_ITEMS = [
-  // Profile Dashboard Items
+  // 1. Profile Drawer Shortcuts & Menu Rows
   {
-    id: 'customers',
+    id: 'team_structure',
     group: 'Profile Dashboard',
     groupKm: 'មុខងារចម្បង',
-    title: 'បញ្ជីអតិថិជនទាំងអស់',
-    titleEn: 'Customer Directory',
-    subtitle: 'Profile > បញ្ជីអតិថិជនលម្អិត & ប្រវត្តិកុម្ម៉ង់',
-    subtitleEn: 'Profile > All Customer Directory & History',
-    icon: 'users',
-    iconBg: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-    keywords: 'customer custommer all customers បញ្ជី អតិថិជន ទិញ ទំនិញ លក់ ប្រវត្តិ',
-    action: () => { closeProfileSettingsSearch(); openAllCustomersModal(); }
-  },
-  {
-    id: 'note',
-    group: 'Profile Dashboard',
-    groupKm: 'មុខងារចម្បង',
-    title: 'កំណត់ត្រាផែនការ',
-    titleEn: 'Notes & Plans',
-    subtitle: 'Profile > កត់ត្រាផែនការ និងគោលដៅប្រចាំថ្ងៃ/ខែ',
-    subtitleEn: 'Profile > Daily and Monthly Goals',
-    icon: 'file-text',
-    iconBg: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
-    keywords: 'note notes plan plans ផែនការ គោលដៅ កត់ត្រា note goal',
-    action: () => { closeProfileSettingsSearch(); openProfileSubModal('note'); }
-  },
-  {
-    id: 'book',
-    group: 'Profile Dashboard',
-    groupKm: 'មុខងារចម្បង',
-    title: 'សៀវភៅ',
-    titleEn: 'Life & Learning',
-    subtitle: 'Profile > មេរៀន បទពិសោធន៍ និងការអាន',
-    subtitleEn: 'Profile > Reading, Lessons & Growth',
-    icon: 'book-open',
-    iconBg: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
-    keywords: 'book read reading learn learning សៀវភៅ រៀន មេរៀន',
-    action: () => { closeProfileSettingsSearch(); openProfileSubModal('book'); }
-  },
-  {
-    id: 'members',
-    group: 'Profile Dashboard',
-    groupKm: 'មុខងារចម្បង',
-    title: 'សមាជិកក្រុម',
-    titleEn: 'Team Members',
-    subtitle: 'Profile > បញ្ជីសមាជិកក្រុម និងតួនាទី',
-    subtitleEn: 'Profile > Team Members and Roles',
-    icon: 'contact',
-    iconBg: 'bg-indigo-500/20 text-indigo-400 border-indigo-500/30',
-    keywords: 'member members list សមាជិក ក្រុម ថ្នាក់ដឹកនាំ leader',
-    action: () => { closeProfileSettingsSearch(); openTeamMembersModal(); }
-  },
-  {
-    id: 'stock-2027',
-    group: 'Profile Dashboard',
-    groupKm: 'មុខងារចម្បង',
-    title: 'គ្រប់គ្រងស្តុក',
-    titleEn: 'Stock Management 2027',
-    subtitle: 'គ្រប់គ្រងស្តុក ២០២៧ (វគ្គ ៤ ថ្ងៃ & វិក្កយបត្រ PDF)',
-    subtitleEn: 'គ្រប់គ្រងស្តុក ២០២៧ (4-Day Cycle & PDF Invoice)',
-    icon: 'layers',
-    iconBg: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
-    keywords: 'stock 2027 team 27 invoice pdf គ្រប់គ្រងស្តុក វគ្គ ថ្លៃដើម ទូទាត់',
-    action: () => { closeProfileSettingsSearch(); openStock2027Modal(); }
+    title: 'រចនាសម្ព័ន្ធក្រុម',
+    titleEn: 'Team Structure',
+    subtitle: 'Profile > Managers, Leaders និង Members',
+    subtitleEn: 'Profile > Managers, Leaders & Members',
+    icon: 'crown',
+    iconBg: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
+    keywords: 'team structure hierarchy manager managers leader leaders member members រចនាសម្ព័ន្ធ ក្រុម សមាជិក ថ្នាក់ដឹកនាំ',
+    action: () => { closeProfileSettingsSearch(); window.execHierarchyOpenedFromDrawer = true; closeProfileDrawer(); openExecutiveHierarchyModal(); }
   },
   {
     id: 'attendance',
     group: 'Profile Dashboard',
     groupKm: 'មុខងារចម្បង',
     title: 'កត់ត្រាវត្តមាន',
-    titleEn: 'Attendance Tracker',
+    titleEn: 'Attendance',
     subtitle: 'Profile > កត់ត្រាម៉ោងចូល/ចេញ និងប្រតិទិនវត្តមាន',
     subtitleEn: 'Profile > Daily Check-in / Out & Attendance Matrix',
     icon: 'fingerprint',
     iconBg: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
-    keywords: 'attendance checkin checkout time clock matrix វត្តមាន ចូលធ្វើការ ចេញធ្វើការ ម៉ោង កត់ត្រា checkinme',
-    action: () => { closeProfileSettingsSearch(); openAttendanceModal(); }
+    keywords: 'attendance checkin checkout time clock matrix វត្តមាន ចូលធ្វើការ ចេញធ្វើការ ម៉ោង កត់ត្រា',
+    action: () => { closeProfileSettingsSearch(); closeProfileDrawer(); openAttendanceModal(true); }
   },
   {
-    id: 'telegram',
+    id: 'library_docs',
     group: 'Profile Dashboard',
     groupKm: 'មុខងារចម្បង',
-    title: 'ទំនាក់ទំនង',
-    titleEn: 'Contact & Chat',
-    subtitle: 'Profile > ចូលទៅកាន់គ្រុបតេឡេក្រាមក្រុម (ទំនាក់ទំនង)',
-    subtitleEn: 'Profile > Team Telegram Group & Chat',
-    icon: 'send',
-    iconBg: 'bg-sky-500/20 text-sky-400 border-sky-500/30',
-    keywords: 'telegram chat group link contact ទំនាក់ទំនង ជជែក តេឡេក្រាម គ្រុប',
-    action: () => { closeProfileSettingsSearch(); handleTelegramGroupClick(); }
-  },
-  {
-    id: 'qr',
-    group: 'Profile Dashboard',
-    groupKm: 'មុខងារចម្បង',
-    title: 'កូដទទួលប្រាក់',
-    titleEn: 'Payment QR',
-    subtitle: 'Profile > ស្កេនរូបភាព QR ទទួលប្រាក់',
-    subtitleEn: 'Profile > Payment Receive QR Codes',
-    icon: 'qr-code',
+    title: 'ឯកសារ និងមេរៀន',
+    titleEn: 'Documents & Study',
+    subtitle: 'Profile > មេរៀន CEO · រោគស្ត្រី · អង់គ្លេស',
+    subtitleEn: 'Profile > CEO · Gynecology · English Library',
+    icon: 'book-open',
     iconBg: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
-    keywords: 'qr qrcode photo bank payment ទទួលប្រាក់ គណនី ស្កេន',
-    action: () => { closeProfileSettingsSearch(); openProfileSubModal('qr'); }
+    keywords: 'library documents study book learn មេរៀន ឯកសារ បណ្ណាល័យ រោគស្ត្រី អង់គ្លេស សៀវភៅ',
+    action: () => { closeProfileSettingsSearch(); openLearningFromProfileDrawer(); }
   },
   {
-    id: 'edit_profile',
+    id: 'info_privacy',
     group: 'Profile Dashboard',
-    groupKm: 'មុខងារចម្បង',
-    title: 'ព័ត៌មានផ្ទាល់ខ្លួន',
-    titleEn: 'Personal Profile',
-    subtitle: 'Profile > ឈ្មោះ, លេខទូរស័ព្ទ, គណនីធនាគារ',
-    subtitleEn: 'Profile > Name, Phone, Bank Account',
-    icon: 'user-cog',
+    groupKm: 'គណនី & ឯកជនភាព',
+    title: 'ព័ត៌មាន និង ឯកជនភាព',
+    titleEn: 'Info & Privacy',
+    subtitle: 'Profile > មើល កែប្រែ ឬបង្ហាញ/លាក់ព័ត៌មានផ្ទាល់ខ្លួន',
+    subtitleEn: 'Profile > View, edit or show/hide personal info',
+    icon: 'id-card',
     iconBg: 'bg-orange-500/20 text-orange-400 border-orange-500/30',
-    keywords: 'edit profile user info កែប្រែ ព័ត៌មាន ឈ្មោះ ទូរស័ព្ទ',
-    action: () => { closeProfileSettingsSearch(); openEditProfileModal(); }
+    keywords: 'edit profile info privacy ព័ត៌មាន ឯកជនភាព កែប្រែ ឈ្មោះ ទូរស័ព្ទ គណនី',
+    action: () => { closeProfileSettingsSearch(); closeProfileDrawer(); openEditProfileModal(true); }
   },
   {
-    id: 'security_pin',
-    group: 'Settings / ការកំណត់',
-    groupKm: 'ការកំណត់',
-    title: 'លេខកូដសម្ងាត់',
-    titleEn: 'Security PIN',
-    subtitle: 'Settings > ប្តូរលេខកូដសុវត្ថិភាព ៤ ខ្ទង់',
-    subtitleEn: 'Settings > Change 4-digit Passcode',
-    icon: 'lock',
-    iconBg: 'bg-rose-500/20 text-rose-400 border-rose-500/30',
-    keywords: 'pin lock password security សុវត្ថិភាព លេខកូដ សម្ងាត់',
-    action: () => { closeProfileSettingsSearch(); openChangePinModal(); }
-  },
-  {
-    id: 'accent_color',
-    group: 'Settings / ការកំណត់',
-    groupKm: 'ការកំណត់',
-    title: 'ពណ៌ចម្បង',
-    titleEn: 'Accent Color',
-    subtitle: 'Settings > ទឹកក្រូច, បៃតង, ខៀវ, ស្វាយ, ផ្កាឈូក',
-    subtitleEn: 'Settings > Orange, Emerald, Blue, Purple, Rose',
-    icon: 'palette',
-    iconBg: 'bg-orange-500/20 text-orange-400 border-orange-500/30',
-    keywords: 'color theme accent ពណ៌ ទឹកក្រូច បៃតង ខៀវ ស្វាយ ផ្កាឈូក',
-    action: () => { closeProfileSettingsSearch(); switchView('settings'); }
-  },
-  {
-    id: 'font_family',
-    group: 'Settings / ការកំណត់',
-    groupKm: 'ការកំណត់',
-    title: 'ពុម្ពអក្សរ',
-    titleEn: 'Font Family',
-    subtitle: 'Settings > Kantumruy Pro, Koh Santepheap, Siemreap...',
-    subtitleEn: 'Settings > Kantumruy Pro, Koh Santepheap, Siemreap...',
-    icon: 'type',
-    iconBg: 'bg-teal-500/20 text-teal-400 border-teal-500/30',
-    keywords: 'font text typography ពុម្ពអក្សរ កន្ទុមរុយ កោះសន្តិភាព សៀមរាប បាត់ដំបង',
-    action: () => { closeProfileSettingsSearch(); switchView('settings'); }
-  },
-  {
-    id: 'text_size',
-    group: 'Settings / ការកំណត់',
-    groupKm: 'ការកំណត់',
-    title: 'ទំហំអក្សរ',
-    titleEn: 'Text Size',
-    subtitle: 'Settings > តូច, មធ្យម, ធំ',
-    subtitleEn: 'Settings > Small, Medium, Large',
-    icon: 'maximize-2',
-    iconBg: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-    keywords: 'size font text size ទំហំ អក្សរ តូច មធ្យម ធំ small medium large',
-    action: () => { closeProfileSettingsSearch(); switchView('settings'); }
-  },
-  {
-    id: 'wallpapers',
-    group: 'Settings / ការកំណត់',
-    groupKm: 'ការកំណត់',
-    title: 'ផ្ទាំងរូបភាព',
-    titleEn: 'Wallpapers',
-    subtitle: 'Settings > រូបភាពគំរូ និងផ្ទៃផ្ទាំងរូបភាពផ្ទាល់ខ្លួន',
-    subtitleEn: 'Settings > Lock Screen & Mesh Wallpapers',
-    icon: 'image',
+    id: 'custom_sheet',
+    group: 'Profile Dashboard',
+    groupKm: 'គណនី & ឯកជនភាព',
+    title: 'ទិន្នន័យផ្ទាល់ខ្លួន',
+    titleEn: 'Personal Data Sync',
+    subtitle: 'Profile > ភ្ជាប់ទិន្នន័យពីគណនីផ្ទាល់ខ្លួន',
+    subtitleEn: 'Profile > Connect personal data source',
+    icon: 'file-spreadsheet',
     iconBg: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
-    keywords: 'wallpaper background image ផ្ទាំងរូបភាព ផ្ទៃ រូបភាព',
-    action: () => { closeProfileSettingsSearch(); switchView('settings'); }
+    keywords: 'personal data sync custom ទិន្នន័យ ផ្ទាល់ខ្លួន ភ្ជាប់',
+    action: () => { closeProfileSettingsSearch(); closeProfileDrawer(); openProfileSubModal('custom_sheet', true); }
   },
   {
-    id: 'theme_dark_light',
+    id: 'feedback_support',
+    group: 'Profile Dashboard',
+    groupKm: 'គណនី & ឯកជនភាព',
+    title: 'ជំនួយ & មតិកែលម្អ',
+    titleEn: 'Help & Feedback',
+    subtitle: 'Profile > ផ្ញើសារ ឬទាក់ទង Telegram ផ្ទាល់',
+    subtitleEn: 'Profile > Inquiries & Telegram support',
+    icon: 'message-square-heart',
+    iconBg: 'bg-sky-500/20 text-sky-400 border-sky-500/30',
+    keywords: 'feedback support help telegram contact ជំនួយ មតិកែលម្អ បច្ចេកទេស តេឡេក្រាម',
+    action: () => { closeProfileSettingsSearch(); closeProfileDrawer(); openProfileSubModal('feedback_support', true); }
+  },
+  {
+    id: 'honors_dedication',
+    group: 'Profile Dashboard',
+    groupKm: 'គណនី & ឯកជនភាព',
+    title: 'កិត្តិយស និងការដឹងគុណ',
+    titleEn: 'Honors & Dedication',
+    subtitle: 'Profile > ស្ថាបនិក • គណៈគ្រប់គ្រង • អ្នករៀបចំប្រព័ន្ធ',
+    subtitleEn: 'Profile > BostarGroup Visionaries & Leadership',
+    icon: 'award',
+    iconBg: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
+    keywords: 'honors dedication founder leadership កិត្តិយស ការដឹងគុណ ស្ថាបនិក គណៈគ្រប់គ្រង',
+    action: () => { closeProfileSettingsSearch(); closeProfileDrawer(); openHonorsModal('honors', true); }
+  },
+
+  // 2. Settings / ការកំណត់ Items
+  {
+    id: 'about',
     group: 'Settings / ការកំណត់',
     groupKm: 'ការកំណត់',
-    title: 'ផ្ទៃងងឹត ឬ ពន្លឺ',
-    titleEn: 'Dark & Light Theme',
-    subtitle: 'Settings > Dark, Light, ឬ Auto តាមប្រព័ន្ធទូរស័ព្ទ',
-    subtitleEn: 'Settings > Dark, Light, or System Auto',
-    icon: 'moon',
-    iconBg: 'bg-violet-500/20 text-violet-400 border-violet-500/30',
-    keywords: 'theme dark light mode ងងឹត ពន្លឺ ប្រព័ន្ធ',
-    action: () => { closeProfileSettingsSearch(); switchView('settings'); }
+    title: 'អំពីខ្ញុំ',
+    titleEn: 'About Me',
+    subtitle: 'ការកំណត់ > ព័ត៌មានគណនី និងតួនាទី',
+    subtitleEn: 'Settings > Account Profile & Role',
+    icon: 'user',
+    iconBg: 'bg-orange-500/20 text-orange-400 border-orange-500/30',
+    keywords: 'about me profile អំពីខ្ញុំ អំពី ព័ត៌មាន',
+    action: () => { closeProfileSettingsSearch(); closeProfileDrawer(); openAboutModal(); }
+  },
+  {
+    id: 'app_security',
+    group: 'Settings / ការកំណត់',
+    groupKm: 'ការកំណត់',
+    title: 'សុវត្ថិភាពកម្មវិធី',
+    titleEn: 'App Security',
+    subtitle: 'ការកំណត់ > Face ID, លេខកូដ PIN ៤ ខ្ទង់ & ចងចាំការចូល',
+    subtitleEn: 'Settings > Face ID, 4-digit PIN & Remember Me',
+    icon: 'shield-check',
+    iconBg: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
+    keywords: 'pin lock password security face id biometric សុវត្ថិភាព លេខកូដ សម្ងាត់',
+    action: () => { closeProfileSettingsSearch(); closeProfileDrawer(); openAppWideSecurityModal(); }
+  },
+  {
+    id: 'system_version',
+    group: 'Settings / ការកំណត់',
+    groupKm: 'ការកំណត់',
+    title: 'កំណែប្រព័ន្ធ',
+    titleEn: 'System Version',
+    subtitle: 'ការកំណត់ > ពិនិត្យកំណែចុងក្រោយ និងអាប់ដេតកម្មវិធី',
+    subtitleEn: 'Settings > Check current version & updates',
+    icon: 'sparkles',
+    iconBg: 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30',
+    keywords: 'version update changelog កំណែប្រព័ន្ធ កំណែចុងក្រោយ អាប់ដេត ជំនាន់',
+    action: () => { closeProfileSettingsSearch(); closeProfileDrawer(); triggerAppUpdateWithChangelog(); }
   },
   {
     id: 'language',
@@ -30413,12 +30562,25 @@ const PROFILE_SETTINGS_SEARCH_ITEMS = [
     groupKm: 'ការកំណត់',
     title: 'ភាសា',
     titleEn: 'Language',
-    subtitle: 'Settings > ភាសាខ្មែរ / English',
+    subtitle: 'ការកំណត់ > ភាសាខ្មែរ / English',
     subtitleEn: 'Settings > Khmer / English',
     icon: 'globe',
-    iconBg: 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30',
+    iconBg: 'bg-sky-500/20 text-sky-400 border-sky-500/30',
     keywords: 'language lang ភាសា ខ្មែរ english khmer',
-    action: () => { closeProfileSettingsSearch(); switchView('settings'); }
+    action: () => { closeProfileSettingsSearch(); closeProfileDrawer(); switchView('settings'); }
+  },
+  {
+    id: 'theme_dark_light',
+    group: 'Settings / ការកំណត់',
+    groupKm: 'ការកំណត់',
+    title: 'ទម្រង់ពណ៌ (ភ្លឺ / ងងឹត)',
+    titleEn: 'Color Mode (Light / Dark)',
+    subtitle: 'ការកំណត់ > ស្វ័យប្រវត្តិ, ភ្លឺ, ឬ ងងឹត',
+    subtitleEn: 'Settings > Auto, Light, or Dark Mode',
+    icon: 'moon',
+    iconBg: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
+    keywords: 'theme dark light mode auto ទម្រង់ពណ៌ ងងឹត ភ្លឺ ពន្លឺ ស្វ័យប្រវត្តិ',
+    action: () => { closeProfileSettingsSearch(); closeProfileDrawer(); switchView('settings'); }
   },
   {
     id: 'notifications',
@@ -30426,77 +30588,64 @@ const PROFILE_SETTINGS_SEARCH_ITEMS = [
     groupKm: 'ការកំណត់',
     title: 'ការជូនដំណឹង',
     titleEn: 'Notifications',
-    subtitle: 'Settings > បើក ឬ បិទសំឡេង និងការជូនដំណឹង',
+    subtitle: 'ការកំណត់ > បើក ឬ បិទសំឡេង និងការជូនដំណឹង',
     subtitleEn: 'Settings > Toggle In-App Alerts & Sounds',
     icon: 'bell',
-    iconBg: 'bg-amber-500/20 text-amber-400 border-amber-500/30',
-    keywords: 'notification alert ជូនដំណឹង សារ',
-    action: () => { closeProfileSettingsSearch(); switchView('settings'); }
+    iconBg: 'bg-rose-500/20 text-rose-400 border-rose-500/30',
+    keywords: 'notification alert ការជូនដំណឹង ជូនដំណឹង សារ សំឡេង',
+    action: () => { closeProfileSettingsSearch(); closeProfileDrawer(); switchView('settings'); }
   },
   {
-    id: 'hide_subtitles',
+    id: 'accent_color',
     group: 'Settings / ការកំណត់',
     groupKm: 'ការកំណត់',
-    title: 'លាក់ចំណងជើងរង',
-    titleEn: 'Hide Subtitles',
-    subtitle: 'Settings > បង្ហាញ ឬ លាក់ចំណងជើងរងកាត',
-    subtitleEn: 'Settings > Show or Hide Card Subtitles',
-    icon: 'eye-off',
-    iconBg: 'bg-slate-500/20 text-slate-400 border-slate-500/30',
-    keywords: 'subtitle hide លាក់ ចំណងជើង រង',
-    action: () => { closeProfileSettingsSearch(); switchView('settings'); }
+    title: 'ពណ៌ចម្បង',
+    titleEn: 'Accent Color',
+    subtitle: 'ការកំណត់ > ទឹកក្រូច, ខៀវ, បៃតង',
+    subtitleEn: 'Settings > Orange, Blue, Emerald',
+    icon: 'palette',
+    iconBg: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
+    keywords: 'color theme accent ពណ៌ចម្បង ពណ៌ ទឹកក្រូច បៃតង ខៀវ',
+    action: () => { closeProfileSettingsSearch(); closeProfileDrawer(); switchView('settings'); setTimeout(() => toggleSettingsItem('accent'), 100); }
   },
   {
-    id: 'card_preferences',
+    id: 'font_family',
     group: 'Settings / ការកំណត់',
     groupKm: 'ការកំណត់',
-    title: 'ការរៀបចំកាតទិន្នន័យ',
-    titleEn: 'Card Layout & Display',
-    subtitle: 'Settings > លំដាប់តម្រៀបកាត និងការកំណត់បង្ហាញកាត',
-    subtitleEn: 'Settings > Card order and display preferences',
-    icon: 'layers',
-    iconBg: 'bg-teal-500/20 text-teal-400 border-teal-500/30',
-    keywords: 'card layout visibility display order កាត តម្រៀប បង្ហាញ លាក់',
-    action: () => { closeProfileSettingsSearch(); switchView('settings'); setTimeout(() => toggleSettingsItem('cardPreferences'), 100); }
+    title: 'ពុម្ពអក្សរ',
+    titleEn: 'Font Family',
+    subtitle: 'ការកំណត់ > កន្ទុំរុយ, សន្តិភាព, សៀមរាប, បាត់ដំបង...',
+    subtitleEn: 'Settings > Kantumruy, Santepheap, Siemreap, Battambang...',
+    icon: 'type',
+    iconBg: 'bg-purple-500/20 text-purple-400 border-purple-500/30',
+    keywords: 'font text typography ពុម្ពអក្សរ កន្ទុំរុយ សន្តិភាព សៀមរាប បាត់ដំបង hanuman bokor',
+    action: () => { closeProfileSettingsSearch(); closeProfileDrawer(); switchView('settings'); setTimeout(() => toggleSettingsItem('fonts'), 100); }
   },
   {
-    id: 'about',
+    id: 'text_size',
     group: 'Settings / ការកំណត់',
     groupKm: 'ការកំណត់',
-    title: 'អំពីកម្មវិធី',
-    titleEn: 'About App',
-    subtitle: 'Settings > ព័ត៌មានកម្មវិធី កំណែទម្រង់ v2.5 និងអ្នកអភិវឌ្ឍន៍',
-    subtitleEn: 'Settings > Version v2.5 & Developer Credits',
-    icon: 'info',
+    title: 'ទំហំអក្សរ',
+    titleEn: 'Text Size',
+    subtitle: 'ការកំណត់ > តូច, មធ្យម, ធំ',
+    subtitleEn: 'Settings > Small, Medium, Large',
+    icon: 'scaling',
     iconBg: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-    keywords: 'about version dev អំពី កម្មវិធី v2.5 ព័ត៌មាន',
-    action: () => { closeProfileSettingsSearch(); openAboutModal(); }
+    keywords: 'size font text size ទំហំអក្សរ ទំហំ អក្សរ តូច មធ្យម ធំ small medium large',
+    action: () => { closeProfileSettingsSearch(); closeProfileDrawer(); switchView('settings'); setTimeout(() => toggleSettingsItem('textSize'), 100); }
   },
   {
-    id: 'feedback_support',
+    id: 'reset_settings',
     group: 'Settings / ការកំណត់',
     groupKm: 'ការកំណត់',
-    title: 'មតិកែលម្អ & ជំនួយបច្ចេកទេស',
-    titleEn: 'Feedback & Support',
-    subtitle: 'Settings > ផ្ញើមតិកែលម្អ និងទំនាក់ទំនង Telegram ផ្ទាល់',
-    subtitleEn: 'Settings > Send feedback or chat via Telegram',
-    icon: 'message-square-heart',
-    iconBg: 'bg-sky-500/20 text-sky-400 border-sky-500/30',
-    keywords: 'feedback support help telegram contact មតិកែលម្អ ជំនួយ បច្ចេកទេស តេឡេក្រាម',
-    action: () => { closeProfileSettingsSearch(); openProfileSubModal('feedback_support'); }
-  },
-  {
-    id: 'daily_report',
-    group: 'Profile Dashboard',
-    groupKm: 'មុខងារចម្បង',
-    title: 'របាយការណ៍លក់ប្រចាំថ្ងៃ',
-    titleEn: 'Daily Sales Report',
-    subtitle: 'Profile > របាយការណ៍លក់ ៩:០០ យប់ ផ្ញើចូលគ្រុប Telegram',
-    subtitleEn: 'Profile > 9:00 PM Daily Sales Report for Telegram',
-    icon: 'clipboard-check',
-    iconBg: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30',
-    keywords: 'daily report sales របាយការណ៍ លក់ ប្រចាំថ្ងៃ ឆាត ៩ យប់ telegram',
-    action: () => { closeProfileSettingsSearch(); openDailyReportModal(); }
+    title: 'កំណត់ឡើងវិញទៅទម្រង់ដើម',
+    titleEn: 'Reset Settings',
+    subtitle: 'ការកំណត់ > កំណត់ការបង្ហាញត្រឡប់ទៅស្តង់ដារដើម',
+    subtitleEn: 'Settings > Restore default display settings',
+    icon: 'rotate-ccw',
+    iconBg: 'bg-rose-500/20 text-rose-400 border-rose-500/30',
+    keywords: 'reset default កំណត់ឡើងវិញ ទម្រង់ដើម',
+    action: () => { closeProfileSettingsSearch(); closeProfileDrawer(); switchView('settings'); }
   }
 ];
 
@@ -34303,14 +34452,19 @@ function openNewOrderModal(mode = 'dock') {
     }
     updateTelegramAppsAssistantUI();
 
-    if (pasteBox) pasteBox.classList.remove('hidden');
+    if (pasteBox) {
+      pasteBox.hidden = false;
+      pasteBox.classList.remove('hidden');
+    }
     if (btnHeaderPass) btnHeaderPass.classList.remove('hidden');
     if (card3in1) {
+      card3in1.hidden = true;
       card3in1.classList.add('hidden');
       card3in1.style.setProperty('display', 'none', 'important');
     }
     if (syncToggle) syncToggle.checked = false; // Strictly OFF for telegram mode by default!
     if (orderTypeCard) {
+      orderTypeCard.hidden = false;
       orderTypeCard.classList.remove('hidden');
       orderTypeCard.style.setProperty('display', 'block', 'important');
     }
@@ -34343,14 +34497,19 @@ function openNewOrderModal(mode = 'dock') {
     // Dock Mode (បញ្ចូលការកុម្ម៉ង់ថ្មី): Slide to Submit
     if (modalTitle) modalTitle.textContent = 'បញ្ចូលការកុម្ម៉ង់ថ្មី';
     if (modalSubtitle) modalSubtitle.textContent = 'Sync ផ្ទាល់ខ្លួន & ក្រុមហ៊ុន';
-    if (pasteBox) pasteBox.classList.add('hidden');
+    if (pasteBox) {
+      pasteBox.hidden = true;
+      pasteBox.classList.add('hidden');
+    }
     if (btnHeaderPass) btnHeaderPass.classList.add('hidden');
     if (card3in1) {
+      card3in1.hidden = true;
       card3in1.classList.add('hidden');
       card3in1.style.setProperty('display', 'none', 'important');
     }
     if (syncToggle) syncToggle.checked = true; // Auto-sync active for 3-in-1 in background
     if (orderTypeCard) {
+      orderTypeCard.hidden = true;
       orderTypeCard.classList.add('hidden');
       orderTypeCard.style.setProperty('display', 'none', 'important');
     }
@@ -35302,6 +35461,7 @@ function setOrderType(type) {
     type = 'standard'; // សម្រាប់ផ្ទាំងការកុម្ម៉ង់ថ្មី (Order Dock) គឺស្តង់ដារ «ស្តុកក្រុមហ៊ុន» ជានិច្ច គ្មានផ្ទាំងរើសនេះទេ
     const otCard = document.getElementById('order-type-card');
     if (otCard) {
+      otCard.hidden = true;
       otCard.classList.add('hidden');
       otCard.style.setProperty('display', 'none', 'important');
     }
@@ -37557,6 +37717,11 @@ function syncOrderCarrierUI() {
   const disp = document.getElementById('order-carrier-disp');
   const val = sel?.value || 'VET (COD)';
   if (disp) disp.textContent = val;
+
+  const thaiCodNoteEl = document.getElementById('order-thai-cod-formula-note');
+  if (thaiCodNoteEl) {
+    thaiCodNoteEl.classList.toggle('hidden', val !== 'Thai ✅COD');
+  }
 
   const map = {
     'VET (COD)': 'order-deliv-check-vet-cod',
@@ -41057,6 +41222,12 @@ function openStock2027VerifyModal() {
   setStock2027VerifyMode(stock2027VerifyState.mode);
   modal.classList.remove('hidden');
   if (window.lucide) window.lucide.createIcons();
+
+  if (window.DataService && !Array.isArray(window.DataService.masterDataSalesCache) && typeof window.DataService.getMasterDataSales === 'function') {
+    window.DataService.getMasterDataSales(false).then(() => {
+      if (!modal.classList.contains('hidden')) renderStock2027VerifyList();
+    }).catch(() => {});
+  }
 }
 
 function closeStock2027VerifyModal() {
@@ -41228,11 +41399,17 @@ function renderStock2027VerifyList() {
     subEl.textContent = `${leaderDisplay} · ${periodDesc}`;
   }
 
-  // Pull raw Master Data orders from DataService.masterDataSalesCache
-  const allSales = (window.DataService && Array.isArray(window.DataService.masterDataSalesCache))
-    ? window.DataService.masterDataSalesCache
-    : ((window.DataService && window.DataService.data && Array.isArray(window.DataService.data.bostarTrackSales))
-        ? window.DataService.data.bostarTrackSales : []);
+  // Pull raw Master Data orders strictly from DataService.masterDataSalesCache (Master Data Column E)
+  const isMasterCacheReady = Boolean(window.DataService && Array.isArray(window.DataService.masterDataSalesCache));
+  if (!isMasterCacheReady && window.DataService && typeof window.DataService.getMasterDataSales === 'function' && !window._stock2027VerifyFetchingMaster) {
+    window._stock2027VerifyFetchingMaster = true;
+    window.DataService.getMasterDataSales(false).finally(() => {
+      window._stock2027VerifyFetchingMaster = false;
+      const vModal = document.getElementById('stock-2027-verify-modal');
+      if (vModal && !vModal.classList.contains('hidden')) renderStock2027VerifyList();
+    });
+  }
+  const allSales = isMasterCacheReady ? window.DataService.masterDataSalesCache : [];
 
   // First filter to Manager's group + active period so duplicate phone detection works across the period
   const groupPeriodOrders = allSales.filter(o => {
@@ -41263,13 +41440,14 @@ function renderStock2027VerifyList() {
 
     if (qRaw) {
       const phoneDigits = String(o.phone || '').replace(/\D/g, '');
-      const rowStr = String(o.sheetRow || o.no || '').toLowerCase();
-      const oid = String(o.orderId || '').toLowerCase();
+      const oid = String(o.orderId || '').trim().toLowerCase();
+      const oidBare = oid.replace(/^#/, '');
+      const qBare = qLower.replace(/^#/, '');
       const dateStr = String(o.date || o.isoDate || '').toLowerCase();
       const locStr = String(o.location || '').toLowerCase();
       const matchPhone = qDigits.length >= 3 && phoneDigits.includes(qDigits);
       const matchSeller = sellerRaw.toLowerCase().includes(qLower) || (qCleanSeller && sellerClean.includes(qCleanSeller));
-      const matchRowOrId = (`#${rowStr}`).includes(qLower) || rowStr === qLower || oid.includes(qLower);
+      const matchRowOrId = Boolean(oid && (oid.includes(qLower) || (qBare && oidBare.includes(qBare))));
       const matchDate = dateStr.includes(qLower);
       const matchLoc = locStr.includes(qLower);
       const prodTokens = [];
@@ -41316,7 +41494,7 @@ function renderStock2027VerifyList() {
   const displayList = filtered.slice(0, 250);
   if (displayList.length === 0) {
     const memLabel = memberSel && memberSel.value ? `របស់ «${escapeHtml(memberSel.value)}» ` : '';
-    listEl.innerHTML = DataService.isLoading
+    listEl.innerHTML = (DataService.isLoading || !isMasterCacheReady)
       ? sdRenderLoadingSkeleton(4)
       : sdRenderEmptyState({
           icon: 'search-check',
@@ -41328,10 +41506,8 @@ function renderStock2027VerifyList() {
   }
 
   listEl.innerHTML = displayList.map(o => {
-    const rowNum = o.sheetRow || o.no || '';
-    const rowLabel = rowNum ? `#${rowNum}` : '—';
-    const rawOid = String(o.orderId || '').trim();
-    const showOid = rawOid && rawOid !== `#${rowNum}` && rawOid !== String(rowNum) && !/^#\d+$/.test(rawOid);
+    const rawColE = String(o.orderId || '').trim();
+    const rowLabel = rawColE || '—';
     const iso = String(o.isoDate || '').slice(0, 10);
     const ddmm = iso.length === 10 ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}` : (String(o.date || '—').slice(0, 5));
     const sellerDisplay = escapeHtml(cleanKhmerTitlePrefix(o.seller || '') || o.seller || '—');
@@ -41352,8 +41528,7 @@ function renderStock2027VerifyList() {
     return `
       <div class="grid grid-cols-[46px_50px_1fr_104px] gap-1 px-3 py-2 items-start hover:bg-white/[0.03] transition">
         <div class="min-w-0">
-          <div class="font-mono font-bold text-[0.6875rem] text-amber-400 truncate leading-tight">${escapeHtml(rowLabel)}</div>
-          ${showOid ? `<div class="font-mono text-[0.5625rem] text-slate-400 truncate mt-0.5 leading-tight">${escapeHtml(rawOid)}</div>` : ''}
+          <div class="font-mono font-bold text-[0.6875rem] ${rawColE ? 'text-amber-400' : 'text-slate-500'} truncate leading-tight" title="${escapeHtml(rowLabel)}">${escapeHtml(rowLabel)}</div>
         </div>
         <div class="min-w-0">
           <div class="font-mono text-[0.6875rem] text-slate-300 font-semibold truncate leading-tight">${escapeHtml(ddmm)}</div>
