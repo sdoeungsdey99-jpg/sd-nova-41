@@ -371,11 +371,11 @@ const DEFAULT_GUEST_PROFILE_DATA = {
 
 function applyHideSubtitles(hide) {
   if (hide) {
-    document.body.classList.add('hide-subtitles');
-    document.documentElement.classList.add('hide-subtitles');
+    if (!document.body.classList.contains('hide-subtitles')) document.body.classList.add('hide-subtitles');
+    if (!document.documentElement.classList.contains('hide-subtitles')) document.documentElement.classList.add('hide-subtitles');
   } else {
-    document.body.classList.remove('hide-subtitles');
-    document.documentElement.classList.remove('hide-subtitles');
+    if (document.body.classList.contains('hide-subtitles')) document.body.classList.remove('hide-subtitles');
+    if (document.documentElement.classList.contains('hide-subtitles')) document.documentElement.classList.remove('hide-subtitles');
   }
 }
 
@@ -388,14 +388,17 @@ function toggleHideSubtitles() {
 }
 
 function applyAppFont(fontClass) {
-  document.body.classList.remove(
+  const target = fontClass || 'font-kantumruy';
+  const allFonts = [
     'font-kantumruy', 'font-koh-santepheap', 'font-jakarta',
     'font-battambang', 'font-hanuman', 'font-koulen', 'font-noto-sans-khmer',
     'font-siemreap', 'font-bokor', 'font-khmeros-moul', 'font-freehand',
     'font-sn-simple', 'font-sn-ranger', 'font-sn-writhand', 'font-sn-deydos',
     'font-khmeros-bassac', 'font-sn-nyhorn', 'font-akbalthom-kulen', 'font-akbalthom-kbach'
-  );
-  document.body.classList.add(fontClass || 'font-kantumruy');
+  ];
+  const others = allFonts.filter(c => c !== target && document.body.classList.contains(c));
+  if (others.length) document.body.classList.remove(...others);
+  if (!document.body.classList.contains(target)) document.body.classList.add(target);
 }
 
 function setAppFont(fontClass) {
@@ -406,8 +409,11 @@ function setAppFont(fontClass) {
 }
 
 function applyAppTextSize(size) {
-  document.documentElement.classList.remove('text-size-xs', 'text-size-sm', 'text-size-md', 'text-size-lg', 'text-size-xl');
-  document.documentElement.classList.add(`text-size-${size || 'md'}`);
+  const target = `text-size-${size || 'md'}`;
+  const others = ['text-size-xs', 'text-size-sm', 'text-size-md', 'text-size-lg', 'text-size-xl']
+    .filter(c => c !== target && document.documentElement.classList.contains(c));
+  if (others.length) document.documentElement.classList.remove(...others);
+  if (!document.documentElement.classList.contains(target)) document.documentElement.classList.add(target);
 }
 
 function setAppTextSize(size) {
@@ -484,8 +490,11 @@ function toggleNotificationsEnabled() {
 }
 
 function applyThemeAccent(accent) {
-  document.body.classList.remove('theme-blue', 'theme-coral', 'theme-orange', 'theme-amber', 'theme-emerald', 'theme-pink');
-  document.body.classList.add(`theme-${accent || 'orange'}`);
+  const target = `theme-${accent || 'orange'}`;
+  const others = ['theme-blue', 'theme-coral', 'theme-orange', 'theme-amber', 'theme-emerald', 'theme-pink']
+    .filter(c => c !== target && document.body.classList.contains(c));
+  if (others.length) document.body.classList.remove(...others);
+  if (!document.body.classList.contains(target)) document.body.classList.add(target);
 }
 
 function setThemeAccent(accent) {
@@ -21488,8 +21497,19 @@ function saveNewPin() {
 function toggleTheme(theme) {
   appState.theme = theme;
   localStorage.setItem('sd_theme', theme);
+  const root = document.documentElement;
+  root.classList.add('theme-switching');
   applyTheme(theme);
   renderCurrentView();
+  if (typeof requestAnimationFrame === 'function') {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        root.classList.remove('theme-switching');
+      });
+    });
+  } else {
+    root.classList.remove('theme-switching');
+  }
 }
 
 let systemThemeMediaQueryListener = null;
@@ -21507,8 +21527,15 @@ function applyTheme(theme) {
       const mq = window.matchMedia('(prefers-color-scheme: dark)');
       systemThemeMediaQueryListener = () => {
         if (appState.theme === 'auto') {
+          const root = document.documentElement;
+          root.classList.add('theme-switching');
           applyTheme('auto');
           renderCurrentView();
+          if (typeof requestAnimationFrame === 'function') {
+            requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching')));
+          } else {
+            root.classList.remove('theme-switching');
+          }
         }
       };
       if (mq.addEventListener) {
@@ -21523,29 +21550,32 @@ function applyTheme(theme) {
 
   const nextHex = isLight ? '#FFFFFF' : '#070D18';
   const nextScheme = isLight ? 'light' : 'dark';
+  const root = document.documentElement;
 
   if (isLight) {
-    if (!document.documentElement.classList.contains('light-theme')) {
-      document.documentElement.classList.add('light-theme');
+    if (!root.classList.contains('light-theme')) {
+      root.classList.add('light-theme');
     }
     if (document.body && !document.body.classList.contains('light-theme')) {
       document.body.classList.add('light-theme');
     }
   } else {
-    if (document.documentElement.classList.contains('light-theme')) {
-      document.documentElement.classList.remove('light-theme');
+    if (root.classList.contains('light-theme')) {
+      root.classList.remove('light-theme');
     }
     if (document.body && document.body.classList.contains('light-theme')) {
       document.body.classList.remove('light-theme');
     }
   }
 
-  if (document.documentElement.style.colorScheme !== nextScheme) {
-    document.documentElement.style.colorScheme = nextScheme;
+  if (root.getAttribute('data-theme-hex') !== nextHex) {
+    root.setAttribute('data-theme-hex', nextHex);
+    root.style.colorScheme = nextScheme;
+    root.style.backgroundColor = nextHex;
+  } else if (root.style.colorScheme !== nextScheme) {
+    root.style.colorScheme = nextScheme;
   }
-  if (document.documentElement.style.backgroundColor !== nextHex) {
-    document.documentElement.style.backgroundColor = nextHex;
-  }
+
   if (document.body && document.body.style.colorScheme !== nextScheme) {
     document.body.style.colorScheme = nextScheme;
   }
@@ -22228,7 +22258,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.49';
+const CURRENT_APP_VERSION = '69.50';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {

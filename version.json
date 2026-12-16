@@ -1,5 +1,5 @@
 {
-  "version": "69.49",
+  "version": "69.50",
   "released": "2026-12-16",
-  "notes": "v69.49: បំបាត់ភាពញាក់លើរបារម៉ោង សេវា និងថ្ម (iOS Status Bar) ពេលចូលកម្មវិធីដំបូងក្នុង Light Mode និងបន្ថែមស៊ុមកញ្ចក់ខាប់បែប iOS Liquid Glass (ដូច Telegram iOS) លើ Bottom Dock ទាំង Light Mode និង Dark Mode។"
+  "notes": "v69.50: លុបបំបាត់ទាំងស្រុងអាការៈញាក់ម៉ោង សេវា និងថ្ម (iOS Status Bar) ទាំងពេលបើកកម្មវិធីដំបូង និងពេលប្ដូរ Light Mode ព្រមទាំងសម្រួលស៊ុមកញ្ចក់ Liquid Glass លើ Bottom Dock ឲ្យស្រទន់លើ Dark Mode និងបន្ថយស្រមោលខ្មៅលើ Light Mode។"
 }
