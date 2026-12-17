@@ -114,7 +114,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="bostar-icon-512.png">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="shortcut icon" href="bostar-touch-icon-180.png">
-  <link rel="manifest" href="manifest.json?v=69.63">
+  <link rel="manifest" href="manifest.json?v=69.64">
   <meta name="screen-orientation" content="portrait">
   <meta name="x5-orientation" content="portrait">
 
@@ -129,7 +129,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=69.63">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.64">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -2836,6 +2836,10 @@
     }
     #boost-modal-list .ios-glass-card.is-expanded:active {
       transform: none !important;
+    }
+    #boost-year-dropdown-menu button {
+      white-space: nowrap;
+      gap: 0.5rem;
     }
     .light-theme #sales-modal .bg-black\/20,
     .light-theme #expenses-modal .bg-black\/20,
@@ -6797,33 +6801,49 @@
           </div>
         </div>
 
-        <!-- Top-Right Actions: Reload + Year Dropdown Selector (Unified Standard) -->
+        <!-- Top-Right Actions: Year Dropdown + 3-Dot Context Menu (Matching Bank Modal) -->
         <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation();">
-          <button id="boost-header-reload-btn" type="button" onclick="reloadAdsPaymentsAll(event)"
-                  class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center transition shadow-sm"
-                  title="ទាញទិន្នន័យថ្មី">
-            <i id="boost-header-reload-icon" data-lucide="refresh-cw" class="w-4 h-4 text-orange-400"></i>
-          </button>
-
           <div class="relative shrink-0">
             <button id="boost-year-btn" type="button" onclick="toggleBoostYearDropdown(event)" 
-                    class="h-8 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-white font-bold text-xs flex items-center gap-1.5 transition shadow-sm" 
+                    class="h-8 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-white font-bold text-xs flex items-center gap-1.5 transition shadow-sm whitespace-nowrap" 
                     title="ជ្រើសរើសឆ្នាំ">
               <span id="boost-modal-year-display">ឆ្នាំ 2026</span>
               <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-orange-400 transition-transform duration-200"></i>
             </button>
             
-            <!-- Dropdown Menu (Solid Opaque + High Z-Index) -->
+            <!-- Dropdown Menu (Compact fit-to-text, Solid Opaque + High Z-Index) -->
             <div id="boost-year-dropdown-menu" 
-                 class="hidden absolute right-0 top-full mt-1.5 w-36 bg-[#0C1425] border border-white/20 shadow-2xl rounded-2xl p-1.5 z-[70] flex flex-col gap-0.5 animate-fade-in font-sans">
+                 class="hidden absolute right-0 top-full mt-1.5 w-max min-w-[96px] bg-[#0C1425] border border-white/20 shadow-2xl rounded-2xl p-1.5 z-[70] flex flex-col gap-0.5 animate-fade-in font-sans">
               <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <div class="relative shrink-0 z-50">
+            <button type="button" onclick="toggleBoostContextMenu(event)"
+                    class="w-8 h-8 rounded-xl text-slate-400 hover:text-white bg-white/5 border border-white/10 flex items-center justify-center active:scale-95 transition"
+                    title="ជម្រើស">
+              <i data-lucide="more-horizontal" class="w-5 h-5"></i>
+            </button>
+            <div id="modal-menu-boost" class="hidden absolute right-0 top-full mt-1.5 w-48 bg-[#0A1222]/85 backdrop-blur-3xl border border-white/20 shadow-[0_12px_40px_rgba(0,0,0,0.85)] ring-1 ring-white/10 p-1.5 rounded-2xl z-50 divide-y divide-white/10 animate-fade-in font-sans">
+              <button type="button" onclick="handleBoostMenuAction('note')" class="w-full px-3 py-2 text-left text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 rounded-xl flex items-center gap-2.5 transition active:scale-95">
+                <i data-lucide="notebook-pen" class="w-4 h-4 text-rose-400 shrink-0"></i>
+                <span id="boost-menu-label-note">កត់ត្រា</span>
+              </button>
+              <button type="button" onclick="handleBoostMenuAction('download')" class="w-full px-3 py-2 text-left text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 rounded-xl flex items-center gap-2.5 transition active:scale-95">
+                <i data-lucide="download" class="w-4 h-4 text-orange-400 shrink-0"></i>
+                <span id="boost-menu-label-download">ទាញយក</span>
+              </button>
+              <button type="button" onclick="handleBoostMenuAction('reload')" class="w-full px-3 py-2 text-left text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 rounded-xl flex items-center gap-2.5 transition active:scale-95">
+                <i id="boost-header-reload-icon" data-lucide="refresh-cw" class="w-4 h-4 text-sky-400 shrink-0"></i>
+                <span id="boost-menu-label-reload">ទាញទិន្នន័យថ្មី</span>
+              </button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Top Summary Row: Actual, Planned, Total Year -->
-      <div id="boost-modal-summary" class="px-3 py-2.5 border-b border-white/10 bg-black/40 grid grid-cols-3 gap-2 text-xs shrink-0">
+      <!-- Top Summary Row (Single-Line Standard matching Sales / Expenses / Bank) -->
+      <div id="boost-modal-summary" class="px-3 py-2 border-b border-white/10 bg-black/40 flex items-center justify-between gap-2 text-xs shrink-0">
         <!-- Rendered dynamically -->
       </div>
 
@@ -10888,7 +10908,7 @@
 
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="dataService.js?v=69.63"></script>
-  <script src="app.min.js?v=69.63"></script>
+  <script src="dataService.js?v=69.64"></script>
+  <script src="app.min.js?v=69.64"></script>
 </body>
 </html>
