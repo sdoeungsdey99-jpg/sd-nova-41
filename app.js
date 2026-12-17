@@ -17772,7 +17772,7 @@ function renderBoostModalList() {
       </div>
     `;
   } else {
-    html += `<div class="rounded-2xl bg-white/5 border border-white/10 divide-y divide-white/10 overflow-hidden">`;
+    html += `<div class="space-y-2">`;
     visibleMonths.forEach(({ m, adsTab, expBoost, isOverridden, val }) => {
       const isCur = (activeBoostYear === curY && m === curM);
       const isEditing = (inlineEditingMonth === m);
@@ -17825,8 +17825,8 @@ function renderBoostModalList() {
         : `${activeBoostYear}-${String(m).padStart(2, '0')}-01`;
 
       html += `
-        <div id="boost-month-card-${m}" class="${isEditing ? 'bg-black/20' : ''} transition">
-          <!-- Clean 2-Line Payment Activity Row -->
+        <div id="boost-month-card-${m}" class="rounded-2xl border overflow-hidden transition-all duration-200 ${isEditing ? 'bg-white/[0.06] border-rose-500/40 shadow-lg' : (isCur ? 'bg-orange-500/5 border-orange-500/35' : 'bg-white/5 border-white/10')}">
+          <!-- Clean 2-Line Payment Activity Bar -->
           <div onclick="toggleInlineMonthBoost(${m})"
                class="py-2.5 px-3.5 flex items-center justify-between cursor-pointer hover:bg-white/5 active:scale-[0.995] transition ios-touch-item">
             <div class="min-w-0 flex-1">
@@ -17851,12 +17851,12 @@ function renderBoostModalList() {
 
           ${isEditing ? `
             <div class="p-3 border-t border-white/10 bg-black/30 space-y-2.5 animate-fade-in">
-              <!-- Compact Inside-Month Action Bar (No duplicate month title) -->
-              <div class="flex items-center justify-between gap-2">
+              <!-- Compact Icon-Only Action Bar (Note & Download) -->
+              <div class="flex items-center justify-end gap-1.5">
                 <button type="button" onclick="toggleAddAdsPaymentForm(event, ${m})"
-                        class="h-8 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 text-[11px] font-semibold flex items-center gap-1.5 active:scale-95 transition">
-                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                  <span>${isEn ? 'Record' : 'កត់ត្រា'}</span>
+                        class="w-8 h-8 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 flex items-center justify-center active:scale-95 transition shrink-0"
+                        title="${isEn ? 'Record' : 'កត់ត្រា'}">
+                  <i data-lucide="notebook-pen" class="w-3.5 h-3.5"></i>
                 </button>
                 <button type="button" onclick="downloadAdsPaymentsMonthPDF(${m}, event)"
                         class="w-8 h-8 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/30 text-orange-400 flex items-center justify-center active:scale-95 transition shrink-0"
@@ -22786,7 +22786,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.61';
+const CURRENT_APP_VERSION = '69.62';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
