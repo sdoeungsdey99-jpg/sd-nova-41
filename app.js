@@ -17695,7 +17695,30 @@ function renderBoostModalList() {
       }
 
       const sortedEntries = [...entries].sort((a, b) => (b.isoDate || '').localeCompare(a.isoDate || ''));
-      const isReloadingThis = (isReloadingAdsMonth === m);
+
+      // MoM (vs previous month) & YoY (vs same month last year) — Ad Spend: up = rose, down = emerald
+      const buildSpendCompareBadge = (label, curAmt, prevAmt) => {
+        if (!(prevAmt > 0) || !(curAmt > 0)) return '';
+        const diffPct = ((curAmt - prevAmt) / prevAmt) * 100;
+        const absStr = Math.abs(diffPct).toFixed(1);
+        const isUp = diffPct > 0.05;
+        const isDown = diffPct < -0.05;
+        const sign = isUp ? '+' : (isDown ? '-' : '');
+        const arrow = isUp ? '↗' : (isDown ? '↘' : '→');
+        const cls = isUp
+          ? 'text-rose-400 bg-rose-500/10 border-rose-500/25'
+          : (isDown
+              ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/25'
+              : 'text-slate-400 bg-white/5 border-white/10');
+        return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full font-mono text-[9px] font-bold border ${cls} leading-none whitespace-nowrap">${label} ${sign}${absStr}% ${arrow}</span>`;
+      };
+      const prevMoY = m === 1 ? (activeBoostYear - 1) : activeBoostYear;
+      const prevMoM = m === 1 ? 12 : (m - 1);
+      const momBadge = buildSpendCompareBadge(isEn ? 'MoM' : 'ខែមុន', val, getBoostForMonth(prevMoY, prevMoM));
+      const yoyBadge = buildSpendCompareBadge(isEn ? 'YoY' : 'ឆ្នាំមុន', val, getBoostForMonth(activeBoostYear - 1, m));
+      const compareRowHtml = (momBadge || yoyBadge)
+        ? `<div class="flex items-center gap-1 flex-wrap mt-1">${momBadge}${yoyBadge}</div>`
+        : '';
 
       html += `
         <div id="boost-month-card-${m}" class="rounded-2xl bg-white/5 border ${isCur ? 'border-orange-500/40 bg-orange-500/5' : (isEditing ? 'border-rose-500/40' : 'border-white/10')} transition overflow-hidden">
@@ -17713,10 +17736,11 @@ function renderBoostModalList() {
                 <div class="flex items-center gap-1.5 mt-0.5">
                   <span class="boost-source-badge text-[10px] ${sourceCls} font-medium leading-tight">${sourceLabel}</span>
                 </div>
+                ${compareRowHtml}
               </div>
             </div>
 
-            <div class="text-right shrink-0 flex items-center gap-1.5">
+            <div class="text-right shrink-0 flex items-center gap-1.5 pl-2">
               <span class="font-mono font-bold text-xs sm:text-sm ${val > 0 ? 'text-rose-400' : 'text-slate-400'}">${formatUSD(val)}</span>
               <i data-lucide="${isEditing ? 'chevron-down' : 'chevron-right'}" class="w-3.5 h-3.5 text-slate-500"></i>
             </div>
@@ -17728,7 +17752,7 @@ function renderBoostModalList() {
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-bold text-slate-300">${isEn ? `${monthLabel} ${activeBoostYear} Details` : `លម្អិត${monthLabel} ${activeBoostYear}`}</span>
                 <button type="button" onclick="downloadAdsPaymentsMonthPDF(${m}, event)"
-                        class="h-8 px-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 text-[11px] font-semibold flex items-center gap-1.5 active:scale-95 transition shrink-0">
+                        class="h-8 px-2.5 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/30 text-orange-400 text-[11px] font-semibold flex items-center gap-1.5 active:scale-95 transition shrink-0">
                   <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
                   <span>${isEn ? 'Download PDF' : 'ទាញយក PDF'}</span>
                 </button>
@@ -22632,7 +22656,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.58';
+const CURRENT_APP_VERSION = '69.59';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
