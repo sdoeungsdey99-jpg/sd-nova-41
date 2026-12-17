@@ -17612,14 +17612,7 @@ function toggleBoostContextMenu(event) {
   const dlLbl = document.getElementById('boost-menu-label-download');
   const reloadLbl = document.getElementById('boost-menu-label-reload');
   if (noteLbl) noteLbl.textContent = isEn ? 'Record' : 'កត់ត្រា';
-  if (dlLbl) {
-    if (inlineEditingMonth) {
-      const mName = (typeof BOOST_KHMER_MONTHS !== 'undefined' && BOOST_KHMER_MONTHS[inlineEditingMonth]) || inlineEditingMonth;
-      dlLbl.textContent = isEn ? `Download PDF (M${inlineEditingMonth})` : `ទាញយក PDF (ខែ${mName})`;
-    } else {
-      dlLbl.textContent = isEn ? `Download PDF (${activeBoostYear})` : `ទាញយក PDF (${activeBoostYear})`;
-    }
-  }
+  if (dlLbl) dlLbl.textContent = isEn ? 'Download PDF' : 'ទាញយក PDF';
   if (reloadLbl) reloadLbl.textContent = isEn ? 'Reload' : 'ទាញទិន្នន័យថ្មី';
   if (window.lucide) window.lucide.createIcons();
 }
@@ -17795,10 +17788,6 @@ function renderAdsRecordMiniCalendar() {
     </div>
     <div class="grid grid-cols-7 gap-0.5 text-center text-[9.5px] text-slate-400 font-bold mb-1">${wDays.map(w => `<div>${w}</div>`).join('')}</div>
     <div class="grid grid-cols-7 gap-0.5">${cells}</div>
-    <div class="grid grid-cols-2 gap-1.5 mt-2 pt-2 border-t border-white/10">
-      <button type="button" onclick="selectAdsRecordQuickDay('today', event)" class="py-1 rounded-lg bg-white/5 hover:bg-white/10 text-[10.5px] font-semibold text-orange-400">${isEn ? 'Today' : 'ថ្ងៃនេះ'}</button>
-      <button type="button" onclick="selectAdsRecordQuickDay('yesterday', event)" class="py-1 rounded-lg bg-white/5 hover:bg-white/10 text-[10.5px] font-semibold text-slate-300">${isEn ? 'Yesterday' : 'ម្សិលមិញ'}</button>
-    </div>
   `;
 }
 
@@ -22846,7 +22835,7 @@ function closeAllModalContextMenus() {
   document.querySelectorAll('.modal-context-backdrop').forEach(el => el.classList.add('hidden'));
   const backdrop = document.getElementById('member-daily-context-backdrop');
   if (backdrop) backdrop.classList.add('hidden');
-  ['sales', 'payables', 'expenses', 'cod', 'bank', 'teamsets', 'member-daily'].forEach(type => {
+  ['sales', 'payables', 'expenses', 'cod', 'bank', 'teamsets', 'member-daily', 'boost'].forEach(type => {
     const m = document.getElementById(`modal-menu-${type}`);
     if (m) m.classList.add('hidden');
   });
@@ -23073,7 +23062,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.64';
+const CURRENT_APP_VERSION = '69.65';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
