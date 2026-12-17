@@ -59,15 +59,79 @@
     return 'ស្តី ស្តើង';
   }
 
-  function getAllHierarchySellers() {
+  function cleanPersonName(val) {
+    return String(val || '')
+      .replace(/[\u200B-\u200D\uFEFF]/g, '')
+      .replace(/្ត/g, '្ដ')
+      .replace(/^\d+\s+/g, '')
+      .replace(/^(លោកគ្រូ|អ្នកគ្រូ|លោក|កញ្ញា)\s+/g, '')
+      .trim()
+      .toLowerCase();
+  }
+
+  function getDesktopAssistantAccess() {
+    try {
+      if (localStorage.getItem('sd_master_admin_authenticated') === 'true') {
+        return { canUse: true, unrestricted: true, managerName: '', allowedCleans: null };
+      }
+      const p = getProfileObj();
+      const rawName = (p && p.name && p.name !== 'សមាជិក Bostar') ? String(p.name).trim() : '';
+      const myClean = cleanPersonName(rawName);
+      if (!myClean) return { canUse: false, unrestricted: false, managerName: '', allowedCleans: new Set() };
+
+      const h = (window.DataService && DataService.data && DataService.data.teamHierarchy) ? DataService.data.teamHierarchy : {};
+      const directors = Array.isArray(h.directors) ? h.directors : [];
+      const managers = Array.isArray(h.managers) ? h.managers : [];
+      const leaders = Array.isArray(h.leaders) ? h.leaders : [];
+      const members = Array.isArray(h.members) ? h.members : [];
+
+      const matchItem = (item) => {
+        const k = cleanPersonName(item && (item.km || item.name));
+        const e = cleanPersonName(item && (item.en || item.latin));
+        return Boolean((k && k === myClean) || (e && e === myClean));
+      };
+
+      const matchedMgr = managers.find(matchItem);
+      if (matchedMgr) {
+        const mgrKm = String(matchedMgr.km || rawName).trim();
+        const mgrClean = cleanPersonName(mgrKm);
+        const myLeaderCleans = leaders
+          .filter(l => cleanPersonName(l.manager) === mgrClean || cleanPersonName(l.km) === mgrClean)
+          .map(l => cleanPersonName(l.km))
+          .filter(Boolean);
+        const allowedCleans = new Set([mgrClean, myClean, ...myLeaderCleans]);
+        members.forEach(m => {
+          const mLead = cleanPersonName(m.leader);
+          if (mLead === mgrClean || myLeaderCleans.includes(mLead)) {
+            if (m.km) allowedCleans.add(cleanPersonName(m.km));
+            if (m.en || m.latin) allowedCleans.add(cleanPersonName(m.en || m.latin));
+          }
+        });
+        allowedCleans.delete('');
+        return { canUse: true, unrestricted: false, managerName: mgrKm, allowedCleans };
+      }
+
+      const matchedDir = directors.find(matchItem);
+      if (matchedDir) {
+        return { canUse: true, unrestricted: true, managerName: '', allowedCleans: null };
+      }
+
+      return { canUse: false, unrestricted: false, managerName: '', allowedCleans: new Set() };
+    } catch (_) {
+      return { canUse: false, unrestricted: false, managerName: '', allowedCleans: new Set() };
+    }
+  }
+
+  function getAllHierarchySellers(onlyAllowedSet = null) {
     const h = (window.DataService && DataService.data && DataService.data.teamHierarchy) ? DataService.data.teamHierarchy : {};
     const list = [];
     const seen = new Set();
     [...(h.members || []), ...(h.leaders || []), ...(h.managers || [])].forEach(item => {
       const km = String(item.km || '').trim();
       if (!km || seen.has(km)) return;
+      if (onlyAllowedSet && !onlyAllowedSet.has(cleanPersonName(km))) return;
       seen.add(km);
-      list.push({ km, latin: String(item.latin || '').trim(), leader: String(item.leader || item.manager || '').trim() });
+      list.push({ km, latin: String(item.latin || item.en || '').trim(), leader: String(item.leader || item.manager || '').trim() });
     });
     return list;
   }
@@ -221,17 +285,20 @@
       const dStr = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
       const prof = getProfileObj();
       const sellerDefault = getDefaultSellerName();
-      const sellers = getAllHierarchySellers();
+      const access = getDesktopAssistantAccess();
+      if (!access.canUse) state.assistantActive = false;
+      const sellers = getAllHierarchySellers((state.assistantActive && !access.unrestricted) ? access.allowedCleans : null);
       showModal('បញ្ចូលកុម្ម៉ង់ថ្មី', `
         <div style="display:flex; flex-direction:column; gap:14px;">
           <datalist id="desktop-sellers-datalist">
             ${sellers.map(s => `<option value="${ERP.escapeHtml(s.km)}">${ERP.escapeHtml(s.latin || s.leader)}</option>`).join('')}
           </datalist>
 
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-bottom:10px; border-bottom:1px solid var(--border-subtle);">
+          <div style="display:flex; justify-content:${access.canUse ? 'space-between' : 'flex-end'}; align-items:center; flex-wrap:wrap; gap:8px; padding-bottom:10px; border-bottom:1px solid var(--border-subtle);">
+            ${access.canUse ? `
             <button type="button" class="erp-btn ${state.assistantActive ? 'erp-btn-primary' : ''}" id="do-btn-assistant" onclick="DesktopActions.toggleAssistant()">
               <i data-lucide="bot"></i> <span>App Assistant: ${state.assistantActive ? 'ON (Master Data)' : 'OFF'}</span>
-            </button>
+            </button>` : ''}
             <button type="button" class="erp-btn" onclick="DesktopActions.copyTelegram()">
               <i data-lucide="copy"></i> Copy សារ Telegram
             </button>
@@ -293,11 +360,21 @@
     },
     onQtyChange: () => updateOrderLiveSummary(),
     toggleAssistant: () => {
+      const access = getDesktopAssistantAccess();
+      if (!access.canUse) {
+        state.assistantActive = false;
+        return;
+      }
       state.assistantActive = !state.assistantActive;
       const btn = document.getElementById('do-btn-assistant');
       if (btn) {
         btn.classList.toggle('erp-btn-primary', state.assistantActive);
         btn.querySelector('span').textContent = `App Assistant: ${state.assistantActive ? 'ON (Master Data)' : 'OFF'}`;
+      }
+      const dl = document.getElementById('desktop-sellers-datalist');
+      if (dl) {
+        const sellers = getAllHierarchySellers((state.assistantActive && !access.unrestricted) ? access.allowedCleans : null);
+        dl.innerHTML = sellers.map(s => `<option value="${ERP.escapeHtml(s.km)}">${ERP.escapeHtml(s.latin || s.leader)}</option>`).join('');
       }
     },
     copyTelegram: () => {
@@ -306,6 +383,21 @@
     },
     submitOrder: async () => {
       const d = readOrderForm();
+      if (state.assistantActive) {
+        const access = getDesktopAssistantAccess();
+        if (!access.canUse) {
+          state.assistantActive = false;
+          if (window.ERP) ERP.showToast('⚠️ Apps Assistant អនុញ្ញាតសម្រាប់តែថ្នាក់ Manager និង Director ប៉ុណ្ណោះ!', 'error');
+          return;
+        }
+        if (!access.unrestricted) {
+          const sellerClean = cleanPersonName(d.seller);
+          if (!sellerClean || !access.allowedCleans || !access.allowedCleans.has(sellerClean)) {
+            if (window.ERP) ERP.showToast(`⚠️ សុវត្ថិភាព Apps Assistant៖ Manager អាចបញ្ចូលបានតែសម្រាប់សមាជិកក្នុងក្រុមរបស់ខ្លួន (${access.managerName || 'ក្រុមផ្ទាល់'}) ប៉ុណ្ណោះ!`, 'error');
+            return;
+          }
+        }
+      }
       const saleBoxes = d.yl + d.ylp + d.kn + d.pdo + d.emmi + d.sgp;
       if (saleBoxes <= 0 && d.free <= 0) {
         if (window.ERP) ERP.showToast('សូមបញ្ចូលចំនួនប្រអប់យ៉ាងតិច ១ ប្រអប់!', 'error');

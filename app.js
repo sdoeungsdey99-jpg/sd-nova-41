@@ -391,7 +391,6 @@ function toggleHideSubtitles() {
 const OPTIONAL_FONT_QUERIES = {
   'font-koh-santepheap': 'Koh+Santepheap:wght@400;700',
   'font-noto-sans-khmer': 'Noto+Sans+Khmer:wght@400;600;700',
-  'font-bokor': 'Bokor',
   'font-freehand': 'Freehand',
   'font-koulen': 'Koulen',
   'font-siemreap': 'Siemreap'
@@ -415,10 +414,10 @@ function applyAppFont(fontClass) {
   const target = fontClass || 'font-battambang';
   loadOptionalFonts([target]);
   const allFonts = [
-    'font-kantumruy', 'font-koh-santepheap', 'font-jakarta',
+    'font-kantumruy', 'font-koh-santepheap',
     'font-battambang', 'font-hanuman', 'font-koulen', 'font-noto-sans-khmer',
-    'font-siemreap', 'font-bokor', 'font-khmeros-moul', 'font-freehand',
-    'font-sn-simple', 'font-sn-ranger', 'font-sn-writhand', 'font-sn-deydos',
+    'font-siemreap', 'font-khmeros-moul', 'font-freehand',
+    'font-sn-ranger', 'font-sn-writhand', 'font-sn-deydos',
     'font-khmeros-bassac', 'font-sn-nyhorn', 'font-akbalthom-kulen', 'font-akbalthom-kbach'
   ];
   const others = allFonts.filter(c => c !== target && document.body.classList.contains(c));
@@ -22367,7 +22366,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.55';
+const CURRENT_APP_VERSION = '69.56';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -29806,23 +29805,32 @@ function renderTeamMembersList() {
            (normQuery && normalizeSellerName(seller.en).includes(normQuery));
   });
 
+  const titleTextEl = document.getElementById('team-members-title-text');
+  if (titleTextEl) titleTextEl.textContent = isEn ? 'Team Members' : 'សមាជិកក្រុម';
+  const subtitleEl = document.getElementById('team-members-subtitle');
+  if (subtitleEl) subtitleEl.textContent = isEn ? 'Team structure & sales overview' : 'រចនាសម្ព័ន្ធ និងតួនាទីសមាជិក';
+  const searchInputEl = document.getElementById('team-members-search-input');
+  if (searchInputEl) {
+    searchInputEl.placeholder = isEn ? 'Search member name (Khmer / English)...' : 'ស្វែងរកឈ្មោះសមាជិក (ខ្មែរ / English)...';
+  }
+
   if (countBadge) {
-    countBadge.textContent = `(${filtered.length} នាក់)`;
+    countBadge.textContent = isEn ? `(${filtered.length})` : `(${filtered.length} នាក់)`;
   }
 
   if (summaryStrip) {
     summaryStrip.innerHTML = `
       <div class="p-2 rounded-xl bg-black/30 border border-white/5 flex flex-col justify-between">
-        <span class="text-[10px] text-slate-400 font-semibold truncate">👥 សមាជិក</span>
-        <span class="font-mono text-white font-bold text-xs sm:text-sm mt-0.5">${filtered.length} <span class="text-[9.5px] font-sans font-normal text-slate-400">នាក់</span></span>
+        <span class="text-[10px] text-slate-400 font-semibold truncate">${isEn ? '👥 Members' : '👥 សមាជិក'}</span>
+        <span class="font-mono text-white font-bold text-xs sm:text-sm mt-0.5">${filtered.length} <span class="text-[9.5px] font-sans font-normal text-slate-400">${isEn ? 'members' : 'នាក់'}</span></span>
       </div>
       <div class="p-2 rounded-xl bg-black/30 border border-white/5 flex flex-col justify-between">
-        <span class="text-[10px] text-slate-400 font-semibold truncate">📦 លក់សរុប</span>
-        <span class="font-mono text-emerald-400 font-bold text-xs sm:text-sm mt-0.5">${formatInt(totalTeamBoxes)} <span class="text-[9.5px] font-sans font-normal text-slate-400">ប្រអប់</span></span>
+        <span class="text-[10px] text-slate-400 font-semibold truncate">${isEn ? '📦 Total Sold' : '📦 លក់សរុប'}</span>
+        <span class="font-mono text-emerald-400 font-bold text-xs sm:text-sm mt-0.5">${formatInt(totalTeamBoxes)} <span class="text-[9.5px] font-sans font-normal text-slate-400">${isEn ? 'boxes' : 'ប្រអប់'}</span></span>
       </div>
       <div class="p-2 rounded-xl bg-black/30 border border-white/5 flex flex-col justify-between">
-        <span class="text-[10px] text-slate-400 font-semibold truncate">🧾 កុម្ម៉ង់សរុប</span>
-        <span class="font-mono text-sky-400 font-bold text-xs sm:text-sm mt-0.5">${formatInt(totalTeamOrders)} <span class="text-[9.5px] font-sans font-normal text-slate-400">កុម្ម៉ង់</span></span>
+        <span class="text-[10px] text-slate-400 font-semibold truncate">${isEn ? '🧾 Total Orders' : '🧾 កុម្ម៉ង់សរុប'}</span>
+        <span class="font-mono text-sky-400 font-bold text-xs sm:text-sm mt-0.5">${formatInt(totalTeamOrders)} <span class="text-[9.5px] font-sans font-normal text-slate-400">${isEn ? 'orders' : 'កុម្ម៉ង់'}</span></span>
       </div>
     `;
   }
@@ -29833,7 +29841,7 @@ function renderTeamMembersList() {
         <div class="w-12 h-12 mx-auto rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-500 mb-2">
           <i data-lucide="search-x" class="w-6 h-6"></i>
         </div>
-        <p class="text-xs text-slate-400 font-medium">រកមិនឃើញសមាជិកឈ្មោះ "${escapeHtml(query)}" ឡើយ</p>
+        <p class="text-xs text-slate-400 font-medium">${isEn ? `No member found matching "${escapeHtml(query)}"` : `រកមិនឃើញសមាជិកឈ្មោះ "${escapeHtml(query)}" ឡើយ`}</p>
       </div>
     `;
     if (window.lucide) window.lucide.createIcons();
@@ -29861,7 +29869,7 @@ function renderTeamMembersList() {
               <span class="text-[10px] text-slate-400 font-mono">(${seller.en})</span>
             </div>
             <div class="flex items-center gap-2 mt-0.5">
-              <span class="text-[10px] text-slate-400 font-mono">${stats.orders} កុម្ម៉ង់</span>
+              <span class="text-[10px] text-slate-400 font-mono">${stats.orders} ${isEn ? (stats.orders === 1 ? 'order' : 'orders') : 'កុម្ម៉ង់'}</span>
             </div>
           </div>
         </div>
@@ -29869,7 +29877,7 @@ function renderTeamMembersList() {
         <div class="flex items-center gap-2.5 shrink-0 pl-2">
           <div class="text-right flex flex-col items-end justify-center">
             <span class="font-mono font-bold text-xs sm:text-sm text-emerald-400 block leading-tight">
-              ${stats.boxes} <span class="text-[9.5px] font-sans font-normal text-slate-400">ប្រអប់</span>
+              ${stats.boxes} <span class="text-[9.5px] font-sans font-normal text-slate-400">${isEn ? (stats.boxes === 1 ? 'box' : 'boxes') : 'ប្រអប់'}</span>
             </span>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500 group-hover:text-orange-400 group-hover:translate-x-0.5 transition"></i>
@@ -29878,7 +29886,7 @@ function renderTeamMembersList() {
     `;
   }).join('') || (DataService.isLoading
     ? sdRenderLoadingSkeleton(4)
-    : sdRenderEmptyState({ icon: 'shopping-bag', title: 'មិនទាន់មានទិន្នន័យការលក់ទេ', subtitle: 'រាល់ការកុម្ម៉ង់ដែលបានកត់ត្រានឹងបង្ហាញនៅទីនេះ' }));
+    : sdRenderEmptyState({ icon: 'shopping-bag', title: isEn ? 'No Sales Data Yet' : 'មិនទាន់មានទិន្នន័យការលក់ទេ', subtitle: isEn ? 'Recorded orders will appear here' : 'រាល់ការកុម្ម៉ង់ដែលបានកត់ត្រានឹងបង្ហាញនៅទីនេះ' }));
 
   if (window.lucide) window.lucide.createIcons();
 }
@@ -29975,7 +29983,7 @@ function openTeamMemberDetail(sellerKmName) {
         <button onclick="backToTeamMembersList()" 
                 class="px-2.5 py-1 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-200 flex items-center gap-1.5 active:scale-95 transition shadow-sm">
           <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-orange-400"></i>
-          <span>បញ្ជីសមាជិក</span>
+          <span>${appState.language === 'en' ? 'Members List' : 'បញ្ជីសមាជិក'}</span>
         </button>
         <span class="text-[11px] font-bold text-amber-400 font-mono">ID: ${escapeHtml(seller.en)}</span>
       </div>
@@ -29989,7 +29997,7 @@ function openTeamMemberDetail(sellerKmName) {
           <div class="flex items-center gap-1.5 flex-wrap">
             <h4 class="font-bold text-xs sm:text-sm text-white leading-normal py-[1px]">${seller.km}</h4>
             ${getMemberTickBadgeHTML(seller.km, seller.en)}
-            <span class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-mono text-[8.5px] font-bold">${isSelf ? '👤 គណនីរបស់អ្នក' : 'ACTIVE'}</span>
+            <span class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-mono text-[8.5px] font-bold">${isSelf ? (appState.language === 'en' ? '👤 Your Account' : '👤 គណនីរបស់អ្នក') : 'ACTIVE'}</span>
           </div>
           <div class="flex items-center gap-2 text-[10px] text-slate-300 font-mono mt-0.5">
             <span>${seller.en}</span>
@@ -30007,12 +30015,12 @@ function openTeamMemberDetail(sellerKmName) {
           <button onclick="closeTeamMembersModal(); openEditProfileModal();" 
                   class="py-1.5 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition shadow-sm">
             <i data-lucide="user-pen" class="w-3.5 h-3.5"></i>
-            <span>កែប្រែ Profile</span>
+            <span>${appState.language === 'en' ? 'Edit Profile' : 'កែប្រែ Profile'}</span>
           </button>
           <button onclick="closeTeamMembersModal(); openProfileDrawer();" 
                   class="py-1.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 active:scale-95 transition shadow-sm">
             <i data-lucide="shield" class="w-3.5 h-3.5 text-amber-400"></i>
-            <span>ការកំណត់ឯកជនភាព</span>
+            <span>${appState.language === 'en' ? 'Privacy Settings' : 'ការកំណត់ឯកជនភាព'}</span>
           </button>
         </div>
       ` : ''}
@@ -30022,19 +30030,19 @@ function openTeamMemberDetail(sellerKmName) {
         <div class="p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 text-center space-y-1 shadow-lg">
           <div class="text-[10px] text-slate-400 flex items-center justify-center gap-1 font-semibold">
             <span>📦</span>
-            <span>ប្រអប់លក់សរុប</span>
+            <span>${appState.language === 'en' ? 'Total Boxes Sold' : 'ប្រអប់លក់សរុប'}</span>
           </div>
           <div class="text-base sm:text-lg font-black text-emerald-400 font-mono">
-            ${totalBoxes} <span class="text-[10px] font-bold text-emerald-400/80 font-sans">ប្រអប់</span>
+            ${totalBoxes} <span class="text-[10px] font-bold text-emerald-400/80 font-sans">${appState.language === 'en' ? 'boxes' : 'ប្រអប់'}</span>
           </div>
         </div>
         <div class="p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 text-center space-y-1 shadow-lg">
           <div class="text-[10px] text-slate-400 flex items-center justify-center gap-1 font-semibold">
             <span>🧾</span>
-            <span>កុម្ម៉ង់សរុប</span>
+            <span>${appState.language === 'en' ? 'Total Orders' : 'កុម្ម៉ង់សរុប'}</span>
           </div>
           <div class="text-base sm:text-lg font-black text-sky-400 font-mono">
-            ${totalOrders} <span class="text-[10px] font-bold text-sky-400/80 font-sans">កុម្ម៉ង់</span>
+            ${totalOrders} <span class="text-[10px] font-bold text-sky-400/80 font-sans">${appState.language === 'en' ? 'orders' : 'កុម្ម៉ង់'}</span>
           </div>
         </div>
       </div>
@@ -30047,9 +30055,9 @@ function openTeamMemberDetail(sellerKmName) {
           <div class="w-4 h-4 rounded-md bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
             <i data-lucide="calendar" class="w-2.5 h-2.5"></i>
           </div>
-          <span class="text-[11px] font-bold text-slate-200 font-sans">តារាងលម្អិតលក់ប្រចាំថ្ងៃ (${dailyData.monthLabel})</span>
+          <span class="text-[11px] font-bold text-slate-200 font-sans">${appState.language === 'en' ? `Daily Sales Breakdown (${dailyData.monthLabel})` : `តារាងលម្អិតលក់ប្រចាំថ្ងៃ (${dailyData.monthLabel})`}</span>
         </div>
-        <span class="text-[9.5px] text-slate-400 font-mono">${rowsToDisplay.length} ថ្ងៃ</span>
+        <span class="text-[9.5px] text-slate-400 font-mono">${rowsToDisplay.length} ${appState.language === 'en' ? 'days' : 'ថ្ងៃ'}</span>
       </div>
 
       <div class="rounded-2xl bg-[#0B1528] border border-white/10 shadow-xl overflow-visible relative">
@@ -30059,54 +30067,54 @@ function openTeamMemberDetail(sellerKmName) {
             <tr class="bg-[#0B1528] rounded-t-2xl">
               <th onclick="toggleTeamMemberDetailFilterMode('${safeName}')" 
                   class="sticky top-[96px] z-30 bg-[#0B1528] py-2 px-2 text-left font-bold text-slate-200 cursor-pointer hover:text-amber-400 select-none transition group rounded-tl-2xl" 
-                  title="ចុចដើម្បីប្តូរ (ថ្ងៃលក់បាន / ទាំងអស់)">
+                  title="${appState.language === 'en' ? 'Click to toggle (Active days / All)' : 'ចុចដើម្បីប្តូរ (ថ្ងៃលក់បាន / ទាំងអស់)'}">
                 <div class="flex items-center gap-1">
-                  <span>ថ្ងៃ</span>
+                  <span>${appState.language === 'en' ? 'Day' : 'ថ្ងៃ'}</span>
                   <span class="text-[8.5px] px-1.5 py-0.5 rounded font-sans font-medium transition ${currentDetailFilter === 'active' ? 'bg-amber-500/25 text-amber-300 border border-amber-500/40 shadow-sm' : 'bg-white/10 text-slate-400 border border-white/10'}">
-                    ${currentDetailFilter === 'active' ? 'លក់បាន ▾' : 'ទាំងអស់ ▾'}
+                    ${currentDetailFilter === 'active' ? (appState.language === 'en' ? 'Active ▾' : 'លក់បាន ▾') : (appState.language === 'en' ? 'All ▾' : 'ទាំងអស់ ▾')}
                   </span>
                 </div>
               </th>
               <th class="sticky top-[96px] z-30 bg-[#0B1528] py-2 px-1 font-bold">
                 <div class="flex flex-col items-center gap-0.5">
                   <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center justify-center font-mono text-[9px]">${dailyData.setCounts[1] || 0}</span>
-                  <span class="text-[8.5px] text-slate-400">ឈុត 1</span>
+                  <span class="text-[8.5px] text-slate-400">${appState.language === 'en' ? 'Set 1' : 'ឈុត 1'}</span>
                 </div>
               </th>
               <th class="sticky top-[96px] z-30 bg-[#0B1528] py-2 px-1 font-bold">
                 <div class="flex flex-col items-center gap-0.5">
                   <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center justify-center font-mono text-[9px]">${dailyData.setCounts[2] || 0}</span>
-                  <span class="text-[8.5px] text-slate-400">ឈុត 2</span>
+                  <span class="text-[8.5px] text-slate-400">${appState.language === 'en' ? 'Set 2' : 'ឈុត 2'}</span>
                 </div>
               </th>
               <th class="sticky top-[96px] z-30 bg-[#0B1528] py-2 px-1 font-bold">
                 <div class="flex flex-col items-center gap-0.5">
                   <span class="w-5 h-5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 flex items-center justify-center font-mono text-[9px]">${dailyData.setCounts[3] || 0}</span>
-                  <span class="text-[8.5px] text-slate-400">ឈុត 3</span>
+                  <span class="text-[8.5px] text-slate-400">${appState.language === 'en' ? 'Set 3' : 'ឈុត 3'}</span>
                 </div>
               </th>
               <th class="sticky top-[96px] z-30 bg-[#0B1528] py-2 px-1 font-bold">
                 <div class="flex flex-col items-center gap-0.5">
                   <span class="w-5 h-5 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/30 flex items-center justify-center font-mono text-[9px]">${dailyData.setCounts[4] || 0}</span>
-                  <span class="text-[8.5px] text-slate-400">ឈុត 4</span>
+                  <span class="text-[8.5px] text-slate-400">${appState.language === 'en' ? 'Set 4' : 'ឈុត 4'}</span>
                 </div>
               </th>
               <th class="sticky top-[96px] z-30 bg-[#0B1528] py-2 px-1 font-bold">
                 <div class="flex flex-col items-center gap-0.5">
                   <span class="w-5 h-5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 flex items-center justify-center font-mono text-[9px]">${dailyData.setCounts[5] || 0}</span>
-                  <span class="text-[8.5px] text-slate-400">ឈុត 5</span>
+                  <span class="text-[8.5px] text-slate-400">${appState.language === 'en' ? 'Set 5' : 'ឈុត 5'}</span>
                 </div>
               </th>
               <th class="sticky top-[96px] z-30 bg-[#0B1528] py-2 px-1 font-bold">
                 <div class="flex flex-col items-center gap-0.5">
                   <span class="w-5 h-5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 flex items-center justify-center font-mono text-[9px]">${dailyData.setCounts[6] || 0}</span>
-                  <span class="text-[8.5px] text-slate-400">ឈុត 6</span>
+                  <span class="text-[8.5px] text-slate-400">${appState.language === 'en' ? 'Set 6' : 'ឈុត 6'}</span>
                 </div>
               </th>
               <th class="sticky top-[96px] z-30 bg-[#0B1528] py-2 px-1.5 font-bold rounded-tr-2xl">
                 <div class="flex flex-col items-center gap-0.5">
                   <span class="w-5 h-5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30 flex items-center justify-center font-mono text-[9px]">${dailyData.totalBoxes}</span>
-                  <span class="text-[8.5px] text-emerald-400 font-bold">សរុប</span>
+                  <span class="text-[8.5px] text-emerald-400 font-bold">${appState.language === 'en' ? 'Total' : 'សរុប'}</span>
                 </div>
               </th>
             </tr>
@@ -30137,7 +30145,7 @@ function openTeamMemberDetail(sellerKmName) {
               `;
             }).join('') : `
               <tr>
-                <td colspan="8" class="py-6 text-center text-xs text-slate-500 italic">មិនមានការលក់ក្នុងកាលបរិច្ឆេទនេះទេ</td>
+                <td colspan="8" class="py-6 text-center text-xs text-slate-500 italic">${appState.language === 'en' ? 'No sales recorded for this period' : 'មិនមានការលក់ក្នុងកាលបរិច្ឆេទនេះទេ'}</td>
               </tr>
             `}
           </tbody>
@@ -31592,8 +31600,8 @@ function getPagesReportUserRole() {
   const myName = mapSellerNameToKhmer(p.name || '');
   const myNorm = normalizeSellerName(myName);
 
-  // Check Director / Founder
-  if (myNorm.includes('នោរ៉ា') || myNorm.includes('ប៊ិច') || myNorm.includes('nora')) {
+  // Check Director / Founder (Bech Nora only — do not match Manager Bech Udom)
+  if (myNorm.includes('នោរ៉ា') || myNorm.includes('nora')) {
     return { role: 'director', name: myName || 'លោក ប៊ិច នោរ៉ា', isExecutive: true };
   }
   // Check Creator / Admin Sdey Sdoeung
@@ -34182,44 +34190,108 @@ const EXISTING_LEADER_ASSISTANT_WHITELIST = [
   'ស្ដី ស្ដើង', 'sdey sdoeung'
 ];
 
-function isManagerOrAboveUser() {
-  if (isMasterAdminUser()) return true;
-  try {
-    const role = (typeof getPagesReportUserRole === 'function') ? getPagesReportUserRole() : null;
-    if (role && (role.role === 'director' || role.role === 'manager')) {
-      return true;
-    }
-    const prof = (typeof getProfileData === 'function') ? getProfileData() : {};
-    const rawName = (role && role.name) ? role.name : (prof && prof.name ? prof.name : '');
-    const norm = String(rawName || '')
-      .replace(/[\u200B-\u200D\uFEFF]/g, '')
-      .replace(/្ត/g, '្ដ')
-      .replace(/^\d+\s+/g, '')
-      .replace(/^(លោកគ្រូ|អ្នកគ្រូ|លោក|កញ្ញា)\s+/g, '')
-      .trim()
-      .toLowerCase();
-    if (!norm) return false;
-    const h = (window.DataService && window.DataService.data && window.DataService.data.teamHierarchy) ? window.DataService.data.teamHierarchy : {};
-    const mgrPool = [...(h.directors || []), ...(h.managers || [])];
-    return mgrPool.some(e => {
-      const en = String(e.km || e.name || '')
-        .replace(/[\u200B-\u200D\uFEFF]/g, '')
-        .replace(/្ត/g, '្ដ')
-        .replace(/^\d+\s+/g, '')
-        .replace(/^(លោកគ្រូ|អ្នកគ្រូ|លោក|កញ្ញា)\s+/g, '')
-        .trim()
-        .toLowerCase();
-      return en && (en === norm || en.includes(norm) || norm.includes(en));
-    });
-  } catch (_) {
-    return false;
+function cleanAssistantPersonName(val) {
+  return String(val || '')
+    .replace(/[\u200B-\u200D\uFEFF]/g, '')
+    .replace(/្ត/g, '្ដ')
+    .replace(/^\d+\s+/g, '')
+    .replace(/^(លោកគ្រូ|អ្នកគ្រូ|លោក|កញ្ញា)\s+/g, '')
+    .trim()
+    .toLowerCase();
+}
+
+function getAppsAssistantAccessContext() {
+  if (isMasterAdminUser()) {
+    return { canUse: true, unrestricted: true, role: 'admin', managerName: '', allowedNorms: null };
   }
+  try {
+    const prof = (typeof getProfileData === 'function') ? getProfileData() : {};
+    const rawProfName = (prof && prof.name && prof.name !== 'សមាជិក Bostar') ? String(prof.name).trim() : '';
+    if (!rawProfName) {
+      return { canUse: false, unrestricted: false, role: 'member', managerName: '', allowedNorms: new Set() };
+    }
+    const kmProfName = (typeof mapSellerNameToKhmer === 'function') ? mapSellerNameToKhmer(rawProfName) : rawProfName;
+    const myNorm = cleanAssistantPersonName(kmProfName || rawProfName);
+    const myRawNorm = cleanAssistantPersonName(rawProfName);
+    if (!myNorm) {
+      return { canUse: false, unrestricted: false, role: 'member', managerName: '', allowedNorms: new Set() };
+    }
+
+    const h = (window.DataService && window.DataService.data && window.DataService.data.teamHierarchy)
+      ? window.DataService.data.teamHierarchy
+      : {};
+    const directors = Array.isArray(h.directors) ? h.directors : [];
+    const managers = Array.isArray(h.managers) ? h.managers : [];
+
+    const matchesEntry = (entry) => {
+      const eKm = cleanAssistantPersonName(entry && (entry.km || entry.name));
+      const eEn = cleanAssistantPersonName(entry && (entry.en || entry.latin));
+      return Boolean(
+        (eKm && (eKm === myNorm || eKm === myRawNorm)) ||
+        (eEn && (eEn === myNorm || eEn === myRawNorm))
+      );
+    };
+
+    // 1. Check Manager list FIRST so any Manager is strictly scoped to their own team
+    const matchedManager = managers.find(matchesEntry);
+    if (matchedManager) {
+      const mgrName = String(matchedManager.km || kmProfName || rawProfName).trim();
+      const scopedSet = (typeof getStock2027ScopedMembers === 'function')
+        ? getStock2027ScopedMembers(mgrName, 'manager')
+        : new Set();
+      const normFn = (v) => (typeof normalizeSellerName === 'function') ? normalizeSellerName(v) : cleanAssistantPersonName(v);
+      const allowedNorms = new Set([normFn(mgrName), normFn(kmProfName), normFn(rawProfName), cleanAssistantPersonName(mgrName)]);
+      scopedSet.forEach(m => {
+        if (!m) return;
+        allowedNorms.add(normFn(m));
+        allowedNorms.add(cleanAssistantPersonName(m));
+      });
+      allowedNorms.delete('');
+      return { canUse: true, unrestricted: false, role: 'manager', managerName: mgrName, allowedNorms };
+    }
+
+    // 2. Check official Directors list
+    const matchedDirector = directors.find(matchesEntry);
+    if (matchedDirector) {
+      return { canUse: true, unrestricted: true, role: 'director', managerName: '', allowedNorms: null };
+    }
+
+    // 3. Fallback when teamHierarchy CSV hasn't finished loading yet
+    if (directors.length === 0 && managers.length === 0) {
+      if (myNorm.includes('វ៉ាន់ ស៊ីថា') || myRawNorm.includes('vann sitha') || myNorm.includes('ប៊ិច នោរ៉ា') || myRawNorm.includes('bech nora')) {
+        return { canUse: true, unrestricted: true, role: 'director', managerName: '', allowedNorms: null };
+      }
+      const fallbackManagers = [
+        { km: 'ស្ដី ស្ដើង', en: 'sdey sdoeung' },
+        { km: 'ហែម ចន្ធី', en: 'hem chanthy' },
+        { km: 'ប៊ិច ឧត្តម', en: 'bech udom' },
+        { km: 'ស្រឿន លាងហាក់', en: 'sroeun leanghak' },
+        { km: 'ហ៊ូ យ៉ារិទ្ធ', en: 'hou yarith' }
+      ];
+      const fbMgr = fallbackManagers.find(matchesEntry);
+      if (fbMgr) {
+        const normFn = (v) => (typeof normalizeSellerName === 'function') ? normalizeSellerName(v) : cleanAssistantPersonName(v);
+        const allowedNorms = new Set([normFn(fbMgr.km), cleanAssistantPersonName(fbMgr.km)]);
+        allowedNorms.delete('');
+        return { canUse: true, unrestricted: false, role: 'manager', managerName: fbMgr.km, allowedNorms };
+      }
+    }
+
+    return { canUse: false, unrestricted: false, role: 'member', managerName: '', allowedNorms: new Set() };
+  } catch (_) {
+    return { canUse: false, unrestricted: false, role: 'member', managerName: '', allowedNorms: new Set() };
+  }
+}
+window.getAppsAssistantAccessContext = getAppsAssistantAccessContext;
+
+function isManagerOrAboveUser() {
+  return getAppsAssistantAccessContext().canUse;
 }
 window.isManagerOrAboveUser = isManagerOrAboveUser;
 
-// Apps Assistant is restricted strictly to Manager / Director / Admin
+// Apps Assistant is restricted strictly to Manager (own team) / Director / Master Admin
 function isScopedLeaderAssistantUser() {
-  return isManagerOrAboveUser();
+  return getAppsAssistantAccessContext().canUse;
 }
 window.isScopedLeaderAssistantUser = isScopedLeaderAssistantUser;
 
@@ -36160,34 +36232,34 @@ async function submitNewOrder() {
   const isDockOrderPrecheck = (currentOrderEntryMode === 'dock');
   const isAssistantPrecheck = (currentOrderEntryMode === 'telegram' && isTelegramAppsAssistantActive);
 
-  // សុវត្ថិភាព Apps Assistant៖ Manager អនុញ្ញាតបញ្ចូលបានតែសម្រាប់សមាជិកក្នុងក្រុមរបស់គាត់ប៉ុណ្ណោះ (លើកលែង Master Admin / Director)
-  if (isAssistantPrecheck && typeof isMasterAdminUser === 'function' && !isMasterAdminUser()) {
-    const roleInfo = (typeof getPagesReportUserRole === 'function') ? getPagesReportUserRole() : { role: 'member', name: '' };
-    if (roleInfo.role !== 'director') {
-      const prof = (typeof getProfileData === 'function') ? getProfileData() : {};
-      const mgrName = (typeof getStock2027OwnTeamContext === 'function' ? getStock2027OwnTeamContext().ownLeader : '') || roleInfo.name || prof.name || '';
-      const allowedMembers = (typeof getStock2027ScopedMembers === 'function' && mgrName)
-        ? getStock2027ScopedMembers(mgrName, 'manager')
-        : new Set();
+  // សុវត្ថិភាព Apps Assistant៖ អនុញ្ញាតតែ Master Admin / Director ឬ Manager (ចំពោះតែសមាជិកក្នុងក្រុមរបស់គាត់ប៉ុណ្ណោះ)
+  if (isAssistantPrecheck) {
+    const access = getAppsAssistantAccessContext();
+    if (!access.canUse) {
+      const isEnLang = appState.language === 'en';
+      alert(isEnLang
+        ? '⚠️ Apps Assistant is restricted to Managers and Directors only.'
+        : '⚠️ សុវត្ថិភាព Apps Assistant៖ អនុញ្ញាតសម្រាប់តែថ្នាក់ Manager និង Director ប៉ុណ្ណោះ!');
+      if (typeof resetOrderSubmitSlider === 'function') resetOrderSubmitSlider();
+      return;
+    }
+    if (!access.unrestricted) {
       const normCheck = (val) => (typeof normalizeSellerName === 'function')
         ? normalizeSellerName(val)
-        : String(val || '').replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/្ត/g, '្ដ').trim().toLowerCase();
-      const sellerNorm = normCheck(seller);
-      const sellerKmNorm = normCheck(typeof mapSellerNameToKhmer === 'function' ? mapSellerNameToKhmer(seller) : seller);
-      const allowedNorms = new Set([normCheck(mgrName), normCheck(prof.name || '')]);
-      allowedMembers.forEach(m => {
-        const mn = normCheck(m);
-        if (mn) allowedNorms.add(mn);
-      });
-      const isAllowedSeller = Boolean(sellerNorm) && (
-        allowedNorms.has(sellerNorm) ||
-        (sellerKmNorm && allowedNorms.has(sellerKmNorm))
-      );
+        : cleanAssistantPersonName(val);
+      const sellerKm = (typeof mapSellerNameToKhmer === 'function') ? mapSellerNameToKhmer(seller) : seller;
+      const candidates = [
+        normCheck(seller),
+        cleanAssistantPersonName(seller),
+        normCheck(sellerKm),
+        cleanAssistantPersonName(sellerKm)
+      ].filter(Boolean);
+      const isAllowedSeller = candidates.some(c => access.allowedNorms && access.allowedNorms.has(c));
       if (!isAllowedSeller) {
         const isEnLang = appState.language === 'en';
         alert(isEnLang
-          ? `⚠️ Apps Assistant: Managers can only submit orders for members of their own team (${mgrName || 'your team'}).`
-          : `⚠️ សុវត្ថិភាព Apps Assistant៖ Manager អាចបញ្ចូលបានតែសម្រាប់សមាជិកក្នុងក្រុមរបស់ខ្លួន (${mgrName || 'ក្រុមផ្ទាល់'}) ប៉ុណ្ណោះ!`);
+          ? `⚠️ Apps Assistant: Managers can only submit orders for members of their own team (${access.managerName || 'your team'}).`
+          : `⚠️ សុវត្ថិភាព Apps Assistant៖ Manager អាចបញ្ចូលបានតែសម្រាប់សមាជិកក្នុងក្រុមរបស់ខ្លួន (${access.managerName || 'ក្រុមផ្ទាល់'}) ប៉ុណ្ណោះ!`);
         if (typeof resetOrderSubmitSlider === 'function') resetOrderSubmitSlider();
         return;
       }

@@ -1,5 +1,5 @@
 {
-  "version": "69.55",
+  "version": "69.56",
   "released": "2026-12-17",
-  "notes": "v69.55: កែដាច់សក់ឈ្មោះភាសាខ្មែរ Battambang ក្នុង Tab Member និងបញ្ជីសមាជិក (ដក truncate ប្រើ leading-normal py-[1px])។"
+  "notes": "v69.56: បិទចន្លោះសុវត្ថិភាព Apps Assistant សម្រាប់ Manager ទាំងលើ Mobile និង Desktop (ផ្ទៀងផ្ទាត់តាម teamHierarchy ផ្ទាល់), បំពេញភាសាអង់គ្លេសក្នុង Tab Member និងសម្អាត CSS ពុម្ពអក្សរចាស់ដែលលែងប្រើ។"
 }
