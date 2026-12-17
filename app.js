@@ -17610,14 +17610,14 @@ let isAddingDeviceBoostMonth = false;
 let isAddingAdsPaymentRecord = false;
 let isReloadingAdsMonth = null;
 
-function toggleAddAdsPaymentForm(event) {
+function toggleAddAdsPaymentForm(event, targetMonth = null) {
   if (event) event.stopPropagation();
-  isAddingAdsPaymentRecord = !isAddingAdsPaymentRecord;
-  renderBoostModalList();
-  if (isAddingAdsPaymentRecord) {
-    const listEl = document.getElementById('boost-modal-list');
-    if (listEl) listEl.scrollTop = 0;
+  if (targetMonth !== null && targetMonth !== undefined) {
+    isAddingAdsPaymentRecord = (isAddingAdsPaymentRecord === targetMonth) ? false : targetMonth;
+  } else {
+    isAddingAdsPaymentRecord = isAddingAdsPaymentRecord ? false : (inlineEditingMonth || true);
   }
+  renderBoostModalList();
 }
 
 function submitNewAdsPayment() {
@@ -17758,36 +17758,10 @@ function renderBoostModalList() {
 
   let html = '';
 
-  if (isAddingAdsPaymentRecord) {
-    const todayIso = (typeof getLocalIsoDate === 'function') ? getLocalIsoDate(now) : now.toISOString().slice(0, 10);
-    html += `
-      <div class="rounded-2xl bg-white/5 border border-rose-500/35 p-3 space-y-2.5 animate-fade-in">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold text-white">${isEn ? 'Record Ads Payment' : 'កត់ត្រាចំណាយ Ads'}</span>
-          <button type="button" onclick="toggleAddAdsPaymentForm(event)" class="text-xs text-slate-400 hover:text-white px-1">✕</button>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <input type="date" id="ads-record-date" value="${todayIso}"
-                 class="h-9 px-2.5 rounded-xl bg-black/40 border border-white/15 text-white font-mono text-xs focus:outline-none focus:border-rose-500">
-          <div class="relative">
-            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-rose-400 font-mono font-bold text-xs">$</span>
-            <input type="number" id="ads-record-amount" step="any" min="0" placeholder="0.00"
-                   class="w-full h-9 pl-7 pr-2.5 rounded-xl bg-black/40 border border-white/15 text-white font-mono text-xs font-bold focus:outline-none focus:border-rose-500">
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <input type="text" id="ads-record-note" placeholder="${isEn ? 'Note (optional)' : 'កំណត់សម្គាល់ (ស្រេចចិត្ត)'}"
-                 class="flex-1 h-9 px-3 rounded-xl bg-black/40 border border-white/15 text-white text-xs focus:outline-none focus:border-rose-500">
-          <button type="button" onclick="submitNewAdsPayment()"
-                  class="h-9 px-4 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs active:scale-95 transition shrink-0">
-            ${isEn ? 'Save' : 'រក្សាទុក'}
-          </button>
-        </div>
-      </div>
-    `;
-  }
+  const EN_MONTH_NAMES = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
   if (visibleMonths.length === 0) {
+    const todayIso = (typeof getLocalIsoDate === 'function') ? getLocalIsoDate(now) : now.toISOString().slice(0, 10);
     html += `
       <div class="rounded-2xl bg-white/5 border border-white/10 p-6 text-center space-y-2.5">
         <div class="w-11 h-11 mx-auto rounded-2xl bg-rose-500/15 border border-rose-500/25 text-rose-400 flex items-center justify-center">
@@ -17802,28 +17776,29 @@ function renderBoostModalList() {
     visibleMonths.forEach(({ m, adsTab, expBoost, isOverridden, val }) => {
       const isCur = (activeBoostYear === curY && m === curM);
       const isEditing = (inlineEditingMonth === m);
+      const isAddingHere = (isAddingAdsPaymentRecord === m);
       const monthName = BOOST_KHMER_MONTHS[m];
-      const monthLabel = isEn ? `Month ${String(m).padStart(2, '0')}` : `ខែ${monthName}`;
+      const monthLabel = isEn ? EN_MONTH_NAMES[m] : `ខែ${monthName}`;
 
       const entries = (adsTab.hasTab || adsTab.hasLocal) ? adsTab.entries : (expBoost.hasData ? expBoost.entries : []);
       const entryCount = entries.length;
 
       let sourceLabel = '';
       if (adsTab.hasTab) {
-        sourceLabel = `Ads Payments · ${entryCount} ${isEn ? 'items' : 'ដង'}`;
+        sourceLabel = isEn ? `Paid · ${entryCount} ${entryCount === 1 ? 'payment' : 'payments'}` : `Ads Payments · ${entryCount} ដង`;
       } else if (adsTab.hasLocal) {
-        sourceLabel = `${isEn ? 'Recorded (Local)' : 'កត់ត្រា (Local)'} · ${entryCount} ${isEn ? 'items' : 'ដង'}`;
+        sourceLabel = isEn ? `Local · ${entryCount} ${entryCount === 1 ? 'payment' : 'payments'}` : `កត់ត្រា (Local) · ${entryCount} ដង`;
       } else if (isOverridden) {
         sourceLabel = isEn ? 'Saved on Device' : 'រក្សាទុកលើឧបករណ៍';
       } else if (expBoost.hasData) {
-        sourceLabel = `Daily Expenses · ${entryCount} ${isEn ? 'items' : 'ដង'}`;
+        sourceLabel = isEn ? `Daily Expenses · ${entryCount} ${entryCount === 1 ? 'item' : 'items'}` : `Daily Expenses · ${entryCount} ដង`;
       } else {
         sourceLabel = 'Sheet';
       }
 
       const sortedEntries = [...entries].sort((a, b) => (b.isoDate || '').localeCompare(a.isoDate || ''));
 
-      // MoM & YoY comparison badges placed inline on Row 1 right after Month name
+      // Comparison badge (no "ខែមុន" word — clean "+X.X% ↗" / "-X.X% ↘")
       const buildSpendCompareBadge = (label, curAmt, prevAmt) => {
         if (!(prevAmt > 0) || !(curAmt > 0)) return '';
         const diffPct = ((curAmt - prevAmt) / prevAmt) * 100;
@@ -17837,12 +17812,17 @@ function renderBoostModalList() {
           : (isDown
               ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/25'
               : 'text-slate-400 bg-white/5 border-white/10');
-        return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full font-mono text-[9px] font-bold border ${cls} leading-none whitespace-nowrap">${label} ${sign}${absStr}% ${arrow}</span>`;
+        const prefix = label ? `${label} ` : '';
+        return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full font-mono text-[9px] font-bold border ${cls} leading-none whitespace-nowrap">${prefix}${sign}${absStr}% ${arrow}</span>`;
       };
       const prevMoY = m === 1 ? (activeBoostYear - 1) : activeBoostYear;
       const prevMoM = m === 1 ? 12 : (m - 1);
-      const momBadge = buildSpendCompareBadge(isEn ? 'MoM' : 'ខែមុន', val, getBoostForMonth(prevMoY, prevMoM));
+      const momBadge = buildSpendCompareBadge('', val, getBoostForMonth(prevMoY, prevMoM));
       const yoyBadge = buildSpendCompareBadge(isEn ? 'YoY' : 'ឆ្នាំមុន', val, getBoostForMonth(activeBoostYear - 1, m));
+
+      const defaultDateIso = isCur
+        ? ((typeof getLocalIsoDate === 'function') ? getLocalIsoDate(now) : now.toISOString().slice(0, 10))
+        : `${activeBoostYear}-${String(m).padStart(2, '0')}-01`;
 
       html += `
         <div id="boost-month-card-${m}" class="${isEditing ? 'bg-black/20' : ''} transition">
@@ -17853,7 +17833,7 @@ function renderBoostModalList() {
               <!-- Line 1: Month + Current + MoM/YoY Badges -->
               <div class="flex items-center gap-1.5 flex-wrap leading-normal">
                 <span class="font-bold text-xs sm:text-sm text-white leading-normal">${monthLabel}</span>
-                ${isCur ? `<span class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-semibold text-[9px] border border-emerald-500/30 leading-none">${isEn ? 'Current' : 'ខែនេះ'}</span>` : ''}
+                ${isCur ? `<span class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-semibold text-[9px] border border-emerald-500/30 leading-none">${isEn ? 'Now' : 'ខែនេះ'}</span>` : ''}
                 ${momBadge}
                 ${yoyBadge}
               </div>
@@ -17871,15 +17851,41 @@ function renderBoostModalList() {
 
           ${isEditing ? `
             <div class="p-3 border-t border-white/10 bg-black/30 space-y-2.5 animate-fade-in">
-              <!-- Per-Month Action: Download (exports PDF) -->
+              <!-- Compact Inside-Month Action Bar (No duplicate month title) -->
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold text-slate-300">${isEn ? `${monthLabel} ${activeBoostYear}` : `${monthLabel} ${activeBoostYear}`}</span>
+                <button type="button" onclick="toggleAddAdsPaymentForm(event, ${m})"
+                        class="h-8 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 text-[11px] font-semibold flex items-center gap-1.5 active:scale-95 transition">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  <span>${isEn ? 'Record' : 'កត់ត្រា'}</span>
+                </button>
                 <button type="button" onclick="downloadAdsPaymentsMonthPDF(${m}, event)"
-                        class="h-8 px-3 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/30 text-orange-400 text-[11px] font-semibold flex items-center gap-1.5 active:scale-95 transition shrink-0">
-                  <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
-                  <span>${isEn ? 'Download' : 'ទាញយក'}</span>
+                        class="w-8 h-8 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/30 text-orange-400 flex items-center justify-center active:scale-95 transition shrink-0"
+                        title="${isEn ? 'Download' : 'ទាញយក'}">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
                 </button>
               </div>
+
+              ${isAddingHere ? `
+                <div class="p-2.5 rounded-xl bg-white/5 border border-rose-500/30 space-y-2 animate-fade-in">
+                  <div class="grid grid-cols-2 gap-2">
+                    <input type="date" id="ads-record-date" value="${defaultDateIso}"
+                           class="h-9 px-2.5 rounded-xl bg-black/40 border border-white/15 text-white font-mono text-xs focus:outline-none focus:border-rose-500">
+                    <div class="relative">
+                      <span class="absolute left-3 top-1/2 -translate-y-1/2 text-rose-400 font-mono font-bold text-xs">$</span>
+                      <input type="number" id="ads-record-amount" step="any" min="0" placeholder="0.00"
+                             class="w-full h-9 pl-7 pr-2.5 rounded-xl bg-black/40 border border-white/15 text-white font-mono text-xs font-bold focus:outline-none focus:border-rose-500">
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <input type="text" id="ads-record-note" placeholder="${isEn ? 'Note (optional)' : 'កំណត់សម្គាល់ (ស្រេចចិត្ត)'}"
+                           class="flex-1 h-9 px-3 rounded-xl bg-black/40 border border-white/15 text-white text-xs focus:outline-none focus:border-rose-500">
+                    <button type="button" onclick="submitNewAdsPayment()"
+                            class="h-9 px-3.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs active:scale-95 transition shrink-0">
+                      ${isEn ? 'Save' : 'រក្សាទុក'}
+                    </button>
+                  </div>
+                </div>
+              ` : ''}
 
               ${!adsTab.hasTab ? `
                 <!-- Device Fallback Edit Box (Only when Ads Payments tab has no rows for this month) -->
@@ -17941,7 +17947,7 @@ function renderBoostModalList() {
           </div>
           <div class="grid grid-cols-2 gap-2">
             <select id="device-boost-add-month" class="h-9 px-2.5 rounded-xl bg-black/40 border border-white/15 text-white text-xs font-semibold focus:outline-none">
-              ${missingMonths.map(mm => `<option value="${mm}">${isEn ? `Month ${String(mm).padStart(2, '0')}` : `ខែ${BOOST_KHMER_MONTHS[mm]}`}</option>`).join('')}
+              ${missingMonths.map(mm => `<option value="${mm}">${isEn ? EN_MONTH_NAMES[mm] : `ខែ${BOOST_KHMER_MONTHS[mm]}`}</option>`).join('')}
             </select>
             <div class="relative">
               <span class="absolute left-3 top-1/2 -translate-y-1/2 text-rose-400 font-mono font-bold text-xs">$</span>
@@ -22780,7 +22786,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.60';
+const CURRENT_APP_VERSION = '69.61';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
