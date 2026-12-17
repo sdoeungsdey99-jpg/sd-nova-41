@@ -114,7 +114,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="bostar-icon-512.png">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="shortcut icon" href="bostar-touch-icon-180.png">
-  <link rel="manifest" href="manifest.json?v=69.59">
+  <link rel="manifest" href="manifest.json?v=69.60">
   <meta name="screen-orientation" content="portrait">
   <meta name="x5-orientation" content="portrait">
 
@@ -129,7 +129,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=69.59">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.60">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -3385,7 +3385,8 @@
     .light-theme #filter-dropdown-backdrop,
     .light-theme #expenses-dropdown-backdrop,
     .light-theme #team-dropdown-backdrop,
-    .light-theme #exec-dropdown-backdrop {
+    .light-theme #exec-dropdown-backdrop,
+    .light-theme #boost-dropdown-backdrop {
       background-color: rgba(15, 23, 42, 0.16) !important;
       backdrop-filter: blur(3px) !important;
       -webkit-backdrop-filter: blur(3px) !important;
@@ -6763,6 +6764,9 @@
       <!-- Backdrop Blur Overlay for Context Menu -->
       <div onclick="closeAllModalContextMenus()" class="modal-context-backdrop hidden absolute inset-0 z-40 bg-black/50 backdrop-blur-sm transition-all duration-200"></div>
 
+      <!-- Backdrop Blur Overlay for Year Dropdown -->
+      <div id="boost-dropdown-backdrop" onclick="closeBoostYearDropdown()" class="hidden absolute inset-0 z-40 bg-black/45 backdrop-blur-[4px] transition-opacity duration-200"></div>
+
       <!-- Header -->
       <div onclick="handleHeaderScrollToTop(event, 'boost-modal-list')" class="modal-header-safe relative z-50 p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 cursor-pointer">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -6778,8 +6782,14 @@
           </div>
         </div>
 
-        <!-- Top-Right Actions: Reload + Year Dropdown Selector (Unified Standard) -->
+        <!-- Top-Right Actions: Record + Reload + Year Dropdown Selector (Unified Standard) -->
         <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation();">
+          <button id="boost-header-add-btn" type="button" onclick="toggleAddAdsPaymentForm(event)"
+                  class="w-8 h-8 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 active:scale-95 border border-rose-500/30 text-rose-400 flex items-center justify-center transition shadow-sm"
+                  title="កត់ត្រា">
+            <i data-lucide="pencil-line" class="w-4 h-4"></i>
+          </button>
+
           <button id="boost-header-reload-btn" type="button" onclick="reloadAdsPaymentsAll(event)"
                   class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center transition shadow-sm"
                   title="ទាញទិន្នន័យថ្មី">
@@ -6794,9 +6804,9 @@
               <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-orange-400 transition-transform duration-200"></i>
             </button>
             
-            <!-- Dropdown Menu -->
+            <!-- Dropdown Menu (Solid Opaque + High Z-Index) -->
             <div id="boost-year-dropdown-menu" 
-                 class="hidden absolute right-0 top-full mt-1.5 w-36 bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 shadow-2xl rounded-2xl p-1.5 z-50 flex flex-col gap-0.5 animate-fade-in font-sans">
+                 class="hidden absolute right-0 top-full mt-1.5 w-36 bg-[#0C1425] border border-white/20 shadow-2xl rounded-2xl p-1.5 z-[70] flex flex-col gap-0.5 animate-fade-in font-sans">
               <!-- Rendered dynamically -->
             </div>
           </div>
@@ -10869,7 +10879,7 @@
 
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="dataService.js?v=69.59"></script>
-  <script src="app.min.js?v=69.59"></script>
+  <script src="dataService.js?v=69.60"></script>
+  <script src="app.min.js?v=69.60"></script>
 </body>
 </html>
