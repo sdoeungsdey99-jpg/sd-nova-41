@@ -114,7 +114,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="bostar-icon-512.png">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="shortcut icon" href="bostar-touch-icon-180.png">
-  <link rel="manifest" href="manifest.json?v=69.53">
+  <link rel="manifest" href="manifest.json?v=69.54">
   <meta name="screen-orientation" content="portrait">
   <meta name="x5-orientation" content="portrait">
 
@@ -123,13 +123,13 @@
   <meta property="og:description" content="BostarGroup Performance Dashboard & Fintech ERP">
   <meta property="og:image" content="bostar-touch-icon-180.png">
 
-  <!-- Google Fonts (essentials only: Battambang default, Hanuman brand, Kantumruy Pro, Plus Jakarta Sans). Other fonts load lazily on selection -->
+  <!-- Google Fonts (essentials only: Battambang default, Hanuman brand, Kantumruy Pro). Other fonts load lazily on selection -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=69.53">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.54">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -6172,7 +6172,7 @@
       try {
         var acc = localStorage.getItem('sd_theme_accent');
         b.classList.add('theme-' + (['orange', 'blue', 'emerald'].indexOf(acc) !== -1 ? acc : 'orange'));
-        var validFonts = ['font-kantumruy', 'font-koh-santepheap', 'font-noto-sans-khmer', 'font-battambang', 'font-sn-simple', 'font-hanuman', 'font-bokor', 'font-jakarta', 'font-siemreap'];
+        var validFonts = ['font-kantumruy', 'font-koh-santepheap', 'font-noto-sans-khmer', 'font-battambang', 'font-hanuman', 'font-siemreap'];
         var ff = localStorage.getItem('sd_font');
         b.classList.add(validFonts.indexOf(ff) !== -1 ? ff : 'font-battambang');
       } catch (e) {}
@@ -7436,12 +7436,12 @@
       <div class="w-12 h-12 rounded-2xl bg-blue-500/20 text-blue-400 flex items-center justify-center mx-auto mb-3">
         <i data-lucide="key" class="w-6 h-6"></i>
       </div>
-      <h3 class="font-bold text-sm text-white mb-1">ប្តូរលេខកូដសម្ងាត់ (PIN)</h3>
-      <p class="text-xs text-slate-400 mb-4">វាយលេខកូដថ្មី ៤ ខ្ទង់</p>
+      <h3 id="change-pin-title" class="font-bold text-sm text-white mb-1">ប្តូរលេខកូដសម្ងាត់ (PIN)</h3>
+      <p id="change-pin-sub" class="text-xs text-slate-400 mb-4">វាយលេខកូដថ្មី ៤ ខ្ទង់</p>
       <input type="password" maxlength="4" id="new-pin-input" 
              placeholder="••••" 
              class="w-32 mx-auto text-center font-mono text-2xl tracking-widest bg-black/40 border border-white/10 rounded-xl py-2 text-white focus:outline-none focus:border-orange-500 mb-4">
-      <button onclick="saveNewPin()" 
+      <button id="change-pin-btn" onclick="saveNewPin()" 
               class="w-full py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 font-semibold text-xs text-white">
         រក្សាទុកលេខកូដថ្មី
       </button>
@@ -10875,7 +10875,7 @@
 
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="dataService.js?v=69.53"></script>
-  <script src="app.min.js?v=69.53"></script>
+  <script src="dataService.js?v=69.54"></script>
+  <script src="app.min.js?v=69.54"></script>
 </body>
 </html>

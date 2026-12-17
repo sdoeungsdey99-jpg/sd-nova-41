@@ -152,7 +152,7 @@ const translations = {
     accountSection: 'គណនី និងអំពីប្រព័ន្ធ',
     accountDesc: 'គ្រប់គ្រងសុវត្ថិភាព និងព័ត៌មានម្ចាស់គណនី',
     fontTitle: 'ពុម្ពអក្សរ',
-    fontDesc: '៩ ជម្រើសងាយស្រួលអាន',
+    fontDesc: '៦ ជម្រើសងាយស្រួលអាន',
     textSizeTitle: 'ទំហំអក្សរ',
     textSizeDesc: '៣ កម្រិត (តូច • មធ្យម • ធំ)',
     protectApp: 'ការពារទិន្នន័យរបស់អ្នក ជាមួយលេខសម្ងាត់ ៤ ខ្ទង់',
@@ -238,7 +238,7 @@ const translations = {
     accountSection: 'Account & Security',
     accountDesc: 'Passcode security & profile info',
     fontTitle: 'Font Style',
-    fontDesc: '9 Khmer & Latin fonts',
+    fontDesc: '6 Khmer & Latin fonts',
     textSizeTitle: 'Text Size',
     textSizeDesc: 'Small • Standard • Large',
     protectApp: 'Protect your data with a 4-digit passcode',
@@ -311,7 +311,7 @@ const appState = {
   activeQuoteIndex: 0,
   lessonCategory: 'all',
   expandedLessons: { 1: true, 5: true },
-  fontFamily: ['font-kantumruy', 'font-koh-santepheap', 'font-noto-sans-khmer', 'font-battambang', 'font-sn-simple', 'font-hanuman', 'font-bokor', 'font-jakarta', 'font-siemreap'].includes(localStorage.getItem('sd_font')) ? localStorage.getItem('sd_font') : 'font-battambang',
+  fontFamily: ['font-kantumruy', 'font-koh-santepheap', 'font-noto-sans-khmer', 'font-battambang', 'font-hanuman', 'font-siemreap'].includes(localStorage.getItem('sd_font')) ? localStorage.getItem('sd_font') : 'font-battambang',
   textSize: ['sm', 'md', 'lg'].includes(localStorage.getItem('sd_text_size')) ? localStorage.getItem('sd_text_size') : 'md',
   hideSubtitles: localStorage.getItem('sd_hide_subtitles') !== 'false', // Default: true (Hide Subtitles is ON)
   notificationsEnabled: localStorage.getItem('sd_notif_enabled') !== 'false',
@@ -3830,22 +3830,17 @@ setInterval(() => {
 
 function buildCalendarQuickShortcutsHTML({ isTodayActive, isYesterdayActive, onTodayClick, onYesterdayClick, activeCls = 'bg-orange-500 text-white font-bold', inactiveCls = 'bg-white/5 text-slate-300 hover:bg-white/10', wrapCls = 'pb-2 border-b border-white/10' }) {
   const isEn = appState.language === 'en';
-  const now = new Date();
-  const todayDD = String(now.getDate()).padStart(2, '0');
-  const yest = new Date(now);
-  yest.setDate(yest.getDate() - 1);
-  const yestDD = String(yest.getDate()).padStart(2, '0');
   return `
     <div class="grid grid-cols-2 gap-1.5 ${wrapCls}">
       <button type="button" onclick="${onTodayClick}"
-              class="py-1.5 px-2 rounded-xl text-[11px] font-semibold transition active:scale-95 flex items-center justify-center gap-1 ${isTodayActive ? activeCls : inactiveCls}">
+              class="py-1.5 px-2 rounded-xl text-[11px] font-semibold transition active:scale-95 flex items-center justify-center gap-1.5 ${isTodayActive ? activeCls : inactiveCls}">
         <i data-lucide="sun" class="w-3.5 h-3.5 shrink-0"></i>
-        <span class="truncate">${isEn ? `Today (${todayDD})` : `ថ្ងៃនេះ (${todayDD})`}</span>
+        <span>${isEn ? 'Today' : 'ថ្ងៃនេះ'}</span>
       </button>
       <button type="button" onclick="${onYesterdayClick}"
-              class="py-1.5 px-2 rounded-xl text-[11px] font-semibold transition active:scale-95 flex items-center justify-center gap-1 ${isYesterdayActive ? activeCls : inactiveCls}">
+              class="py-1.5 px-2 rounded-xl text-[11px] font-semibold transition active:scale-95 flex items-center justify-center gap-1.5 ${isYesterdayActive ? activeCls : inactiveCls}">
         <i data-lucide="moon" class="w-3.5 h-3.5 shrink-0"></i>
-        <span class="truncate">${isEn ? `Yesterday (${yestDD})` : `ម្សិលមិញ (${yestDD})`}</span>
+        <span>${isEn ? 'Yesterday' : 'ម្សិលមិញ'}</span>
       </button>
     </div>
   `;
@@ -4677,6 +4672,7 @@ function initExecutiveSecurityState() {
 }
 
 function openExecutivePasscodeModal() {
+  const isEn = appState.language === 'en';
   let modal = document.getElementById('executive-passcode-modal');
   if (!modal) {
     modal = document.createElement('div');
@@ -4699,18 +4695,18 @@ function openExecutivePasscodeModal() {
           <i data-lucide="shield-alert" class="w-6 h-6"></i>
         </div>
         <div>
-          <h3 class="text-sm font-bold text-white uppercase tracking-wide">កូដសម្ងាត់រចនាសម្ព័ន្ធក្រុម</h3>
+          <h3 class="text-sm font-bold text-white tracking-wide">${isEn ? 'Team Structure Passcode' : 'កូដសម្ងាត់រចនាសម្ព័ន្ធក្រុម'}</h3>
           <p class="text-[11px] text-slate-400 mt-0.5 font-sans">Role-based Multi-tier Passcode Access</p>
         </div>
       </div>
 
       <form onsubmit="event.preventDefault(); submitExecutivePasscode();" class="space-y-3">
         <div class="relative">
-          <input type="password" id="exec-passcode-input" placeholder="វាយលេខកូដសម្ងាត់ (Passcode)" 
+          <input type="password" id="exec-passcode-input" placeholder="${isEn ? 'Enter Passcode' : 'វាយលេខកូដសម្ងាត់ (Passcode)'}" 
                  autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false"
                  class="w-full bg-black/60 border border-white/15 focus:border-amber-400 rounded-2xl px-4 py-3 text-center text-sm font-mono tracking-widest text-white placeholder:text-slate-500 placeholder:text-xs placeholder:font-sans focus:outline-none transition">
           <button type="button" onclick="togglePasscodeVisibility()" 
-                  class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-white transition" title="បង្ហាញ/លាក់">
+                  class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-white transition" title="${isEn ? 'Show / Hide' : 'បង្ហាញ/លាក់'}">
             <i id="exec-passcode-eye" data-lucide="eye" class="w-4 h-4"></i>
           </button>
         </div>
@@ -4719,7 +4715,7 @@ function openExecutivePasscodeModal() {
         <label class="flex items-center justify-center gap-2 cursor-pointer select-none py-1 group">
           <input type="checkbox" id="exec-remember-checkbox" ${isRememberOn ? 'checked' : ''}
                  class="w-4 h-4 rounded border-white/20 bg-black/60 text-amber-500 focus:ring-0 focus:ring-offset-0 cursor-pointer accent-amber-500">
-          <span class="text-xs text-slate-300 group-hover:text-white transition">ចងចាំការចូលប្រើលើទូរស័ព្ទនេះ</span>
+          <span class="text-xs text-slate-300 group-hover:text-white transition">${isEn ? 'Remember on this device' : 'ចងចាំការចូលប្រើលើទូរស័ព្ទនេះ'}</span>
         </label>
 
         <p id="exec-passcode-error" class="hidden text-rose-400 text-[11px] text-center font-medium"></p>
@@ -4727,11 +4723,11 @@ function openExecutivePasscodeModal() {
         <div class="grid grid-cols-2 gap-2 pt-1">
           <button type="button" onclick="closeExecutivePasscodeModal()" 
                   class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 font-semibold text-xs active:scale-95 transition">
-            បោះបង់
+            ${isEn ? 'Cancel' : 'បោះបង់'}
           </button>
           <button type="submit" 
                   class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black font-bold text-xs shadow-lg shadow-amber-500/25 active:scale-95 transition">
-            ដោះសោរ
+            ${isEn ? 'Unlock' : 'ដោះសោរ'}
           </button>
         </div>
       </form>
@@ -4777,15 +4773,15 @@ function submitExecutivePasscode(enteredVal) {
   if (cleanCode === '1mbostar' || cleanCode === 'manager' || cleanCode === 'director') {
     maxRole = 'manager';
     activeRole = 'manager';
-    successMsg = 'ដោះសោរផ្ទាំង MANAGER ជោគជ័យ! 🎖️✨';
+    successMsg = appState.language === 'en' ? 'Manager view unlocked! 🎖️✨' : 'ដោះសោរផ្ទាំង MANAGER ជោគជ័យ! 🎖️✨';
   } else if (cleanCode === 'bostar168' || cleanCode === 'leader') {
     maxRole = 'leader';
     activeRole = 'leader';
-    successMsg = 'ដោះសោរផ្ទាំង LEADER (១២ រូប) ជោគជ័យ! 🌟✨';
+    successMsg = appState.language === 'en' ? 'Leader view unlocked! 🌟✨' : 'ដោះសោរផ្ទាំង LEADER (១២ រូប) ជោគជ័យ! 🌟✨';
   } else if (cleanCode === 'bostargroup' || cleanCode === 'member' || cleanCode === '1234') {
     maxRole = 'member';
     activeRole = 'member';
-    successMsg = 'ដោះសោរផ្ទាំង MEMBER (សមាជិកក្រុម) ជោគជ័យ! 🤝✨';
+    successMsg = appState.language === 'en' ? 'Member view unlocked! 🤝✨' : 'ដោះសោរផ្ទាំង MEMBER (សមាជិកក្រុម) ជោគជ័យ! 🤝✨';
   }
 
   if (maxRole) {
@@ -4818,7 +4814,7 @@ function submitExecutivePasscode(enteredVal) {
   } else {
     const errEl = document.getElementById('exec-passcode-error');
     if (errEl) {
-      errEl.textContent = 'លេខកូដមិនត្រឹមត្រូវទេ!';
+      errEl.textContent = appState.language === 'en' ? 'Incorrect passcode!' : 'លេខកូដមិនត្រឹមត្រូវទេ!';
       errEl.classList.remove('hidden');
     }
     const input = document.getElementById('exec-passcode-input');
@@ -4855,6 +4851,7 @@ async function checkBiometricEnrollmentAfterUnlock() {
 }
 
 function showBiometricEnrollmentPrompt() {
+  const isEn = appState.language === 'en';
   let modal = document.getElementById('biometric-prompt-modal');
   if (!modal) {
     modal = document.createElement('div');
@@ -4869,17 +4866,17 @@ function showBiometricEnrollmentPrompt() {
         <i data-lucide="scan-face" class="w-7 h-7"></i>
       </div>
       <div class="space-y-1">
-        <h3 class="text-sm font-bold text-white uppercase tracking-wide">បើក Face ID / ស្នាមម្រាមដៃ?</h3>
-        <p class="text-xs text-slate-300">តើអ្នកចង់បើកដំណើរការ Face ID ឬ Touch ID សម្រាប់ដោះសោររហ័សលើកក្រោយដែរឬទេ?</p>
+        <h3 class="text-sm font-bold text-white tracking-wide">${isEn ? 'Enable Face ID / Touch ID?' : 'បើក Face ID / ស្នាមម្រាមដៃ?'}</h3>
+        <p class="text-xs text-slate-300">${isEn ? 'Use Face ID or Touch ID for faster unlock next time?' : 'តើអ្នកចង់បើកដំណើរការ Face ID ឬ Touch ID សម្រាប់ដោះសោររហ័សលើកក្រោយដែរឬទេ?'}</p>
       </div>
       <div class="grid grid-cols-2 gap-2 pt-2">
         <button type="button" onclick="dismissBiometricPrompt()" 
                 class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 font-semibold text-xs active:scale-95 transition">
-          ពេលក្រោយ
+          ${isEn ? 'Later' : 'ពេលក្រោយ'}
         </button>
         <button type="button" onclick="enrollBiometrics()" 
                 class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-black font-bold text-xs shadow-lg shadow-amber-500/25 active:scale-95 transition">
-          បើកដំណើរការ
+          ${isEn ? 'Enable' : 'បើកដំណើរការ'}
         </button>
       </div>
     </div>
@@ -5026,10 +5023,16 @@ function openExecutiveSecurityModal(event) {
     document.body.appendChild(modal);
   }
 
+  const isEn = appState.language === 'en';
   const isRememberOn = (localStorage.getItem('sd_exec_remember') === 'true');
   const isBioOn = (localStorage.getItem('sd_exec_biometric_enabled') === 'true');
   const maxRole = getExecMaxRole();
-  const roleLabels = {
+  const roleLabels = isEn ? {
+    director: '👑 Director (BOSTAR Founder)',
+    manager: '🎖️ Manager',
+    leader: '🌟 Leader',
+    member: '🤝 Member'
+  } : {
     director: '👑 Director (ស្ថាបនិក BOSTAR)',
     manager: '🎖️ Manager (ថ្នាក់គ្រប់គ្រង)',
     leader: '🌟 Leader (ប្រធានក្រុម)',
@@ -5051,7 +5054,7 @@ function openExecutiveSecurityModal(event) {
         <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center mx-auto shadow-sm">
           <i data-lucide="shield-check" class="w-5 h-5"></i>
         </div>
-        <h3 class="text-sm font-bold text-white uppercase tracking-wide">សុវត្ថិភាពរចនាសម្ព័ន្ធក្រុម</h3>
+        <h3 class="text-sm font-bold text-white tracking-wide">${isEn ? 'Team Structure Security' : 'សុវត្ថិភាពរចនាសម្ព័ន្ធក្រុម'}</h3>
         <p class="text-[11px] text-amber-400 font-medium">${roleTitle}</p>
       </div>
 
@@ -5065,8 +5068,8 @@ function openExecutiveSecurityModal(event) {
               <i data-lucide="lock" class="w-4 h-4"></i>
             </div>
             <div>
-              <div class="text-xs font-bold text-white">ចាក់សោរភ្លាមៗ</div>
-              <div class="text-[10px] text-slate-400">ចាក់សោរកាតសម្រាប់ Session នេះ</div>
+              <div class="text-xs font-bold text-white">${isEn ? 'Lock Now' : 'ចាក់សោរភ្លាមៗ'}</div>
+              <div class="text-[10px] text-slate-400">${isEn ? 'Lock team card for this session' : 'ចាក់សោរកាតសម្រាប់ Session នេះ'}</div>
             </div>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-slate-500 group-hover:text-white transition"></i>
@@ -5079,13 +5082,13 @@ function openExecutiveSecurityModal(event) {
               <i data-lucide="scan-face" class="w-4 h-4"></i>
             </div>
             <div>
-              <div class="text-xs font-bold text-white">Face ID / ស្នាមម្រាមដៃ</div>
-              <div class="text-[10px] text-slate-400">ដោះសោររហ័សលើទូរស័ព្ទនេះ</div>
+              <div class="text-xs font-bold text-white">${isEn ? 'Face ID / Touch ID' : 'Face ID / ស្នាមម្រាមដៃ'}</div>
+              <div class="text-[10px] text-slate-400">${isEn ? 'Quick unlock on this device' : 'ដោះសោររហ័សលើទូរស័ព្ទនេះ'}</div>
             </div>
           </div>
           <button type="button" onclick="toggleSecurityBiometric()" 
                   class="w-11 h-6 rounded-full transition-colors duration-200 p-0.5 relative flex items-center shrink-0 ${isBioOn ? 'bg-amber-500' : 'bg-slate-700'}"
-                  role="switch" aria-checked="${isBioOn}" title="បើក/បិទ Face ID">
+                  role="switch" aria-checked="${isBioOn}" title="${isEn ? 'Toggle Face ID' : 'បើក/បិទ Face ID'}">
             <div class="w-5 h-5 bg-white switch-thumb rounded-full shadow-md transform transition-transform duration-200 ${isBioOn ? 'translate-x-5' : 'translate-x-0'}"></div>
           </button>
         </div>
@@ -5097,13 +5100,13 @@ function openExecutiveSecurityModal(event) {
               <i data-lucide="smartphone" class="w-4 h-4"></i>
             </div>
             <div>
-              <div class="text-xs font-bold text-white">ចងចាំការចូលប្រើ</div>
-              <div class="text-[10px] text-slate-400">មិនបាច់វាយកូដពេលអូស App ចេញ</div>
+              <div class="text-xs font-bold text-white">${isEn ? 'Remember Session' : 'ចងចាំការចូលប្រើ'}</div>
+              <div class="text-[10px] text-slate-400">${isEn ? 'Skip passcode when reopening app' : 'មិនបាច់វាយកូដពេលអូស App ចេញ'}</div>
             </div>
           </div>
           <button type="button" onclick="toggleSecurityRemember()" 
                   class="w-11 h-6 rounded-full transition-colors duration-200 p-0.5 relative flex items-center shrink-0 ${isRememberOn ? 'bg-amber-500' : 'bg-slate-700'}"
-                  role="switch" aria-checked="${isRememberOn}" title="បើក/បិទ ចងចាំការចូល">
+                  role="switch" aria-checked="${isRememberOn}" title="${isEn ? 'Toggle Remember Session' : 'បើក/បិទ ចងចាំការចូល'}">
             <div class="w-5 h-5 bg-white switch-thumb rounded-full shadow-md transform transition-transform duration-200 ${isRememberOn ? 'translate-x-5' : 'translate-x-0'}"></div>
           </button>
         </div>
@@ -5116,8 +5119,8 @@ function openExecutiveSecurityModal(event) {
               <i data-lucide="lock" class="w-4 h-4"></i>
             </div>
             <div>
-              <div class="text-xs font-bold text-rose-400">ចាក់សោរ និងលុបការចងចាំ</div>
-              <div class="text-[10px] text-slate-400">តម្រូវឱ្យវាយលេខកូដឡើងវិញគ្រប់ពេល</div>
+              <div class="text-xs font-bold text-rose-400">${isEn ? 'Lock & Clear Session' : 'ចាក់សោរ និងលុបការចងចាំ'}</div>
+              <div class="text-[10px] text-slate-400">${isEn ? 'Require passcode every time' : 'តម្រូវឱ្យវាយលេខកូដឡើងវិញគ្រប់ពេល'}</div>
             </div>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-rose-400/60 group-hover:text-rose-400 transition"></i>
@@ -5127,7 +5130,7 @@ function openExecutiveSecurityModal(event) {
       <!-- Close Button -->
       <button type="button" onclick="closeExecutiveSecurityModal()" 
               class="w-full py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-bold text-xs active:scale-95 transition text-center">
-        បិទ
+        ${isEn ? 'Close' : 'បិទ'}
       </button>
     </div>
   `;
@@ -5154,7 +5157,7 @@ function instantLockExecutiveCard() {
   renderCurrentView();
   if (navigator.vibrate) try { navigator.vibrate(15); } catch (_) {}
   if (typeof showToastNotification === 'function') {
-    showToastNotification('បានចាក់សោរកាតរចនាសម្ព័ន្ធលក់ជោគជ័យ! 🔒');
+    showToastNotification(appState.language === 'en' ? 'Team structure locked! 🔒' : 'បានចាក់សោរកាតរចនាសម្ព័ន្ធលក់ជោគជ័យ! 🔒');
   }
 }
 
@@ -5168,6 +5171,7 @@ function hasAuthenticatedAccount() {
 window.hasAuthenticatedAccount = hasAuthenticatedAccount;
 
 function openAppWideSecurityModal() {
+  const isEn = appState.language === 'en';
   let modal = document.getElementById('app-wide-security-modal');
   if (!modal) {
     modal = document.createElement('div');
@@ -5195,8 +5199,8 @@ function openAppWideSecurityModal() {
         <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto shadow-sm">
           <i data-lucide="shield-check" class="w-5 h-5"></i>
         </div>
-        <h3 class="text-sm font-bold text-white uppercase tracking-wide">សុវត្ថិភាពកម្មវិធីទាំងមូល</h3>
-        <p class="text-[11px] text-emerald-400 font-medium">គណនី: ${userName}</p>
+        <h3 class="text-sm font-bold text-white tracking-wide">${isEn ? 'App Security' : 'សុវត្ថិភាពកម្មវិធីទាំងមូល'}</h3>
+        <p class="text-[11px] text-emerald-400 font-medium">${isEn ? `Account: ${userName}` : `គណនី: ${userName}`}</p>
       </div>
 
       <!-- Settings List -->
@@ -5208,13 +5212,13 @@ function openAppWideSecurityModal() {
               <i data-lucide="scan-face" class="w-4 h-4"></i>
             </div>
             <div>
-              <div class="text-xs font-bold text-white">Face ID / ស្នាមម្រាមដៃ</div>
-              <div class="text-[10px] text-slate-400">ស្កេនដោះសោររហ័សពេលបើក App</div>
+              <div class="text-xs font-bold text-white">${isEn ? 'Face ID / Touch ID' : 'Face ID / ស្នាមម្រាមដៃ'}</div>
+              <div class="text-[10px] text-slate-400">${isEn ? 'Quick unlock when opening app' : 'ស្កេនដោះសោររហ័សពេលបើក App'}</div>
             </div>
           </div>
           <button type="button" onclick="toggleAppBiometric()" 
                   class="w-11 h-6 rounded-full transition-colors duration-200 p-0.5 relative flex items-center shrink-0 ${isAppBioOn ? 'bg-emerald-500' : 'bg-slate-700'}"
-                  role="switch" aria-checked="${isAppBioOn}" title="បើក/បិទ Face ID សម្រាប់ App">
+                  role="switch" aria-checked="${isAppBioOn}" title="${isEn ? 'Toggle Face ID' : 'បើក/បិទ Face ID សម្រាប់ App'}">
             <div class="w-5 h-5 bg-white switch-thumb rounded-full shadow-md transform transition-transform duration-200 ${isAppBioOn ? 'translate-x-5' : 'translate-x-0'}"></div>
           </button>
         </div>
@@ -5226,20 +5230,20 @@ function openAppWideSecurityModal() {
               <i data-lucide="key-round" class="w-4 h-4"></i>
             </div>
             <div>
-              <div class="text-xs font-bold text-white">លេខកូដសម្ងាត់ PIN ៤ ខ្ទង់</div>
-              <div class="text-[10px] text-slate-400">ទាមទារលេខកូដ ៤ ខ្ទង់ពេលបើក</div>
+              <div class="text-xs font-bold text-white">${isEn ? '4-Digit PIN' : 'លេខកូដសម្ងាត់ PIN ៤ ខ្ទង់'}</div>
+              <div class="text-[10px] text-slate-400">${isEn ? 'Require PIN on app launch' : 'ទាមទារលេខកូដ ៤ ខ្ទង់ពេលបើក'}</div>
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             ${isAppPinOn ? `
               <button type="button" onclick="closeAppWideSecurityModal(); openChangePinModal();" 
                       class="px-2 py-1 rounded-lg bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/30 text-blue-300 font-bold text-[9.5px] transition active:scale-95">
-                ប្តូរ PIN
+                ${isEn ? 'Change' : 'ប្តូរ PIN'}
               </button>
             ` : ''}
             <button type="button" onclick="toggleAppPin()" 
                     class="w-11 h-6 rounded-full transition-colors duration-200 p-0.5 relative flex items-center shrink-0 ${isAppPinOn ? 'bg-emerald-500' : 'bg-slate-700'}"
-                    role="switch" aria-checked="${isAppPinOn}" title="បើក/បិទ PIN">
+                    role="switch" aria-checked="${isAppPinOn}" title="${isEn ? 'Toggle PIN' : 'បើក/បិទ PIN'}">
               <div class="w-5 h-5 bg-white switch-thumb rounded-full shadow-md transform transition-transform duration-200 ${isAppPinOn ? 'translate-x-5' : 'translate-x-0'}"></div>
             </button>
           </div>
@@ -5252,13 +5256,13 @@ function openAppWideSecurityModal() {
               <i data-lucide="smartphone" class="w-4 h-4"></i>
             </div>
             <div>
-              <div class="text-xs font-bold text-white">ចងចាំការចូលប្រើ</div>
-              <div class="text-[10px] text-slate-400">មិនបាច់វាយកូដពេលអូស App ចេញ</div>
+              <div class="text-xs font-bold text-white">${isEn ? 'Remember Session' : 'ចងចាំការចូលប្រើ'}</div>
+              <div class="text-[10px] text-slate-400">${isEn ? 'Skip PIN when switching apps' : 'មិនបាច់វាយកូដពេលអូស App ចេញ'}</div>
             </div>
           </div>
           <button type="button" onclick="toggleAppRemember()" 
                   class="w-11 h-6 rounded-full transition-colors duration-200 p-0.5 relative flex items-center shrink-0 ${isAppRememberOn ? 'bg-emerald-500' : 'bg-slate-700'}"
-                  role="switch" aria-checked="${isAppRememberOn}" title="បើក/បិទ ចងចាំការចូល">
+                  role="switch" aria-checked="${isAppRememberOn}" title="${isEn ? 'Toggle Remember Session' : 'បើក/បិទ ចងចាំការចូល'}">
             <div class="w-5 h-5 bg-white switch-thumb rounded-full shadow-md transform transition-transform duration-200 ${isAppRememberOn ? 'translate-x-5' : 'translate-x-0'}"></div>
           </button>
         </div>
@@ -5272,8 +5276,8 @@ function openAppWideSecurityModal() {
               <i data-lucide="log-out" class="w-4 h-4"></i>
             </div>
             <div>
-              <div class="text-xs font-bold text-rose-400">ចាកចេញពីកម្មវិធី (Log Out)</div>
-              <div class="text-[10px] text-slate-400">ប្តូរគណនី ដើម្បីប្រើអ៊ីមែលផ្សេង</div>
+              <div class="text-xs font-bold text-rose-400">${isEn ? 'Log Out' : 'ចាកចេញពីកម្មវិធី (Log Out)'}</div>
+              <div class="text-[10px] text-slate-400">${isEn ? 'Switch to another account' : 'ប្តូរគណនី ដើម្បីប្រើអ៊ីមែលផ្សេង'}</div>
             </div>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-rose-400/60 group-hover:text-rose-400 transition"></i>
@@ -5284,7 +5288,7 @@ function openAppWideSecurityModal() {
       <!-- Close Button -->
       <button type="button" onclick="closeAppWideSecurityModal()" 
               class="w-full py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-bold text-xs active:scale-95 transition text-center">
-        បិទ
+        ${isEn ? 'Close' : 'បិទ'}
       </button>
     </div>
   `;
@@ -5302,7 +5306,7 @@ async function toggleAppBiometric() {
   if (isAppBioOn) {
     localStorage.removeItem('sd_app_biometric_enabled');
     if (typeof showToastNotification === 'function') {
-      showToastNotification('បានបិទ Face ID សម្រាប់កម្មវិធី! 🛡️');
+      showToastNotification(appState.language === 'en' ? 'Face ID disabled for App! 🛡️' : 'បានបិទ Face ID សម្រាប់កម្មវិធី! 🛡️');
     }
   } else {
     const success = await enrollBiometrics();
@@ -5536,7 +5540,7 @@ function relockExecutiveCard(event) {
   renderCurrentView();
   if (navigator.vibrate) try { navigator.vibrate(15); } catch (_) {}
   if (typeof showToastNotification === 'function') {
-    showToastNotification('បានចាក់សោរកាតរចនាសម្ព័ន្ធលក់ជោគជ័យ! 🔒');
+    showToastNotification(appState.language === 'en' ? 'Team structure locked! 🔒' : 'បានចាក់សោរកាតរចនាសម្ព័ន្ធលក់ជោគជ័យ! 🔒');
   }
 }
 
@@ -5569,7 +5573,7 @@ function relockExecutiveHierarchyModal(event) {
   renderCurrentView();
   if (navigator.vibrate) try { navigator.vibrate(15); } catch (_) {}
   if (typeof showToastNotification === 'function') {
-    showToastNotification('បានចាក់សោរកាតរចនាសម្ព័ន្ធលក់ជោគជ័យ! 🔒');
+    showToastNotification(appState.language === 'en' ? 'Team structure locked! 🔒' : 'បានចាក់សោរកាតរចនាសម្ព័ន្ធលក់ជោគជ័យ! 🔒');
   }
 }
 
@@ -7625,8 +7629,8 @@ function renderManagerDrilldownLayout(selectedM, d, contextRole = 'manager', isC
                 <div class="flex items-center gap-2 min-w-0">
                   <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
                   <div class="min-w-0">
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                      <span class="font-bold text-xs text-white group-hover:text-emerald-300 transition truncate">${mem.km}</span>
+                    <div class="flex items-center gap-1.5 flex-wrap py-[1px]">
+                      <span class="font-bold text-xs text-white group-hover:text-emerald-300 transition leading-normal py-[1px]">${mem.km}</span>
                       ${getMemberTickBadgeHTML(mem.km, mem.en)}
                       <span class="text-[10px] text-slate-400 font-mono">(${mem.en || mem.km})</span>
                     </div>
@@ -7761,8 +7765,8 @@ function renderExecutiveHierarchyModalContent() {
               <div class="flex items-center gap-2.5 min-w-0">
                 ${rankBadge}
                 <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="font-bold text-xs text-white group-hover:text-sky-300 transition leading-tight">${l.km}</span>
+                  <div class="flex items-center gap-1.5 flex-wrap py-[1px]">
+                    <span class="font-bold text-xs text-white group-hover:text-sky-300 transition leading-normal py-[1px]">${l.km}</span>
                     ${getMemberTickBadgeHTML(l.km, l.en)}
                     <span class="text-[10px] text-slate-400 font-mono">(${l.en})</span>
                   </div>
@@ -8010,8 +8014,8 @@ function renderExecutiveHierarchyModalContent() {
               <div class="flex items-center gap-2.5 min-w-0">
                 ${rankBadge}
                 <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="font-bold text-xs text-white group-hover:text-amber-300 transition leading-tight">${m.km}</span>
+                  <div class="flex items-center gap-1.5 flex-wrap py-[1px]">
+                    <span class="font-bold text-xs text-white group-hover:text-amber-300 transition leading-normal py-[1px]">${m.km}</span>
                     ${getMemberTickBadgeHTML(m.km, m.en)}
                     <span class="text-[10px] text-slate-400 font-mono">(${m.en})</span>
                   </div>
@@ -15209,10 +15213,8 @@ function getSettingsViewHTML() {
                   (appState.fontFamily === 'font-noto-sans-khmer' ? 'Noto Sans' : 
                   (appState.fontFamily === 'font-hanuman' ? 'Hanuman' : 
                   (appState.fontFamily === 'font-siemreap' ? (isKm ? 'សៀមរាប' : 'Siemreap') : 
-                  (appState.fontFamily === 'font-bokor' ? (isKm ? 'បូកគោ' : 'Bokor') : 
-                  (appState.fontFamily === 'font-sn-simple' ? 'SN Simple' : 
                   (appState.fontFamily === 'font-koh-santepheap' ? (isKm ? 'សន្តិភាព' : 'Santepheap') : 
-                  (appState.fontFamily === 'font-jakarta' ? 'Jakarta' : (isKm ? 'កន្ទុំរុយ' : 'Kantumruy'))))))))}
+                  (isKm ? 'កន្ទុំរុយ' : 'Kantumruy')))))}
               </span>
               <i data-lucide="${active === 'fonts' ? 'chevron-down' : 'chevron-right'}" class="w-4 h-4 text-slate-400"></i>
             </div>
@@ -15221,13 +15223,13 @@ function getSettingsViewHTML() {
           ${active === 'fonts' ? `
             <div class="p-4 bg-black/40 border-t border-white/5 space-y-2.5 animate-fade-in">
               <div class="flex items-center justify-between text-[11px] text-slate-300">
-                <span class="font-bold text-white">${isKm ? 'ជ្រើសរើសពុម្ពអក្សរ (៩ ជម្រើសស្តង់ដា)' : 'Choose Font Style'}</span>
+                <span class="font-bold text-white">${isKm ? 'ជ្រើសរើសពុម្ពអក្សរ (៦ ជម្រើសស្តង់ដា)' : 'Choose Font Style'}</span>
                 <span class="text-[10px] text-emerald-400 font-mono font-bold">☁️ Google CDN Ready</span>
               </div>
 
-              <!-- 9 Standard Fonts Grid (3 Rows x 3 Columns) -->
+              <!-- 6 Standard Fonts Grid (2 Rows x 3 Columns) -->
               <div class="grid grid-cols-3 gap-1.5 text-center">
-                <!-- 1. Kantumruy Pro (Google Fonts CDN - Default UI) -->
+                <!-- 1. Kantumruy Pro (Google Fonts CDN) -->
                 <button onclick="setAppFont('font-kantumruy')" 
                         style="font-family: 'Kantumruy Pro', sans-serif;"
                         class="p-2.5 rounded-2xl border flex flex-col items-center justify-center gap-0.5 transition active:scale-95 ${appState.fontFamily === 'font-kantumruy' ? 'accent-solid-btn shadow-md border-transparent' : 'bg-white/5 border-white/5 hover:bg-white/10 text-slate-300 hover:text-white'}">
@@ -15254,7 +15256,7 @@ function getSettingsViewHTML() {
                   <span class="text-[8px] opacity-70">Google CDN</span>
                 </button>
 
-                <!-- 4. Battambang (Google Fonts CDN) -->
+                <!-- 4. Battambang (Google Fonts CDN - Default) -->
                 <button onclick="setAppFont('font-battambang')" 
                         style="font-family: 'Battambang', sans-serif;"
                         class="p-2.5 rounded-2xl border flex flex-col items-center justify-center gap-0.5 transition active:scale-95 ${appState.fontFamily === 'font-battambang' ? 'accent-solid-btn shadow-md border-transparent' : 'bg-white/5 border-white/5 hover:bg-white/10 text-slate-300 hover:text-white'}">
@@ -15263,16 +15265,7 @@ function getSettingsViewHTML() {
                   <span class="text-[8px] opacity-70">Google CDN</span>
                 </button>
 
-                <!-- 5. SN KH Simple -->
-                <button onclick="setAppFont('font-sn-simple')" 
-                        style="font-family: 'SN KH Simple', sans-serif;"
-                        class="p-2.5 rounded-2xl border flex flex-col items-center justify-center gap-0.5 transition active:scale-95 ${appState.fontFamily === 'font-sn-simple' ? 'accent-solid-btn shadow-md border-transparent' : 'bg-white/5 border-white/5 hover:bg-white/10 text-slate-300 hover:text-white'}">
-                  <span class="text-base font-bold">កខAa</span>
-                  <span class="text-[10px] font-semibold">SN Simple</span>
-                  <span class="text-[8px] opacity-70">Minimal Tech</span>
-                </button>
-
-                <!-- 6. Hanuman (Google Fonts CDN) -->
+                <!-- 5. Hanuman (Google Fonts CDN) -->
                 <button onclick="setAppFont('font-hanuman')" 
                         style="font-family: 'Hanuman', 'Hanuman UI', sans-serif;"
                         class="p-2.5 rounded-2xl border flex flex-col items-center justify-center gap-0.5 transition active:scale-95 ${appState.fontFamily === 'font-hanuman' ? 'accent-solid-btn shadow-md border-transparent' : 'bg-white/5 border-white/5 hover:bg-white/10 text-slate-300 hover:text-white'}">
@@ -15281,25 +15274,7 @@ function getSettingsViewHTML() {
                   <span class="text-[8px] opacity-70">Google CDN</span>
                 </button>
 
-                <!-- 7. Bokor (Google Fonts CDN) -->
-                <button onclick="setAppFont('font-bokor')" 
-                        style="font-family: 'Bokor', cursive;"
-                        class="p-2.5 rounded-2xl border flex flex-col items-center justify-center gap-0.5 transition active:scale-95 ${appState.fontFamily === 'font-bokor' ? 'accent-solid-btn shadow-md border-transparent' : 'bg-white/5 border-white/5 hover:bg-white/10 text-slate-300 hover:text-white'}">
-                  <span class="text-base font-bold">កខAa</span>
-                  <span class="text-[10px] font-semibold">${isKm ? 'បូកគោ' : 'Bokor'}</span>
-                  <span class="text-[8px] opacity-70">Google CDN</span>
-                </button>
-
-                <!-- 8. Plus Jakarta Sans -->
-                <button onclick="setAppFont('font-jakarta')" 
-                        style="font-family: 'Plus Jakarta Sans', sans-serif;"
-                        class="p-2.5 rounded-2xl border flex flex-col items-center justify-center gap-0.5 transition active:scale-95 ${appState.fontFamily === 'font-jakarta' ? 'accent-solid-btn shadow-md border-transparent' : 'bg-white/5 border-white/5 hover:bg-white/10 text-slate-300 hover:text-white'}">
-                  <span class="text-base font-bold">Aa12</span>
-                  <span class="text-[10px] font-semibold">Jakarta</span>
-                  <span class="text-[8px] opacity-70">Latin Clean</span>
-                </button>
-
-                <!-- 9. Siemreap (Google Fonts CDN) -->
+                <!-- 6. Siemreap (Google Fonts CDN) -->
                 <button onclick="setAppFont('font-siemreap')" 
                         style="font-family: 'Siemreap', sans-serif;"
                         class="p-2.5 rounded-2xl border flex flex-col items-center justify-center gap-0.5 transition active:scale-95 ${appState.fontFamily === 'font-siemreap' ? 'accent-solid-btn shadow-md border-transparent' : 'bg-white/5 border-white/5 hover:bg-white/10 text-slate-300 hover:text-white'}">
@@ -21599,6 +21574,13 @@ function toggleNotificationsModal() {
 }
 
 function openChangePinModal() {
+  const isEn = appState.language === 'en';
+  const titleEl = document.getElementById('change-pin-title');
+  const subEl = document.getElementById('change-pin-sub');
+  const btnEl = document.getElementById('change-pin-btn');
+  if (titleEl) titleEl.textContent = isEn ? 'Change Passcode (PIN)' : 'ប្តូរលេខកូដសម្ងាត់ (PIN)';
+  if (subEl) subEl.textContent = isEn ? 'Enter new 4-digit PIN' : 'វាយលេខកូដថ្មី ៤ ខ្ទង់';
+  if (btnEl) btnEl.textContent = isEn ? 'Save New PIN' : 'រក្សាទុកលេខកូដថ្មី';
   document.getElementById('change-pin-modal').classList.remove('hidden');
   setDockVisible(false);
 }
@@ -21609,14 +21591,15 @@ function closeChangePinModal() {
 }
 
 function saveNewPin() {
+  const isEn = appState.language === 'en';
   const input = document.getElementById('new-pin-input');
   if (input.value && input.value.length === 4) {
     appState.correctPin = input.value;
     localStorage.setItem('sd_pin', input.value);
-    alert('លេខកូដសម្ងាត់ត្រូវបានផ្លាស់ប្តូរជោគជ័យ!');
+    alert(isEn ? 'Passcode updated successfully!' : 'លេខកូដសម្ងាត់ត្រូវបានផ្លាស់ប្តូរជោគជ័យ!');
     closeChangePinModal();
   } else {
-    alert('សូមវាយលេខកូដសម្ងាត់ឱ្យគ្រប់ ៤ ខ្ទង់!');
+    alert(isEn ? 'Please enter a 4-digit passcode!' : 'សូមវាយលេខកូដសម្ងាត់ឱ្យគ្រប់ ៤ ខ្ទង់!');
   }
 }
 
@@ -22384,7 +22367,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.53';
+const CURRENT_APP_VERSION = '69.54';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -36176,6 +36159,40 @@ async function submitNewOrder() {
   // ពិនិត្យសុវត្ថិភាព Sheet មុនរក្សាទុក៖ បើជា Telegram Mode (ក្រៅពី Apps Assistant) ត្រូវមាន Google Sheet ផ្ទាល់ខ្លួនជាដាច់ខាត
   const isDockOrderPrecheck = (currentOrderEntryMode === 'dock');
   const isAssistantPrecheck = (currentOrderEntryMode === 'telegram' && isTelegramAppsAssistantActive);
+
+  // សុវត្ថិភាព Apps Assistant៖ Manager អនុញ្ញាតបញ្ចូលបានតែសម្រាប់សមាជិកក្នុងក្រុមរបស់គាត់ប៉ុណ្ណោះ (លើកលែង Master Admin / Director)
+  if (isAssistantPrecheck && typeof isMasterAdminUser === 'function' && !isMasterAdminUser()) {
+    const roleInfo = (typeof getPagesReportUserRole === 'function') ? getPagesReportUserRole() : { role: 'member', name: '' };
+    if (roleInfo.role !== 'director') {
+      const prof = (typeof getProfileData === 'function') ? getProfileData() : {};
+      const mgrName = (typeof getStock2027OwnTeamContext === 'function' ? getStock2027OwnTeamContext().ownLeader : '') || roleInfo.name || prof.name || '';
+      const allowedMembers = (typeof getStock2027ScopedMembers === 'function' && mgrName)
+        ? getStock2027ScopedMembers(mgrName, 'manager')
+        : new Set();
+      const normCheck = (val) => (typeof normalizeSellerName === 'function')
+        ? normalizeSellerName(val)
+        : String(val || '').replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/្ត/g, '្ដ').trim().toLowerCase();
+      const sellerNorm = normCheck(seller);
+      const sellerKmNorm = normCheck(typeof mapSellerNameToKhmer === 'function' ? mapSellerNameToKhmer(seller) : seller);
+      const allowedNorms = new Set([normCheck(mgrName), normCheck(prof.name || '')]);
+      allowedMembers.forEach(m => {
+        const mn = normCheck(m);
+        if (mn) allowedNorms.add(mn);
+      });
+      const isAllowedSeller = Boolean(sellerNorm) && (
+        allowedNorms.has(sellerNorm) ||
+        (sellerKmNorm && allowedNorms.has(sellerKmNorm))
+      );
+      if (!isAllowedSeller) {
+        const isEnLang = appState.language === 'en';
+        alert(isEnLang
+          ? `⚠️ Apps Assistant: Managers can only submit orders for members of their own team (${mgrName || 'your team'}).`
+          : `⚠️ សុវត្ថិភាព Apps Assistant៖ Manager អាចបញ្ចូលបានតែសម្រាប់សមាជិកក្នុងក្រុមរបស់ខ្លួន (${mgrName || 'ក្រុមផ្ទាល់'}) ប៉ុណ្ណោះ!`);
+        if (typeof resetOrderSubmitSlider === 'function') resetOrderSubmitSlider();
+        return;
+      }
+    }
+  }
   const precheckPersonalSheetId = (typeof getSafeWebhookSheetId === 'function')
     ? getSafeWebhookSheetId(
         ((typeof isMasterAdminUser === 'function') && isMasterAdminUser())
