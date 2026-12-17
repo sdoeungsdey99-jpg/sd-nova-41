@@ -114,7 +114,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="bostar-icon-512.png">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="shortcut icon" href="bostar-touch-icon-180.png">
-  <link rel="manifest" href="manifest.json?v=69.66">
+  <link rel="manifest" href="manifest.json?v=69.67">
   <meta name="screen-orientation" content="portrait">
   <meta name="x5-orientation" content="portrait">
 
@@ -129,7 +129,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=69.66">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.67">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -2841,41 +2841,6 @@
       white-space: nowrap;
       gap: 0.5rem;
     }
-    /* Crisp, bright Light Mode for Ads Payments Year & 3-Dot menus + backdrops (avoid murky iOS composite) */
-    .light-theme #boost-modal .modal-header-safe {
-      background-color: #FFFFFF !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-      border-bottom-color: #E2E8F0 !important;
-    }
-    .light-theme #boost-modal .modal-context-backdrop,
-    .light-theme #boost-modal #boost-dropdown-backdrop {
-      background-color: rgba(15, 23, 42, 0.06) !important;
-      backdrop-filter: blur(2.5px) !important;
-      -webkit-backdrop-filter: blur(2.5px) !important;
-      border-color: transparent !important;
-      box-shadow: none !important;
-    }
-    .light-theme #boost-modal #modal-menu-boost,
-    .light-theme #boost-modal #boost-year-dropdown-menu {
-      background: #FFFFFF !important;
-      background-color: #FFFFFF !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-      border: 1px solid #E2E8F0 !important;
-      box-shadow: 0 12px 32px -6px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.04) !important;
-      color: #0F172A !important;
-    }
-    .light-theme #boost-modal #modal-menu-boost > button + button {
-      border-top-color: #F1F5F9 !important;
-    }
-    .light-theme #boost-modal #modal-menu-boost button {
-      color: #0F172A !important;
-    }
-    .light-theme #boost-modal #modal-menu-boost button:hover {
-      background-color: #F1F5F9 !important;
-      color: #0F172A !important;
-    }
     .light-theme #sales-modal .bg-black\/20,
     .light-theme #expenses-modal .bg-black\/20,
     .light-theme #cod-modal .bg-black\/20,
@@ -3433,15 +3398,15 @@
       color: #0F172A !important;
       z-index: 70 !important;
     }
-    /* Unified iOS Soft Scrim for all Date/Filter Backdrops in Light Mode */
+    /* Unified iOS Crisp Light Scrim (6% + 2.5px blur) for all Date/Filter & 3-Dot Menu Backdrops */
     .light-theme #filter-dropdown-backdrop,
     .light-theme #expenses-dropdown-backdrop,
     .light-theme #team-dropdown-backdrop,
     .light-theme #exec-dropdown-backdrop,
     .light-theme #boost-dropdown-backdrop {
-      background-color: rgba(15, 23, 42, 0.16) !important;
-      backdrop-filter: blur(3px) !important;
-      -webkit-backdrop-filter: blur(3px) !important;
+      background-color: rgba(15, 23, 42, 0.06) !important;
+      backdrop-filter: blur(2.5px) !important;
+      -webkit-backdrop-filter: blur(2.5px) !important;
     }
     .light-theme #stock-2027-floating-menu {
       z-index: 99999 !important;
@@ -3748,12 +3713,20 @@
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05) !important;
     }
 
-    /* 3b. Translucent Dimmed Scrim for Context-Menu Backdrops (Never opaque white!) */
+    /* 3b. Dialog Modal Scrims (38%) vs Crisp Menu/Dropdown Backdrops (6% + 2.5px blur) */
+    .light-theme .fixed.inset-0[class*="bg-black/"]:not(.modal-context-backdrop):not([id$="-dropdown-backdrop"]):not([id$="-menu-backdrop"]):not([id$="-context-backdrop"]),
+    .light-theme .absolute.inset-0[class*="bg-black/"]:not(.modal-context-backdrop):not([id$="-dropdown-backdrop"]):not([id$="-menu-backdrop"]):not([id$="-context-backdrop"]) {
+      background-color: rgba(15, 23, 42, 0.38) !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+    }
     .light-theme .modal-context-backdrop,
     .light-theme #stock-2027-menu-backdrop,
-    .light-theme .fixed.inset-0[class*="bg-black/"],
-    .light-theme .absolute.inset-0[class*="bg-black/"] {
-      background-color: rgba(15, 23, 42, 0.38) !important;
+    .light-theme #member-daily-context-backdrop,
+    .light-theme [id$="-dropdown-backdrop"] {
+      background-color: rgba(15, 23, 42, 0.06) !important;
+      backdrop-filter: blur(2.5px) !important;
+      -webkit-backdrop-filter: blur(2.5px) !important;
       border-color: transparent !important;
       box-shadow: none !important;
     }
@@ -3919,19 +3892,46 @@
       background-color: #F8FAFC !important;
     }
 
-    /* 9. Context Menus, Dropdown Menus, Popovers */
+    /* 9. Unified Crisp Light Mode Standard (v69.67) for ALL 3-Dot Menus, Date/Year/Month/Sort Dropdowns & Popovers */
+    .light-theme .modal-header-safe[class*="bg-[#0B1528]"],
+    .light-theme #member-daily-breakdown-modal [class*="bg-[#0B1528]"] {
+      background-color: #FFFFFF !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
     .light-theme [id^="modal-menu-"],
+    .light-theme #stock-2027-more-menu,
+    .light-theme #stock-2027-floating-menu,
+    .light-theme #sd-unified-floating-menu,
+    .light-theme .sd-unified-menu,
     .light-theme [id$="-dropdown-menu"],
     .light-theme [id$="-dropdown"],
-    .light-theme .dropdown-popover {
+    .light-theme .dropdown-popover,
+    .light-theme .payables-popover,
+    .light-theme [id$="-mini-calendar-popup"] {
+      background: #FFFFFF !important;
       background-color: #FFFFFF !important;
-      border-color: #CBD5E1 !important;
-      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.12) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: 1px solid #E2E8F0 !important;
+      box-shadow: 0 12px 32px -6px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.04) !important;
+      --tw-ring-color: transparent !important;
+      color: #0F172A !important;
+    }
+    .light-theme [id^="modal-menu-"] > button + button,
+    .light-theme #stock-2027-more-menu > button + button {
+      border-top-color: #F1F5F9 !important;
+    }
+    .light-theme [id^="modal-menu-"] button,
+    .light-theme #stock-2027-more-menu button {
       color: #0F172A !important;
     }
     .light-theme [id^="modal-menu-"] button:hover,
-    .light-theme [id$="-dropdown-menu"] button:hover,
-    .light-theme [id$="-dropdown"] button:hover {
+    .light-theme #stock-2027-more-menu button:hover,
+    .light-theme [id$="-dropdown-menu"] button:not([class*="bg-orange"]):not([class*="from-orange-"]):not(.accent-solid-btn):not(.custom-range-chip):hover,
+    .light-theme [id$="-dropdown"] button:not([class*="bg-orange"]):hover,
+    .light-theme .dropdown-popover button:not([class*="bg-orange"]):hover,
+    .light-theme .payables-popover button:not([class*="bg-orange"]):hover {
       background-color: #F1F5F9 !important;
       color: #0F172A !important;
     }
@@ -10943,7 +10943,7 @@
 
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="dataService.js?v=69.66"></script>
-  <script src="app.min.js?v=69.66"></script>
+  <script src="dataService.js?v=69.67"></script>
+  <script src="app.min.js?v=69.67"></script>
 </body>
 </html>
