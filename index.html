@@ -114,7 +114,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="bostar-icon-512.png">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="shortcut icon" href="bostar-touch-icon-180.png">
-  <link rel="manifest" href="manifest.json?v=69.62">
+  <link rel="manifest" href="manifest.json?v=69.63">
   <meta name="screen-orientation" content="portrait">
   <meta name="x5-orientation" content="portrait">
 
@@ -129,7 +129,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=69.62">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.63">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -2825,6 +2825,18 @@
       background-color: #F8FAFC !important;
       border-color: #E2E8F0 !important;
     }
+    .light-theme #boost-modal-list .ios-glass-card {
+      background-color: #FFFFFF !important;
+      border-color: #E2E8F0 !important;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+    }
+    .light-theme #boost-modal-list .ios-glass-card.is-expanded {
+      border-color: #FDBA74 !important;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08) !important;
+    }
+    #boost-modal-list .ios-glass-card.is-expanded:active {
+      transform: none !important;
+    }
     .light-theme #sales-modal .bg-black\/20,
     .light-theme #expenses-modal .bg-black\/20,
     .light-theme #cod-modal .bg-black\/20,
@@ -3371,6 +3383,7 @@
     .light-theme #exec-year-dropdown-menu,
     .light-theme #order-mini-calendar-popup,
     .light-theme #expense-mini-calendar-popup,
+    .light-theme #ads-record-mini-calendar-popup,
     .light-theme #stock-2027-floating-menu {
       background-color: #FFFFFF !important;
       background: #FFFFFF !important;
@@ -3442,6 +3455,8 @@
     .light-theme #order-mini-calendar-popup button:not([class*="bg-orange"]),
     .light-theme #expense-mini-calendar-popup span,
     .light-theme #expense-mini-calendar-popup button:not([class*="bg-rose"]),
+    .light-theme #ads-record-mini-calendar-popup span,
+    .light-theme #ads-record-mini-calendar-popup button:not([class*="bg-orange"]):not([class*="bg-rose"]),
     .light-theme #stock-2027-floating-menu button:not([class*="bg-orange"]) {
       color: #1E293B !important;
     }
@@ -10873,7 +10888,7 @@
 
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="dataService.js?v=69.62"></script>
-  <script src="app.min.js?v=69.62"></script>
+  <script src="dataService.js?v=69.63"></script>
+  <script src="app.min.js?v=69.63"></script>
 </body>
 </html>
