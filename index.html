@@ -114,7 +114,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="bostar-icon-512.png">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="shortcut icon" href="bostar-touch-icon-180.png">
-  <link rel="manifest" href="manifest.json?v=69.65">
+  <link rel="manifest" href="manifest.json?v=69.66">
   <meta name="screen-orientation" content="portrait">
   <meta name="x5-orientation" content="portrait">
 
@@ -129,7 +129,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=69.65">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.66">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -2840,6 +2840,41 @@
     #boost-year-dropdown-menu button {
       white-space: nowrap;
       gap: 0.5rem;
+    }
+    /* Crisp, bright Light Mode for Ads Payments Year & 3-Dot menus + backdrops (avoid murky iOS composite) */
+    .light-theme #boost-modal .modal-header-safe {
+      background-color: #FFFFFF !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border-bottom-color: #E2E8F0 !important;
+    }
+    .light-theme #boost-modal .modal-context-backdrop,
+    .light-theme #boost-modal #boost-dropdown-backdrop {
+      background-color: rgba(15, 23, 42, 0.06) !important;
+      backdrop-filter: blur(2.5px) !important;
+      -webkit-backdrop-filter: blur(2.5px) !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+    }
+    .light-theme #boost-modal #modal-menu-boost,
+    .light-theme #boost-modal #boost-year-dropdown-menu {
+      background: #FFFFFF !important;
+      background-color: #FFFFFF !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: 1px solid #E2E8F0 !important;
+      box-shadow: 0 12px 32px -6px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.04) !important;
+      color: #0F172A !important;
+    }
+    .light-theme #boost-modal #modal-menu-boost > button + button {
+      border-top-color: #F1F5F9 !important;
+    }
+    .light-theme #boost-modal #modal-menu-boost button {
+      color: #0F172A !important;
+    }
+    .light-theme #boost-modal #modal-menu-boost button:hover {
+      background-color: #F1F5F9 !important;
+      color: #0F172A !important;
     }
     .light-theme #sales-modal .bg-black\/20,
     .light-theme #expenses-modal .bg-black\/20,
@@ -10908,7 +10943,7 @@
 
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="dataService.js?v=69.65"></script>
-  <script src="app.min.js?v=69.65"></script>
+  <script src="dataService.js?v=69.66"></script>
+  <script src="app.min.js?v=69.66"></script>
 </body>
 </html>
