@@ -7028,7 +7028,7 @@ function renderExecutiveLeaderTeamTargetCard(selectedL, d, targetMonth = null) {
               <!-- Top Row: Name + Verified + Target pill (Left) | Boxes + % + Chevron (Right) -->
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 min-w-0">
-                  <span class="font-bold text-xs sm:text-sm text-white group-hover:text-amber-300 transition truncate">${item.mem.km}</span>
+                  <span class="font-bold text-xs sm:text-sm text-white group-hover:text-amber-300 transition leading-normal py-[1px]">${item.mem.km}</span>
                   ${tickBadge}
                   <span class="px-1.5 py-0.2 rounded bg-white/5 border border-white/10 text-[9.5px] text-slate-300 font-mono shrink-0">
                     គោលដៅ: ${displayTargetText}
@@ -7929,7 +7929,7 @@ function renderExecutiveHierarchyModalContent() {
               ${rankBadge}
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="font-bold text-xs text-white group-hover:text-emerald-300 transition truncate">${mem.km}</span>
+                  <span class="font-bold text-xs text-white group-hover:text-emerald-300 transition leading-normal py-[1px]">${mem.km}</span>
                   ${getMemberTickBadgeHTML(mem.km, mem.en)}
                   <span class="text-[10px] text-slate-400 font-mono">(${mem.en || mem.km})</span>
                 </div>
@@ -9080,7 +9080,7 @@ function getDashboardViewHTML() {
                 ${rankBadge}
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="font-bold text-xs text-white group-hover:text-emerald-300 transition truncate">${mem.km}</span>
+                    <span class="font-bold text-xs text-white group-hover:text-emerald-300 transition leading-normal py-[1px]">${mem.km}</span>
                     ${getMemberTickBadgeHTML(mem.km, mem.en)}
                     <span class="text-[10px] text-slate-400 font-mono">(${mem.en || mem.km})</span>
                   </div>
@@ -22367,7 +22367,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.54';
+const CURRENT_APP_VERSION = '69.55';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -29855,8 +29855,8 @@ function renderTeamMembersList() {
             ${String(seller.no || idx + 1).padStart(2, '0')}
           </span>
           <div class="min-w-0">
-            <div class="flex items-center gap-1.5 truncate">
-              <span class="text-xs sm:text-sm font-bold text-white group-hover:text-orange-400 transition truncate">${seller.km}</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs sm:text-sm font-bold text-white group-hover:text-orange-400 transition leading-normal py-[1px]">${seller.km}</span>
               ${getMemberTickBadgeHTML(seller.km, seller.en)}
               <span class="text-[10px] text-slate-400 font-mono">(${seller.en})</span>
             </div>
@@ -29987,7 +29987,7 @@ function openTeamMemberDetail(sellerKmName) {
         </div>
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5 flex-wrap">
-            <h4 class="font-bold text-xs sm:text-sm text-white truncate">${seller.km}</h4>
+            <h4 class="font-bold text-xs sm:text-sm text-white leading-normal py-[1px]">${seller.km}</h4>
             ${getMemberTickBadgeHTML(seller.km, seller.en)}
             <span class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-mono text-[8.5px] font-bold">${isSelf ? '👤 គណនីរបស់អ្នក' : 'ACTIVE'}</span>
           </div>
