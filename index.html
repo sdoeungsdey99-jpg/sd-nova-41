@@ -114,7 +114,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="bostar-icon-512.png">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="shortcut icon" href="bostar-touch-icon-180.png">
-  <link rel="manifest" href="manifest.json?v=69.57">
+  <link rel="manifest" href="manifest.json?v=69.58">
   <meta name="screen-orientation" content="portrait">
   <meta name="x5-orientation" content="portrait">
 
@@ -129,7 +129,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=69.57">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.58">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -6753,7 +6753,7 @@
   </div>
 
   <!-- Boost Amount & Expense Plan Modal -->
-  <div id="boost-modal" class="fixed inset-0 z-50 bg-[#070D18] hidden flex flex-col overflow-hidden transition-all duration-300">
+  <div id="boost-modal" onclick="if(typeof closeBoostYearDropdown==='function') closeBoostYearDropdown();" class="fixed inset-0 z-50 bg-[#070D18] hidden flex flex-col overflow-hidden transition-all duration-300">
     <div class="w-full max-w-lg mx-auto flex flex-col h-full overflow-hidden shadow-2xl animate-fade-in relative">
       <!-- Backdrop Blur Overlay for Context Menu -->
       <div onclick="closeAllModalContextMenus()" class="modal-context-backdrop hidden absolute inset-0 z-40 bg-black/50 backdrop-blur-sm transition-all duration-200"></div>
@@ -6773,19 +6773,27 @@
           </div>
         </div>
 
-        <!-- Year Dropdown Selector in Header (Unified Standard) -->
-        <div class="relative shrink-0" onclick="event.stopPropagation();">
-          <button id="boost-year-btn" onclick="toggleBoostYearDropdown(event)" 
-                  class="h-8 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-white font-bold text-xs flex items-center gap-1.5 transition shadow-sm" 
-                  title="ជ្រើសរើសឆ្នាំ">
-            <span id="boost-modal-year-display">ឆ្នាំ 2027</span>
-            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-orange-400 transition-transform duration-200"></i>
+        <!-- Top-Right Actions: Reload + Year Dropdown Selector (Unified Standard) -->
+        <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation();">
+          <button id="boost-header-reload-btn" type="button" onclick="reloadAdsPaymentsAll(event)"
+                  class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center transition shadow-sm"
+                  title="ទាញទិន្នន័យថ្មី">
+            <i id="boost-header-reload-icon" data-lucide="refresh-cw" class="w-4 h-4 text-orange-400"></i>
           </button>
-          
-          <!-- Dropdown Menu -->
-          <div id="boost-year-dropdown-menu" 
-               class="hidden absolute right-0 top-full mt-1.5 w-36 bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 shadow-2xl rounded-2xl p-1.5 z-50 flex flex-col gap-0.5 animate-fade-in font-sans">
-            <!-- Rendered dynamically -->
+
+          <div class="relative shrink-0">
+            <button id="boost-year-btn" type="button" onclick="toggleBoostYearDropdown(event)" 
+                    class="h-8 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-white font-bold text-xs flex items-center gap-1.5 transition shadow-sm" 
+                    title="ជ្រើសរើសឆ្នាំ">
+              <span id="boost-modal-year-display">ឆ្នាំ 2026</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-orange-400 transition-transform duration-200"></i>
+            </button>
+            
+            <!-- Dropdown Menu -->
+            <div id="boost-year-dropdown-menu" 
+                 class="hidden absolute right-0 top-full mt-1.5 w-36 bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 shadow-2xl rounded-2xl p-1.5 z-50 flex flex-col gap-0.5 animate-fade-in font-sans">
+              <!-- Rendered dynamically -->
+            </div>
           </div>
         </div>
       </div>
@@ -10856,7 +10864,7 @@
 
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="dataService.js?v=69.57"></script>
-  <script src="app.min.js?v=69.57"></script>
+  <script src="dataService.js?v=69.58"></script>
+  <script src="app.min.js?v=69.58"></script>
 </body>
 </html>

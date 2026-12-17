@@ -1,5 +1,5 @@
 {
-  "version": "69.57",
+  "version": "69.58",
   "released": "2026-12-17",
-  "notes": "v69.57: កែលម្អផ្ទាំង Ads Payments (ដក Plan, បង្ហាញតែខែដែលមានទិន្នន័យ, ទាញពី Tab Ads Payments ជាអាទិភាពទី ១ ព្រមទាំង Daily Expenses Boost & Device, និងប៊ូតុង Reload/ទាញយកតាមខែនីមួយៗ)។"
+  "notes": "v69.58: កែសម្រួលប្រអប់រើសឆ្នាំ Ads Payments, ប៊ូតុង Reload នៅរបារលើស្ដាំ + Pull-to-Refresh, ទាញយកជា PDF តាមខែ, Auto-Scroll បង្ហាញកាតពន្លាពេញ និងបង្រួមសារ Toast ឲ្យខ្លី។"
 }

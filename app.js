@@ -1442,6 +1442,10 @@ function onDataUpdated(service) {
   if (payM && !payM.classList.contains('hidden') && typeof renderPayablesList === 'function') {
     renderPayablesList();
   }
+  const boostM = document.getElementById('boost-modal');
+  if (boostM && !boostM.classList.contains('hidden') && typeof renderBoostModal === 'function') {
+    renderBoostModal();
+  }
   const codM = document.getElementById('cod-modal');
   if (codM && !codM.classList.contains('hidden')) {
     if (typeof renderCodSummary === 'function') renderCodSummary();
@@ -1648,6 +1652,7 @@ const UNIVERSAL_PULL_REFRESH_TARGETS = [
   'cod-modal-table-container',
   'cod-thai-orders-list',
   'payables-modal-list',
+  'boost-modal-list',
   'all-customers-list',
   'team-sets-modal-table-container',
   'team-members-list',
@@ -1838,7 +1843,7 @@ function handleBackNavigation() {
   }
 
   // 1b. Close any open date filter dropdown (Day / Month / Year)
-  const filterDropdowns = ['day-dropdown-menu', 'month-dropdown-menu', 'year-dropdown-menu'];
+  const filterDropdowns = ['day-dropdown-menu', 'month-dropdown-menu', 'year-dropdown-menu', 'boost-year-dropdown-menu'];
   for (const id of filterDropdowns) {
     const el = document.getElementById(id);
     if (el && !el.classList.contains('hidden')) {
@@ -17457,7 +17462,7 @@ function saveQuickBoostModal() {
   closeQuickBoostModal();
 
   if (typeof showToastNotification === 'function') {
-    showToastNotification(`🎯 បានរក្សាទុក Boost $${val.toFixed(2)} (ខែ ${quickBoostActiveMonth}/${quickBoostActiveYear})`);
+    showToastNotification(appState.language === 'en' ? 'Saved ✓' : 'រក្សាទុករួចរាល់ ✓');
   }
   
   if (typeof renderCurrentView === 'function') renderCurrentView();
@@ -17472,7 +17477,7 @@ function resetQuickBoostToSheet() {
   closeQuickBoostModal();
   const sheetVal = getSheetBoostForMonth(quickBoostActiveYear, quickBoostActiveMonth);
   if (typeof showToastNotification === 'function') {
-    showToastNotification(`🔄 បានត្រឡប់ទៅប្រើទិន្នន័យដើម ($${sheetVal.toFixed(2)}) វិញ`);
+    showToastNotification(appState.language === 'en' ? 'Restored ✓' : 'ត្រឡប់ដើមរួចរាល់ ✓');
   }
   if (typeof renderCurrentView === 'function') renderCurrentView();
   const boostModal = document.getElementById('boost-modal');
@@ -17545,15 +17550,23 @@ function renderBoostYearDropdown() {
 
 function selectBoostYear(y, event) {
   if (event) event.stopPropagation();
-  activeBoostYear = y;
+  const parsed = parseInt(y, 10);
+  if (!isNaN(parsed) && parsed > 2000) {
+    activeBoostYear = parsed;
+  }
   closeBoostYearDropdown();
   inlineEditingMonth = null;
+  isAddingDeviceBoostMonth = false;
   renderBoostModal();
+  const listEl = document.getElementById('boost-modal-list');
+  if (listEl) listEl.scrollTop = 0;
 }
 
 function closeBoostYearDropdown() {
   const menu = document.getElementById('boost-year-dropdown-menu');
   if (menu) menu.classList.add('hidden');
+  const boostChev = document.querySelector('#boost-year-btn i, #boost-year-btn svg');
+  if (boostChev) boostChev.style.transform = '';
 }
 
 function changeBoostModalYear(delta) {
@@ -17685,7 +17698,7 @@ function renderBoostModalList() {
       const isReloadingThis = (isReloadingAdsMonth === m);
 
       html += `
-        <div class="rounded-2xl bg-white/5 border ${isCur ? 'border-orange-500/40 bg-orange-500/5' : (isEditing ? 'border-rose-500/40' : 'border-white/10')} transition overflow-hidden">
+        <div id="boost-month-card-${m}" class="rounded-2xl bg-white/5 border ${isCur ? 'border-orange-500/40 bg-orange-500/5' : (isEditing ? 'border-rose-500/40' : 'border-white/10')} transition overflow-hidden">
           <div onclick="toggleInlineMonthBoost(${m})"
                class="py-2.5 px-3 flex items-center justify-between cursor-pointer hover:bg-white/5 active:scale-[0.99] transition ios-touch-item">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -17711,21 +17724,14 @@ function renderBoostModalList() {
 
           ${isEditing ? `
             <div class="p-3 border-t border-white/10 bg-black/30 space-y-2.5 animate-fade-in">
-              <!-- Per-Month Actions: Reload & Download -->
+              <!-- Per-Month Action: Download PDF -->
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-bold text-slate-300">${isEn ? `${monthLabel} ${activeBoostYear} Details` : `លម្អិត${monthLabel} ${activeBoostYear}`}</span>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" onclick="reloadAdsPaymentsMonth(${m}, event)"
-                          class="h-8 px-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-slate-200 text-[11px] font-semibold flex items-center gap-1.5 active:scale-95 transition">
-                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-orange-400 ${isReloadingThis ? 'animate-spin' : ''}"></i>
-                    <span>${isEn ? 'Reload' : 'ទាញថ្មី'}</span>
-                  </button>
-                  <button type="button" onclick="downloadAdsPaymentsMonthCSV(${m}, event)"
-                          class="h-8 px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 text-[11px] font-semibold flex items-center gap-1.5 active:scale-95 transition">
-                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                    <span>${isEn ? 'Download' : 'ទាញយក'}</span>
-                  </button>
-                </div>
+                <button type="button" onclick="downloadAdsPaymentsMonthPDF(${m}, event)"
+                        class="h-8 px-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 text-[11px] font-semibold flex items-center gap-1.5 active:scale-95 transition shrink-0">
+                  <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+                  <span>${isEn ? 'Download PDF' : 'ទាញយក PDF'}</span>
+                </button>
               </div>
 
               ${!adsTab.hasTab ? `
@@ -17840,61 +17846,114 @@ function saveNewDeviceBoostMonth() {
   if (typeof renderCurrentView === 'function') renderCurrentView();
 }
 
-async function reloadAdsPaymentsMonth(monthNum, event) {
+async function reloadAdsPaymentsAll(event) {
   if (event) event.stopPropagation();
-  isReloadingAdsMonth = monthNum;
-  renderBoostModalList();
+  const icon = document.getElementById('boost-header-reload-icon');
+  if (icon) icon.classList.add('animate-spin');
   try {
     if (window.DataService && typeof DataService.fetchData === 'function') {
       await DataService.fetchData(true, true);
     }
     if (typeof showToastNotification === 'function') {
-      showToastNotification(appState.language === 'en' ? '🔄 Ads Payments refreshed!' : '🔄 បានទាញទិន្នន័យ Ads Payments ថ្មីរួចរាល់!');
+      showToastNotification(appState.language === 'en' ? 'Refreshed ✓' : 'ទាញទិន្នន័យរួចរាល់ ✓');
     }
   } catch (_) {}
-  isReloadingAdsMonth = null;
+  if (icon) icon.classList.remove('animate-spin');
   renderBoostModal();
   if (typeof renderCurrentView === 'function') renderCurrentView();
 }
 
-function downloadAdsPaymentsMonthCSV(monthNum, event) {
+async function downloadAdsPaymentsMonthPDF(monthNum, event) {
   if (event) event.stopPropagation();
   const adsTab = getAdsPaymentsTabMonthData(activeBoostYear, monthNum);
   const expBoost = getDailyExpensesBoostMonthData(activeBoostYear, monthNum);
   const entries = adsTab.hasTab ? adsTab.entries : (expBoost.hasData ? expBoost.entries : []);
   const mPad = String(monthNum).padStart(2, '0');
-  const lines = ['Date,Amount (USD),Source,Note'];
-  if (entries.length > 0) {
-    const sorted = [...entries].sort((a, b) => (a.isoDate || '').localeCompare(b.isoDate || ''));
-    sorted.forEach(e => {
-      const safeNote = String(e.note || '').replace(/"/g, '""');
-      lines.push(`"${e.date}","${(Number(e.amount) || 0).toFixed(2)}","${e.source || 'Ads Payments'}","${safeNote}"`);
-    });
-  } else {
-    const val = getBoostForMonth(activeBoostYear, monthNum);
-    lines.push(`"${mPad}/${activeBoostYear}","${val.toFixed(2)}","Device","Monthly Total"`);
+  const monthName = BOOST_KHMER_MONTHS[monthNum] || mPad;
+  const totalAmt = getBoostForMonth(activeBoostYear, monthNum);
+  const sorted = [...entries].sort((a, b) => (a.isoDate || '').localeCompare(b.isoDate || ''));
+
+  let host = document.getElementById('ads-payments-pdf-host');
+  if (!host) {
+    host = document.createElement('div');
+    host.id = 'ads-payments-pdf-host';
+    host.style.cssText = 'position:fixed;left:-9999px;top:0;width:720px;background:#ffffff;color:#0f172a;z-index:-1;';
+    document.body.appendChild(host);
   }
-  const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `Ads_Payments_${activeBoostYear}_${mPad}.csv`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  if (typeof showToastNotification === 'function') {
-    showToastNotification(appState.language === 'en' ? `📥 Downloaded Ads_Payments_${activeBoostYear}_${mPad}.csv` : `📥 បានទាញយក Ads_Payments_${activeBoostYear}_${mPad}.csv`);
-  }
+
+  const rowsHtml = sorted.length > 0
+    ? sorted.map((e, idx) => `
+        <tr style="border-bottom:1px solid #e2e8f0;background:${idx % 2 === 1 ? '#f8fafc' : '#ffffff'};">
+          <td style="padding:7px 10px;text-align:center;color:#64748b;font-weight:700;">${String(idx + 1).padStart(2, '0')}</td>
+          <td style="padding:7px 10px;font-family:monospace;font-weight:700;color:#0f172a;">${escapeHtml(e.date)}</td>
+          <td style="padding:7px 10px;color:#475569;">${escapeHtml(e.note || e.source || 'Ads Payments')}</td>
+          <td style="padding:7px 10px;text-align:right;font-family:monospace;font-weight:700;color:#e11d48;">$${(Number(e.amount) || 0).toFixed(2)}</td>
+        </tr>
+      `).join('')
+    : `
+        <tr>
+          <td style="padding:8px 10px;text-align:center;color:#64748b;font-weight:700;">01</td>
+          <td style="padding:8px 10px;font-family:monospace;font-weight:700;">${mPad}/${activeBoostYear}</td>
+          <td style="padding:8px 10px;color:#475569;">សរុបប្រចាំខែ (Device)</td>
+          <td style="padding:8px 10px;text-align:right;font-family:monospace;font-weight:700;color:#e11d48;">$${totalAmt.toFixed(2)}</td>
+        </tr>
+      `;
+
+  host.innerHTML = `
+    <div id="ads-payments-pdf-paper" style="padding:28px 32px;background:#ffffff;color:#0f172a;font-family:'Battambang','Kantumruy Pro',sans-serif;">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #f59e0b;padding-bottom:12px;margin-bottom:16px;">
+        <div>
+          <div style="font-size:18px;font-weight:800;color:#0f172a;">Ads Payments — BOSTAR GROUP</div>
+          <div style="font-size:12px;color:#475569;margin-top:2px;">របាយការណ៍ចំណាយផ្សព្វផ្សាយ ខែ${monthName} ឆ្នាំ ${activeBoostYear}</div>
+        </div>
+        <div style="text-align:right;font-size:11px;color:#475569;">
+          <div><strong>សរុបខែ៖</strong> <span style="color:#e11d48;font-weight:800;font-size:14px;">$${totalAmt.toFixed(2)}</span></div>
+          <div>ចំនួន ${sorted.length || 1} ដង</div>
+        </div>
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:12px;border:1px solid #cbd5e1;">
+        <thead>
+          <tr style="background:#0f172a;color:#ffffff;">
+            <th style="padding:8px 10px;text-align:center;width:48px;">ល.រ</th>
+            <th style="padding:8px 10px;text-align:left;width:130px;">កាលបរិច្ឆេទ</th>
+            <th style="padding:8px 10px;text-align:left;">ប្រភព / កំណត់សម្គាល់</th>
+            <th style="padding:8px 10px;text-align:right;width:120px;">ចំនួន ($ USD)</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+        <tfoot>
+          <tr style="background:#fef3c7;border-top:2px solid #f59e0b;font-weight:800;">
+            <td colspan="3" style="padding:9px 10px;text-align:left;">សរុបរួមខែ${monthName} ${activeBoostYear}</td>
+            <td style="padding:9px 10px;text-align:right;font-family:monospace;color:#e11d48;">$${totalAmt.toFixed(2)}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  `;
+
+  const paper = document.getElementById('ads-payments-pdf-paper');
+  const fileName = `Ads_Payments_${activeBoostYear}_${mPad}.pdf`;
+  try {
+    if (window.BostarCore && typeof window.BostarCore.exportElementAsPdf === 'function') {
+      const res = await window.BostarCore.exportElementAsPdf(paper, fileName, { preferShare: true });
+      if (res && res.ok && res.method !== 'cancelled' && typeof showToastNotification === 'function') {
+        showToastNotification(appState.language === 'en' ? 'PDF downloaded ✓' : 'ទាញយក PDF រួចរាល់ ✓');
+      }
+    }
+  } catch (_) {}
+  if (host) host.innerHTML = '';
 }
 
 function toggleInlineMonthBoost(monthNum) {
-  if (inlineEditingMonth === monthNum) {
-    inlineEditingMonth = null;
-  } else {
-    inlineEditingMonth = monthNum;
-  }
+  const expanding = (inlineEditingMonth !== monthNum);
+  inlineEditingMonth = expanding ? monthNum : null;
   renderBoostModalList();
+  if (expanding) {
+    requestAnimationFrame(() => {
+      const card = document.getElementById(`boost-month-card-${monthNum}`);
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  }
 }
 
 function cancelInlineMonthBoost() {
@@ -17908,7 +17967,9 @@ function saveInlineMonthBoost(monthNum) {
   const raw = input.value.trim();
   const val = raw === '' ? 0 : parseFloat(raw);
   if (isNaN(val) || val < 0) {
-    if (typeof showToastNotification === 'function') showToastNotification('⚠️ សូមបញ្ចូលចំនួនទឹកប្រាក់ត្រឹមត្រូវ');
+    if (typeof showToastNotification === 'function') {
+      showToastNotification(appState.language === 'en' ? '⚠️ Enter valid amount' : '⚠️ សូមបញ្ចូលទឹកប្រាក់ត្រឹមត្រូវ');
+    }
     return;
   }
 
@@ -17917,7 +17978,7 @@ function saveInlineMonthBoost(monthNum) {
   renderBoostModal();
 
   if (typeof showToastNotification === 'function') {
-    showToastNotification(`🎯 បានរក្សាទុក Boost $${val.toFixed(2)} (ខែ ${monthNum}/${activeBoostYear})`);
+    showToastNotification(appState.language === 'en' ? 'Saved ✓' : 'រក្សាទុករួចរាល់ ✓');
   }
   if (typeof renderCurrentView === 'function') renderCurrentView();
 }
@@ -17927,9 +17988,8 @@ function resetInlineMonthBoost(monthNum) {
   inlineEditingMonth = null;
   renderBoostModal();
 
-  const sheetVal = getSheetBoostForMonth(activeBoostYear, monthNum);
   if (typeof showToastNotification === 'function') {
-    showToastNotification(`🔄 បានត្រឡប់ទៅប្រើទិន្នន័យដើម ($${sheetVal.toFixed(2)})`);
+    showToastNotification(appState.language === 'en' ? 'Cleared ✓' : 'សម្អាតរួចរាល់ ✓');
   }
   if (typeof renderCurrentView === 'function') renderCurrentView();
 }
@@ -22572,7 +22632,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.57';
+const CURRENT_APP_VERSION = '69.58';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
