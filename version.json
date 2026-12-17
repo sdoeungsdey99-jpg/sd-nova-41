@@ -1,5 +1,5 @@
 {
-  "version": "69.56",
+  "version": "69.57",
   "released": "2026-12-17",
-  "notes": "v69.56: បិទចន្លោះសុវត្ថិភាព Apps Assistant សម្រាប់ Manager ទាំងលើ Mobile និង Desktop (ផ្ទៀងផ្ទាត់តាម teamHierarchy ផ្ទាល់), បំពេញភាសាអង់គ្លេសក្នុង Tab Member និងសម្អាត CSS ពុម្ពអក្សរចាស់ដែលលែងប្រើ។"
+  "notes": "v69.57: កែលម្អផ្ទាំង Ads Payments (ដក Plan, បង្ហាញតែខែដែលមានទិន្នន័យ, ទាញពី Tab Ads Payments ជាអាទិភាពទី ១ ព្រមទាំង Daily Expenses Boost & Device, និងប៊ូតុង Reload/ទាញយកតាមខែនីមួយៗ)។"
 }

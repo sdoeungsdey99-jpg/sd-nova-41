@@ -336,6 +336,10 @@ function getDemoMockData() {
     teamHierarchy: { members: [], leaders: [], managers: [], directors: [] },
     targetsByMonth: {},
     boostByMonth: {},
+    adsPaymentsEntries: [],
+    adsPaymentsByMonth: {},
+    dailyExpensesBoostEntries: [],
+    dailyExpensesBoostByMonth: {},
     recentBoostEntries: [],
     announcements: [],
     meta: {
@@ -376,6 +380,10 @@ function getEmptyCustomData() {
     teamHierarchy: { members: [], leaders: [], managers: [], directors: [] },
     targetsByMonth: {},
     boostByMonth: {},
+    adsPaymentsEntries: [],
+    adsPaymentsByMonth: {},
+    dailyExpensesBoostEntries: [],
+    dailyExpensesBoostByMonth: {},
     recentBoostEntries: [],
     announcements: [],
     meta: {
@@ -860,7 +868,7 @@ window.DataService = {
       const psTabParam = isMasterActive ? '1802751802' : 'Personal Sales';
       const expTabParam = isMasterActive ? '1413782774' : 'Daily Expenses';
 
-      const [psGviz, expCsvRows, bankCsvRows, teamGviz, teamSalesCsvRows, teamHierarchyCsvRows, bostarTrackCsvRows, monthlyTargetsCsvRows, dailyReportTabCsvRows] = await Promise.all([
+      const [psGviz, expCsvRows, bankCsvRows, teamGviz, teamSalesCsvRows, teamHierarchyCsvRows, bostarTrackCsvRows, monthlyTargetsCsvRows, dailyReportTabCsvRows, adsPaymentsCsvRows] = await Promise.all([
         fetchGoogleSheetGViz(psTabParam, 'Personal Sales', null, forceRefresh).catch(e => { console.warn('PS fetch warning:', e); return null; }),
         fetchGoogleSheetCSV(expTabParam, 'Daily Expenses', null, forceRefresh).catch(e => { console.warn('Expenses fetch warning:', e); return []; }),
         fetchGoogleSheetCSV('1381982614', 'Bank & Cash Balance', isMasterActive ? MASTER_SDOEUNG_SHEET_ID : currentActiveSheetId, forceRefresh).catch(e => { console.warn('Bank fetch warning:', e); return []; }),
@@ -869,7 +877,8 @@ window.DataService = {
         fetchTeamHierarchyCSV().catch(e => { console.warn('Team Hierarchy fetch warning:', e); return []; }),
         fetchBostarTrackSalesCSV().catch(e => { console.warn('BostarTrack fetch warning:', e); return []; }),
         fetchMonthlyTargetsCSV().catch(e => { console.warn('Monthly Targets fetch warning:', e); return []; }),
-        fetchDailyReportTabCSV().catch(e => { console.warn('Daily Report Tab fetch warning:', e); return []; })
+        fetchDailyReportTabCSV().catch(e => { console.warn('Daily Report Tab fetch warning:', e); return []; }),
+        fetchGoogleSheetCSV('Ads Payments', 'Ads Payments', isMasterActive ? MASTER_SDOEUNG_SHEET_ID : currentActiveSheetId, forceRefresh).catch(e => { console.warn('Ads Payments fetch warning:', e); return []; })
       ]);
 
       // ==========================================
@@ -1123,6 +1132,62 @@ window.DataService = {
       if (expenses.length === 0 && this.data && Array.isArray(this.data.expenses) && this.data.expenses.length > 0) {
         console.warn('⚠️ Expenses fetch returned 0 rows (retaining previous cached expenses)');
         expenses.push(...this.data.expenses);
+      }
+
+      // 2b. Process Ads Payments Tab (Priority 1 for Boost / Ads Payments) & Daily Expenses Boost fallback
+      const adsPaymentsEntries = [];
+      const adsPaymentsByMonth = {};
+      if (Array.isArray(adsPaymentsCsvRows) && adsPaymentsCsvRows.length > 0) {
+        const firstRowJoined = (adsPaymentsCsvRows[0] || []).join(' ').toLowerCase();
+        const isWrongFallbackTab = firstRowJoined.includes('order date') || firstRowJoined.includes('ជ្រើសរើសខែ') || firstRowJoined.includes('personal sales');
+        if (!isWrongFallbackTab) {
+          for (let i = 0; i < adsPaymentsCsvRows.length; i++) {
+            const r = adsPaymentsCsvRows[i];
+            if (!r || r.length < 2) continue;
+            const rawDate = String(r[0] || '').trim();
+            const rawAmt = String(r[1] || '').trim();
+            if (!rawDate || !rawAmt) continue;
+            if (!/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(rawDate) && !/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) continue;
+            if (!/^-?\$?\s*[\d,]+(\.\d+)?$/.test(rawAmt)) continue;
+            const ddmmyyyy = formatToDDMMYYYY(rawDate);
+            const isoDate = ddmmyyyyToIso(ddmmyyyy);
+            if (!isoDate || isoDate.length < 7) continue;
+            const amt = Math.max(0, cleanNumber(rawAmt));
+            const ym = isoDate.slice(0, 7);
+            const note = String(r[2] || '').trim();
+            adsPaymentsEntries.push({
+              date: ddmmyyyy,
+              isoDate,
+              yearMonth: ym,
+              amount: amt,
+              note,
+              source: 'Ads Payments'
+            });
+            adsPaymentsByMonth[ym] = Math.round(((adsPaymentsByMonth[ym] || 0) + amt) * 100) / 100;
+          }
+        }
+      }
+
+      const dailyExpensesBoostEntries = [];
+      const dailyExpensesBoostByMonth = {};
+      for (let i = 0; i < expenses.length; i++) {
+        const ex = expenses[i];
+        if (!ex || !ex.isoDate) continue;
+        const catLow = String(ex.category || '').toLowerCase();
+        const descLow = String(ex.description || '').toLowerCase();
+        if (!catLow.includes('boost') && !descLow.includes('boost')) continue;
+        const amt = Math.max(0, cleanNumber(ex.amount));
+        if (amt <= 0) continue;
+        const ym = ex.isoDate.slice(0, 7);
+        dailyExpensesBoostEntries.push({
+          date: ex.date,
+          isoDate: ex.isoDate,
+          yearMonth: ym,
+          amount: amt,
+          note: ex.description || ex.category || 'Boost Ads',
+          source: 'Daily Expenses'
+        });
+        dailyExpensesBoostByMonth[ym] = Math.round(((dailyExpensesBoostByMonth[ym] || 0) + amt) * 100) / 100;
       }
 
       // ==========================================
@@ -1869,6 +1934,10 @@ window.DataService = {
         },
         targetsByMonth,
         boostByMonth,
+        adsPaymentsEntries,
+        adsPaymentsByMonth,
+        dailyExpensesBoostEntries,
+        dailyExpensesBoostByMonth,
         recentBoostEntries,
         announcements: [],
         meta: {
