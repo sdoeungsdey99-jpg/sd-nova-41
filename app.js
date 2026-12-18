@@ -18034,7 +18034,8 @@ function renderBoostModalList() {
       const prevMoY = m === 1 ? (activeBoostYear - 1) : activeBoostYear;
       const prevMoM = m === 1 ? 12 : (m - 1);
       const momBadge = buildSpendCompareBadge('', val, getBoostForMonth(prevMoY, prevMoM));
-      const yoyBadge = buildSpendCompareBadge(isEn ? 'YoY' : 'ឆ្នាំមុន', val, getBoostForMonth(activeBoostYear - 1, m));
+      const prevYearVal = getBoostForMonth(activeBoostYear - 1, m);
+      const yoyBadge = buildSpendCompareBadge('', val, prevYearVal);
 
       const defaultDateIso = isCur
         ? ((typeof getLocalIsoDate === 'function') ? getLocalIsoDate(now) : now.toISOString().slice(0, 10))
@@ -18055,12 +18056,11 @@ function renderBoostModalList() {
                 ${m < 10 ? '0' + m : m}
               </div>
               <div class="min-w-0 flex-1">
-                <!-- Line 1: Month + Current + MoM/YoY Badges -->
+                <!-- Line 1: Month + Current + Single MoM % Badge -->
                 <div class="flex items-center gap-1.5 flex-wrap leading-normal">
                   <span class="font-bold text-xs sm:text-sm text-white leading-normal">${monthLabel}</span>
                   ${isCur ? `<span class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-semibold text-[9px] border border-emerald-500/30 leading-none">${isEn ? 'Now' : 'ខែនេះ'}</span>` : ''}
                   ${momBadge}
-                  ${yoyBadge}
                 </div>
                 <!-- Line 2: Clean Source & Count -->
                 <div class="text-[10.5px] text-slate-400 mt-0.5 leading-tight truncate">
@@ -18077,6 +18077,12 @@ function renderBoostModalList() {
 
           ${isEditing ? `
             <div class="p-3 border-t border-white/10 bg-black/30 rounded-b-2xl space-y-2.5 animate-fade-in">
+              ${prevYearVal > 0 && yoyBadge ? `
+                <div class="px-2.5 py-1.5 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2 text-[11px]">
+                  <span class="text-slate-400">${isEn ? `Same month ${activeBoostYear - 1}:` : `ខែដូចគ្នា ឆ្នាំ ${activeBoostYear - 1}៖`} <strong class="font-mono text-slate-200">${formatUSD(prevYearVal)}</strong></span>
+                  ${yoyBadge}
+                </div>
+              ` : ''}
               ${isAddingHere ? buildAdsRecordFormHtml(selIso, selDisplay, `toggleAddAdsPaymentForm(event, ${m})`) : ''}
 
               ${!adsTab.hasTab ? `
@@ -23062,7 +23068,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.67';
+const CURRENT_APP_VERSION = '69.68';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -38117,6 +38123,7 @@ async function submitNewExpense() {
       category: cat,
       amount: finalUsd,
       note: finalNote,
+      createdAt: Date.now(),
       rowIndex: (DataService.data && Array.isArray(DataService.data.expenses)) ? DataService.data.expenses.length + 1 : 1
     };
 
@@ -38126,6 +38133,22 @@ async function submitNewExpense() {
     if (DataService.data && Array.isArray(DataService.data.expenses)) {
       DataService.data.expenses.unshift(newExpense);
       if (DataService.data.meta) DataService.data.meta.totalExpensesCount++;
+    }
+
+    // 1b. Live-sync Boost expenses immediately into Ads Payments (for months/users without Ads Payments tab rows)
+    if (DataService.data && (desc.toLowerCase().includes('boost') || cat.toLowerCase().includes('boost')) && finalUsd > 0 && isoDate) {
+      const ym = isoDate.slice(0, 7);
+      if (!Array.isArray(DataService.data.dailyExpensesBoostEntries)) DataService.data.dailyExpensesBoostEntries = [];
+      if (!DataService.data.dailyExpensesBoostByMonth || typeof DataService.data.dailyExpensesBoostByMonth !== 'object') DataService.data.dailyExpensesBoostByMonth = {};
+      DataService.data.dailyExpensesBoostEntries.unshift({
+        date: ddmmyyyy,
+        isoDate: isoDate,
+        yearMonth: ym,
+        amount: Math.round(finalUsd * 100) / 100,
+        note: desc || cat || 'Boost Ads',
+        source: 'Daily Expenses'
+      });
+      DataService.data.dailyExpensesBoostByMonth[ym] = Math.round(((DataService.data.dailyExpensesBoostByMonth[ym] || 0) + finalUsd) * 100) / 100;
     }
 
     // 2. Persist to localStorage pending expenses
@@ -38206,6 +38229,12 @@ async function submitNewExpense() {
   // 4. Update UI live
   closeNewExpenseModal();
   renderCurrentView();
+
+  // If boost/ads payments modal is open, re-render it
+  const boostModal = document.getElementById('boost-modal');
+  if (boostModal && !boostModal.classList.contains('hidden') && typeof renderBoostModal === 'function') {
+    renderBoostModal();
+  }
 
   // If expenses drill-down modal is open, re-render it
   const expModal = document.getElementById('expenses-modal');

@@ -1134,7 +1134,7 @@ window.DataService = {
         expenses.push(...this.data.expenses);
       }
 
-      // 2b. Process Ads Payments Tab (Priority 1 for Boost / Ads Payments) & Daily Expenses Boost fallback
+      // 2b. Process Ads Payments Tab (Priority 1 for Boost / Ads Payments)
       const adsPaymentsEntries = [];
       const adsPaymentsByMonth = {};
       if (Array.isArray(adsPaymentsCsvRows) && adsPaymentsCsvRows.length > 0) {
@@ -1166,28 +1166,6 @@ window.DataService = {
             adsPaymentsByMonth[ym] = Math.round(((adsPaymentsByMonth[ym] || 0) + amt) * 100) / 100;
           }
         }
-      }
-
-      const dailyExpensesBoostEntries = [];
-      const dailyExpensesBoostByMonth = {};
-      for (let i = 0; i < expenses.length; i++) {
-        const ex = expenses[i];
-        if (!ex || !ex.isoDate) continue;
-        const catLow = String(ex.category || '').toLowerCase();
-        const descLow = String(ex.description || '').toLowerCase();
-        if (!catLow.includes('boost') && !descLow.includes('boost')) continue;
-        const amt = Math.max(0, cleanNumber(ex.amount));
-        if (amt <= 0) continue;
-        const ym = ex.isoDate.slice(0, 7);
-        dailyExpensesBoostEntries.push({
-          date: ex.date,
-          isoDate: ex.isoDate,
-          yearMonth: ym,
-          amount: amt,
-          note: ex.description || ex.category || 'Boost Ads',
-          source: 'Daily Expenses'
-        });
-        dailyExpensesBoostByMonth[ym] = Math.round(((dailyExpensesBoostByMonth[ym] || 0) + amt) * 100) / 100;
       }
 
       // ==========================================
@@ -1627,6 +1605,29 @@ window.DataService = {
           localStorage.removeItem('sd_local_expenses');
         }
       } catch (_) {}
+
+      // Extract Boost expenses AFTER local pending expenses merge so fresh Boost entries appear immediately
+      const dailyExpensesBoostEntries = [];
+      const dailyExpensesBoostByMonth = {};
+      for (let i = 0; i < expenses.length; i++) {
+        const ex = expenses[i];
+        if (!ex || !ex.isoDate) continue;
+        const catLow = String(ex.category || '').toLowerCase();
+        const descLow = String(ex.description || '').toLowerCase();
+        if (!catLow.includes('boost') && !descLow.includes('boost')) continue;
+        const amt = Math.max(0, cleanNumber(ex.amount));
+        if (amt <= 0) continue;
+        const ym = ex.isoDate.slice(0, 7);
+        dailyExpensesBoostEntries.push({
+          date: ex.date,
+          isoDate: ex.isoDate,
+          yearMonth: ym,
+          amount: amt,
+          note: ex.description || ex.category || 'Boost Ads',
+          source: 'Daily Expenses'
+        });
+        dailyExpensesBoostByMonth[ym] = Math.round(((dailyExpensesBoostByMonth[ym] || 0) + amt) * 100) / 100;
+      }
 
       // ==========================================
       // 5. Process Team Hierarchy (Dynamic Team Members & Leaders)
