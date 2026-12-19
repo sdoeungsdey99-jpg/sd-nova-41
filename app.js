@@ -4500,6 +4500,101 @@ function applyCustomRangeFilter(event) {
   setPeriodFilter('custom');
 }
 
+let _homeCard2BottomCache = null;
+
+function _getHomeCard2AlignmentKey(container) {
+  const rootCls = (document.documentElement && document.documentElement.className) || '';
+  const bodyCls = (document.body && document.body.className) || '';
+  const w = (container && container.clientWidth) || window.innerWidth || 390;
+  return `${w}|${appState.language || 'km'}|${rootCls}|${bodyCls}`;
+}
+
+function _measureHomeCard2BottomInRoot(rootEl) {
+  if (!rootEl || typeof rootEl.querySelector !== 'function') return null;
+  const dashEl = rootEl.querySelector('#dashboard-view-container');
+  if (!dashEl || typeof dashEl.getBoundingClientRect !== 'function') return null;
+  const cards = typeof dashEl.querySelectorAll === 'function' ? dashEl.querySelectorAll(':scope > .ios-glass-card') : [];
+  const card2El = (cards && cards[1]) || rootEl.querySelector('#home-card-net-cash');
+  if (!card2El || typeof card2El.getBoundingClientRect !== 'function') return null;
+  const dashRect = dashEl.getBoundingClientRect();
+  const cardRect = card2El.getBoundingClientRect();
+  if (!(dashRect.width > 0) || !(cardRect.height > 0)) return null;
+  return cardRect.bottom - dashRect.top;
+}
+
+function cacheHomeCard2BottomOffset(container) {
+  const offset = _measureHomeCard2BottomInRoot(container);
+  if (offset && offset > 200) {
+    _homeCard2BottomCache = {
+      key: _getHomeCard2AlignmentKey(container),
+      offset
+    };
+  }
+}
+
+function syncAnalyticsHeroCardToHomeCard2(container) {
+  if (!container || typeof container.querySelector !== 'function') return;
+  const analyticsEl = container.querySelector('#analytics-view-container');
+  const heroEl = container.querySelector('#analytics-hero-card');
+  const stageEl = heroEl && heroEl.querySelector ? heroEl.querySelector('.analytics-bar-chart-stage') : null;
+  if (!analyticsEl || !heroEl || !stageEl || typeof analyticsEl.getBoundingClientRect !== 'function') return;
+
+  const key = _getHomeCard2AlignmentKey(container);
+  if (!_homeCard2BottomCache || _homeCard2BottomCache.key !== key) {
+    try {
+      const probe = document.createElement('div');
+      const w = container.clientWidth || window.innerWidth || 390;
+      probe.style.cssText = `position:fixed;left:-9999px;top:0;width:${w}px;visibility:hidden;pointer-events:none;z-index:-1;`;
+      probe.innerHTML = getDashboardViewHTML();
+      container.appendChild(probe);
+      if (window.lucide) {
+        try { window.lucide.createIcons(); } catch (_) {}
+      }
+      const measured = _measureHomeCard2BottomInRoot(probe);
+      probe.remove();
+      if (measured && measured > 200) {
+        _homeCard2BottomCache = { key, offset: measured };
+      }
+    } catch (_) {}
+  }
+
+  if (!_homeCard2BottomCache || !(_homeCard2BottomCache.offset > 200)) return;
+
+  const analyticsRect = analyticsEl.getBoundingClientRect();
+  const heroRect = heroEl.getBoundingClientRect();
+  const stageRect = stageEl.getBoundingClientRect();
+  if (!(analyticsRect.width > 0) || !(heroRect.height > 0) || !(stageRect.height > 0)) return;
+
+  const currentOffset = heroRect.bottom - analyticsRect.top;
+  const delta = _homeCard2BottomCache.offset - currentOffset;
+  if (Math.abs(delta) >= 0.5) {
+    const nextHeight = Math.max(156, Math.round(stageRect.height + delta));
+    stageEl.style.height = `${nextHeight}px`;
+  }
+}
+
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('resize', () => {
+    _homeCard2BottomCache = null;
+    if (appState && appState.currentView === 'analytics') {
+      const mainEl = document.getElementById('main-content');
+      if (mainEl) syncAnalyticsHeroCardToHomeCard2(mainEl);
+    }
+  });
+  if (typeof document !== 'undefined' && document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') {
+    document.fonts.ready.then(() => {
+      _homeCard2BottomCache = null;
+      const mainEl = document.getElementById('main-content');
+      if (!mainEl || !appState) return;
+      if (appState.currentView === 'dashboard' || appState.currentView === 'profile') {
+        cacheHomeCard2BottomOffset(mainEl);
+      } else if (appState.currentView === 'analytics') {
+        syncAnalyticsHeroCardToHomeCard2(mainEl);
+      }
+    }).catch(() => {});
+  }
+}
+
 function renderCurrentView() {
   const container = document.getElementById('main-content');
   if (!container) return;
@@ -4559,6 +4654,12 @@ function renderCurrentView() {
 
   if (window.lucide) {
     try { window.lucide.createIcons(); } catch (_) {}
+  }
+
+  if (appState.currentView === 'dashboard' || appState.currentView === 'profile') {
+    cacheHomeCard2BottomOffset(container);
+  } else if (appState.currentView === 'analytics') {
+    syncAnalyticsHeroCardToHomeCard2(container);
   }
 }
 
@@ -8620,7 +8721,7 @@ function getDashboardViewHTML() {
   const cardNetCash = `
     <!-- CARD B: NET CASH POSITION (iOS Standard Header: Emerald Icon Box + Pure White Title) -->
     <!-- ======================================================== -->
-    <div class="ios-glass-card rounded-3xl p-4 border border-white/10">
+    <div id="home-card-net-cash" class="ios-glass-card rounded-3xl p-4 border border-white/10">
       
       <!-- Top Title (2 lines) and Right-Aligned Cash Health Badge -->
       <div class="flex items-center justify-between mb-3">
@@ -9842,9 +9943,9 @@ function getAnalyticsViewHTML() {
       const pts = daysSorted.map((dIso, idx) => {
         const item = dailyMap[dIso];
         const val = currentTab === 'expenses' ? item.expense : item.revenue;
-        const rH = Math.max(8, Math.round((val / maxDailyVal) * 138));
+        const rH = val > 0 ? Math.max(8, Math.round((val / maxDailyVal) * 154)) : 4;
         const x = Math.round((idx + 0.5) * colW);
-        const y = Math.round(158 - rH);
+        const y = Math.round(177 - rH);
         return { x, y };
       });
       let pathD = '';
@@ -9862,7 +9963,7 @@ function getAnalyticsViewHTML() {
       const gradColor3 = currentTab === 'expenses' ? '#FDA4AF' : '#6EE7B7';
 
       dailySvgRunner = `
-        <svg viewBox="0 0 ${dailyW} 180" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none z-10 overflow-visible" style="min-width: ${dailyW}px;">
+        <svg viewBox="0 0 ${dailyW} 200" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none z-10 overflow-visible" style="min-width: ${dailyW}px;">
           <defs>
             <linearGradient id="dailyTrendGrad" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%" stop-color="${gradColor1}" stop-opacity="0.25" />
@@ -10089,7 +10190,7 @@ function getAnalyticsViewHTML() {
       `;
     }
 
-    // Chart Bars Html per Tab (h-[180px] exact match: tall 138px bars, zero dead top void, Card 2 top aligns with Home Card 3 top)
+    // Chart Bars Html per Tab (Dynamic proportional % height: stretches smoothly with Analytics Card 1 to match Home Card 2 bottom)
     let chartBarsHtml = '';
     let chartLegendHtml = '';
     if (currentTab === 'all') {
@@ -10097,24 +10198,28 @@ function getAnalyticsViewHTML() {
       chartBarsHtml = daysSorted.map(dayIso => {
         const item = dailyMap[dayIso];
         const dayNum = parseInt(dayIso.split('-')[2], 10);
-        const revHeight = Math.max(8, Math.round((item.revenue / maxDailyVal) * 138));
-        const expHeight = item.expense > 0 ? Math.max(6, Math.round((item.expense / maxDailyVal) * 138)) : 0;
+        const revRatio = maxDailyVal > 0 ? Math.min(1, Math.max(0, item.revenue / maxDailyVal)) : 0;
+        const expRatio = maxDailyVal > 0 ? Math.min(1, Math.max(0, item.expense / maxDailyVal)) : 0;
+        const revBarStyle = item.revenue > 0 ? `max(8px, calc(${revRatio.toFixed(4)} * (100% - 14px)))` : '4px';
+        const expBarStyle = item.expense > 0 ? `max(6px, calc(${expRatio.toFixed(4)} * (100% - 14px)))` : '0px';
         return `
-          <div class="flex-1 min-w-[32px] max-w-[42px] flex flex-col items-center justify-end gap-1 group select-none relative z-20">
-            <div class="w-full flex items-end justify-center gap-0.5 h-[150px]">
-              <div class="w-1/2 flex flex-col items-center justify-end gap-0.5 h-full">
-                <span class="text-[7.5px] font-mono font-bold text-amber-300 text-center leading-none whitespace-nowrap">$${Math.round(item.revenue)}</span>
-                <div class="w-full rounded-t-md bg-gradient-to-t from-emerald-600 to-teal-400 shadow-sm shadow-emerald-500/20" 
-                     style="height: ${revHeight}px" title="ចំណូល: ${formatUSD(item.revenue)}"></div>
-              </div>
-              ${expHeight > 0 ? `
-                <div class="w-1/2 flex flex-col items-center justify-end gap-0.5 h-full">
-                  <div class="w-full rounded-t-md bg-gradient-to-t from-rose-600 to-red-400 shadow-sm shadow-rose-500/20" 
-                       style="height: ${expHeight}px" title="ចំណាយ: ${formatUSD(item.expense)}"></div>
+          <div class="flex-1 min-w-[32px] max-w-[42px] h-full flex flex-col items-center justify-end gap-1.5 group select-none relative z-20">
+            <div class="w-full flex-1 relative min-h-0">
+              <div class="absolute inset-0 flex items-end justify-center gap-0.5">
+                <div class="w-1/2 h-full flex flex-col items-center justify-end gap-1">
+                  <span class="text-[7.5px] font-mono font-bold text-amber-300 text-center leading-none whitespace-nowrap shrink-0">$${Math.round(item.revenue)}</span>
+                  <div class="w-full rounded-t-md bg-gradient-to-t from-emerald-600 to-teal-400 shadow-sm shadow-emerald-500/20" 
+                       style="height: ${revBarStyle}" title="ចំណូល: ${formatUSD(item.revenue)}"></div>
                 </div>
-              ` : '<div class="w-1/2"></div>'}
+                ${item.expense > 0 ? `
+                  <div class="w-1/2 h-full flex flex-col items-center justify-end gap-1">
+                    <div class="w-full rounded-t-md bg-gradient-to-t from-rose-600 to-red-400 shadow-sm shadow-rose-500/20" 
+                         style="height: ${expBarStyle}" title="ចំណាយ: ${formatUSD(item.expense)}"></div>
+                  </div>
+                ` : '<div class="w-1/2"></div>'}
+              </div>
             </div>
-            <span class="text-[9.5px] text-slate-300 font-mono font-semibold leading-none">${dayNum}</span>
+            <span class="text-[9.5px] text-slate-300 font-mono font-semibold leading-none shrink-0">${dayNum}</span>
           </div>
         `;
       }).join('');
@@ -10123,15 +10228,18 @@ function getAnalyticsViewHTML() {
       chartBarsHtml = daysSorted.map(dayIso => {
         const item = dailyMap[dayIso];
         const dayNum = parseInt(dayIso.split('-')[2], 10);
-        const revHeight = item.revenue > 0 ? Math.max(8, Math.round((item.revenue / maxDailyVal) * 138)) : 4;
+        const revRatio = maxDailyVal > 0 ? Math.min(1, Math.max(0, item.revenue / maxDailyVal)) : 0;
+        const revBarStyle = item.revenue > 0 ? `max(8px, calc(${revRatio.toFixed(4)} * (100% - 14px)))` : '4px';
         return `
-          <div class="flex-1 min-w-[32px] max-w-[42px] flex flex-col items-center justify-end gap-1 group select-none relative z-20">
-            <div class="w-full flex flex-col items-center justify-end gap-0.5 h-[150px]">
-              <span class="text-[7.5px] font-mono font-bold text-emerald-400 text-center leading-none whitespace-nowrap">$${Math.round(item.revenue)}</span>
-              <div class="w-3/4 rounded-t-md bg-gradient-to-t from-emerald-600 to-teal-400 shadow-sm shadow-emerald-500/20" 
-                   style="height: ${revHeight}px" title="លក់បាន: ${formatUSD(item.revenue)} (${item.qty} ប្រអប់)"></div>
+          <div class="flex-1 min-w-[32px] max-w-[42px] h-full flex flex-col items-center justify-end gap-1.5 group select-none relative z-20">
+            <div class="w-full flex-1 relative min-h-0">
+              <div class="absolute inset-0 flex flex-col items-center justify-end gap-1">
+                <span class="text-[7.5px] font-mono font-bold text-emerald-400 text-center leading-none whitespace-nowrap shrink-0">$${Math.round(item.revenue)}</span>
+                <div class="w-3/4 rounded-t-md bg-gradient-to-t from-emerald-600 to-teal-400 shadow-sm shadow-emerald-500/20" 
+                     style="height: ${revBarStyle}" title="លក់បាន: ${formatUSD(item.revenue)} (${item.qty} ប្រអប់)"></div>
+              </div>
             </div>
-            <span class="text-[9.5px] text-slate-300 font-mono font-semibold leading-none">${dayNum}</span>
+            <span class="text-[9.5px] text-slate-300 font-mono font-semibold leading-none shrink-0">${dayNum}</span>
           </div>
         `;
       }).join('');
@@ -10141,15 +10249,18 @@ function getAnalyticsViewHTML() {
       chartBarsHtml = daysSorted.map(dayIso => {
         const item = dailyMap[dayIso];
         const dayNum = parseInt(dayIso.split('-')[2], 10);
-        const expHeight = item.expense > 0 ? Math.max(6, Math.round((item.expense / maxDailyVal) * 138)) : 4;
+        const expRatio = maxDailyVal > 0 ? Math.min(1, Math.max(0, item.expense / maxDailyVal)) : 0;
+        const expBarStyle = item.expense > 0 ? `max(6px, calc(${expRatio.toFixed(4)} * (100% - 14px)))` : '4px';
         return `
-          <div class="flex-1 min-w-[32px] max-w-[42px] flex flex-col items-center justify-end gap-1 group select-none relative z-20">
-            <div class="w-full flex flex-col items-center justify-end gap-0.5 h-[150px]">
-              <span class="text-[7.5px] font-mono font-bold text-rose-400 text-center leading-none whitespace-nowrap">$${Math.round(item.expense)}</span>
-              <div class="w-3/4 rounded-t-md bg-gradient-to-t from-rose-600 to-red-400 shadow-sm shadow-rose-500/20" 
-                   style="height: ${expHeight}px" title="ចំណាយ: ${formatUSD(item.expense)}"></div>
+          <div class="flex-1 min-w-[32px] max-w-[42px] h-full flex flex-col items-center justify-end gap-1.5 group select-none relative z-20">
+            <div class="w-full flex-1 relative min-h-0">
+              <div class="absolute inset-0 flex flex-col items-center justify-end gap-1">
+                <span class="text-[7.5px] font-mono font-bold text-rose-400 text-center leading-none whitespace-nowrap shrink-0">$${Math.round(item.expense)}</span>
+                <div class="w-3/4 rounded-t-md bg-gradient-to-t from-rose-600 to-red-400 shadow-sm shadow-rose-500/20" 
+                     style="height: ${expBarStyle}" title="ចំណាយ: ${formatUSD(item.expense)}"></div>
+              </div>
             </div>
-            <span class="text-[9.5px] text-slate-300 font-mono font-semibold leading-none">${dayNum}</span>
+            <span class="text-[9.5px] text-slate-300 font-mono font-semibold leading-none shrink-0">${dayNum}</span>
           </div>
         `;
       }).join('');
@@ -10542,7 +10653,7 @@ function getAnalyticsViewHTML() {
       const trendBarsContentHtml = `
         <div id="analytics-trend-bars-view" class="space-y-1.5">
           <div class="overflow-x-auto pb-1 pt-0 no-scrollbar rounded-2xl bg-black/20 border border-white/5" style="-webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;">
-            <div class="h-[180px] flex items-end gap-2 px-3 pb-2 pt-2 relative" style="min-width: ${dailyW}px;">
+            <div class="analytics-bar-chart-stage flex items-stretch gap-2 px-3 pb-2 pt-2.5 relative" style="height: calc(14.3rem - 39px); min-height: 168px; min-width: ${dailyW}px;">
               ${dailySvgRunner}
               ${chartBarsHtml || '<div class="w-full h-full flex items-center justify-center text-slate-400 text-xs py-10">មិនទាន់មានទិន្នន័យប្រចាំថ្ងៃសម្រាប់ខែនេះនៅឡើយទេ</div>'}
             </div>
@@ -10596,7 +10707,7 @@ function getAnalyticsViewHTML() {
           </div>
           
           <div class="overflow-x-auto pb-1 pt-0 no-scrollbar rounded-2xl bg-black/20 border border-white/5" style="-webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;">
-            <div class="h-[180px] flex items-end gap-2 px-3 pb-2 pt-2 relative" style="min-width: ${dailyW}px;">
+            <div class="analytics-bar-chart-stage flex items-stretch gap-2 px-3 pb-2 pt-2.5 relative" style="height: calc(14.3rem - 39px); min-height: 168px; min-width: ${dailyW}px;">
               ${dailySvgRunner}
               ${chartBarsHtml || '<div class="w-full h-full flex items-center justify-center text-slate-400 text-xs py-10">មិនទាន់មានទិន្នន័យប្រចាំថ្ងៃសម្រាប់ខែនេះនៅឡើយទេ</div>'}
             </div>
@@ -10611,7 +10722,7 @@ function getAnalyticsViewHTML() {
         ${analyticsYearMonthBlockHtml}
 
         <!-- Month Hero Card -->
-        <div onclick="cycleAnalyticsPerspective(event)" 
+        <div id="analytics-hero-card" onclick="cycleAnalyticsPerspective(event)" 
              title="ចុចកន្លែងទំនេរដើម្បីឆ្លាស់ទិដ្ឋភាព (ទិដ្ឋភាពរួម • អាជីវកម្ម • ចំណាយផ្ទាល់ខ្លួន)"
              class="ios-glass-card rounded-3xl p-4 border border-white/10 relative overflow-hidden cursor-pointer select-none">
           <div class="flex items-center justify-between mb-3 gap-1.5">
@@ -10682,16 +10793,17 @@ function getAnalyticsViewHTML() {
 
   // Animated SVG Trend Polyline with runner arrow for Annual chart
   let annualSvgRunner = '';
+  const annualW = Math.max(displayMonths.length * 44, 320);
   const hasSomeAnnualData = displayMonths.some(m => (monthlyStats[m]?.revenue || 0) > 0 || (monthlyStats[m]?.expense || 0) > 0);
   if (displayMonths.length > 1 && hasSomeAnnualData) {
-    const svgW = 1000;
+    const svgW = annualW;
     const colW = svgW / displayMonths.length;
     const pts = displayMonths.map((m, idx) => {
       const stat = monthlyStats[m];
       const val = currentTab === 'expenses' ? stat.expense : stat.revenue;
-      const rH = Math.max(8, Math.round((val / maxRevenue) * 138));
+      const rH = val > 0 ? Math.max(8, Math.round((val / maxRevenue) * 154)) : 4;
       const x = Math.round((idx + 0.5) * colW);
-      const y = Math.round(158 - rH);
+      const y = Math.round(177 - rH);
       return { x, y };
     });
     let pathD = '';
@@ -10709,7 +10821,7 @@ function getAnalyticsViewHTML() {
     const gradColor3 = currentTab === 'expenses' ? '#FDA4AF' : '#FBBF24';
 
     annualSvgRunner = `
-      <svg viewBox="0 0 1000 180" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none z-10 overflow-visible">
+      <svg viewBox="0 0 ${annualW} 200" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none z-10 overflow-visible" style="min-width: ${annualW}px;">
         <defs>
           <linearGradient id="annualTrendGrad" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stop-color="${gradColor1}" stop-opacity="0.25" />
@@ -10952,41 +11064,48 @@ function getAnalyticsViewHTML() {
   if (currentTab === 'all') {
     annualBarsHtml = displayMonths.map(m => {
       const stat = monthlyStats[m];
-      const revHeight = Math.max(8, Math.round((stat.revenue / maxRevenue) * 138));
-      const expHeight = stat.expense > 0 ? Math.max(6, Math.round((stat.expense / maxRevenue) * 138)) : 0;
+      const revRatio = maxRevenue > 0 ? Math.min(1, Math.max(0, stat.revenue / maxRevenue)) : 0;
+      const expRatio = maxRevenue > 0 ? Math.min(1, Math.max(0, stat.expense / maxRevenue)) : 0;
+      const revBarStyle = stat.revenue > 0 ? `max(8px, calc(${revRatio.toFixed(4)} * (100% - 14px)))` : '4px';
+      const expBarStyle = stat.expense > 0 ? `max(6px, calc(${expRatio.toFixed(4)} * (100% - 14px)))` : '0px';
       const parts = m.split('-');
       return `
-        <div onclick="setAnalyticsMonth('${m}')" class="flex-1 min-w-[36px] flex flex-col items-center justify-end gap-1 group cursor-pointer select-none relative z-20">
-          <div class="w-full flex items-end justify-center gap-0.5 h-[150px]">
-            <div class="w-1/2 max-w-[14px] flex flex-col items-center justify-end gap-0.5 h-full">
-              <span class="text-[7.5px] font-mono font-bold text-amber-300 tracking-tighter text-center leading-none whitespace-nowrap">$${Math.round(stat.revenue)}</span>
-              <div class="w-full rounded-t-lg bg-gradient-to-t from-orange-600 via-amber-500 to-orange-400 shadow-md transition-all group-hover:scale-105" 
-                   style="height: ${revHeight}px" title="ចំណូល: ${formatUSD(stat.revenue)}"></div>
-            </div>
-            ${expHeight > 0 ? `
-              <div class="w-1/2 max-w-[14px] flex flex-col items-center justify-end gap-0.5 h-full">
-                <div class="w-full rounded-t-lg bg-gradient-to-t from-rose-600 to-red-400 shadow-md transition-all group-hover:scale-105" 
-                     style="height: ${expHeight}px" title="ចំណាយ: ${formatUSD(stat.expense)}"></div>
+        <div onclick="setAnalyticsMonth('${m}')" class="flex-1 min-w-[36px] h-full flex flex-col items-center justify-end gap-1.5 group cursor-pointer select-none relative z-20">
+          <div class="w-full flex-1 relative min-h-0">
+            <div class="absolute inset-0 flex items-end justify-center gap-0.5">
+              <div class="w-1/2 max-w-[14px] h-full flex flex-col items-center justify-end gap-1">
+                <span class="text-[7.5px] font-mono font-bold text-amber-300 tracking-tighter text-center leading-none whitespace-nowrap shrink-0">$${Math.round(stat.revenue)}</span>
+                <div class="w-full rounded-t-lg bg-gradient-to-t from-orange-600 via-amber-500 to-orange-400 shadow-md transition-all group-hover:scale-105" 
+                     style="height: ${revBarStyle}" title="ចំណូល: ${formatUSD(stat.revenue)}"></div>
               </div>
-            ` : '<div class="w-1/2 max-w-[14px]"></div>'}
+              ${stat.expense > 0 ? `
+                <div class="w-1/2 max-w-[14px] h-full flex flex-col items-center justify-end gap-1">
+                  <div class="w-full rounded-t-lg bg-gradient-to-t from-rose-600 to-red-400 shadow-md transition-all group-hover:scale-105" 
+                       style="height: ${expBarStyle}" title="ចំណាយ: ${formatUSD(stat.expense)}"></div>
+                </div>
+              ` : '<div class="w-1/2 max-w-[14px]"></div>'}
+            </div>
           </div>
-          <span class="text-[9.5px] text-slate-300 font-mono font-semibold leading-none">ខែ ${parts[1]}</span>
+          <span class="text-[9.5px] text-slate-300 font-mono font-semibold leading-none shrink-0">ខែ ${parts[1]}</span>
         </div>
       `;
     }).join('');
   } else if (currentTab === 'business') {
     annualBarsHtml = displayMonths.map(m => {
       const stat = monthlyStats[m];
-      const revHeight = stat.revenue > 0 ? Math.max(8, Math.round((stat.revenue / maxRevenue) * 138)) : 4;
+      const revRatio = maxRevenue > 0 ? Math.min(1, Math.max(0, stat.revenue / maxRevenue)) : 0;
+      const revBarStyle = stat.revenue > 0 ? `max(8px, calc(${revRatio.toFixed(4)} * (100% - 14px)))` : '4px';
       const parts = m.split('-');
       return `
-        <div onclick="setAnalyticsMonth('${m}')" class="flex-1 min-w-[36px] flex flex-col items-center justify-end gap-1 group cursor-pointer select-none relative z-20">
-          <div class="w-full flex flex-col items-center justify-end gap-0.5 h-[150px]">
-            <span class="text-[7.5px] font-mono font-bold text-emerald-400 tracking-tighter text-center leading-none whitespace-nowrap">$${Math.round(stat.revenue)}</span>
-            <div class="w-3/4 max-w-[20px] rounded-t-lg bg-gradient-to-t from-emerald-600 via-teal-500 to-emerald-400 shadow-md transition-all group-hover:scale-105" 
-                 style="height: ${revHeight}px" title="លក់បាន: ${formatUSD(stat.revenue)} (${stat.qty} ប្រអប់)"></div>
+        <div onclick="setAnalyticsMonth('${m}')" class="flex-1 min-w-[36px] h-full flex flex-col items-center justify-end gap-1.5 group cursor-pointer select-none relative z-20">
+          <div class="w-full flex-1 relative min-h-0">
+            <div class="absolute inset-0 flex flex-col items-center justify-end gap-1">
+              <span class="text-[7.5px] font-mono font-bold text-emerald-400 tracking-tighter text-center leading-none whitespace-nowrap shrink-0">$${Math.round(stat.revenue)}</span>
+              <div class="w-3/4 max-w-[20px] rounded-t-lg bg-gradient-to-t from-emerald-600 via-teal-500 to-emerald-400 shadow-md transition-all group-hover:scale-105" 
+                   style="height: ${revBarStyle}" title="លក់បាន: ${formatUSD(stat.revenue)} (${stat.qty} ប្រអប់)"></div>
+            </div>
           </div>
-          <span class="text-[9.5px] text-slate-300 font-mono font-semibold leading-none">ខែ ${parts[1]}</span>
+          <span class="text-[9.5px] text-slate-300 font-mono font-semibold leading-none shrink-0">ខែ ${parts[1]}</span>
         </div>
       `;
     }).join('');
@@ -10994,16 +11113,19 @@ function getAnalyticsViewHTML() {
     // expenses
     annualBarsHtml = displayMonths.map(m => {
       const stat = monthlyStats[m];
-      const expHeight = stat.expense > 0 ? Math.max(6, Math.round((stat.expense / maxRevenue) * 138)) : 4;
+      const expRatio = maxRevenue > 0 ? Math.min(1, Math.max(0, stat.expense / maxRevenue)) : 0;
+      const expBarStyle = stat.expense > 0 ? `max(6px, calc(${expRatio.toFixed(4)} * (100% - 14px)))` : '4px';
       const parts = m.split('-');
       return `
-        <div onclick="setAnalyticsMonth('${m}')" class="flex-1 min-w-[36px] flex flex-col items-center justify-end gap-1 group cursor-pointer select-none relative z-20">
-          <div class="w-full flex flex-col items-center justify-end gap-0.5 h-[150px]">
-            <span class="text-[7.5px] font-mono font-bold text-rose-400 tracking-tighter text-center leading-none whitespace-nowrap">$${Math.round(stat.expense)}</span>
-            <div class="w-3/4 max-w-[20px] rounded-t-lg bg-gradient-to-t from-rose-600 via-red-500 to-rose-400 shadow-md transition-all group-hover:scale-105" 
-                 style="height: ${expHeight}px" title="ចំណាយ: ${formatUSD(stat.expense)}"></div>
+        <div onclick="setAnalyticsMonth('${m}')" class="flex-1 min-w-[36px] h-full flex flex-col items-center justify-end gap-1.5 group cursor-pointer select-none relative z-20">
+          <div class="w-full flex-1 relative min-h-0">
+            <div class="absolute inset-0 flex flex-col items-center justify-end gap-1">
+              <span class="text-[7.5px] font-mono font-bold text-rose-400 tracking-tighter text-center leading-none whitespace-nowrap shrink-0">$${Math.round(stat.expense)}</span>
+              <div class="w-3/4 max-w-[20px] rounded-t-lg bg-gradient-to-t from-rose-600 via-red-500 to-rose-400 shadow-md transition-all group-hover:scale-105" 
+                   style="height: ${expBarStyle}" title="ចំណាយ: ${formatUSD(stat.expense)}"></div>
+            </div>
           </div>
-          <span class="text-[9.5px] text-slate-300 font-mono font-semibold leading-none">ខែ ${parts[1]}</span>
+          <span class="text-[9.5px] text-slate-300 font-mono font-semibold leading-none shrink-0">ខែ ${parts[1]}</span>
         </div>
       `;
     }).join('');
@@ -11165,8 +11287,8 @@ function getAnalyticsViewHTML() {
       <!-- Combined Year (Bar 2) & Month (Bar 3) Block (Scrolls naturally) -->
       ${analyticsYearMonthBlockHtml}
 
-      <!-- Year Hero Card (Matches Month View spacing & compact height) -->
-      <div onclick="cycleAnalyticsPerspective(event)" 
+      <!-- Year Hero Card (Matches Month View spacing & exact Home Card 2 bottom edge) -->
+      <div id="analytics-hero-card" onclick="cycleAnalyticsPerspective(event)" 
            title="ចុចកន្លែងទំនេរដើម្បីឆ្លាស់ទិដ្ឋភាព (ទិដ្ឋភាពរួម • អាជីវកម្ម • ចំណាយផ្ទាល់ខ្លួន)"
            class="ios-glass-card rounded-3xl p-4 border border-white/10 relative overflow-hidden cursor-pointer select-none">
         <div class="flex items-center justify-between mb-3 gap-1.5">
@@ -11200,7 +11322,7 @@ function getAnalyticsViewHTML() {
           </div>
 
           <div class="overflow-x-auto pb-1 pt-0 no-scrollbar rounded-2xl bg-black/20 border border-white/5" style="-webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;">
-            <div class="h-[180px] flex items-end gap-2 px-3 pb-2 pt-2 relative" style="min-width: 100%;">
+            <div class="analytics-bar-chart-stage flex items-stretch gap-2 px-3 pb-2 pt-2.5 relative" style="height: calc(14.3rem - 39px); min-height: 168px; min-width: ${annualW}px;">
               ${annualSvgRunner}
               ${annualBarsHtml}
             </div>
@@ -23077,7 +23199,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.75';
+const CURRENT_APP_VERSION = '69.76';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
