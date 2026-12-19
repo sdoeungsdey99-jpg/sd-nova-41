@@ -8516,7 +8516,7 @@ function getDashboardViewHTML() {
         <i data-lucide="calendar" class="w-3.5 h-3.5 text-orange-400"></i>
         <span>${activePeriodDisplay}</span>
       </span>
-      <span class="text-[10px] text-orange-400 font-mono card-subtitle">Personal Sales</span>
+      <span class="text-[10px] text-orange-400 font-mono card-subtitle">${isEn ? 'My Sales' : 'ការលក់ផ្ទាល់ខ្លួន'}</span>
     </div>
   `;
 
@@ -8550,7 +8550,7 @@ function getDashboardViewHTML() {
             <h3 class="font-bold text-xs text-white leading-tight">
               ${isEn ? 'Sales & Expenses' : 'សង្ខេបការលក់ & ចំណាយ'}
             </h3>
-            <p class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5 card-subtitle">Sales & Expense Performance</p>
+            <p class="text-[10px] text-slate-400 font-sans leading-tight mt-0.5 card-subtitle">${isEn ? 'Revenue vs spending overview' : 'ប្រៀបធៀបចំណូល និងចំណាយ'}</p>
           </div>
         </div>
         <button type="button" onclick="event.stopPropagation(); openSellerRewardModal();" class="px-2.5 py-1 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20 hover:from-amber-500/30 hover:to-orange-500/30 text-amber-300 border border-amber-500/40 text-[11px] font-semibold flex items-center gap-1.5 transition active:scale-95 shadow-sm shrink-0 whitespace-nowrap">
@@ -8632,7 +8632,7 @@ function getDashboardViewHTML() {
             <h3 class="font-bold text-xs text-white leading-tight">
               ${t('netCashTitle')}
             </h3>
-            <p class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5 card-subtitle">Net Cash Position</p>
+            <p class="text-[10px] text-slate-400 font-sans leading-tight mt-0.5 card-subtitle">${isEn ? 'Cash + COD − Payable' : 'សាច់ប្រាក់ + COD − បំណុល'}</p>
           </div>
         </div>
         <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 font-bold text-xs shadow-sm shrink-0">
@@ -8695,7 +8695,7 @@ function getDashboardViewHTML() {
             <h3 class="font-bold text-xs text-white leading-tight truncate">
               ${dynamicExpenseTitle}
             </h3>
-            <p class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5 card-subtitle">Expenses (${sortedFilteredExpenses.length} ${isEn ? 'items' : 'មុខ'})</p>
+            <p class="text-[10px] text-slate-400 font-sans leading-tight mt-0.5 card-subtitle">${sortedFilteredExpenses.length} ${isEn ? 'recorded items' : 'មុខចំណាយ'}</p>
           </div>
         </div>
         <!-- Top-Right Button: Subordinate w-6 h-6 Quick Expense Button (matches Grid ចំនួនលក់សរុប standard) -->
@@ -9313,7 +9313,7 @@ function getDashboardViewHTML() {
             <h3 class="font-bold text-xs text-white leading-tight">
               ${isEn ? 'AI & Translation Tools' : 'ឧបករណ៍ AI & បកប្រែ'}
             </h3>
-            <p class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5 card-subtitle">AI & Translation Tools</p>
+            <p class="text-[10px] text-slate-400 font-sans leading-tight mt-0.5 card-subtitle">${isEn ? 'ChatGPT · Claude · Gemini · Translate' : 'ChatGPT · Claude · Gemini · បកប្រែ'}</p>
           </div>
         </div>
       </div>
@@ -10093,7 +10093,7 @@ function getAnalyticsViewHTML() {
     let chartBarsHtml = '';
     let chartLegendHtml = '';
     if (currentTab === 'all') {
-      chartLegendHtml = '<span class="text-emerald-400">🟢 ចំណូល</span> | <span class="text-rose-400">🔴 ចំណាយ</span>';
+      chartLegendHtml = `<span class="inline-flex items-center gap-1 text-emerald-400"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>${isEn ? 'Rev' : 'ចំណូល'}</span><span class="text-slate-600">|</span><span class="inline-flex items-center gap-1 text-rose-400"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>${isEn ? 'Exp' : 'ចំណាយ'}</span>`;
       chartBarsHtml = daysSorted.map(dayIso => {
         const item = dailyMap[dayIso];
         const dayNum = parseInt(dayIso.split('-')[2], 10);
@@ -10117,7 +10117,7 @@ function getAnalyticsViewHTML() {
         `;
       }).join('');
     } else if (currentTab === 'business') {
-      chartLegendHtml = '<span class="text-emerald-400">🟢 ចំណូលលក់</span>';
+      chartLegendHtml = `<span class="inline-flex items-center gap-1 text-emerald-400"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>${isEn ? 'Sales' : 'ចំណូលលក់'}</span>`;
       chartBarsHtml = daysSorted.map(dayIso => {
         const item = dailyMap[dayIso];
         const dayNum = parseInt(dayIso.split('-')[2], 10);
@@ -10137,7 +10137,7 @@ function getAnalyticsViewHTML() {
       }).join('');
     } else {
       // expenses
-      chartLegendHtml = '<span class="text-rose-400">🔴 ចំណាយផ្ទាល់ខ្លួន</span>';
+      chartLegendHtml = `<span class="inline-flex items-center gap-1 text-rose-400"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>${isEn ? 'Expenses' : 'ចំណាយផ្ទាល់ខ្លួន'}</span>`;
       chartBarsHtml = daysSorted.map(dayIso => {
         const item = dailyMap[dayIso];
         const dayNum = parseInt(dayIso.split('-')[2], 10);
@@ -10280,7 +10280,7 @@ function getAnalyticsViewHTML() {
                 <h4 class="font-bold text-xs text-white leading-tight">
                   ${isEn ? `Daily Breakdown (${daysSorted.length}d)` : `ការប្រែប្រួលឡើង-ចុះប្រចាំថ្ងៃ (${daysSorted.length} ថ្ងៃ)`}
                 </h4>
-                <p class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5 card-subtitle">Daily Revenue & Expense Breakdown</p>
+                <p class="text-[10px] text-slate-400 font-sans leading-tight mt-0.5 card-subtitle">${isEn ? 'Revenue, expenses & profit' : 'ចំណូល ចំណាយ និងប្រាក់ចំណេញ'}</p>
               </div>
             </div>
             ${remainingDays.length > 0 ? `
@@ -10310,7 +10310,7 @@ function getAnalyticsViewHTML() {
                 <h4 class="font-bold text-xs text-white leading-tight">
                   ${isEn ? `Daily Sales (${daysSorted.length}d)` : `ទិន្នន័យលក់លម្អិតតាមថ្ងៃ (${daysSorted.length} ថ្ងៃ)`}
                 </h4>
-                <p class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5 card-subtitle">Business Sales & Profit Per Day</p>
+                <p class="text-[10px] text-slate-400 font-sans leading-tight mt-0.5 card-subtitle">${isEn ? 'Orders, revenue & profit' : 'កុម្ម៉ង់ ចំណូល និងចំណេញ'}</p>
               </div>
             </div>
             ${remainingDays.length > 0 ? `
@@ -10341,7 +10341,7 @@ function getAnalyticsViewHTML() {
                 <h4 class="font-bold text-xs text-white leading-tight">
                   ${isEn ? `Personal Expenses (${monthExpenses.length})` : `តារាងចំណាយផ្ទាល់ខ្លួនពេញលេញ (${monthExpenses.length} មុខ)`}
                 </h4>
-                <p class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5 card-subtitle">All Personal Expense Items</p>
+                <p class="text-[10px] text-slate-400 font-sans leading-tight mt-0.5 card-subtitle">${isEn ? 'All recorded expense items' : 'បញ្ជីចំណាយលម្អិតទាំងអស់'}</p>
               </div>
             </div>
             ${remainingExp.length > 0 ? `
@@ -10554,25 +10554,25 @@ function getAnalyticsViewHTML() {
 
       analyticsMiddleChartHtml = `
         <div class="space-y-1.5 mt-3">
-          <div class="flex items-center justify-between px-1 gap-2">
+          <div class="flex items-center justify-between px-1 gap-2 min-h-[32px]">
             <div class="flex items-center gap-1.5 min-w-0">
               <i data-lucide="${expenseChartMode === 'donut' ? 'pie-chart' : 'bar-chart'}" class="w-3.5 h-3.5 text-orange-400 shrink-0"></i>
               <span class="text-[10.5px] text-slate-300 font-bold leading-tight truncate">
-                ${expenseChartMode === 'donut' ? `បែងចែកតាមប្រភេទ % (${sortedCats.length} ប្រភេទ)` : `ក្រាហ្វិកប្រចាំថ្ងៃ (${daysSorted.length} ថ្ងៃ)`}
+                ${expenseChartMode === 'donut' ? (isEn ? `Categories (${sortedCats.length})` : `បែងចែកតាមប្រភេទ % (${sortedCats.length} ប្រភេទ)`) : (isEn ? `Daily Chart (${daysSorted.length}d)` : `ក្រាហ្វិកប្រចាំថ្ងៃ (${daysSorted.length} ថ្ងៃ)`)}
               </span>
             </div>
 
             <!-- Segment Switcher Pills -->
-            <div class="flex items-center gap-1 bg-black/40 p-1 rounded-xl border border-white/10 shrink-0 select-none">
+            <div class="flex items-center gap-1 bg-black/40 p-1 rounded-xl border border-white/10 shrink-0 select-none h-[32px]">
               <button type="button" onclick="event.stopPropagation(); setAnalyticsExpenseChartMode('trend')" 
-                      class="px-2.5 py-1 rounded-lg text-[10px] font-bold transition flex items-center gap-1 ${expenseChartMode !== 'donut' ? 'bg-orange-500 text-white shadow-sm' : 'text-slate-400 hover:text-white'}">
+                      class="px-2.5 h-full rounded-lg text-[10px] font-bold transition flex items-center gap-1 ${expenseChartMode !== 'donut' ? 'bg-orange-500 text-white shadow-sm' : 'text-slate-400 hover:text-white'}">
                 <i data-lucide="bar-chart-2" class="w-3 h-3"></i>
-                <span>តាមថ្ងៃ</span>
+                <span>${isEn ? 'Daily' : 'តាមថ្ងៃ'}</span>
               </button>
               <button type="button" onclick="event.stopPropagation(); setAnalyticsExpenseChartMode('donut')" 
-                      class="px-2.5 py-1 rounded-lg text-[10px] font-bold transition flex items-center gap-1 ${expenseChartMode === 'donut' ? 'bg-rose-500 text-white shadow-sm' : 'text-slate-400 hover:text-white'}">
+                      class="px-2.5 h-full rounded-lg text-[10px] font-bold transition flex items-center gap-1 ${expenseChartMode === 'donut' ? 'bg-rose-500 text-white shadow-sm' : 'text-slate-400 hover:text-white'}">
                 <i data-lucide="pie-chart" class="w-3 h-3"></i>
-                <span>ប្រភេទ %</span>
+                <span>${isEn ? 'Type %' : 'ប្រភេទ %'}</span>
               </button>
             </div>
           </div>
@@ -10583,13 +10583,18 @@ function getAnalyticsViewHTML() {
     } else {
       analyticsMiddleChartHtml = `
         <div class="space-y-1.5 mt-3">
-          <div class="flex items-center justify-between px-1">
-            <span class="text-[10px] text-slate-400 font-semibold flex items-center gap-1.5 flex-wrap">
-              <i data-lucide="bar-chart" class="w-3 h-3 text-orange-400"></i>
-              <span>ក្រាហ្វិកប្រចាំថ្ងៃ (${daysSorted.length} ថ្ងៃ)</span>
-              <span class="text-[9px] text-slate-400">• ${chartLegendHtml}</span>
-            </span>
-            <span class="text-[9px] text-orange-400 font-mono">← អូសឆ្វេង-ស្តាំ →</span>
+          <div class="flex items-center justify-between px-1 gap-2 min-h-[32px]">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <i data-lucide="bar-chart" class="w-3.5 h-3.5 text-orange-400 shrink-0"></i>
+              <span class="text-[10.5px] text-slate-300 font-bold leading-tight truncate">
+                ${isEn ? `Daily Chart (${daysSorted.length}d)` : `ក្រាហ្វិកប្រចាំថ្ងៃ (${daysSorted.length} ថ្ងៃ)`}
+              </span>
+            </div>
+
+            <!-- Legend Pill (Matches exact height of Personal Expenses switcher pills) -->
+            <div class="flex items-center gap-2 bg-black/40 px-2.5 rounded-xl border border-white/10 shrink-0 select-none h-[32px] text-[10px] font-bold whitespace-nowrap">
+              ${chartLegendHtml}
+            </div>
           </div>
           
           <div class="overflow-x-auto pb-3 pt-2 no-scrollbar rounded-2xl bg-black/20 border border-white/5" style="-webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;">
@@ -11084,7 +11089,7 @@ function getAnalyticsViewHTML() {
             </div>
             <div>
               <h4 class="font-bold text-xs text-white leading-tight">${isEn ? 'Monthly Summary' : 'តារាងសង្ខេបចំណូល-ចំណាយតាមខែ'}</h4>
-              <p class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5 card-subtitle">Monthly Revenue, Expense & Profit</p>
+              <p class="text-[10px] text-slate-400 font-sans leading-tight mt-0.5 card-subtitle">${isEn ? 'Revenue, expenses & profit' : 'ចំណូល ចំណាយ និងប្រាក់ចំណេញ'}</p>
             </div>
           </div>
           ${remainingMonthKeys.length > 0 ? `
@@ -11112,7 +11117,7 @@ function getAnalyticsViewHTML() {
             </div>
             <div>
               <h4 class="font-bold text-xs text-white leading-tight">${isEn ? 'Monthly Business' : 'តារាងទិន្នន័យអាជីវកម្មតាមខែ'}</h4>
-              <p class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5 card-subtitle">Monthly Sales, Orders & Profit</p>
+              <p class="text-[10px] text-slate-400 font-sans leading-tight mt-0.5 card-subtitle">${isEn ? 'Orders, revenue & profit' : 'កុម្ម៉ង់ ចំណូល និងចំណេញ'}</p>
             </div>
           </div>
           ${remainingMonthKeys.length > 0 ? `
@@ -11141,7 +11146,7 @@ function getAnalyticsViewHTML() {
             </div>
             <div>
               <h4 class="font-bold text-xs text-white leading-tight">${isEn ? 'Monthly Expenses' : 'តារាងសង្ខេបការចំណាយផ្ទាល់ខ្លួនតាមខែ'}</h4>
-              <p class="text-[10px] text-slate-400 font-mono leading-tight mt-0.5 card-subtitle">Monthly Expense Breakdown</p>
+              <p class="text-[10px] text-slate-400 font-sans leading-tight mt-0.5 card-subtitle">${isEn ? 'Totals by month' : 'សរុបចំណាយតាមខែនីមួយៗ'}</p>
             </div>
           </div>
           ${remainingMonthKeys.length > 0 ? `
@@ -23068,7 +23073,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.69';
+const CURRENT_APP_VERSION = '69.70';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
