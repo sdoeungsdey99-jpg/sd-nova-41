@@ -1,5 +1,5 @@
 {
-  "version": "69.71",
+  "version": "69.72",
   "released": "2026-12-19",
-  "notes": "v69.71: បន្ថែមរបារ Soft Fade 16px ស្ដើងនៅគែមខាងក្រោម Header (ទំព័រដើម, វិភាគ, អតិថិជន, Profile Drawer) ទាំង Dark & Light Mode ដោយរក្សា Status Bar iOS និងឈ្មោះសមាជិក/Notification ច្បាស់ ១០០% គ្មានញាក់។"
+  "notes": "v69.72: ដករបារ Soft Fade 16px ចេញវិញ (រក្សា Header ខ្ពស់ស្មើផ្ទាំងខាងក្នុង v69.69), កែចំណងជើង & Legend Pill ក្នុង Full Year វិភាគឲ្យដូចខែនីមួយៗ (គ្មាន Emoji ស្ទួន) និងបង្រួមក្រាហ្វិក Full Year មក h-44 ស្មើ Month View។"
 }
