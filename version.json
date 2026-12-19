@@ -1,5 +1,5 @@
 {
-  "version": "69.70",
+  "version": "69.71",
   "released": "2026-12-19",
-  "notes": "v69.70: កែ Subtitle កាតទាំងអស់ឲ្យមានន័យពន្យល់ខ្លី ២ ភាសា (KH/EN មិនស្ទួនពាក្យដូច Net Cash Position / AI & Translation Tools) និងតម្រឹមក្បាល «ក្រាហ្វិកប្រចាំថ្ងៃ» ទាំង ៣ Tab ក្នុងផ្ទាំងវិភាគឲ្យស្មើគ្នា ១០០% (ដាក់ Legend ជា Pill ខាងស្ដាំជំនួស ← អូសឆ្វេង-ស្តាំ →)។"
+  "notes": "v69.71: បន្ថែមរបារ Soft Fade 16px ស្ដើងនៅគែមខាងក្រោម Header (ទំព័រដើម, វិភាគ, អតិថិជន, Profile Drawer) ទាំង Dark & Light Mode ដោយរក្សា Status Bar iOS និងឈ្មោះសមាជិក/Notification ច្បាស់ ១០០% គ្មានញាក់។"
 }
