@@ -4609,14 +4609,17 @@ function renderCurrentView() {
         break;
       case 'analytics':
         container.innerHTML = getAnalyticsViewHTML();
-        setTimeout(() => {
-          const activeBtn = document.querySelector('#analytics-month-tabs .analytics-month-active');
-          const tabsRow = document.getElementById('analytics-month-tabs');
-          if (activeBtn && tabsRow) {
-            const offsetLeft = activeBtn.offsetLeft - (tabsRow.clientWidth / 2) + (activeBtn.clientWidth / 2);
-            tabsRow.scrollTo({ left: Math.max(0, offsetLeft), behavior: 'smooth' });
-          }
-        }, 50);
+        if (!window.__skipAnalyticsTabScroll) {
+          setTimeout(() => {
+            const activeBtn = document.querySelector('#analytics-month-tabs .analytics-month-active');
+            const tabsRow = document.getElementById('analytics-month-tabs');
+            if (activeBtn && tabsRow) {
+              const offsetLeft = activeBtn.offsetLeft - (tabsRow.clientWidth / 2) + (activeBtn.clientWidth / 2);
+              tabsRow.scrollTo({ left: Math.max(0, offsetLeft), behavior: 'smooth' });
+            }
+          }, 50);
+        }
+        window.__skipAnalyticsTabScroll = false;
         break;
       case 'learning':
         container.innerHTML = getLearningViewHTML();
@@ -9612,14 +9615,17 @@ function toggleAnalyticsAnnualTable() {
   const icon = document.getElementById('analytics-table-toggle-icon');
   const label = document.getElementById('analytics-table-toggle-label');
   const header = document.getElementById('analytics-annual-header');
-  const card = header?.closest('.ios-glass-card');
   const main = document.getElementById('main-content');
 
   if (content) {
     window.__isTogglingAnalyticsCollapse = true;
+    const prevTop = header ? header.getBoundingClientRect().top : null;
 
     content.classList.toggle('hidden');
     const isHidden = content.classList.contains('hidden');
+    if (!isHidden) {
+      content.classList.add('animate-fade-in');
+    }
     if (icon) {
       icon.setAttribute('data-lucide', isHidden ? 'chevron-down' : 'chevron-up');
     }
@@ -9628,17 +9634,16 @@ function toggleAnalyticsAnnualTable() {
     }
     if (window.lucide) window.lucide.createIcons();
 
-    // Keep Dock and Year Bar visible without oscillation
     setDockVisible(true);
     const analyticsHeader = document.getElementById('analytics-sticky-header');
     if (analyticsHeader) {
       analyticsHeader.classList.remove('filter-hidden');
     }
 
-    if (isHidden && card) {
-      const cardRect = card.getBoundingClientRect();
-      if (cardRect.top < 50 || cardRect.top > window.innerHeight - 100) {
-        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (main && header && prevTop !== null) {
+      const nextTop = header.getBoundingClientRect().top;
+      if (Math.abs(nextTop - prevTop) > 1) {
+        main.scrollTop += (nextTop - prevTop);
       }
     }
 
@@ -9654,14 +9659,17 @@ function toggleAnalyticsDetailTable() {
   const icon = document.getElementById('analytics-detail-toggle-icon');
   const label = document.getElementById('analytics-detail-toggle-label');
   const header = document.getElementById('analytics-detail-header');
-  const card = header?.closest('.ios-glass-card');
   const main = document.getElementById('main-content');
 
   if (content) {
     window.__isTogglingAnalyticsCollapse = true;
+    const prevTop = header ? header.getBoundingClientRect().top : null;
 
     content.classList.toggle('hidden');
     const isHidden = content.classList.contains('hidden');
+    if (!isHidden) {
+      content.classList.add('animate-fade-in');
+    }
     if (icon) {
       icon.setAttribute('data-lucide', isHidden ? 'chevron-down' : 'chevron-up');
     }
@@ -9670,17 +9678,16 @@ function toggleAnalyticsDetailTable() {
     }
     if (window.lucide) window.lucide.createIcons();
 
-    // Keep Dock and Year Bar visible without oscillation
     setDockVisible(true);
     const analyticsHeader = document.getElementById('analytics-sticky-header');
     if (analyticsHeader) {
       analyticsHeader.classList.remove('filter-hidden');
     }
 
-    if (isHidden && card) {
-      const cardRect = card.getBoundingClientRect();
-      if (cardRect.top < 50 || cardRect.top > window.innerHeight - 100) {
-        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (main && header && prevTop !== null) {
+      const nextTop = header.getBoundingClientRect().top;
+      if (Math.abs(nextTop - prevTop) > 1) {
+        main.scrollTop += (nextTop - prevTop);
       }
     }
 
@@ -9935,16 +9942,23 @@ function getAnalyticsViewHTML() {
       maxDailyVal = Math.max(...daysSorted.map(day => Math.max(dailyMap[day].revenue, dailyMap[day].expense)), 10);
     }
 
-    // Animated SVG Runner
+    // Animated SVG Runner (Overview tab shows 6 days across iPhone 17 Pro viewport; Business/Expenses keep compact columns)
+    const _vpW = (typeof window !== 'undefined' && window.innerWidth) ? Math.min(window.innerWidth, 448) : 402;
+    const _chartInnerW = Math.max(_vpW - 84, 276);
+    const _overviewColPx = Math.floor((_chartInnerW - 40) / 6);
     let dailySvgRunner = '';
-    const dailyW = Math.max(daysSorted.length * 40, 300);
+    const dailyW = currentTab === 'all'
+      ? (daysSorted.length >= 6 ? (daysSorted.length * (_overviewColPx + 8) + 16) : _chartInnerW)
+      : Math.max(daysSorted.length * 40, 300);
     if (daysSorted.length > 1) {
       const colW = dailyW / daysSorted.length;
       const pts = daysSorted.map((dIso, idx) => {
         const item = dailyMap[dIso];
         const val = currentTab === 'expenses' ? item.expense : item.revenue;
         const rH = val > 0 ? Math.max(8, Math.round((val / maxDailyVal) * 154)) : 4;
-        const x = Math.round((idx + 0.5) * colW);
+        const x = (currentTab === 'all' && daysSorted.length >= 6)
+          ? Math.round(8 + (idx + 0.5) * (_overviewColPx + 8))
+          : Math.round((idx + 0.5) * colW);
         const y = Math.round(177 - rH);
         return { x, y };
       });
@@ -10195,6 +10209,12 @@ function getAnalyticsViewHTML() {
     let chartLegendHtml = '';
     if (currentTab === 'all') {
       chartLegendHtml = `<span class="inline-flex items-center gap-1 text-emerald-400"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>${isEn ? 'Rev' : 'ចំណូល'}</span><span class="text-slate-600">|</span><span class="inline-flex items-center gap-1 text-rose-400"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>${isEn ? 'Exp' : 'ចំណាយ'}</span>`;
+      const dayColClass = daysSorted.length >= 6
+        ? 'shrink-0 h-full flex flex-col items-center justify-end gap-1.5 group select-none relative z-20'
+        : 'flex-1 min-w-[42px] h-full flex flex-col items-center justify-end gap-1.5 group select-none relative z-20';
+      const dayColStyle = daysSorted.length >= 6
+        ? `flex: 0 0 ${_overviewColPx}px; width: ${_overviewColPx}px;`
+        : '';
       chartBarsHtml = daysSorted.map(dayIso => {
         const item = dailyMap[dayIso];
         const dayNum = parseInt(dayIso.split('-')[2], 10);
@@ -10203,7 +10223,7 @@ function getAnalyticsViewHTML() {
         const revBarStyle = item.revenue > 0 ? `max(8px, calc(${revRatio.toFixed(4)} * (100% - 14px)))` : '4px';
         const expBarStyle = item.expense > 0 ? `max(6px, calc(${expRatio.toFixed(4)} * (100% - 14px)))` : '0px';
         return `
-          <div class="flex-1 min-w-[32px] max-w-[42px] h-full flex flex-col items-center justify-end gap-1.5 group select-none relative z-20">
+          <div class="${dayColClass}" ${dayColStyle ? `style="${dayColStyle}"` : ''}>
             <div class="w-full flex-1 relative min-h-0">
               <div class="absolute inset-0 flex items-end justify-center gap-0.5">
                 <div class="w-1/2 h-full flex flex-col items-center justify-end gap-1">
@@ -10791,9 +10811,14 @@ function getAnalyticsViewHTML() {
     maxRevenue = Math.max(...displayMonths.map(m => Math.max(monthlyStats[m].revenue, monthlyStats[m].expense)), 100);
   }
 
-  // Animated SVG Trend Polyline with runner arrow for Annual chart
+  // Animated SVG Trend Polyline with runner arrow for Annual chart (Overview shows 6 months across iPhone 17 Pro viewport)
+  const _annualVpW = (typeof window !== 'undefined' && window.innerWidth) ? Math.min(window.innerWidth, 448) : 402;
+  const _annualChartInnerW = Math.max(_annualVpW - 84, 276);
+  const _annualOverviewColPx = Math.floor((_annualChartInnerW - 40) / 6);
   let annualSvgRunner = '';
-  const annualW = Math.max(displayMonths.length * 44, 320);
+  const annualW = currentTab === 'all'
+    ? (displayMonths.length * (_annualOverviewColPx + 8) + 16)
+    : Math.max(displayMonths.length * 44, 320);
   const hasSomeAnnualData = displayMonths.some(m => (monthlyStats[m]?.revenue || 0) > 0 || (monthlyStats[m]?.expense || 0) > 0);
   if (displayMonths.length > 1 && hasSomeAnnualData) {
     const svgW = annualW;
@@ -10802,7 +10827,9 @@ function getAnalyticsViewHTML() {
       const stat = monthlyStats[m];
       const val = currentTab === 'expenses' ? stat.expense : stat.revenue;
       const rH = val > 0 ? Math.max(8, Math.round((val / maxRevenue) * 154)) : 4;
-      const x = Math.round((idx + 0.5) * colW);
+      const x = currentTab === 'all'
+        ? Math.round(8 + (idx + 0.5) * (_annualOverviewColPx + 8))
+        : Math.round((idx + 0.5) * colW);
       const y = Math.round(177 - rH);
       return { x, y };
     });
@@ -11070,16 +11097,16 @@ function getAnalyticsViewHTML() {
       const expBarStyle = stat.expense > 0 ? `max(6px, calc(${expRatio.toFixed(4)} * (100% - 14px)))` : '0px';
       const parts = m.split('-');
       return `
-        <div onclick="setAnalyticsMonth('${m}')" class="flex-1 min-w-[36px] h-full flex flex-col items-center justify-end gap-1.5 group cursor-pointer select-none relative z-20">
+        <div onclick="setAnalyticsMonth('${m}')" class="shrink-0 h-full flex flex-col items-center justify-end gap-1.5 group cursor-pointer select-none relative z-20" style="flex: 0 0 ${_annualOverviewColPx}px; width: ${_annualOverviewColPx}px;">
           <div class="w-full flex-1 relative min-h-0">
             <div class="absolute inset-0 flex items-end justify-center gap-0.5">
-              <div class="w-1/2 max-w-[14px] h-full flex flex-col items-center justify-end gap-1">
+              <div class="w-1/2 max-w-[16px] h-full flex flex-col items-center justify-end gap-1">
                 <span class="text-[7.5px] font-mono font-bold text-amber-300 tracking-tighter text-center leading-none whitespace-nowrap shrink-0">$${Math.round(stat.revenue)}</span>
                 <div class="w-full rounded-t-lg bg-gradient-to-t from-orange-600 via-amber-500 to-orange-400 shadow-md transition-all group-hover:scale-105" 
                      style="height: ${revBarStyle}" title="ចំណូល: ${formatUSD(stat.revenue)}"></div>
               </div>
               ${stat.expense > 0 ? `
-                <div class="w-1/2 max-w-[14px] h-full flex flex-col items-center justify-end gap-1">
+                <div class="w-1/2 max-w-[16px] h-full flex flex-col items-center justify-end gap-1">
                   <div class="w-full rounded-t-lg bg-gradient-to-t from-rose-600 to-red-400 shadow-md transition-all group-hover:scale-105" 
                        style="height: ${expBarStyle}" title="ចំណាយ: ${formatUSD(stat.expense)}"></div>
                 </div>
@@ -23199,7 +23226,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.76';
+const CURRENT_APP_VERSION = '69.77';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -38906,14 +38933,22 @@ function selectAnalyticsExpenseCategory(catName) {
     appState.analyticsExpenseCategoryFilter = decoded;
   }
   if (navigator.vibrate) try { navigator.vibrate(15); } catch (_) {}
+  const main = document.getElementById('main-content');
+  const savedScroll = main ? main.scrollTop : 0;
+  window.__skipAnalyticsTabScroll = true;
   if (typeof renderCurrentView === 'function') renderCurrentView();
+  if (main) main.scrollTop = savedScroll;
 }
 window.selectAnalyticsExpenseCategory = selectAnalyticsExpenseCategory;
 
 function toggleAnalyticsExpenseChartMode() {
   appState.analyticsExpenseChartMode = (appState.analyticsExpenseChartMode === 'donut') ? 'trend' : 'donut';
   if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) {}
+  const main = document.getElementById('main-content');
+  const savedScroll = main ? main.scrollTop : 0;
+  window.__skipAnalyticsTabScroll = true;
   if (typeof renderCurrentView === 'function') renderCurrentView();
+  if (main) main.scrollTop = savedScroll;
 }
 window.toggleAnalyticsExpenseChartMode = toggleAnalyticsExpenseChartMode;
 
@@ -38921,7 +38956,11 @@ function setAnalyticsExpenseChartMode(mode) {
   if (appState.analyticsExpenseChartMode !== mode) {
     appState.analyticsExpenseChartMode = mode;
     if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) {}
+    const main = document.getElementById('main-content');
+    const savedScroll = main ? main.scrollTop : 0;
+    window.__skipAnalyticsTabScroll = true;
     if (typeof renderCurrentView === 'function') renderCurrentView();
+    if (main) main.scrollTop = savedScroll;
   }
 }
 window.setAnalyticsExpenseChartMode = setAnalyticsExpenseChartMode;
