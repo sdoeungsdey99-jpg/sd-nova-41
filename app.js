@@ -10843,9 +10843,9 @@ function getAnalyticsViewHTML() {
       }
     });
 
-    const gradColor1 = currentTab === 'expenses' ? '#F43F5E' : '#F97316';
-    const gradColor2 = currentTab === 'expenses' ? '#FB7185' : '#FB923C';
-    const gradColor3 = currentTab === 'expenses' ? '#FDA4AF' : '#FBBF24';
+    const gradColor1 = currentTab === 'expenses' ? '#F43F5E' : '#10B981';
+    const gradColor2 = currentTab === 'expenses' ? '#FB7185' : '#34D399';
+    const gradColor3 = currentTab === 'expenses' ? '#FDA4AF' : '#6EE7B7';
 
     annualSvgRunner = `
       <svg viewBox="0 0 ${annualW} 200" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none z-10 overflow-visible" style="min-width: ${annualW}px;">
@@ -10856,20 +10856,19 @@ function getAnalyticsViewHTML() {
             <stop offset="100%" stop-color="${gradColor3}" stop-opacity="1" />
           </linearGradient>
           <filter id="annualGlow" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="3" result="blur" />
+            <feGaussianBlur stdDeviation="2" result="blur" />
             <feMerge>
               <feMergeNode in="blur" />
               <feMergeNode in="SourceGraphic" />
             </feMerge>
           </filter>
         </defs>
-        <path id="annual-trend-line" d="${pathD}" fill="none" stroke="url(#annualTrendGrad)" stroke-width="2.5" stroke-dasharray="6,4" opacity="0.85" />
+        <path id="annual-trend-line" d="${pathD}" fill="none" stroke="url(#annualTrendGrad)" stroke-width="2" stroke-dasharray="4,3" opacity="0.85" />
         <g filter="url(#annualGlow)">
-          <circle r="5" fill="${gradColor1}">
-            <animate attributeName="r" values="3.5;7;3.5" dur="1.2s" repeatCount="indefinite" />
-            <animate attributeName="opacity" values="0.8;0.3;0.8" dur="1.2s" repeatCount="indefinite" />
+          <circle r="4" fill="${gradColor1}">
+            <animate attributeName="r" values="3;6;3" dur="1.2s" repeatCount="indefinite" />
           </circle>
-          <circle r="2.5" fill="#FFF" />
+          <circle r="2" fill="#FFF" />
           <path d="M -5 -3 L 3 0 L -5 3 Z" fill="${gradColor3}" />
           <animateMotion dur="4s" repeatCount="indefinite" rotate="auto">
             <mpath href="#annual-trend-line" />
@@ -11079,8 +11078,8 @@ function getAnalyticsViewHTML() {
     `;
   }
 
-  // Annual Chart Legend (Clean dot indicators — ZERO duplicate emoji) & Bars (h-44 matching Month View)
-  let annualLegend = `<span class="inline-flex items-center gap-1 text-emerald-400"><span class="w-1.5 h-1.5 rounded-full bg-orange-400"></span>${isEn ? 'Rev' : 'ចំណូល'}</span><span class="text-slate-600">|</span><span class="inline-flex items-center gap-1 text-rose-400"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>${isEn ? 'Exp' : 'ចំណាយ'}</span>`;
+  // Annual Chart Legend (Matches Month View 100%: Emerald Rev + Rose Exp) & Bars (Identical width/color/radius to Month View)
+  let annualLegend = `<span class="inline-flex items-center gap-1 text-emerald-400"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>${isEn ? 'Rev' : 'ចំណូល'}</span><span class="text-slate-600">|</span><span class="inline-flex items-center gap-1 text-rose-400"><span class="w-1.5 h-1.5 rounded-full bg-rose-400"></span>${isEn ? 'Exp' : 'ចំណាយ'}</span>`;
   if (currentTab === 'business') {
     annualLegend = `<span class="inline-flex items-center gap-1 text-emerald-400"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>${isEn ? 'Sales' : 'ចំណូលលក់'}</span>`;
   } else if (currentTab === 'expenses') {
@@ -11096,24 +11095,25 @@ function getAnalyticsViewHTML() {
       const revBarStyle = stat.revenue > 0 ? `max(8px, calc(${revRatio.toFixed(4)} * (100% - 14px)))` : '4px';
       const expBarStyle = stat.expense > 0 ? `max(6px, calc(${expRatio.toFixed(4)} * (100% - 14px)))` : '0px';
       const parts = m.split('-');
+      const mLabel = isEn ? (enShortMonthNames[parseInt(parts[1], 10) - 1] || parts[1]) : `ខែ ${parts[1]}`;
       return `
         <div onclick="setAnalyticsMonth('${m}')" class="shrink-0 h-full flex flex-col items-center justify-end gap-1.5 group cursor-pointer select-none relative z-20" style="flex: 0 0 ${_annualOverviewColPx}px; width: ${_annualOverviewColPx}px;">
           <div class="w-full flex-1 relative min-h-0">
             <div class="absolute inset-0 flex items-end justify-center gap-0.5">
-              <div class="w-1/2 max-w-[16px] h-full flex flex-col items-center justify-end gap-1">
-                <span class="text-[7.5px] font-mono font-bold text-amber-300 tracking-tighter text-center leading-none whitespace-nowrap shrink-0">$${Math.round(stat.revenue)}</span>
-                <div class="w-full rounded-t-lg bg-gradient-to-t from-orange-600 via-amber-500 to-orange-400 shadow-md transition-all group-hover:scale-105" 
+              <div class="w-1/2 h-full flex flex-col items-center justify-end gap-1">
+                <span class="text-[7.5px] font-mono font-bold text-amber-300 text-center leading-none whitespace-nowrap shrink-0">$${Math.round(stat.revenue)}</span>
+                <div class="w-full rounded-t-md bg-gradient-to-t from-emerald-600 to-teal-400 shadow-sm shadow-emerald-500/20" 
                      style="height: ${revBarStyle}" title="ចំណូល: ${formatUSD(stat.revenue)}"></div>
               </div>
               ${stat.expense > 0 ? `
-                <div class="w-1/2 max-w-[16px] h-full flex flex-col items-center justify-end gap-1">
-                  <div class="w-full rounded-t-lg bg-gradient-to-t from-rose-600 to-red-400 shadow-md transition-all group-hover:scale-105" 
+                <div class="w-1/2 h-full flex flex-col items-center justify-end gap-1">
+                  <div class="w-full rounded-t-md bg-gradient-to-t from-rose-600 to-red-400 shadow-sm shadow-rose-500/20" 
                        style="height: ${expBarStyle}" title="ចំណាយ: ${formatUSD(stat.expense)}"></div>
                 </div>
-              ` : '<div class="w-1/2 max-w-[14px]"></div>'}
+              ` : '<div class="w-1/2"></div>'}
             </div>
           </div>
-          <span class="text-[9.5px] text-slate-300 font-mono font-semibold leading-none shrink-0">ខែ ${parts[1]}</span>
+          <span class="text-[9.5px] text-slate-300 font-mono font-semibold leading-none shrink-0">${mLabel}</span>
         </div>
       `;
     }).join('');
@@ -11123,16 +11123,17 @@ function getAnalyticsViewHTML() {
       const revRatio = maxRevenue > 0 ? Math.min(1, Math.max(0, stat.revenue / maxRevenue)) : 0;
       const revBarStyle = stat.revenue > 0 ? `max(8px, calc(${revRatio.toFixed(4)} * (100% - 14px)))` : '4px';
       const parts = m.split('-');
+      const mLabel = isEn ? (enShortMonthNames[parseInt(parts[1], 10) - 1] || parts[1]) : `ខែ ${parts[1]}`;
       return `
-        <div onclick="setAnalyticsMonth('${m}')" class="flex-1 min-w-[36px] h-full flex flex-col items-center justify-end gap-1.5 group cursor-pointer select-none relative z-20">
+        <div onclick="setAnalyticsMonth('${m}')" class="flex-1 min-w-[36px] max-w-[44px] h-full flex flex-col items-center justify-end gap-1.5 group cursor-pointer select-none relative z-20">
           <div class="w-full flex-1 relative min-h-0">
             <div class="absolute inset-0 flex flex-col items-center justify-end gap-1">
-              <span class="text-[7.5px] font-mono font-bold text-emerald-400 tracking-tighter text-center leading-none whitespace-nowrap shrink-0">$${Math.round(stat.revenue)}</span>
-              <div class="w-3/4 max-w-[20px] rounded-t-lg bg-gradient-to-t from-emerald-600 via-teal-500 to-emerald-400 shadow-md transition-all group-hover:scale-105" 
+              <span class="text-[7.5px] font-mono font-bold text-emerald-400 text-center leading-none whitespace-nowrap shrink-0">$${Math.round(stat.revenue)}</span>
+              <div class="w-3/4 rounded-t-md bg-gradient-to-t from-emerald-600 to-teal-400 shadow-sm shadow-emerald-500/20" 
                    style="height: ${revBarStyle}" title="លក់បាន: ${formatUSD(stat.revenue)} (${stat.qty} ប្រអប់)"></div>
             </div>
           </div>
-          <span class="text-[9.5px] text-slate-300 font-mono font-semibold leading-none shrink-0">ខែ ${parts[1]}</span>
+          <span class="text-[9.5px] text-slate-300 font-mono font-semibold leading-none shrink-0">${mLabel}</span>
         </div>
       `;
     }).join('');
@@ -11143,16 +11144,17 @@ function getAnalyticsViewHTML() {
       const expRatio = maxRevenue > 0 ? Math.min(1, Math.max(0, stat.expense / maxRevenue)) : 0;
       const expBarStyle = stat.expense > 0 ? `max(6px, calc(${expRatio.toFixed(4)} * (100% - 14px)))` : '4px';
       const parts = m.split('-');
+      const mLabel = isEn ? (enShortMonthNames[parseInt(parts[1], 10) - 1] || parts[1]) : `ខែ ${parts[1]}`;
       return `
-        <div onclick="setAnalyticsMonth('${m}')" class="flex-1 min-w-[36px] h-full flex flex-col items-center justify-end gap-1.5 group cursor-pointer select-none relative z-20">
+        <div onclick="setAnalyticsMonth('${m}')" class="flex-1 min-w-[36px] max-w-[44px] h-full flex flex-col items-center justify-end gap-1.5 group cursor-pointer select-none relative z-20">
           <div class="w-full flex-1 relative min-h-0">
             <div class="absolute inset-0 flex flex-col items-center justify-end gap-1">
-              <span class="text-[7.5px] font-mono font-bold text-rose-400 tracking-tighter text-center leading-none whitespace-nowrap shrink-0">$${Math.round(stat.expense)}</span>
-              <div class="w-3/4 max-w-[20px] rounded-t-lg bg-gradient-to-t from-rose-600 via-red-500 to-rose-400 shadow-md transition-all group-hover:scale-105" 
+              <span class="text-[7.5px] font-mono font-bold text-rose-400 text-center leading-none whitespace-nowrap shrink-0">$${Math.round(stat.expense)}</span>
+              <div class="w-3/4 rounded-t-md bg-gradient-to-t from-rose-600 to-red-400 shadow-sm shadow-rose-500/20" 
                    style="height: ${expBarStyle}" title="ចំណាយ: ${formatUSD(stat.expense)}"></div>
             </div>
           </div>
-          <span class="text-[9.5px] text-slate-300 font-mono font-semibold leading-none shrink-0">ខែ ${parts[1]}</span>
+          <span class="text-[9.5px] text-slate-300 font-mono font-semibold leading-none shrink-0">${mLabel}</span>
         </div>
       `;
     }).join('');
@@ -23226,7 +23228,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.78';
+const CURRENT_APP_VERSION = '69.79';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
