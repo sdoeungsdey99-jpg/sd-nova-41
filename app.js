@@ -23226,7 +23226,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.77';
+const CURRENT_APP_VERSION = '69.78';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -34823,32 +34823,100 @@ function generateBilingualTelegramOrderText(recordOrForm = null, leaderOverride 
 }
 
 let hasCopiedOrderTelegram = false;
+let hasSlidSubmittedDockOrder = false;
+let lastSubmittedDockOrderRecord = null;
+
+function updateOrderCopyButtonState() {
+  const btn = document.getElementById('btn-order-copy-tg-capsule');
+  const badge = document.getElementById('order-copy-tg-badge');
+  const ring = document.getElementById('order-copy-tg-ring');
+  const check = document.getElementById('order-copy-tg-check');
+  const isDock = (typeof currentOrderEntryMode !== 'undefined' ? currentOrderEntryMode === 'dock' : true);
+
+  if (badge) {
+    if (isDock) {
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
+  }
+
+  if (!btn) return;
+
+  if (!isDock) {
+    btn.classList.remove('copy-tg-locked', 'border-sky-400/60');
+    btn.classList.add('active:scale-95');
+    btn.setAttribute('aria-disabled', 'false');
+    if (ring) ring.classList.remove('telegram-dashed-stroke');
+    if (check) check.classList.add('hidden');
+    return;
+  }
+
+  // Dock Mode: strictly locked until Slide Submit succeeds
+  if (!hasSlidSubmittedDockOrder) {
+    btn.classList.add('copy-tg-locked');
+    btn.classList.remove('active:scale-95', 'border-sky-400/60');
+    btn.setAttribute('aria-disabled', 'true');
+    if (ring) ring.classList.remove('telegram-dashed-stroke');
+    if (check) check.classList.add('hidden');
+  } else {
+    btn.classList.remove('copy-tg-locked');
+    btn.classList.add('active:scale-95');
+    btn.setAttribute('aria-disabled', 'false');
+    if (hasCopiedOrderTelegram) {
+      btn.classList.remove('border-sky-400/60');
+      if (ring) ring.classList.remove('telegram-dashed-stroke');
+      if (check) check.classList.remove('hidden');
+    } else {
+      btn.classList.add('border-sky-400/60');
+      if (ring) ring.classList.add('telegram-dashed-stroke');
+      if (check) check.classList.add('hidden');
+    }
+  }
+}
 
 async function copyOrderTelegramText(recordOrForm = null, silent = false, leaderOverride = null) {
+  const isDock = (currentOrderEntryMode === 'dock');
+  const isKm = (appState && appState.language) !== 'en';
+
+  // 🛡️ Rule: In Dock Order mode, member MUST slide to submit to company first before tapping Copy to Telegram
+  if (isDock && !hasSlidSubmittedDockOrder && !recordOrForm) {
+    if (navigator.vibrate) try { navigator.vibrate([20, 40, 20]); } catch (_) {}
+    const slider = document.getElementById('order-submit-slider');
+    if (slider) {
+      slider.classList.add('animate-shake');
+      setTimeout(() => slider.classList.remove('animate-shake'), 400);
+    }
+    showToastNotification(isKm ? '⚠️ សូមអូសបញ្ជូនទៅក្រុមហ៊ុនជាមុនសិន!' : '⚠️ Please slide to submit first!');
+    return false;
+  }
+
+  const effectiveRecord = recordOrForm || (isDock ? lastSubmittedDockOrderRecord : null);
   hasCopiedOrderTelegram = true;
+  updateOrderCopyButtonState();
 
   let seller = '';
   let team = '';
-  if (recordOrForm && typeof recordOrForm === 'object') {
-    seller = recordOrForm.seller || '';
-    team = recordOrForm.team || '';
+  if (effectiveRecord && typeof effectiveRecord === 'object') {
+    seller = effectiveRecord.seller || '';
+    team = effectiveRecord.team || '';
   } else {
     seller = document.getElementById('order-field-seller')?.value || '';
     team = document.getElementById('order-field-team')?.value || '';
   }
-  const isDock = (currentOrderEntryMode === 'dock');
   const targetLeader = leaderOverride || (isDock ? ((typeof getManagerLatinCode === 'function' ? getManagerLatinCode(seller, team) : team) || 'Bech_Nora') : (team || 'Bech_Nora'));
-  const text = generateBilingualTelegramOrderText(recordOrForm, targetLeader);
+  const text = generateBilingualTelegramOrderText(effectiveRecord, targetLeader);
   const ok = await copyTextToSystemClipboard(text);
 
   const btn = document.getElementById('btn-order-copy-tg-capsule');
-  if (btn) {
-    const origHtml = btn.innerHTML;
-    btn.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i><span class="text-emerald-400 font-bold">បានចម្លង</span>`;
+  const inner = document.getElementById('btn-order-copy-tg-inner');
+  if (btn && inner) {
+    inner.innerHTML = `<i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400 copy-tg-emerald"></i><span class="text-emerald-400 copy-tg-emerald font-bold">${isKm ? 'បានចម្លង' : 'Copied'}</span>`;
     btn.classList.add('border-emerald-500/50', 'bg-emerald-950/40');
     if (window.lucide) window.lucide.createIcons();
     setTimeout(() => {
-      btn.innerHTML = origHtml;
+      const nowKm = (appState && appState.language) !== 'en';
+      inner.innerHTML = `<i data-lucide="copy" class="w-3.5 h-3.5 text-orange-400"></i><span id="btn-order-copy-tg-label" class="tracking-wide">${nowKm ? 'ចម្លង' : 'Copy'}</span>`;
       btn.classList.remove('border-emerald-500/50', 'bg-emerald-950/40');
       if (window.lucide) window.lucide.createIcons();
     }, 1500);
@@ -35226,6 +35294,9 @@ function openNewOrderModal(mode = 'dock') {
     if (typeof closeAllModals === 'function') closeAllModals();
   }
   hasCopiedOrderTelegram = false;
+  hasSlidSubmittedDockOrder = false;
+  lastSubmittedDockOrderRecord = null;
+  updateOrderCopyButtonState();
   const modal = document.getElementById('new-order-modal');
   if (!modal) return;
 
@@ -35492,6 +35563,10 @@ function openNewOrderModal(mode = 'dock') {
   // Reset products: 0 by default (គ្មានទិន្នន័យស្រាប់ឡើយ)
   currentOrderProducts = { yl: 0, ylp: 0, kn: 0, pdo: 0, emmi: 0, sgp: 0 };
   currentOrderBonusProducts = { kn: 0, pdo: 0, yl: 0, ylp: 0, sgp: 0 };
+  hasCopiedOrderTelegram = false;
+  hasSlidSubmittedDockOrder = false;
+  lastSubmittedDockOrderRecord = null;
+  updateOrderCopyButtonState();
   updateProductQtyDisplay();
   updateBonusCardState();
   setOrderType('standard');
@@ -35585,6 +35660,10 @@ function closeNewOrderModal() {
   const shipMenu = document.getElementById('order-ship-presets-dropdown-menu');
   if (shipMenu) shipMenu.classList.add('hidden');
   if (typeof closeOrderCodStatusDropdown === 'function') closeOrderCodStatusDropdown();
+  hasCopiedOrderTelegram = false;
+  hasSlidSubmittedDockOrder = false;
+  lastSubmittedDockOrderRecord = null;
+  updateOrderCopyButtonState();
   if (typeof resetOrderSubmitSlider === 'function') resetOrderSubmitSlider();
   modal.classList.add('hidden');
   setDockVisible(true);
@@ -36072,6 +36151,10 @@ function initOrderSubmitSlider() {
 }
 
 function checkOrderSubmitValidation() {
+  if (typeof updateOrderCopyButtonState === 'function') updateOrderCopyButtonState();
+  if (typeof hasSlidSubmittedDockOrder !== 'undefined' && hasSlidSubmittedDockOrder && currentOrderEntryMode === 'dock') {
+    return;
+  }
   const totalBoxes = (currentOrderProducts.yl || 0) + (currentOrderProducts.ylp || 0) + 
                      (currentOrderProducts.kn || 0) + (currentOrderProducts.pdo || 0) + 
                      (currentOrderProducts.emmi || 0) + (currentOrderProducts.sgp || 0) + 
@@ -36241,6 +36324,10 @@ function clearOrderInput() {
 
   currentOrderProducts = { yl: 0, ylp: 0, kn: 0, pdo: 0, emmi: 0, sgp: 0 };
   currentOrderBonusProducts = { kn: 0, pdo: 0, yl: 0, ylp: 0, sgp: 0 };
+  hasCopiedOrderTelegram = false;
+  hasSlidSubmittedDockOrder = false;
+  lastSubmittedDockOrderRecord = null;
+  updateOrderCopyButtonState();
   updateProductQtyDisplay();
   updateBonusCardState();
   setOrderType('standard');
@@ -37427,13 +37514,18 @@ async function submitNewOrder() {
       });
     }
 
-    if (isDockOrder && !hasCopiedOrderTelegram) {
-      // ករណីគាត់ «អូសស្លាយ» មុន ➔ រក្សាទិន្នន័យលើផ្ទាំងដដែល ដើម្បីឱ្យគាត់អាចចុច «ចម្លង» ទៅ Telegram បន្តទៀតបាន
+    if (isDockOrder) {
+      hasSlidSubmittedDockOrder = true;
+      lastSubmittedDockOrderRecord = newRecord;
+      updateOrderCopyButtonState();
+
+      // រក្សាទិន្នន័យលើផ្ទាំងដដែល ដើម្បីឱ្យគាត់អាចចុច «ចម្លង» ទៅ Telegram បន្តទៀតបាន
       const sliderText = document.getElementById('order-slider-text');
       const sliderThumb = document.getElementById('order-slider-thumb');
       const submitSlider = document.getElementById('order-submit-slider');
+      const sliderHintEl = document.getElementById('order-slider-hint');
       if (sliderText) {
-        sliderText.innerHTML = '<span class="text-xs font-bold text-emerald-300 flex items-center gap-1"><span>បញ្ជូនជោគជ័យ</span><span class="text-sm">✓</span></span>';
+        sliderText.innerHTML = `<span class="text-xs font-bold text-emerald-300 flex items-center gap-1"><span>${isKm ? 'បញ្ជូនជោគជ័យ' : 'Submitted'}</span><span class="text-sm">✓</span></span>`;
       }
       if (sliderThumb) {
         sliderThumb.classList.remove('bg-gradient-to-tr', 'from-orange-500', 'via-amber-500', 'to-orange-400');
@@ -37446,6 +37538,10 @@ async function submitNewOrder() {
       }
       if (submitSlider) {
         submitSlider.classList.add('pointer-events-none', 'border-emerald-500/50');
+      }
+      if (sliderHintEl) {
+        sliderHintEl.innerHTML = `<i data-lucide="check-circle-2" class="w-3 h-3 text-emerald-400 shrink-0"></i><span class="text-emerald-300 font-medium">${isKm ? 'បញ្ជូនរួចរាល់ — សូមចុច «ចម្លង» ទៅ Telegram (Leader ផ្ទាល់ខ្លួន)' : 'Submitted — Tap "Copy" to send to Telegram'}</span>`;
+        if (window.lucide) window.lucide.createIcons();
       }
     } else {
       clearOrderInput();
