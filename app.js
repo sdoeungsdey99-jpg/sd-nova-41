@@ -9597,7 +9597,7 @@ function cycleAnalyticsPerspective(event) {
       'button, a, input, select, textarea, ' +
       '[onclick*="toggleAnalyticsProfitMode"], ' +
       '[onclick*="toggleAnalyticsBizGrid4Mode"], ' +
-      '[onclick*="cycleAnalyticsBizGrid3CostMode"], ' +
+      '[onclick*="cycleAnalyticsBizGrid2OpexMode"], ' +
       '[onclick*="openManagerLedgerModal"], ' +
       '[onclick*="openBoostModal"], ' +
       '[onclick*="setAnalyticsMonth"], ' +
@@ -9944,9 +9944,9 @@ function getAnalyticsViewHTML() {
     const monthTotalBoxes = daysSorted.reduce((sum, day) => sum + dailyMap[day].qty, 0);
     const monthTotalStock = monthSales.reduce((sum, s) => sum + (s.stock || 0), 0);
     const monthTotalShip = monthSales.reduce((sum, s) => sum + (s.shipFee || 0), 0);
-    const monthTotalCost = (monthTotalStock + monthTotalShip) > 0
-      ? (monthTotalStock + monthTotalShip)
-      : Math.max(0, monthTotalRevenue - monthTotalProfit);
+    const monthProductCost = monthTotalStock > 0
+      ? monthTotalStock
+      : Math.max(0, monthTotalRevenue - monthTotalProfit - monthTotalShip);
     const isManager = typeof isAnalyticsManagerUser === 'function' ? isAnalyticsManagerUser() : false;
     const monthLedger = isManager && typeof getManagerLedgerForMonth === 'function'
       ? getManagerLedgerForMonth(parts[0], mNum)
@@ -9963,23 +9963,26 @@ function getAnalyticsViewHTML() {
       ? (isEn ? 'Total Revenue' : 'ចំណូលសរុប')
       : (isEn ? 'Sales Revenue' : 'ចំណូលលក់');
     const bizGrid1Value = isBizGrid4ManagerMode ? (monthTotalRevenue + monthDiv) : monthTotalRevenue;
-    const bizGrid2Label = isBizGrid4ManagerMode
-      ? (isEn ? 'Boost & Team' : 'Boost & ក្រុម')
-      : (isEn ? 'Boost Spend' : 'ចំណាយ Boost');
-    const bizGrid2Value = isBizGrid4ManagerMode ? (monthBoost + monthTeamExp) : monthBoost;
-    const costSubMode = appState.analyticsBizGrid3CostMode || 'total';
-    const bizGrid3Label = costSubMode === 'stock'
-      ? (isEn ? 'Product Cost' : 'ថ្លៃទំនិញ')
-      : (costSubMode === 'ship' ? (isEn ? 'Shipping Fee' : 'ថ្លៃដឹក') : (isEn ? 'Cost' : 'ថ្លៃដើម'));
-    const bizGrid3Value = costSubMode === 'stock'
-      ? monthTotalStock
-      : (costSubMode === 'ship' ? monthTotalShip : monthTotalCost);
-    const bizGrid3ColorCls = costSubMode === 'stock'
-      ? 'text-sky-400'
-      : (costSubMode === 'ship' ? 'text-orange-300' : 'text-rose-400');
-    const bizGrid3DotCls = costSubMode === 'stock'
-      ? 'bg-sky-400 shadow-sm shadow-sky-400/50'
-      : (costSubMode === 'ship' ? 'bg-orange-400 shadow-sm shadow-orange-400/50' : 'bg-rose-400 shadow-sm shadow-rose-400/50');
+    // Clean COGS (Grid 3) & OPEX (Grid 2 with tap-to-inspect cycle)
+    const monthTotalOpex = isBizGrid4ManagerMode
+      ? (monthBoost + monthTotalShip + monthTeamExp)
+      : (monthBoost + monthTotalShip);
+    const opexSubMode = (appState.analyticsBizGrid2OpexMode === 'team' && !isBizGrid4ManagerMode)
+      ? 'total'
+      : (appState.analyticsBizGrid2OpexMode || 'total');
+    const bizGrid2Label = opexSubMode === 'boost'
+      ? (isEn ? 'Boost Spend' : 'ចំណាយ Boost')
+      : (opexSubMode === 'ship'
+          ? (isEn ? 'Shipping Fee' : 'ថ្លៃដឹកជញ្ជូន')
+          : (opexSubMode === 'team' ? (isEn ? 'Team Expenses' : 'ចំណាយក្រុម') : (isEn ? 'Operating Cost' : 'ថ្លៃប្រតិបត្តិការ')));
+    const bizGrid2Value = opexSubMode === 'boost'
+      ? monthBoost
+      : (opexSubMode === 'ship' ? monthTotalShip : (opexSubMode === 'team' ? monthTeamExp : monthTotalOpex));
+    const bizGrid2ColorCls = opexSubMode === 'boost'
+      ? 'text-rose-400'
+      : (opexSubMode === 'ship' ? 'text-sky-400' : (opexSubMode === 'team' ? 'text-orange-300' : 'text-amber-300'));
+    const bizGrid3Label = isEn ? 'Product Cost' : 'ថ្លៃដើម';
+    const bizGrid3Value = monthProductCost;
     const displayedBizGrid4Value = isBizGrid4ManagerMode ? managerBusinessIncome : salesNetProfit;
     const displayedBizGrid4Label = isBizGrid4ManagerMode
       ? (isEn ? 'Business Result' : 'លទ្ធផលអាជីវកម្ម')
@@ -10211,25 +10214,25 @@ function getAnalyticsViewHTML() {
               </span>
             </div>
             <div class="border-t border-white/10 my-2.5"></div>
-            <div onclick="cycleAnalyticsBizGrid3CostMode(event)" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចដើម្បីឆ្លាស់មើល៖ ថ្លៃដើម ⇄ ថ្លៃទំនិញ ⇄ ថ្លៃដឹក">
+            <div>
               <div class="flex items-center justify-between mb-1">
                 <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${bizGrid3Label}</span>
-                <span class="w-1.5 h-1.5 rounded-full ${bizGrid3DotCls} shrink-0"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-rose-400 shadow-sm shadow-rose-400/50 shrink-0"></span>
               </div>
-              <span class="font-mono font-bold ${bizGrid3ColorCls} block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
+              <span class="font-mono font-bold text-rose-400 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
                 ${bizGrid3Value > 0 ? '-' + formatUSD(bizGrid3Value) : '$0.00'}
               </span>
             </div>
           </div>
 
-          <!-- Widget 2: Operating Outflow & Net Business Result -->
+          <!-- Widget 2: Operating Cost (Tap box to inspect breakdown, tap flame icon for Ads Payments) & Net Result -->
           <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
-            <div onclick="openBoostModal(${parts[0]})" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចដើម្បីមើលតារាង Ads Payments">
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${bizGrid2Label}</span>
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-sm shadow-amber-400/50 shrink-0"></span>
+            <div onclick="cycleAnalyticsBizGrid2OpexMode(event)" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចលើប្រអប់ដើម្បីមើលបំបែក ថ្លៃប្រតិបត្តិការ | ចុចរូបភ្លើងដើម្បីបើក Ads Payments">
+              <div class="flex items-center justify-between mb-1 gap-1">
+                <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${bizGrid2Label}</span>
+                <button type="button" onclick="event.stopPropagation(); openBoostModal(${parts[0]})" title="បើក Ads Payments (Boost)" class="w-5 h-5 -mr-0.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0 active:scale-95 transition"><i data-lucide="flame" class="w-3 h-3"></i></button>
               </div>
-              <span class="font-mono font-bold text-amber-300 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
+              <span class="font-mono font-bold ${bizGrid2ColorCls} block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
                 ${bizGrid2Value > 0 ? '-' + formatUSD(bizGrid2Value) : '$0.00'}
               </span>
             </div>
@@ -10918,9 +10921,9 @@ function getAnalyticsViewHTML() {
   const yearProfit = displayMonths.reduce((sum, m) => sum + monthlyStats[m].profit, 0);
   const yearStock = displayMonths.reduce((sum, m) => sum + (monthlyStats[m].stock || 0), 0);
   const yearShip = displayMonths.reduce((sum, m) => sum + (monthlyStats[m].ship || 0), 0);
-  const yearTotalCost = (yearStock + yearShip) > 0
-    ? (yearStock + yearShip)
-    : Math.max(0, yearRevenue - yearProfit);
+  const yearProductCost = yearStock > 0
+    ? yearStock
+    : Math.max(0, yearRevenue - yearProfit - yearShip);
   const yearExpense = displayMonths.reduce((sum, m) => sum + monthlyStats[m].expense, 0);
   const yearBoxes = displayMonths.reduce((sum, m) => sum + monthlyStats[m].qty, 0);
   const isManager = typeof isAnalyticsManagerUser === 'function' ? isAnalyticsManagerUser() : false;
@@ -10939,23 +10942,26 @@ function getAnalyticsViewHTML() {
     ? (isEn ? 'Total Revenue' : 'ចំណូលសរុប')
     : (isEn ? 'Sales Revenue' : 'ចំណូលលក់');
   const annualBizGrid1Value = isAnnualBizGrid4ManagerMode ? (yearRevenue + yearDiv) : yearRevenue;
-  const annualBizGrid2Label = isAnnualBizGrid4ManagerMode
-    ? (isEn ? 'Boost & Team' : 'Boost & ក្រុម')
-    : (isEn ? 'Boost Spend' : 'ចំណាយ Boost');
-  const annualBizGrid2Value = isAnnualBizGrid4ManagerMode ? (yearBoost + yearTeamExp) : yearBoost;
-  const annualCostSubMode = appState.analyticsBizGrid3CostMode || 'total';
-  const annualBizGrid3Label = annualCostSubMode === 'stock'
-    ? (isEn ? 'Product Cost' : 'ថ្លៃទំនិញ')
-    : (annualCostSubMode === 'ship' ? (isEn ? 'Shipping Fee' : 'ថ្លៃដឹក') : (isEn ? 'Cost' : 'ថ្លៃដើម'));
-  const annualBizGrid3Value = annualCostSubMode === 'stock'
-    ? yearStock
-    : (annualCostSubMode === 'ship' ? yearShip : yearTotalCost);
-  const annualBizGrid3ColorCls = annualCostSubMode === 'stock'
-    ? 'text-sky-400'
-    : (annualCostSubMode === 'ship' ? 'text-orange-300' : 'text-rose-400');
-  const annualBizGrid3DotCls = annualCostSubMode === 'stock'
-    ? 'bg-sky-400 shadow-sm shadow-sky-400/50'
-    : (annualCostSubMode === 'ship' ? 'bg-orange-400 shadow-sm shadow-orange-400/50' : 'bg-rose-400 shadow-sm shadow-rose-400/50');
+  // Clean Annual COGS (Grid 3) & OPEX (Grid 2 with tap-to-inspect cycle)
+  const yearTotalOpex = isAnnualBizGrid4ManagerMode
+    ? (yearBoost + yearShip + yearTeamExp)
+    : (yearBoost + yearShip);
+  const annualOpexSubMode = (appState.analyticsBizGrid2OpexMode === 'team' && !isAnnualBizGrid4ManagerMode)
+    ? 'total'
+    : (appState.analyticsBizGrid2OpexMode || 'total');
+  const annualBizGrid2Label = annualOpexSubMode === 'boost'
+    ? (isEn ? 'Boost Spend' : 'ចំណាយ Boost')
+    : (annualOpexSubMode === 'ship'
+        ? (isEn ? 'Shipping Fee' : 'ថ្លៃដឹកជញ្ជូន')
+        : (annualOpexSubMode === 'team' ? (isEn ? 'Team Expenses' : 'ចំណាយក្រុម') : (isEn ? 'Operating Cost' : 'ថ្លៃប្រតិបត្តិការ')));
+  const annualBizGrid2Value = annualOpexSubMode === 'boost'
+    ? yearBoost
+    : (annualOpexSubMode === 'ship' ? yearShip : (annualOpexSubMode === 'team' ? yearTeamExp : yearTotalOpex));
+  const annualBizGrid2ColorCls = annualOpexSubMode === 'boost'
+    ? 'text-rose-400'
+    : (annualOpexSubMode === 'ship' ? 'text-sky-400' : (annualOpexSubMode === 'team' ? 'text-orange-300' : 'text-amber-300'));
+  const annualBizGrid3Label = isEn ? 'Product Cost' : 'ថ្លៃដើម';
+  const annualBizGrid3Value = yearProductCost;
   const annualBizGrid4Value = isAnnualBizGrid4ManagerMode ? yearManagerBusinessIncome : yearSalesNetProfit;
   const annualBizGrid4Label = isAnnualBizGrid4ManagerMode
     ? (isEn ? 'Business Result' : 'លទ្ធផលអាជីវកម្ម')
@@ -11190,25 +11196,25 @@ function getAnalyticsViewHTML() {
             </span>
           </div>
           <div class="border-t border-white/10 my-2.5"></div>
-          <div onclick="cycleAnalyticsBizGrid3CostMode(event)" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចដើម្បីឆ្លាស់មើល៖ ថ្លៃដើម ⇄ ថ្លៃទំនិញ ⇄ ថ្លៃដឹក">
+          <div>
             <div class="flex items-center justify-between mb-1">
               <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${annualBizGrid3Label}</span>
-              <span class="w-1.5 h-1.5 rounded-full ${annualBizGrid3DotCls} shrink-0"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-rose-400 shadow-sm shadow-rose-400/50 shrink-0"></span>
             </div>
-            <span class="font-mono font-bold ${annualBizGrid3ColorCls} block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
+            <span class="font-mono font-bold text-rose-400 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
               ${annualBizGrid3Value > 0 ? '-' + formatUSD(annualBizGrid3Value) : '$0.00'}
             </span>
           </div>
         </div>
 
-        <!-- Widget 2: Operating Outflow & Net Business Result -->
+        <!-- Widget 2: Operating Cost (Tap box to inspect breakdown, tap flame icon for Ads Payments) & Net Result -->
         <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
-          <div onclick="openBoostModal(${currentActiveYear})" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចដើម្បីមើលតារាង Ads Payments">
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${annualBizGrid2Label}</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-sm shadow-amber-400/50 shrink-0"></span>
+          <div onclick="cycleAnalyticsBizGrid2OpexMode(event)" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចលើប្រអប់ដើម្បីមើលបំបែក ថ្លៃប្រតិបត្តិការ | ចុចរូបភ្លើងដើម្បីបើក Ads Payments">
+            <div class="flex items-center justify-between mb-1 gap-1">
+              <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${annualBizGrid2Label}</span>
+              <button type="button" onclick="event.stopPropagation(); openBoostModal(${currentActiveYear})" title="បើក Ads Payments (Boost)" class="w-5 h-5 -mr-0.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0 active:scale-95 transition"><i data-lucide="flame" class="w-3 h-3"></i></button>
             </div>
-            <span class="font-mono font-bold text-amber-300 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
+            <span class="font-mono font-bold ${annualBizGrid2ColorCls} block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
               ${annualBizGrid2Value > 0 ? '-' + formatUSD(annualBizGrid2Value) : '$0.00'}
             </span>
           </div>
@@ -23486,7 +23492,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.83';
+const CURRENT_APP_VERSION = '69.84';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -39308,17 +39314,23 @@ function toggleAnalyticsBizGrid4Mode(event) {
   if (event && event.stopPropagation) event.stopPropagation();
   if (!isAnalyticsManagerUser()) return;
   appState.analyticsBizGrid4Mode = (appState.analyticsBizGrid4Mode === 'business') ? 'sales' : 'business';
+  if (appState.analyticsBizGrid4Mode !== 'business' && appState.analyticsBizGrid2OpexMode === 'team') {
+    appState.analyticsBizGrid2OpexMode = 'total';
+  }
   if (typeof renderCurrentView === 'function') renderCurrentView();
 }
 window.toggleAnalyticsBizGrid4Mode = toggleAnalyticsBizGrid4Mode;
 
-function cycleAnalyticsBizGrid3CostMode(event) {
+function cycleAnalyticsBizGrid2OpexMode(event) {
   if (event && event.stopPropagation) event.stopPropagation();
-  const cur = appState.analyticsBizGrid3CostMode || 'total';
-  appState.analyticsBizGrid3CostMode = cur === 'total' ? 'stock' : (cur === 'stock' ? 'ship' : 'total');
+  const isMgrBiz = isAnalyticsManagerUser() && appState.analyticsBizGrid4Mode === 'business';
+  const order = isMgrBiz ? ['total', 'boost', 'ship', 'team'] : ['total', 'boost', 'ship'];
+  const cur = appState.analyticsBizGrid2OpexMode || 'total';
+  const nextIdx = (order.indexOf(cur) + 1) % order.length;
+  appState.analyticsBizGrid2OpexMode = order[nextIdx];
   if (typeof renderCurrentView === 'function') renderCurrentView();
 }
-window.cycleAnalyticsBizGrid3CostMode = cycleAnalyticsBizGrid3CostMode;
+window.cycleAnalyticsBizGrid2OpexMode = cycleAnalyticsBizGrid2OpexMode;
 
 function getManagerLedgerForMonth(year, monthNum) {
   const ym = `${String(year)}-${String(parseInt(monthNum, 10)).padStart(2, '0')}`;
