@@ -1,17 +1,60 @@
 /**
- * View 2: Performance Analytics (ផ្ទាំងវិភាគទិន្នន័យ) — 100% SD Dashboard Parity (Desktop Edition)
+ * View 2: Performance Analytics (ផ្ទាំងវិភាគទិន្នន័យ) — 100% Mobile Parity (Desktop Edition)
  * Features:
- * - 3 Perspective Tabs: ទាំងអស់ (All) | អាជីវកម្ម (Business) | ការចំណាយ (Expenses)
- * - Year Selector + Month Capsule Bar (ប្រចាំឆ្នាំ + ខែ ១ ដល់ ១២)
- * - Exact SD Dashboard Formulas: ចំណូលលក់, ចំណេញដុល / ចំណេញសុទ្ធ (toggle), Boost (clickable modal),
- *   ចំណាយផ្ទាល់ខ្លួន, ចំណេញសុទ្ធអាជីវកម្ម, លទ្ធផលសរុបសល់សុទ្ធ (True Net Pocket Cash)
- * - Interactive SVG Expense Donut Chart with Click-to-Drill-Down Category List + Trend Mode toggle
- * - Daily Breakdown Chart & Daily Detail Table (Month View) + 12-Month Grid & Product Mix (Annual View)
+ * - 3 Perspective Tabs: ទិដ្ឋភាពរួម (Overview) | អាជីវកម្ម (Business) | ការចំណាយ (Expenses)
+ * - Year Selector (2025–2030) + Month Capsule Bar (ប្រចាំឆ្នាំ + ខែ ១ ដល់ ១២)
+ * - Accounting-Standard COGS (ថ្លៃដើម) & OPEX (ថ្លៃប្រតិបត្តិការសរុប)
+ * - Priority 1 Ads Payments Boost + Read-Only Manager Ledger (ភាគលាភ & ចំណាយក្រុម)
+ * - Neutral Khmer Labels (លទ្ធផលលក់ផ្ទាល់ខ្លួន, លទ្ធផលអាជីវកម្ម, លទ្ធផលពីក្រុម, លទ្ធផលសរុប)
+ * - Interactive SVG Expense Donut Chart + Daily Breakdown + 12-Month Grid
  */
 
 window.Views = window.Views || {};
 
 const DONUT_COLORS = ['#F97316', '#3B82F6', '#10B981', '#F59E0B', '#EC4899', '#8B5CF6', '#14B8A6', '#EF4444'];
+const ANALYTICS_YEARS = ['2025', '2026', '2027', '2028', '2029', '2030'];
+
+function isAnalyticsManager() {
+  return (typeof isDesktopManagerOrAbove === 'function') ? isDesktopManagerOrAbove() : false;
+}
+
+function fmtSignedUSD(val) {
+  const n = Number(val) || 0;
+  if (n > 0) return '+' + ERP.fmtUSD(n);
+  if (n < 0) return '-' + ERP.fmtUSD(Math.abs(n));
+  return '$0.00';
+}
+
+function getDesktopBoostForMonth(yearStr, mNum) {
+  const data = DataService.data || {};
+  const adsMap = data.adsPaymentsByMonth || {};
+  const hasAdsTab = Object.keys(adsMap).length > 0;
+  const ym = `${yearStr}-${String(mNum).padStart(2, '0')}`;
+  if (hasAdsTab) {
+    return Number(adsMap[ym]) || 0;
+  }
+  const legacy = data.boostByMonth || {};
+  return Number(legacy[mNum]) || 0;
+}
+
+function getDesktopManagerLedgerForMonth(yearStr, mNum) {
+  const data = DataService.data || {};
+  const map = data.managerLedgerByMonth || {};
+  const ym = `${yearStr}-${String(mNum).padStart(2, '0')}`;
+  const entry = map[ym];
+  if (!entry) {
+    return { dividend: 0, teamExpense: 0, netTeam: 0, note: '', hasData: false };
+  }
+  const dividend = Number(entry.dividend) || 0;
+  const teamExpense = Number(entry.teamExpense) || 0;
+  return {
+    dividend,
+    teamExpense,
+    netTeam: Math.round((dividend - teamExpense) * 100) / 100,
+    note: entry.note || '',
+    hasData: Boolean(entry.hasDividend || entry.hasTeamExpense || dividend > 0 || teamExpense > 0 || entry.note)
+  };
+}
 
 window.setAnalyticsTab = function (tab) {
   AppState.analyticsTab = tab;
@@ -35,9 +78,14 @@ window.setAnalyticsYear = function (yr) {
   renderCurrentView();
 };
 
-window.toggleAnalyticsProfitMode = function () {
-  AppState.profitNetBoostMode = !AppState.profitNetBoostMode;
+window.toggleAnalyticsBizMode = function () {
+  if (!isAnalyticsManager()) return;
+  AppState.analyticsBizMode = (AppState.analyticsBizMode === 'business') ? 'personal' : 'business';
   renderCurrentView();
+};
+
+window.toggleAnalyticsProfitMode = function () {
+  window.toggleAnalyticsBizMode();
 };
 
 window.setAnalyticsExpenseChartMode = function (mode) {
@@ -50,7 +98,7 @@ window.selectAnalyticsExpenseCategory = function (cat) {
   renderCurrentView();
 };
 
-window.onAnnualMonthHover = function (monthLabel, rev, exp, prof, boxes) {
+window.onAnnualMonthHover = function (monthLabel, rev, exp, bizRes, boxes) {
   const el = document.getElementById('annual-trend-hover-info');
   if (!el) return;
   el.innerHTML = `
@@ -60,7 +108,7 @@ window.onAnnualMonthHover = function (monthLabel, rev, exp, prof, boxes) {
     <span>•</span>
     <span style="color:var(--rose-text);">ចំណាយ ${ERP.fmtUSD(exp)}</span>
     <span>•</span>
-    <span style="color:var(--blue-text);">ចំណេញ ${ERP.fmtUSD(prof)}</span>
+    <span style="color:${bizRes >= 0 ? 'var(--blue-text)' : 'var(--rose-text)'};">លទ្ធផល ${fmtSignedUSD(bizRes)}</span>
     <span>•</span>
     <span>${ERP.fmtInt(boxes)} ប្រអប់</span>
   `;
@@ -150,9 +198,9 @@ function renderAnnualTrendSvg(monthlyStats, tab, year) {
     return `
       <g class="annual-month-col"
          onclick="selectAnalyticsMonth('${m.monthKey}')"
-         onmouseenter="onAnnualMonthHover('${monthCode} (${year})', ${m.revenue.toFixed(2)}, ${m.expense.toFixed(2)}, ${m.profit.toFixed(2)}, ${m.boxes})"
+         onmouseenter="onAnnualMonthHover('${monthCode} (${year})', ${m.revenue.toFixed(2)}, ${m.expense.toFixed(2)}, ${m.bizResult.toFixed(2)}, ${m.boxes})"
          onmouseleave="onAnnualMonthLeave()">
-        <title>${monthCode} (${year}) — ចំណូល: ${ERP.fmtUSD(m.revenue)} | ចំណាយ: ${ERP.fmtUSD(m.expense)} | ចំណេញ: ${ERP.fmtUSD(m.profit)} | ${m.boxes} ប្រអប់</title>
+        <title>${monthCode} (${year}) — ចំណូល: ${ERP.fmtUSD(m.revenue)} | ចំណាយ: ${ERP.fmtUSD(m.expense)} | លទ្ធផល: ${fmtSignedUSD(m.bizResult)} | ${m.boxes} ប្រអប់</title>
         <rect class="col-hit-bg" x="${(cx - colW / 2 + 4).toFixed(1)}" y="4" width="${(colW - 8).toFixed(1)}" height="${H - 8}" rx="12" />
 
         <!-- Top Value Label -->
@@ -260,19 +308,53 @@ function renderAnnualTrendSvg(monthlyStats, tab, year) {
 
 window.openBoostModal = function (yearOverride) {
   const data = DataService.data || {};
-  const boostByMonth = data.boostByMonth || {};
-  const year = yearOverride || AppState.selectedYear || String(new Date().getFullYear());
+  const year = String(yearOverride || AppState.selectedYear || new Date().getFullYear());
+  const allEntries = Array.isArray(data.adsPaymentsEntries) ? data.adsPaymentsEntries : [];
+  const yearEntries = allEntries.filter(e => (e.yearMonth || '').startsWith(`${year}-`));
   let totalActual = 0;
+  let activeMonths = 0;
 
   const cardsHtml = window.KH_MONTHS.map((mName, idx) => {
     const mNum = idx + 1;
-    const actual = Number(boostByMonth[mNum]) || 0;
+    const ym = `${year}-${String(mNum).padStart(2, '0')}`;
+    const actual = getDesktopBoostForMonth(year, mNum);
+    const mEntries = yearEntries.filter(e => e.yearMonth === ym);
     totalActual += actual;
+    if (actual > 0) activeMonths++;
+
+    const detailRows = mEntries.length > 0 ? `
+      <div style="margin-top:10px;padding-top:8px;border-top:1px dashed var(--border-subtle);max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;">
+        ${mEntries.slice().reverse().map(e => `
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;padding:3px 0;">
+            <span class="mono" style="color:var(--text-secondary);">${ERP.escapeHtml(e.date)}</span>
+            <span class="mono" style="font-weight:700;color:var(--orange-text);">${ERP.fmtUSD(e.amount)}</span>
+          </div>
+        `).join('')}
+      </div>
+    ` : '';
+
+    if (mEntries.length > 0) {
+      return `
+        <details style="padding:13px 15px;border-radius:12px;background:var(--bg-surface-2);border:1px solid var(--border-subtle);">
+          <summary style="list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div>
+              <div style="font-weight:700;font-size:13px;">ខែ${mName} ${year}</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${mEntries.length} ប្រតិបត្តិការ Facebook Ads • ចុចពន្លា ▾</div>
+            </div>
+            <div class="mono" style="font-size:16px;font-weight:800;color:var(--orange-text);">
+              ${ERP.fmtUSD(actual)}
+            </div>
+          </summary>
+          ${detailRows}
+        </details>
+      `;
+    }
+
     return `
-      <div style="padding:13px 15px;border-radius:12px;background:var(--bg-surface-2);border:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;">
+      <div style="padding:13px 15px;border-radius:12px;background:var(--bg-surface-2);border:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;opacity:${actual > 0 ? '1' : '0.6'};">
         <div>
           <div style="font-weight:700;font-size:13px;">ខែ${mName} ${year}</div>
-          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">ចំណាយផ្សព្វផ្សាយជាក់ស្តែង</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">${actual > 0 ? 'ចំណាយផ្សព្វផ្សាយជាក់ស្តែង' : 'មិនទាន់មានទិន្នន័យ'}</div>
         </div>
         <div class="mono" style="font-size:16px;font-weight:800;color:${actual > 0 ? 'var(--orange-text)' : 'var(--text-muted)'};">
           ${ERP.fmtUSD(actual)}
@@ -281,21 +363,92 @@ window.openBoostModal = function (yearOverride) {
     `;
   }).join('');
 
+  const avgPerMonth = activeMonths > 0 ? (totalActual / activeMonths) : 0;
+  const yearOptions = [...new Set([...ANALYTICS_YEARS, year])].sort()
+    .map(y => `<option value="${y}" ${y === year ? 'selected' : ''}>ឆ្នាំ ${y}</option>`).join('');
+
   openErpModal(
-    `<i data-lucide="flame" style="color:var(--orange);"></i> <span>តារាងចំណាយ Boost &amp; ផែនការ — ឆ្នាំ ${year}</span>`,
+    `<i data-lucide="flame" style="color:var(--orange);"></i> <span>តារាងចំណាយ Boost (Ads Payments) — ឆ្នាំ ${year}</span>`,
     `
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <span class="badge neutral">ប្រភព៖ Ads Payments (Google Sheet)</span>
+        <select class="form-input mono" style="width:120px;height:34px;font-weight:700;" onchange="openBoostModal(this.value)">
+          ${yearOptions}
+        </select>
+      </div>
       <div class="grid-3" style="margin-bottom:16px;">
         <div style="padding:14px;border-radius:12px;background:var(--orange-soft);border:1px solid var(--orange-border);">
-          <div style="font-size:11.5px;color:var(--orange-text);font-weight:700;">សរុប Boost ជាក់ស្តែង</div>
+          <div style="font-size:11.5px;color:var(--orange-text);font-weight:700;">សរុប Boost (${year})</div>
           <div class="mono" style="font-size:20px;font-weight:800;color:var(--orange-text);margin-top:4px;">${ERP.fmtUSD(totalActual)}</div>
         </div>
         <div style="padding:14px;border-radius:12px;background:var(--bg-surface-2);border:1px solid var(--border-subtle);">
-          <div style="font-size:11.5px;color:var(--text-muted);font-weight:700;">មធ្យមប្រចាំខែ</div>
-          <div class="mono" style="font-size:20px;font-weight:800;margin-top:4px;">${ERP.fmtUSD(totalActual / 12)}</div>
+          <div style="font-size:11.5px;color:var(--text-muted);font-weight:700;">មធ្យម / ខែ (${activeMonths} ខែ)</div>
+          <div class="mono" style="font-size:20px;font-weight:800;margin-top:4px;">${ERP.fmtUSD(avgPerMonth)}</div>
         </div>
         <div style="padding:14px;border-radius:12px;background:var(--emerald-soft);border:1px solid var(--emerald-border);">
-          <div style="font-size:11.5px;color:var(--emerald-text);font-weight:700;">ឆ្នាំគោលដៅ</div>
-          <div class="mono" style="font-size:20px;font-weight:800;color:var(--emerald-text);margin-top:4px;">${year}</div>
+          <div style="font-size:11.5px;color:var(--emerald-text);font-weight:700;">ប្រតិបត្តិការ Ads</div>
+          <div class="mono" style="font-size:20px;font-weight:800;color:var(--emerald-text);margin-top:4px;">${ERP.fmtInt(yearEntries.length)} ដង</div>
+        </div>
+      </div>
+      <div class="grid-2">${cardsHtml}</div>
+    `
+  );
+};
+
+window.openManagerLedgerModal = function (yearOverride) {
+  if (!isAnalyticsManager()) return;
+  const year = String(yearOverride || AppState.selectedYear || new Date().getFullYear());
+  let totalDiv = 0;
+  let totalTeamExp = 0;
+
+  const cardsHtml = window.KH_MONTHS.map((mName, idx) => {
+    const mNum = idx + 1;
+    const led = getDesktopManagerLedgerForMonth(year, mNum);
+    totalDiv += led.dividend;
+    totalTeamExp += led.teamExpense;
+    const netTeam = led.netTeam;
+    const hasData = led.hasData;
+
+    return `
+      <div style="padding:13px 15px;border-radius:12px;background:var(--bg-surface-2);border:1px solid ${hasData ? 'var(--border-strong)' : 'var(--border-subtle)'};opacity:${hasData ? '1' : '0.55'};">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <strong style="font-size:13px;">ខែ${mName} ${year}</strong>
+          <span class="mono" style="font-size:14px;font-weight:800;color:${netTeam >= 0 ? 'var(--emerald-text)' : 'var(--rose-text)'};">${fmtSignedUSD(netTeam)}</span>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--text-secondary);">
+          <span>ភាគលាភ៖ <strong class="mono" style="color:var(--emerald-text);">${ERP.fmtUSD(led.dividend)}</strong></span>
+          <span>ចំណាយក្រុម៖ <strong class="mono" style="color:var(--rose-text);">${led.teamExpense > 0 ? '-' + ERP.fmtUSD(led.teamExpense) : '$0.00'}</strong></span>
+        </div>
+        ${led.note ? `<div style="margin-top:6px;font-size:11px;color:var(--text-muted);padding-top:6px;border-top:1px dashed var(--border-subtle);">${ERP.escapeHtml(led.note)}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+
+  const totalNetTeam = Math.round((totalDiv - totalTeamExp) * 100) / 100;
+  const yearOptions = [...new Set([...ANALYTICS_YEARS, year])].sort()
+    .map(y => `<option value="${y}" ${y === year ? 'selected' : ''}>ឆ្នាំ ${y}</option>`).join('');
+
+  openErpModal(
+    `<i data-lucide="landmark" style="color:var(--emerald);"></i> <span>បញ្ជីភាគលាភ និងចំណាយក្រុម — ឆ្នាំ ${year}</span>`,
+    `
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <span class="badge neutral">ប្រភព៖ Manager Ledger (Google Sheet • សម្រាប់តែមើល)</span>
+        <select class="form-input mono" style="width:120px;height:34px;font-weight:700;" onchange="openManagerLedgerModal(this.value)">
+          ${yearOptions}
+        </select>
+      </div>
+      <div class="grid-3" style="margin-bottom:16px;">
+        <div style="padding:14px;border-radius:12px;background:var(--emerald-soft);border:1px solid var(--emerald-border);">
+          <div style="font-size:11.5px;color:var(--emerald-text);font-weight:700;">ភាគលាភ (${year})</div>
+          <div class="mono" style="font-size:20px;font-weight:800;color:var(--emerald-text);margin-top:4px;">${ERP.fmtUSD(totalDiv)}</div>
+        </div>
+        <div style="padding:14px;border-radius:12px;background:var(--rose-soft);border:1px solid var(--rose-border);">
+          <div style="font-size:11.5px;color:var(--rose-text);font-weight:700;">ចំណាយក្រុម</div>
+          <div class="mono" style="font-size:20px;font-weight:800;color:var(--rose-text);margin-top:4px;">${totalTeamExp > 0 ? '-' + ERP.fmtUSD(totalTeamExp) : '$0.00'}</div>
+        </div>
+        <div style="padding:14px;border-radius:12px;background:var(--bg-surface-2);border:1px solid var(--border-strong);">
+          <div style="font-size:11.5px;color:var(--text-muted);font-weight:700;">លទ្ធផលពីក្រុម</div>
+          <div class="mono" style="font-size:20px;font-weight:800;color:${totalNetTeam >= 0 ? 'var(--emerald-text)' : 'var(--rose-text)'};margin-top:4px;">${fmtSignedUSD(totalNetTeam)}</div>
         </div>
       </div>
       <div class="grid-2">${cardsHtml}</div>
@@ -434,15 +587,64 @@ function renderExpenseDonutSection(expenses, scopeLabel) {
   `;
 }
 
-// Render Dynamic KPI Grid + Bottom Highlight Banner (100% SD Dashboard Formulas)
+// Render Dynamic KPI Grid + Bottom Highlight Banner (100% Accounting & Mobile Parity)
 function renderAnalyticsKpiBlock(tab, stats, scopeLabel, yearNum) {
-  const isNet = Boolean(AppState.profitNetBoostMode);
-  const netBizProfit = stats.profit - stats.boost;
-  const trueNetPocket = (stats.profit - stats.boost) - stats.expense;
-  const displayedProfit = isNet ? netBizProfit : stats.profit;
-  const displayedProfitLabel = isNet ? 'ចំណេញសុទ្ធ (ដក Boost)' : 'ចំណេញដុល (ចុចប្តូរ)';
+  const isMgr = isAnalyticsManager();
+  const isFullBiz = isMgr && (AppState.analyticsBizMode !== 'personal');
+
+  const personalSalesResult = stats.personalSalesResult; // salesRev - cogs - shipFee - boost (= profit - boost)
+  const netTeam = stats.netTeam;                         // dividend - teamExpense
+  const bizResult = stats.bizResult;                     // personalSalesResult + netTeam
+  const trueNetPocket = (isMgr ? bizResult : personalSalesResult) - stats.expense;
 
   if (tab === 'all') {
+    if (isMgr) {
+      return `
+        <div class="grid-4">
+          <div class="kpi-card card-lift">
+            <div class="kpi-top"><span class="kpi-label">លទ្ធផលលក់ផ្ទាល់ខ្លួន</span><span class="kpi-icon blue"><i data-lucide="shopping-bag"></i></span></div>
+            <div class="kpi-value" style="color:${personalSalesResult >= 0 ? 'var(--emerald-text)' : 'var(--rose-text)'};">${fmtSignedUSD(personalSalesResult)}</div>
+            <div class="kpi-sub">ចំណូលលក់ ${ERP.fmtUSD(stats.revenue)} • ${ERP.fmtInt(stats.boxes)} ប្រអប់</div>
+          </div>
+
+          <div class="kpi-card card-lift" onclick="openManagerLedgerModal(${yearNum})" style="cursor:pointer;" title="ចុចដើម្បីមើលបញ្ជីភាគលាភ និងចំណាយក្រុម">
+            <div class="kpi-top"><span class="kpi-label">ភាគលាភ</span><span class="kpi-icon emerald"><i data-lucide="landmark"></i></span></div>
+            <div class="kpi-value" style="color:${netTeam >= 0 ? 'var(--emerald-text)' : 'var(--rose-text)'};">${fmtSignedUSD(netTeam)}</div>
+            <div class="kpi-sub">ភាគលាភ ${ERP.fmtUSD(stats.dividend)} − ក្រុម ${ERP.fmtUSD(stats.teamExpense)}</div>
+          </div>
+
+          <div class="kpi-card card-lift" onclick="openManagerLedgerModal(${yearNum})" style="cursor:pointer;" title="ចុចដើម្បីមើលបញ្ជីភាគលាភ និងចំណាយក្រុម">
+            <div class="kpi-top"><span class="kpi-label">លទ្ធផលអាជីវកម្ម</span><span class="kpi-icon indigo"><i data-lucide="briefcase"></i></span></div>
+            <div class="kpi-value" style="color:${bizResult >= 0 ? 'var(--emerald-text)' : 'var(--rose-text)'};">${fmtSignedUSD(bizResult)}</div>
+            <div class="kpi-sub">លក់ផ្ទាល់ខ្លួន + ភាគលាភ</div>
+          </div>
+
+          <div class="kpi-card card-lift">
+            <div class="kpi-top"><span class="kpi-label">ចំណាយផ្ទាល់ខ្លួន</span><span class="kpi-icon rose"><i data-lucide="receipt"></i></span></div>
+            <div class="kpi-value" style="color:var(--rose-text);">${stats.expense > 0 ? '-' + ERP.fmtUSD(stats.expense) : '$0.00'}</div>
+            <div class="kpi-sub">${ERP.fmtInt(stats.expCount)} ប្រតិបត្តិការចំណាយ</div>
+          </div>
+        </div>
+
+        <div class="hero-banner ${trueNetPocket >= 0 ? 'emerald' : 'rose'}" style="padding:16px 22px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+            <div>
+              <div style="font-size:15px;font-weight:800;color:${trueNetPocket >= 0 ? 'var(--emerald-text)' : 'var(--rose-text)'};display:flex;align-items:center;gap:6px;">
+                <i data-lucide="wallet" style="width:16px;height:16px;"></i>
+                <span>លទ្ធផលសរុប — ${ERP.escapeHtml(scopeLabel)}</span>
+              </div>
+              <div class="mono" style="font-size:12px;color:var(--text-secondary);margin-top:3px;">
+                លទ្ធផលអាជីវកម្ម (${fmtSignedUSD(bizResult)}) − ចំណាយផ្ទាល់ខ្លួន (${ERP.fmtUSD(stats.expense)})
+              </div>
+            </div>
+            <div class="mono" style="font-size:26px;font-weight:800;color:${trueNetPocket >= 0 ? 'var(--emerald-text)' : 'var(--rose-text)'};">
+              ${fmtSignedUSD(trueNetPocket)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     return `
       <div class="grid-4">
         <div class="kpi-card card-lift">
@@ -451,39 +653,38 @@ function renderAnalyticsKpiBlock(tab, stats, scopeLabel, yearNum) {
           <div class="kpi-sub">${ERP.fmtInt(stats.boxes)} ប្រអប់ • ${ERP.fmtInt(stats.orders)} កុម្ម៉ង់</div>
         </div>
 
-        <div class="kpi-card card-lift" onclick="toggleAnalyticsProfitMode()" style="cursor:pointer;" title="ចុចដើម្បីប្តូររវាង ចំណេញដុល និង ចំណេញសុទ្ធ">
-          <div class="kpi-top"><span class="kpi-label">${displayedProfitLabel}</span><span class="kpi-icon blue"><i data-lucide="coins"></i></span></div>
-          <div class="kpi-value" style="color:var(--blue-text);">${ERP.fmtUSD(displayedProfit)}</div>
-          <div class="kpi-sub">ចុចលើកាតដើម្បីប្តូររបៀបមើល ⇄</div>
+        <div class="kpi-card card-lift">
+          <div class="kpi-top"><span class="kpi-label">ថ្លៃដើម</span><span class="kpi-icon blue"><i data-lucide="package"></i></span></div>
+          <div class="kpi-value" style="color:var(--blue-text);">${stats.cogs > 0 ? '-' + ERP.fmtUSD(stats.cogs) : '$0.00'}</div>
+          <div class="kpi-sub">ថ្លៃផលិតផលសរុប</div>
         </div>
 
-        <div class="kpi-card card-lift" onclick="openBoostModal(${yearNum})" style="cursor:pointer;" title="ចុចដើម្បីមើលតារាង Boost & ផែនការ">
-          <div class="kpi-top"><span class="kpi-label">ចំនួនលុយ Boost</span><span class="kpi-icon gold"><i data-lucide="flame"></i></span></div>
-          <div class="kpi-value" style="color:var(--gold-text);">${stats.boost > 0 ? '-' + ERP.fmtUSD(stats.boost) : '$0.00'}</div>
-          <div class="kpi-sub">ចុចមើលតារាង Boost ប្រចាំឆ្នាំ ➔</div>
+        <div class="kpi-card card-lift" onclick="openBoostModal(${yearNum})" style="cursor:pointer;" title="ចុចដើម្បីមើលតារាង Boost">
+          <div class="kpi-top"><span class="kpi-label">ថ្លៃប្រតិបត្តិការសរុប</span><span class="kpi-icon gold"><i data-lucide="flame"></i></span></div>
+          <div class="kpi-value" style="color:var(--gold-text);">${stats.personalOpex > 0 ? '-' + ERP.fmtUSD(stats.personalOpex) : '$0.00'}</div>
+          <div class="kpi-sub">Boost ${ERP.fmtUSD(stats.boost)} + ដឹក ${ERP.fmtUSD(stats.shipFee)}</div>
         </div>
 
         <div class="kpi-card card-lift">
           <div class="kpi-top"><span class="kpi-label">ចំណាយផ្ទាល់ខ្លួន</span><span class="kpi-icon rose"><i data-lucide="receipt"></i></span></div>
-          <div class="kpi-value" style="color:var(--rose-text);">-${ERP.fmtUSD(stats.expense)}</div>
+          <div class="kpi-value" style="color:var(--rose-text);">${stats.expense > 0 ? '-' + ERP.fmtUSD(stats.expense) : '$0.00'}</div>
           <div class="kpi-sub">${ERP.fmtInt(stats.expCount)} ប្រតិបត្តិការចំណាយ</div>
         </div>
       </div>
 
-      <!-- True Net Pocket Cash Highlight Banner -->
       <div class="hero-banner ${trueNetPocket >= 0 ? 'emerald' : 'rose'}" style="padding:16px 22px;">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
           <div>
             <div style="font-size:15px;font-weight:800;color:${trueNetPocket >= 0 ? 'var(--emerald-text)' : 'var(--rose-text)'};display:flex;align-items:center;gap:6px;">
               <i data-lucide="wallet" style="width:16px;height:16px;"></i>
-              <span>លទ្ធផលសរុបសល់សុទ្ធពិត — ${ERP.escapeHtml(scopeLabel)}</span>
+              <span>លទ្ធផលសរុប — ${ERP.escapeHtml(scopeLabel)}</span>
             </div>
             <div class="mono" style="font-size:12px;color:var(--text-secondary);margin-top:3px;">
-              (ចំណេញដុល ${ERP.fmtUSD(stats.profit)} − Boost ${ERP.fmtUSD(stats.boost)}) − ចំណាយ ${ERP.fmtUSD(stats.expense)}
+              លទ្ធផលលក់ផ្ទាល់ខ្លួន (${fmtSignedUSD(personalSalesResult)}) − ចំណាយផ្ទាល់ខ្លួន (${ERP.fmtUSD(stats.expense)})
             </div>
           </div>
           <div class="mono" style="font-size:26px;font-weight:800;color:${trueNetPocket >= 0 ? 'var(--emerald-text)' : 'var(--rose-text)'};">
-            ${ERP.fmtUSD(trueNetPocket)}
+            ${fmtSignedUSD(trueNetPocket)}
           </div>
         </div>
       </div>
@@ -492,30 +693,45 @@ function renderAnalyticsKpiBlock(tab, stats, scopeLabel, yearNum) {
 
   if (tab === 'business') {
     const avgBoxes = stats.orders > 0 ? (stats.boxes / stats.orders).toFixed(1) : '0.0';
+    const shownRev = isFullBiz ? stats.totalBizRevenue : stats.revenue;
+    const shownRevLabel = isFullBiz ? 'ចំណូលសរុប' : 'ចំណូលលក់';
+    const shownRevSub = isFullBiz
+      ? `លក់ ${ERP.fmtUSD(stats.revenue)} + ភាគលាភ ${ERP.fmtUSD(stats.dividend)}`
+      : `${ERP.fmtInt(stats.boxes)} ប្រអប់ • ${ERP.fmtInt(stats.orders)} កុម្ម៉ង់`;
+    const shownOpex = isFullBiz ? stats.fullBizOpex : stats.personalOpex;
+    const shownOpexSub = isFullBiz
+      ? `Boost ${ERP.fmtUSD(stats.boost)} + ដឹក ${ERP.fmtUSD(stats.shipFee)} + ក្រុម ${ERP.fmtUSD(stats.teamExpense)}`
+      : `Boost ${ERP.fmtUSD(stats.boost)} + ដឹក ${ERP.fmtUSD(stats.shipFee)}`;
+    const shownResult = isFullBiz ? bizResult : personalSalesResult;
+    const shownResultLabel = isFullBiz ? 'លទ្ធផលអាជីវកម្ម' : 'លទ្ធផលលក់ផ្ទាល់ខ្លួន';
+
     return `
       <div class="grid-4">
         <div class="kpi-card card-lift">
-          <div class="kpi-top"><span class="kpi-label">ចំណូលលក់សរុប</span><span class="kpi-icon emerald"><i data-lucide="trending-up"></i></span></div>
-          <div class="kpi-value" style="color:var(--emerald-text);">${ERP.fmtUSD(stats.revenue)}</div>
-          <div class="kpi-sub">${ERP.escapeHtml(scopeLabel)}</div>
-        </div>
-
-        <div class="kpi-card card-lift" onclick="toggleAnalyticsProfitMode()" style="cursor:pointer;">
-          <div class="kpi-top"><span class="kpi-label">${displayedProfitLabel}</span><span class="kpi-icon blue"><i data-lucide="coins"></i></span></div>
-          <div class="kpi-value" style="color:var(--blue-text);">${ERP.fmtUSD(displayedProfit)}</div>
-          <div class="kpi-sub">អត្រាចំណេញ ${stats.revenue > 0 ? ((stats.profit / stats.revenue) * 100).toFixed(1) : '0.0'}%</div>
-        </div>
-
-        <div class="kpi-card card-lift" onclick="openBoostModal(${yearNum})" style="cursor:pointer;">
-          <div class="kpi-top"><span class="kpi-label">ចំនួនលុយ Boost</span><span class="kpi-icon gold"><i data-lucide="flame"></i></span></div>
-          <div class="kpi-value" style="color:var(--gold-text);">${stats.boost > 0 ? '-' + ERP.fmtUSD(stats.boost) : '$0.00'}</div>
-          <div class="kpi-sub">ចុចមើលផែនការ Boost ➔</div>
+          <div class="kpi-top"><span class="kpi-label">${shownRevLabel}</span><span class="kpi-icon emerald"><i data-lucide="trending-up"></i></span></div>
+          <div class="kpi-value" style="color:var(--emerald-text);">${ERP.fmtUSD(shownRev)}</div>
+          <div class="kpi-sub">${shownRevSub}</div>
         </div>
 
         <div class="kpi-card card-lift">
-          <div class="kpi-top"><span class="kpi-label">ចំណេញសុទ្ធអាជីវកម្ម</span><span class="kpi-icon emerald"><i data-lucide="badge-dollar-sign"></i></span></div>
-          <div class="kpi-value" style="color:${netBizProfit >= 0 ? 'var(--emerald-text)' : 'var(--rose-text)'};">${ERP.fmtUSD(netBizProfit)}</div>
-          <div class="kpi-sub">ចំណេញដុល − លុយ Boost</div>
+          <div class="kpi-top"><span class="kpi-label">ថ្លៃដើម</span><span class="kpi-icon blue"><i data-lucide="package"></i></span></div>
+          <div class="kpi-value" style="color:var(--blue-text);">${stats.cogs > 0 ? '-' + ERP.fmtUSD(stats.cogs) : '$0.00'}</div>
+          <div class="kpi-sub">ថ្លៃផលិតផល (${ERP.fmtInt(stats.boxes)} ប្រអប់)</div>
+        </div>
+
+        <div class="kpi-card card-lift" onclick="openBoostModal(${yearNum})" style="cursor:pointer;" title="ចុចដើម្បីមើលតារាង Boost">
+          <div class="kpi-top"><span class="kpi-label">ថ្លៃប្រតិបត្តិការសរុប</span><span class="kpi-icon gold"><i data-lucide="flame"></i></span></div>
+          <div class="kpi-value" style="color:var(--gold-text);">${shownOpex > 0 ? '-' + ERP.fmtUSD(shownOpex) : '$0.00'}</div>
+          <div class="kpi-sub">${shownOpexSub}</div>
+        </div>
+
+        <div class="kpi-card card-lift" ${isMgr ? 'onclick="toggleAnalyticsBizMode()" style="cursor:pointer;" title="ចុចដើម្បីប្តូររវាង លទ្ធផលអាជីវកម្ម និង លទ្ធផលលក់ផ្ទាល់ខ្លួន"' : ''}>
+          <div class="kpi-top">
+            <span class="kpi-label">${shownResultLabel}</span>
+            ${isFullBiz ? `<span class="kpi-icon emerald" onclick="event.stopPropagation(); openManagerLedgerModal(${yearNum});" style="cursor:pointer;" title="មើលបញ្ជី Manager Ledger"><i data-lucide="landmark"></i></span>` : `<span class="kpi-icon emerald"><i data-lucide="badge-dollar-sign"></i></span>`}
+          </div>
+          <div class="kpi-value" style="color:${shownResult >= 0 ? 'var(--emerald-text)' : 'var(--rose-text)'};">${fmtSignedUSD(shownResult)}</div>
+          <div class="kpi-sub">${isMgr ? 'ចុចលើកាតដើម្បីប្តូររបៀបមើល ⇄' : 'ចំណូលលក់ − ថ្លៃដើម − ប្រតិបត្តិការ'}</div>
         </div>
       </div>
 
@@ -525,7 +741,10 @@ function renderAnalyticsKpiBlock(tab, stats, scopeLabel, yearNum) {
             <strong style="font-size:14px;color:var(--indigo-text);display:inline-flex;align-items:center;gap:6px;"><i data-lucide="package" style="width:15px;height:15px;"></i> ទិន្នផលលក់ — ${ERP.escapeHtml(scopeLabel)}</strong>
             <div class="mono" style="font-size:12px;color:var(--text-secondary);margin-top:2px;">លក់បាន ${ERP.fmtInt(stats.boxes)} ប្រអប់ • ${ERP.fmtInt(stats.orders)} កុម្ម៉ង់</div>
           </div>
-          <span class="badge indigo mono" style="font-size:13px;">មធ្យម ${avgBoxes} ប្រអប់ / កុម្ម៉ង់</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            ${isMgr ? `<button type="button" class="badge neutral" onclick="toggleAnalyticsBizMode()" style="cursor:pointer;">${isFullBiz ? 'ប្តូរទៅ៖ លក់ផ្ទាល់ខ្លួន ⇄' : 'ប្តូរទៅ៖ អាជីវកម្មសរុប ⇄'}</button>` : ''}
+            <span class="badge indigo mono" style="font-size:13px;">មធ្យម ${avgBoxes} ប្រអប់ / កុម្ម៉ង់</span>
+          </div>
         </div>
       </div>
     `;
@@ -568,7 +787,7 @@ window.Views.analytics = function () {
   const tab = AppState.analyticsTab || 'all';
   const drillKey = AppState.analyticsMonthKey; // null = Annual, 'YYYY-MM' = Month
   const expMode = AppState.analyticsExpenseChartMode || 'donut';
-  const boostByMonth = data.boostByMonth || {};
+  const isMgr = isAnalyticsManager();
 
   const yearSales = (data.personalSales || []).filter(s => (s.isoDate || '').startsWith(year));
   const yearExp = (data.expenses || []).filter(e => (e.isoDate || '').startsWith(year));
@@ -581,18 +800,31 @@ window.Views.analytics = function () {
     const mExp = yearExp.filter(e => (e.isoDate || '').startsWith(mKey));
     const rev = mSales.reduce((s, r) => s + (r.totalAmount || 0), 0);
     const prof = mSales.reduce((s, r) => s + (r.profit || 0), 0);
+    const cogs = mSales.reduce((s, r) => s + (r.stock || 0), 0);
+    const shipFee = mSales.reduce((s, r) => s + (r.shipFee || 0), 0);
     const boxes = mSales.reduce((s, r) => s + (r.totalBoxQty || 0), 0);
     const exp = mExp.reduce((s, r) => s + (r.amount || 0), 0);
-    const boost = Number(boostByMonth[mNum]) || 0;
-    return { monthKey: mKey, mNum, label: `ខែ ${mNum}`, name, revenue: rev, profit: prof, boxes, orders: mSales.length, expense: exp, expCount: mExp.length, boost };
+    const boost = getDesktopBoostForMonth(year, mNum);
+    const led = isMgr ? getDesktopManagerLedgerForMonth(year, mNum) : { dividend: 0, teamExpense: 0, netTeam: 0 };
+    const personalSalesResult = prof - boost;
+    const bizResult = personalSalesResult + led.netTeam;
+    return {
+      monthKey: mKey, mNum, label: `ខែ ${mNum}`, name,
+      revenue: rev, profit: prof, cogs, shipFee, boxes, orders: mSales.length,
+      expense: exp, expCount: mExp.length, boost,
+      dividend: led.dividend, teamExpense: led.teamExpense, netTeam: led.netTeam,
+      personalSalesResult, bizResult
+    };
   });
 
   // Active scope data (Month or Full Year)
   const scopeSales = drillKey ? yearSales.filter(s => (s.isoDate || '').startsWith(drillKey)) : yearSales;
   const scopeExp = drillKey ? yearExp.filter(e => (e.isoDate || '').startsWith(drillKey)) : yearExp;
-  const scopeBoost = drillKey
-    ? (Number(boostByMonth[parseInt(drillKey.split('-')[1], 10)]) || 0)
-    : monthlyStats.reduce((s, m) => s + m.boost, 0);
+  const activeMonthObj = drillKey ? monthlyStats.find(m => m.monthKey === drillKey) : null;
+  const scopeBoost = activeMonthObj ? activeMonthObj.boost : monthlyStats.reduce((s, m) => s + m.boost, 0);
+  const scopeDividend = activeMonthObj ? activeMonthObj.dividend : monthlyStats.reduce((s, m) => s + m.dividend, 0);
+  const scopeTeamExpense = activeMonthObj ? activeMonthObj.teamExpense : monthlyStats.reduce((s, m) => s + m.teamExpense, 0);
+  const scopeNetTeam = Math.round((scopeDividend - scopeTeamExpense) * 100) / 100;
 
   let maxExpense = 0, maxExpenseDesc = '—';
   const expDaysSet = new Set();
@@ -604,14 +836,31 @@ window.Views.analytics = function () {
     }
   });
 
+  const scopeRevenue = scopeSales.reduce((s, r) => s + (r.totalAmount || 0), 0);
+  const scopeProfit = scopeSales.reduce((s, r) => s + (r.profit || 0), 0);
+  const scopeCogs = scopeSales.reduce((s, r) => s + (r.stock || 0), 0);
+  const scopeShipFee = scopeSales.reduce((s, r) => s + (r.shipFee || 0), 0);
+  const scopePersonalSalesResult = scopeProfit - scopeBoost;
+  const scopeBizResult = scopePersonalSalesResult + scopeNetTeam;
+
   const scopeStats = {
-    revenue: scopeSales.reduce((s, r) => s + (r.totalAmount || 0), 0),
-    profit: scopeSales.reduce((s, r) => s + (r.profit || 0), 0),
+    revenue: scopeRevenue,
+    totalBizRevenue: scopeRevenue + scopeDividend,
+    profit: scopeProfit,
+    cogs: scopeCogs,
+    shipFee: scopeShipFee,
+    personalOpex: scopeBoost + scopeShipFee,
+    fullBizOpex: scopeBoost + scopeShipFee + scopeTeamExpense,
     boxes: scopeSales.reduce((s, r) => s + (r.totalBoxQty || 0), 0),
     orders: scopeSales.length,
     expense: scopeExp.reduce((s, r) => s + (r.amount || 0), 0),
     expCount: scopeExp.length,
     boost: scopeBoost,
+    dividend: scopeDividend,
+    teamExpense: scopeTeamExpense,
+    netTeam: scopeNetTeam,
+    personalSalesResult: scopePersonalSalesResult,
+    bizResult: scopeBizResult,
     activeDays: expDaysSet.size || 1,
     maxExpense,
     maxExpenseDesc
@@ -728,9 +977,9 @@ window.Views.analytics = function () {
                 <th class="text-center">កុម្ម៉ង់</th>
                 <th class="text-center">ប្រអប់</th>
                 <th class="text-right">ចំណូល ($)</th>
-                <th class="text-right">ចំណេញដុល ($)</th>
+                <th class="text-right">លទ្ធផលលក់ ($)</th>
                 <th class="text-right">ចំណាយ ($)</th>
-                <th class="text-right">សល់សុទ្ធ ($)</th>
+                <th class="text-right">លទ្ធផលសរុប ($)</th>
               </tr>
             </thead>
             <tbody>
@@ -780,7 +1029,7 @@ window.Views.analytics = function () {
         </div>
         <div class="grid-4">
           ${monthlyStats.map(m => {
-            const net = (m.profit - m.boost) - m.expense;
+            const net = (isMgr ? m.bizResult : m.personalSalesResult) - m.expense;
             return `
               <div onclick="selectAnalyticsMonth('${m.monthKey}')" class="card-lift"
                    style="cursor:pointer;padding:14px;border-radius:12px;background:var(--bg-surface-2);border:1px solid var(--border-subtle);">
@@ -790,12 +1039,12 @@ window.Views.analytics = function () {
                 </div>
                 <div class="mono" style="font-size:17px;font-weight:800;color:var(--emerald-text);">${ERP.fmtUSD(m.revenue)}</div>
                 <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-top:6px;">
-                  <span>ចំណេញ៖ ${ERP.fmtUSD(m.profit)}</span>
+                  <span>លទ្ធផល៖ ${fmtSignedUSD(isMgr ? m.bizResult : m.personalSalesResult)}</span>
                   <span style="color:var(--rose-text);">ចំណាយ៖ ${ERP.fmtUSD(m.expense)}</span>
                 </div>
                 <div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border-subtle);display:flex;justify-content:space-between;font-size:11px;">
-                  <span style="color:var(--text-muted);">សល់សុទ្ធ៖</span>
-                  <strong class="mono" style="color:${net >= 0 ? 'var(--emerald-text)' : 'var(--rose-text)'};">${ERP.fmtUSD(net)}</strong>
+                  <span style="color:var(--text-muted);">លទ្ធផលសរុប៖</span>
+                  <strong class="mono" style="color:${net >= 0 ? 'var(--emerald-text)' : 'var(--rose-text)'};">${fmtSignedUSD(net)}</strong>
                 </div>
               </div>
             `;
@@ -810,27 +1059,32 @@ window.Views.analytics = function () {
       <!-- Top Control Bar: Perspective Tabs + Year Selector + Month Capsule Strip -->
       <div class="card" style="padding:16px 20px;display:flex;flex-direction:column;gap:14px;">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
-          <!-- 3 Perspective Tabs (Matching SD Dashboard) -->
+          <!-- 3 Perspective Tabs (Matching Mobile Parity) -->
           <div class="tab-bar">
             <button type="button" class="tab-btn ${tab === 'all' ? 'active' : ''}" onclick="setAnalyticsTab('all')">
-              <i data-lucide="layers"></i> ទាំងអស់ (All)
+              <i data-lucide="layers"></i> ទិដ្ឋភាពរួម
             </button>
             <button type="button" class="tab-btn ${tab === 'business' ? 'active' : ''}" onclick="setAnalyticsTab('business')">
-              <i data-lucide="briefcase"></i> អាជីវកម្ម (Business)
+              <i data-lucide="briefcase"></i> អាជីវកម្ម
             </button>
             <button type="button" class="tab-btn ${tab === 'expenses' ? 'active' : ''}" onclick="setAnalyticsTab('expenses')">
-              <i data-lucide="wallet"></i> ការចំណាយ (Expenses)
+              <i data-lucide="wallet"></i> ការចំណាយ
             </button>
           </div>
 
-          <!-- Year Selector + Boost Modal Button -->
-          <div style="display:flex;align-items:center;gap:10px;">
+          <!-- Year Selector + Boost & Manager Ledger Buttons -->
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <select class="form-input mono" style="width:110px;height:36px;font-weight:700;" onchange="setAnalyticsYear(this.value)">
-              ${[...new Set(['2025', '2026', '2027', String(new Date().getFullYear()), year])].sort().map(y => `<option value="${y}" ${year === y ? 'selected' : ''}>ឆ្នាំ ${y}</option>`).join('')}
+              ${[...new Set([...ANALYTICS_YEARS, String(new Date().getFullYear()), year])].sort().map(y => `<option value="${y}" ${year === y ? 'selected' : ''}>ឆ្នាំ ${y}</option>`).join('')}
             </select>
             <button type="button" class="header-btn primary" onclick="openBoostModal(${year})">
-              <i data-lucide="flame"></i> ផែនការ Boost
+              <i data-lucide="flame"></i> តារាង Boost
             </button>
+            ${isMgr ? `
+              <button type="button" class="header-btn" onclick="openManagerLedgerModal(${year})">
+                <i data-lucide="landmark"></i> ភាគលាភ &amp; ក្រុម
+              </button>
+            ` : ''}
           </div>
         </div>
 

@@ -55,6 +55,19 @@ function cleanNumber(val) {
   return isNaN(n) ? 0 : n;
 }
 
+// Parse integer counts that may use '.' as a thousands separator (e.g. '1.152' -> 1152, '2.700' -> 2700)
+function cleanIntCount(val) {
+  if (val === null || val === undefined || val === '') return 0;
+  if (typeof val === 'number') return isNaN(val) ? 0 : Math.round(val);
+  const s = String(val).trim().replace(/[,\s]/g, '');
+  if (/^\d{1,3}(\.\d{3})+$/.test(s)) {
+    const n = parseInt(s.replace(/\./g, ''), 10);
+    return isNaN(n) ? 0 : n;
+  }
+  const n = parseFloat(s.replace(/[$]/g, ''));
+  return isNaN(n) ? 0 : Math.round(n);
+}
+
 function formatToDDMMYYYY(dateStr) {
   if (!dateStr) return '';
   const s = String(dateStr).trim();
@@ -270,6 +283,10 @@ function getEmptyData() {
     teamHierarchy: { members: [], leaders: [], managers: [], directors: [] },
     targetsByMonth: {},
     boostByMonth: {},
+    adsPaymentsEntries: [],
+    adsPaymentsByMonth: {},
+    managerLedgerEntries: [],
+    managerLedgerByMonth: {},
     recentBoostEntries: [],
     meta: { totalSalesCount: 0, totalExpensesCount: 0, totalTeamMembersCount: 0 }
   };
@@ -376,7 +393,9 @@ window.DataService = {
         bostarTrackRows,
         monthlyTargetsRows,
         reportRows,
-        attendanceRows
+        attendanceRows,
+        adsPaymentsRows,
+        managerLedgerRows
       ] = await Promise.all([
         fetchGVizJson(isMaster ? TAB_GIDS.PERSONAL_SALES : 'Personal Sales', 'Personal Sales', activeId, forceRefresh).catch(e => { personalErr = e; return null; }),
         fetchGVizCsv(isMaster ? TAB_GIDS.DAILY_EXPENSES : 'Daily Expenses', 'Daily Expenses', activeId, forceRefresh).catch(e => { if (!personalErr) personalErr = e; return []; }),
@@ -386,7 +405,9 @@ window.DataService = {
         fetchGVizCsv(TAB_GIDS.BOSTAR_TRACK, 'BostarTrack', TEAM_HIERARCHY_SHEET_ID, forceRefresh).catch(() => []),
         fetchGVizCsv('Monthly Targets', 'Monthly Targets', TEAM_HIERARCHY_SHEET_ID, forceRefresh).catch(() => []),
         fetchGVizCsv(TAB_GIDS.DAILY_REPORT, 'Report', TEAM_HIERARCHY_SHEET_ID, forceRefresh).catch(() => []),
-        fetchGVizCsv('Check in', 'Check in', TEAM_HIERARCHY_SHEET_ID, forceRefresh).catch(() => [])
+        fetchGVizCsv('Check in', 'Check in', TEAM_HIERARCHY_SHEET_ID, forceRefresh).catch(() => []),
+        fetchGVizCsv('Ads Payments', 'Ads Payments', activeId, forceRefresh).catch(() => []),
+        fetchGVizCsv('Manager Ledger', 'Manager Ledger', activeId, forceRefresh).catch(() => [])
       ]);
 
       const isFileProtocol = (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:');
@@ -510,6 +531,93 @@ window.DataService = {
           amount: cleanNumber(r[3]),
           note: String(r[4] || '').trim()
         });
+      }
+
+      // 2b. Ads Payments Tab (Priority 1 for Boost / Ads Payments)
+      const adsPaymentsEntries = [];
+      const adsPaymentsByMonth = {};
+      if (Array.isArray(adsPaymentsRows) && adsPaymentsRows.length > 0) {
+        const firstRowJoined = (adsPaymentsRows[0] || []).join(' ').toLowerCase();
+        const isWrongFallbackTab = firstRowJoined.includes('order date') || firstRowJoined.includes('ជ្រើសរើសខែ') || firstRowJoined.includes('personal sales');
+        if (!isWrongFallbackTab) {
+          for (let i = 0; i < adsPaymentsRows.length; i++) {
+            const r = adsPaymentsRows[i];
+            if (!r || r.length < 2) continue;
+            const rawDate = String(r[0] || '').trim();
+            const rawAmt = String(r[1] || '').trim();
+            if (!rawDate || !rawAmt) continue;
+            if (!/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(rawDate) && !/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) continue;
+            if (!/^-?\$?\s*[\d,]+(\.\d+)?$/.test(rawAmt)) continue;
+            const ddmmyyyy = formatToDDMMYYYY(rawDate);
+            const isoDate = ddmmyyyyToIso(ddmmyyyy);
+            if (!isoDate || isoDate.length < 7) continue;
+            const amt = Math.max(0, cleanNumber(rawAmt));
+            const ym = isoDate.slice(0, 7);
+            const note = String(r[2] || '').trim();
+            adsPaymentsEntries.push({
+              date: ddmmyyyy,
+              isoDate,
+              yearMonth: ym,
+              amount: amt,
+              note,
+              source: 'Ads Payments'
+            });
+            adsPaymentsByMonth[ym] = Math.round(((adsPaymentsByMonth[ym] || 0) + amt) * 100) / 100;
+          }
+        }
+      }
+
+      // 2c. Manager Ledger Tab (Monthly Actual Dividends & Team Expenses by YYYY-MM, Read-Only)
+      const managerLedgerEntries = [];
+      const managerLedgerByMonth = {};
+      if (Array.isArray(managerLedgerRows) && managerLedgerRows.length > 0) {
+        const firstRowJoined = (managerLedgerRows[0] || []).join(' ').toLowerCase();
+        const isWrongFallbackTab = firstRowJoined.includes('order date') || firstRowJoined.includes('ជ្រើសរើសខែ') || firstRowJoined.includes('personal sales') || firstRowJoined.includes('របាយការណ៍សង្ខេប');
+        if (!isWrongFallbackTab) {
+          for (let i = 0; i < managerLedgerRows.length; i++) {
+            const r = managerLedgerRows[i];
+            if (!r || r.length < 2) continue;
+            const rawYm = String(r[0] || '').trim().replace(/^'/, '');
+            let ym = '';
+            const ymMatch = rawYm.match(/^(\d{4})[-/](\d{1,2})$/);
+            const myMatch = rawYm.match(/^(\d{1,2})[-/](\d{4})$/);
+            if (ymMatch) {
+              ym = `${ymMatch[1]}-${ymMatch[2].padStart(2, '0')}`;
+            } else if (myMatch) {
+              ym = `${myMatch[2]}-${myMatch[1].padStart(2, '0')}`;
+            } else {
+              continue;
+            }
+            const rawDiv = String(r[1] || '').trim();
+            const rawTeamExp = String(r[2] || '').trim();
+            const hasDiv = rawDiv !== '';
+            const hasTeamExp = rawTeamExp !== '';
+            const dividend = hasDiv ? Math.max(0, cleanNumber(rawDiv)) : 0;
+            const teamExpense = hasTeamExp ? Math.max(0, cleanNumber(rawTeamExp)) : 0;
+            const note = String(r[4] !== undefined ? r[4] : (r[3] || '')).trim();
+            const entry = {
+              yearMonth: ym,
+              dividend: Math.round(dividend * 100) / 100,
+              teamExpense: Math.round(teamExpense * 100) / 100,
+              netTeam: Math.round((dividend - teamExpense) * 100) / 100,
+              hasDividend: hasDiv,
+              hasTeamExpense: hasTeamExp,
+              note,
+              source: 'Manager Ledger'
+            };
+            managerLedgerEntries.push(entry);
+            if (!managerLedgerByMonth[ym]) {
+              managerLedgerByMonth[ym] = { ...entry };
+            } else {
+              managerLedgerByMonth[ym].dividend = Math.round((managerLedgerByMonth[ym].dividend + entry.dividend) * 100) / 100;
+              managerLedgerByMonth[ym].teamExpense = Math.round((managerLedgerByMonth[ym].teamExpense + entry.teamExpense) * 100) / 100;
+              managerLedgerByMonth[ym].netTeam = Math.round((managerLedgerByMonth[ym].dividend - managerLedgerByMonth[ym].teamExpense) * 100) / 100;
+              managerLedgerByMonth[ym].hasDividend = managerLedgerByMonth[ym].hasDividend || hasDiv;
+              managerLedgerByMonth[ym].hasTeamExpense = managerLedgerByMonth[ym].hasTeamExpense || hasTeamExp;
+              if (note) managerLedgerByMonth[ym].note = note;
+            }
+          }
+        }
       }
 
       // 3. Bank & Cash Balance, Pending COD, Payables
@@ -652,10 +760,10 @@ window.DataService = {
         const r = hierarchyRows[i];
         if (!r) continue;
         const km = String(r[1] || '').trim();
-        if (km && !km.includes('ឈ្មោះ')) teamMembers.push({ no: parseInt(r[0], 10) || (teamMembers.length + 1), km, en: String(r[2] || km).trim(), leader: String(r[3] || '').trim(), orders: cleanNumber(r[4]), boxes: cleanNumber(r[5]) });
-        if (r.length > 8 && String(r[8] || '').trim() && !String(r[8]).includes('ឈ្មោះ')) teamLeadersList.push({ km: String(r[8]).trim(), en: String(r[9] || r[8]).trim(), role: String(r[10] || 'Leader').trim(), manager: String(r[11] || '').trim(), members: cleanNumber(r[12]), orders: cleanNumber(r[13]), boxes: cleanNumber(r[14]) });
-        if (r.length > 17 && String(r[17] || '').trim() && !String(r[17]).includes('ឈ្មោះ')) teamManagersList.push({ km: String(r[17]).trim(), en: String(r[18] || r[17]).trim(), role: String(r[19] || 'Manager').trim(), dept: String(r[20] || '').trim(), leaders: cleanNumber(r[21]), members: cleanNumber(r[22]), orders: cleanNumber(r[23]), boxes: cleanNumber(r[24]) });
-        if (r.length > 27 && String(r[27] || '').trim() && !String(r[27]).includes('ឈ្មោះ')) teamDirectorsList.push({ km: String(r[27]).trim(), en: String(r[28] || r[27]).trim(), role: String(r[29] || 'Director').trim(), orders: cleanNumber(r[30]), boxes: cleanNumber(r[31]) });
+        if (km && !km.includes('ឈ្មោះ')) teamMembers.push({ no: parseInt(r[0], 10) || (teamMembers.length + 1), km, en: String(r[2] || km).trim(), leader: String(r[3] || '').trim(), orders: cleanIntCount(r[4]), boxes: cleanIntCount(r[5]) });
+        if (r.length > 8 && String(r[8] || '').trim() && !String(r[8]).includes('ឈ្មោះ')) teamLeadersList.push({ km: String(r[8]).trim(), en: String(r[9] || r[8]).trim(), role: String(r[10] || 'Leader').trim(), manager: String(r[11] || '').trim(), members: cleanIntCount(r[12]), orders: cleanIntCount(r[13]), boxes: cleanIntCount(r[14]) });
+        if (r.length > 17 && String(r[17] || '').trim() && !String(r[17]).includes('ឈ្មោះ')) teamManagersList.push({ km: String(r[17]).trim(), en: String(r[18] || r[17]).trim(), role: String(r[19] || 'Manager').trim(), dept: String(r[20] || '').trim(), leaders: cleanIntCount(r[21]), members: cleanIntCount(r[22]), orders: cleanIntCount(r[23]), boxes: cleanIntCount(r[24]) });
+        if (r.length > 27 && String(r[27] || '').trim() && !String(r[27]).includes('ឈ្មោះ')) teamDirectorsList.push({ km: String(r[27]).trim(), en: String(r[28] || r[27]).trim(), role: String(r[29] || 'Director').trim(), orders: cleanIntCount(r[30]), boxes: cleanIntCount(r[31]) });
       }
 
       const monthlyTargets = {};
@@ -754,6 +862,10 @@ window.DataService = {
         teamHierarchy: { members: teamMembers, leaders: teamLeadersList, managers: teamManagersList, directors: teamDirectorsList },
         targetsByMonth,
         boostByMonth,
+        adsPaymentsEntries,
+        adsPaymentsByMonth,
+        managerLedgerEntries,
+        managerLedgerByMonth,
         recentBoostEntries: [],
         meta: {
           totalSalesCount: finalSales.length,

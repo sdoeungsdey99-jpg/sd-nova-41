@@ -34,7 +34,8 @@
     analyticsTab: 'all',     // 'all' | 'business' | 'expenses'
     analyticsExpenseChartMode: 'donut', // 'trend' | 'donut'
     analyticsExpenseCategory: null,     // selected category for Donut drill-down
-    profitNetBoostMode: false,          // toggle Gross Profit vs Net Profit (minus Boost)
+    profitNetBoostMode: false,          // legacy toggle
+    analyticsBizMode: 'business',       // 'business' (Full Biz for Mgr+) | 'personal' (Personal Sales)
     customersTab: 'unique',  // 'unique' | 'records'
     customersSearch: '',
     expensesSearch: '',
