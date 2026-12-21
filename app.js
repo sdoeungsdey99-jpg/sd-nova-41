@@ -9974,7 +9974,7 @@ function getAnalyticsViewHTML() {
       ? (isEn ? 'Boost Spend' : 'ចំណាយ Boost')
       : (opexSubMode === 'ship'
           ? (isEn ? 'Shipping Fee' : 'ថ្លៃដឹកជញ្ជូន')
-          : (opexSubMode === 'team' ? (isEn ? 'Team Expenses' : 'ចំណាយក្រុម') : (isEn ? 'Operating Cost' : 'ថ្លៃប្រតិបត្តិការ')));
+          : (opexSubMode === 'team' ? (isEn ? 'Team Expenses' : 'ចំណាយក្រុម') : (isEn ? 'Total Operating' : 'ថ្លៃប្រតិបត្តិការសរុប')));
     const bizGrid2Value = opexSubMode === 'boost'
       ? monthBoost
       : (opexSubMode === 'ship' ? monthTotalShip : (opexSubMode === 'team' ? monthTeamExp : monthTotalOpex));
@@ -10091,12 +10091,12 @@ function getAnalyticsViewHTML() {
     if (currentTab === 'all') {
       kpiGridHtml = isManager ? `
         <div class="grid grid-cols-2 gap-2 sm:gap-2.5 mb-2.5">
-          <!-- Widget 1: Sales Net & Total Business Profit -->
+          <!-- Widget 1: Sales Net & Total Business Result -->
           <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
             <div>
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${ovSalesNetLabel}</span>
-                <span class="w-1.5 h-1.5 rounded-full ${salesNetProfit >= 0 ? 'bg-emerald-400 shadow-sm shadow-emerald-400/50' : 'bg-rose-400 shadow-sm shadow-rose-400/50'} shrink-0"></span>
+              <div class="flex items-center justify-between mb-1 gap-1">
+                <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${ovSalesNetLabel}</span>
+                <span class="w-5 h-5 -mr-0.5 rounded-lg ${salesNetProfit >= 0 ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'} flex items-center justify-center shrink-0"><i data-lucide="shopping-bag" class="w-3 h-3"></i></span>
               </div>
               <span class="font-mono font-bold ${salesNetProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'} block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
                 ${formatUSD(salesNetProfit)}
@@ -10104,9 +10104,9 @@ function getAnalyticsViewHTML() {
             </div>
             <div class="border-t border-white/10 my-2.5"></div>
             <div>
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${ovBizTotLabel}</span>
-                <span class="w-1.5 h-1.5 rounded-full ${managerBusinessIncome >= 0 ? 'bg-blue-400 shadow-sm shadow-blue-400/50' : 'bg-rose-400 shadow-sm shadow-rose-400/50'} shrink-0"></span>
+              <div class="flex items-center justify-between mb-1 gap-1">
+                <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${ovBizTotLabel}</span>
+                <span class="w-5 h-5 -mr-0.5 rounded-lg ${managerBusinessIncome >= 0 ? 'bg-blue-500/10 text-blue-400' : 'bg-rose-500/10 text-rose-400'} flex items-center justify-center shrink-0"><i data-lucide="briefcase" class="w-3 h-3"></i></span>
               </div>
               <span class="font-mono font-bold ${managerBusinessIncome >= 0 ? 'text-blue-400' : 'text-rose-400'} block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
                 ${formatUSD(managerBusinessIncome)}
@@ -10114,12 +10114,12 @@ function getAnalyticsViewHTML() {
             </div>
           </div>
 
-          <!-- Widget 2: Net Dividend (Tap opens Manager Ledger) & Personal Expenses -->
+          <!-- Widget 2: Dividend (Tap opens Manager Ledger) & Personal Expenses -->
           <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
             <div onclick="openManagerLedgerModal(${parts[0]})" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចដើម្បីមើលតារាង Manager Ledger">
               <div class="flex items-center justify-between mb-1 gap-1">
-                <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${ovTeamNetLabel}</span>
-                <i data-lucide="crown" class="w-3 h-3 text-amber-400 shrink-0"></i>
+                <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${ovTeamNetLabel}</span>
+                <span class="w-5 h-5 -mr-0.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 flex items-center justify-center shrink-0"><i data-lucide="crown" class="w-3 h-3"></i></span>
               </div>
               <span class="font-mono font-bold ${monthNetTeam >= 0 ? 'text-amber-300' : 'text-rose-400'} block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
                 ${formatUSD(monthNetTeam)}
@@ -10127,9 +10127,9 @@ function getAnalyticsViewHTML() {
             </div>
             <div class="border-t border-white/10 my-2.5"></div>
             <div>
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">${isEn ? 'Expenses' : 'ចំណាយផ្ទាល់ខ្លួន'}</span>
-                <span class="w-1.5 h-1.5 rounded-full bg-rose-400 shadow-sm shadow-rose-400/50"></span>
+              <div class="flex items-center justify-between mb-1 gap-1">
+                <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${isEn ? 'Expenses' : 'ចំណាយផ្ទាល់ខ្លួន'}</span>
+                <span class="w-5 h-5 -mr-0.5 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center shrink-0"><i data-lucide="receipt" class="w-3 h-3"></i></span>
               </div>
               <span class="font-mono font-bold text-rose-400 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
                 -${formatUSD(monthTotalExpense)}
@@ -10142,9 +10142,9 @@ function getAnalyticsViewHTML() {
           <!-- Widget 1: Inflows & Profit -->
           <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
             <div>
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">${isEn ? 'Sales Revenue' : 'ចំណូលលក់'}</span>
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400/50"></span>
+              <div class="flex items-center justify-between mb-1 gap-1">
+                <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${isEn ? 'Sales Revenue' : 'ចំណូលលក់'}</span>
+                <span class="w-5 h-5 -mr-0.5 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0"><i data-lucide="trending-up" class="w-3 h-3"></i></span>
               </div>
               <span class="font-mono font-bold text-emerald-400 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
                 ${formatUSD(monthTotalRevenue)}
@@ -10152,9 +10152,9 @@ function getAnalyticsViewHTML() {
             </div>
             <div class="border-t border-white/10 my-2.5"></div>
             <div>
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">${isEn ? 'Sales Gross' : 'ផលដុលការលក់'}</span>
-                <span class="w-1.5 h-1.5 rounded-full bg-blue-400 shadow-sm shadow-blue-400/50"></span>
+              <div class="flex items-center justify-between mb-1 gap-1">
+                <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${isEn ? 'Sales Gross' : 'ផលដុលការលក់'}</span>
+                <span class="w-5 h-5 -mr-0.5 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0"><i data-lucide="wallet" class="w-3 h-3"></i></span>
               </div>
               <span class="font-mono font-bold text-blue-400 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
                 ${formatUSD(monthTotalProfit)}
@@ -10165,9 +10165,9 @@ function getAnalyticsViewHTML() {
           <!-- Widget 2: Boost & Expenses -->
           <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
             <div onclick="openBoostModal(${parts[0]})" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចដើម្បីមើលតារាង Boost & ផែនការ">
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">${isEn ? 'Boost Spend' : 'ចំណាយ Boost'}</span>
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-sm shadow-amber-400/50"></span>
+              <div class="flex items-center justify-between mb-1 gap-1">
+                <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${isEn ? 'Boost Spend' : 'ចំណាយ Boost'}</span>
+                <span class="w-5 h-5 -mr-0.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0"><i data-lucide="flame" class="w-3 h-3"></i></span>
               </div>
               <span class="font-mono font-bold text-amber-300 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
                 ${monthBoost > 0 ? '-' + formatUSD(monthBoost) : '$0.00'}
@@ -10175,9 +10175,9 @@ function getAnalyticsViewHTML() {
             </div>
             <div class="border-t border-white/10 my-2.5"></div>
             <div>
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">${isEn ? 'Expenses' : 'ចំណាយផ្ទាល់ខ្លួន'}</span>
-                <span class="w-1.5 h-1.5 rounded-full bg-rose-400 shadow-sm shadow-rose-400/50"></span>
+              <div class="flex items-center justify-between mb-1 gap-1">
+                <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${isEn ? 'Expenses' : 'ចំណាយផ្ទាល់ខ្លួន'}</span>
+                <span class="w-5 h-5 -mr-0.5 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center shrink-0"><i data-lucide="receipt" class="w-3 h-3"></i></span>
               </div>
               <span class="font-mono font-bold text-rose-400 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
                 -${formatUSD(monthTotalExpense)}
@@ -10202,12 +10202,12 @@ function getAnalyticsViewHTML() {
         : (isBizGrid4ManagerMode ? 'text-amber-300' : 'text-teal-400');
       kpiGridHtml = `
         <div class="grid grid-cols-2 gap-2 sm:gap-2.5 mb-2.5">
-          <!-- Widget 1: Revenue & Gross Profit (Switches together with Grid 4 mode) -->
+          <!-- Widget 1: Revenue & Product Cost (Exact same 20x20 icon height as Widget 2) -->
           <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
             <div>
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${bizGrid1Label}</span>
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400/50 shrink-0"></span>
+              <div class="flex items-center justify-between mb-1 gap-1">
+                <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${bizGrid1Label}</span>
+                <span class="w-5 h-5 -mr-0.5 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0"><i data-lucide="trending-up" class="w-3 h-3"></i></span>
               </div>
               <span class="font-mono font-bold text-emerald-400 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
                 ${formatUSD(bizGrid1Value)}
@@ -10215,9 +10215,9 @@ function getAnalyticsViewHTML() {
             </div>
             <div class="border-t border-white/10 my-2.5"></div>
             <div>
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${bizGrid3Label}</span>
-                <span class="w-1.5 h-1.5 rounded-full bg-rose-400 shadow-sm shadow-rose-400/50 shrink-0"></span>
+              <div class="flex items-center justify-between mb-1 gap-1">
+                <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${bizGrid3Label}</span>
+                <span class="w-5 h-5 -mr-0.5 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center shrink-0"><i data-lucide="package" class="w-3 h-3"></i></span>
               </div>
               <span class="font-mono font-bold text-rose-400 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
                 ${bizGrid3Value > 0 ? '-' + formatUSD(bizGrid3Value) : '$0.00'}
@@ -10227,9 +10227,9 @@ function getAnalyticsViewHTML() {
 
           <!-- Widget 2: Operating Cost (Tap box to inspect breakdown, tap flame icon for Ads Payments) & Net Result -->
           <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
-            <div onclick="cycleAnalyticsBizGrid2OpexMode(event)" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចលើប្រអប់ដើម្បីមើលបំបែក ថ្លៃប្រតិបត្តិការ | ចុចរូបភ្លើងដើម្បីបើក Ads Payments">
+            <div onclick="cycleAnalyticsBizGrid2OpexMode(event)" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចលើប្រអប់ដើម្បីមើលបំបែក ថ្លៃប្រតិបត្តិការសរុប | ចុចរូបភ្លើងដើម្បីបើក Ads Payments">
               <div class="flex items-center justify-between mb-1 gap-1">
-                <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${bizGrid2Label}</span>
+                <span class="text-[9.5px] sm:text-[10px] tracking-tight text-slate-400 font-medium truncate">${bizGrid2Label}</span>
                 <button type="button" onclick="event.stopPropagation(); openBoostModal(${parts[0]})" title="បើក Ads Payments (Boost)" class="w-5 h-5 -mr-0.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0 active:scale-95 transition"><i data-lucide="flame" class="w-3 h-3"></i></button>
               </div>
               <span class="font-mono font-bold ${bizGrid2ColorCls} block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
@@ -10244,7 +10244,7 @@ function getAnalyticsViewHTML() {
                 <span class="text-[10px] tracking-tight ${isBizGrid4ManagerMode ? 'text-amber-300 font-semibold' : 'text-slate-400 font-medium'} truncate">${displayedBizGrid4Label}</span>
                 ${isManager
                   ? `<button type="button" onclick="event.stopPropagation(); openManagerLedgerModal(${parts[0]})" title="បើក Manager Ledger" class="w-5 h-5 -mr-0.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 flex items-center justify-center shrink-0 active:scale-95 transition"><i data-lucide="crown" class="w-3 h-3"></i></button>`
-                  : `<span class="w-1.5 h-1.5 rounded-full ${displayedBizGrid4Value >= 0 ? 'bg-teal-400 shadow-sm shadow-teal-400/50' : 'bg-rose-400 shadow-sm shadow-rose-400/50'} shrink-0"></span>`
+                  : `<span class="w-5 h-5 -mr-0.5 rounded-lg ${displayedBizGrid4Value >= 0 ? 'bg-teal-500/10 text-teal-400' : 'bg-rose-500/10 text-rose-400'} flex items-center justify-center shrink-0"><i data-lucide="wallet" class="w-3 h-3"></i></span>`
                 }
               </div>
               <span class="font-mono font-bold ${bizGrid4ColorCls} block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
@@ -10271,9 +10271,9 @@ function getAnalyticsViewHTML() {
           <!-- Widget 1: Total & Count -->
           <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
             <div>
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">${isEn ? 'Total Expenses' : 'ចំណាយសរុប'}</span>
-                <span class="w-1.5 h-1.5 rounded-full bg-rose-400 shadow-sm shadow-rose-400/50"></span>
+              <div class="flex items-center justify-between mb-1 gap-1">
+                <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${isEn ? 'Total Expenses' : 'ចំណាយសរុប'}</span>
+                <span class="w-5 h-5 -mr-0.5 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center shrink-0"><i data-lucide="receipt" class="w-3 h-3"></i></span>
               </div>
               <span class="font-mono font-bold text-rose-400 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
                 ${formatUSD(monthTotalExpense)}
@@ -10281,9 +10281,9 @@ function getAnalyticsViewHTML() {
             </div>
             <div class="border-t border-white/10 my-2.5"></div>
             <div>
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">${isEn ? 'Transactions' : 'ចំនួនដងចំណាយ'}</span>
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-300 shadow-sm shadow-slate-300/50"></span>
+              <div class="flex items-center justify-between mb-1 gap-1">
+                <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${isEn ? 'Transactions' : 'ចំនួនដងចំណាយ'}</span>
+                <span class="w-5 h-5 -mr-0.5 rounded-lg bg-slate-500/15 text-slate-300 flex items-center justify-center shrink-0"><i data-lucide="list-ordered" class="w-3 h-3"></i></span>
               </div>
               <span class="font-mono font-bold text-slate-200 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
                 ${monthExpenses.length} ${isEn ? 'items' : 'ដង'}
@@ -10294,9 +10294,9 @@ function getAnalyticsViewHTML() {
           <!-- Widget 2: Daily Avg & Max Single Expense -->
           <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
             <div>
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">${isEn ? 'Daily Average' : 'មធ្យមភាគ/ថ្ងៃ'}</span>
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-sm shadow-amber-400/50"></span>
+              <div class="flex items-center justify-between mb-1 gap-1">
+                <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${isEn ? 'Daily Average' : 'មធ្យមភាគ/ថ្ងៃ'}</span>
+                <span class="w-5 h-5 -mr-0.5 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0"><i data-lucide="calendar-days" class="w-3 h-3"></i></span>
               </div>
               <span class="font-mono font-bold text-amber-300 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
                 ${formatUSD(daysSorted.length > 0 ? monthTotalExpense / daysSorted.length : 0)}
@@ -10304,9 +10304,9 @@ function getAnalyticsViewHTML() {
             </div>
             <div class="border-t border-white/10 my-2.5"></div>
             <div>
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">${isEn ? 'Largest Item' : 'ចំណាយធំបំផុត'}</span>
-                <span class="w-1.5 h-1.5 rounded-full bg-orange-400 shadow-sm shadow-orange-400/50"></span>
+              <div class="flex items-center justify-between mb-1 gap-1">
+                <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${isEn ? 'Largest Item' : 'ចំណាយធំបំផុត'}</span>
+                <span class="w-5 h-5 -mr-0.5 rounded-lg bg-orange-500/10 text-orange-400 flex items-center justify-center shrink-0"><i data-lucide="arrow-up-right" class="w-3 h-3"></i></span>
               </div>
               <span class="font-mono font-bold text-orange-400 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
                 ${formatUSD(monthExpenses.length > 0 ? Math.max(...monthExpenses.map(e => e.amount || 0)) : 0)}
@@ -10953,7 +10953,7 @@ function getAnalyticsViewHTML() {
     ? (isEn ? 'Boost Spend' : 'ចំណាយ Boost')
     : (annualOpexSubMode === 'ship'
         ? (isEn ? 'Shipping Fee' : 'ថ្លៃដឹកជញ្ជូន')
-        : (annualOpexSubMode === 'team' ? (isEn ? 'Team Expenses' : 'ចំណាយក្រុម') : (isEn ? 'Operating Cost' : 'ថ្លៃប្រតិបត្តិការ')));
+        : (annualOpexSubMode === 'team' ? (isEn ? 'Team Expenses' : 'ចំណាយក្រុម') : (isEn ? 'Total Operating' : 'ថ្លៃប្រតិបត្តិការសរុប')));
   const annualBizGrid2Value = annualOpexSubMode === 'boost'
     ? yearBoost
     : (annualOpexSubMode === 'ship' ? yearShip : (annualOpexSubMode === 'team' ? yearTeamExp : yearTotalOpex));
@@ -11073,12 +11073,12 @@ function getAnalyticsViewHTML() {
   if (currentTab === 'all') {
     annualKpiHtml = isManager ? `
       <div class="grid grid-cols-2 gap-2 mb-2.5">
-        <!-- Widget 1: Sales Net & Total Business Profit -->
+        <!-- Widget 1: Sales Net & Total Business Result -->
         <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${annualOvSalesNetLabel}</span>
-              <span class="w-1.5 h-1.5 rounded-full ${yearSalesNetProfit >= 0 ? 'bg-emerald-400 shadow-sm shadow-emerald-400/50' : 'bg-rose-400 shadow-sm shadow-rose-400/50'} shrink-0"></span>
+            <div class="flex items-center justify-between mb-1 gap-1">
+              <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${annualOvSalesNetLabel}</span>
+              <span class="w-5 h-5 -mr-0.5 rounded-lg ${yearSalesNetProfit >= 0 ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'} flex items-center justify-center shrink-0"><i data-lucide="shopping-bag" class="w-3 h-3"></i></span>
             </div>
             <span class="font-mono font-bold ${yearSalesNetProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'} block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
               ${formatUSD(yearSalesNetProfit)}
@@ -11086,9 +11086,9 @@ function getAnalyticsViewHTML() {
           </div>
           <div class="border-t border-white/10 my-2.5"></div>
           <div>
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${annualOvBizTotLabel}</span>
-              <span class="w-1.5 h-1.5 rounded-full ${yearManagerBusinessIncome >= 0 ? 'bg-blue-400 shadow-sm shadow-blue-400/50' : 'bg-rose-400 shadow-sm shadow-rose-400/50'} shrink-0"></span>
+            <div class="flex items-center justify-between mb-1 gap-1">
+              <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${annualOvBizTotLabel}</span>
+              <span class="w-5 h-5 -mr-0.5 rounded-lg ${yearManagerBusinessIncome >= 0 ? 'bg-blue-500/10 text-blue-400' : 'bg-rose-500/10 text-rose-400'} flex items-center justify-center shrink-0"><i data-lucide="briefcase" class="w-3 h-3"></i></span>
             </div>
             <span class="font-mono font-bold ${yearManagerBusinessIncome >= 0 ? 'text-blue-400' : 'text-rose-400'} block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
               ${formatUSD(yearManagerBusinessIncome)}
@@ -11096,12 +11096,12 @@ function getAnalyticsViewHTML() {
           </div>
         </div>
 
-        <!-- Widget 2: Net Dividend (Tap opens Manager Ledger) & Personal Expenses -->
+        <!-- Widget 2: Dividend (Tap opens Manager Ledger) & Personal Expenses -->
         <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
           <div onclick="openManagerLedgerModal(${currentActiveYear})" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចដើម្បីមើលតារាង Manager Ledger">
             <div class="flex items-center justify-between mb-1 gap-1">
-              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${annualOvTeamNetLabel}</span>
-              <i data-lucide="crown" class="w-3 h-3 text-amber-400 shrink-0"></i>
+              <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${annualOvTeamNetLabel}</span>
+              <span class="w-5 h-5 -mr-0.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 flex items-center justify-center shrink-0"><i data-lucide="crown" class="w-3 h-3"></i></span>
             </div>
             <span class="font-mono font-bold ${yearNetTeam >= 0 ? 'text-amber-300' : 'text-rose-400'} block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
               ${formatUSD(yearNetTeam)}
@@ -11109,9 +11109,9 @@ function getAnalyticsViewHTML() {
           </div>
           <div class="border-t border-white/10 my-2.5"></div>
           <div>
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">${isEn ? 'Expenses' : 'ចំណាយផ្ទាល់ខ្លួន'}</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-rose-400 shadow-sm shadow-rose-400/50"></span>
+            <div class="flex items-center justify-between mb-1 gap-1">
+              <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${isEn ? 'Expenses' : 'ចំណាយផ្ទាល់ខ្លួន'}</span>
+              <span class="w-5 h-5 -mr-0.5 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center shrink-0"><i data-lucide="receipt" class="w-3 h-3"></i></span>
             </div>
             <span class="font-mono font-bold text-rose-400 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
               -${formatUSD(yearExpense)}
@@ -11124,9 +11124,9 @@ function getAnalyticsViewHTML() {
         <!-- Widget 1: Inflows & Profit -->
         <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">${isEn ? 'Sales Revenue' : 'ចំណូលលក់សរុប'}</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400/50"></span>
+            <div class="flex items-center justify-between mb-1 gap-1">
+              <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${isEn ? 'Sales Revenue' : 'ចំណូលលក់សរុប'}</span>
+              <span class="w-5 h-5 -mr-0.5 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0"><i data-lucide="trending-up" class="w-3 h-3"></i></span>
             </div>
             <span class="font-mono font-bold text-emerald-400 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
               ${formatUSD(yearRevenue)}
@@ -11134,9 +11134,9 @@ function getAnalyticsViewHTML() {
           </div>
           <div class="border-t border-white/10 my-2.5"></div>
           <div>
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">${isEn ? 'Sales Gross' : 'ផលដុលការលក់'}</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-blue-400 shadow-sm shadow-blue-400/50"></span>
+            <div class="flex items-center justify-between mb-1 gap-1">
+              <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${isEn ? 'Sales Gross' : 'ផលដុលការលក់'}</span>
+              <span class="w-5 h-5 -mr-0.5 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center shrink-0"><i data-lucide="wallet" class="w-3 h-3"></i></span>
             </div>
             <span class="font-mono font-bold text-blue-400 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
               ${formatUSD(yearProfit)}
@@ -11147,9 +11147,9 @@ function getAnalyticsViewHTML() {
         <!-- Widget 2: Boost & Expenses -->
         <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
           <div onclick="openBoostModal(${currentActiveYear})" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចដើម្បីមើលតារាង Boost & ផែនការ">
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">${isEn ? 'Boost Spend' : 'ចំណាយ Boost'}</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-sm shadow-amber-400/50"></span>
+            <div class="flex items-center justify-between mb-1 gap-1">
+              <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${isEn ? 'Boost Spend' : 'ចំណាយ Boost'}</span>
+              <span class="w-5 h-5 -mr-0.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0"><i data-lucide="flame" class="w-3 h-3"></i></span>
             </div>
             <span class="font-mono font-bold text-amber-300 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
               ${yearBoost > 0 ? '-' + formatUSD(yearBoost) : '$0.00'}
@@ -11157,9 +11157,9 @@ function getAnalyticsViewHTML() {
           </div>
           <div class="border-t border-white/10 my-2.5"></div>
           <div>
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">${isEn ? 'Expenses' : 'ចំណាយផ្ទាល់ខ្លួន'}</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-rose-400 shadow-sm shadow-rose-400/50"></span>
+            <div class="flex items-center justify-between mb-1 gap-1">
+              <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${isEn ? 'Expenses' : 'ចំណាយផ្ទាល់ខ្លួន'}</span>
+              <span class="w-5 h-5 -mr-0.5 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center shrink-0"><i data-lucide="receipt" class="w-3 h-3"></i></span>
             </div>
             <span class="font-mono font-bold text-rose-400 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
               -${formatUSD(yearExpense)}
@@ -11184,12 +11184,12 @@ function getAnalyticsViewHTML() {
       : (isAnnualBizGrid4ManagerMode ? 'text-amber-300' : 'text-teal-400');
     annualKpiHtml = `
       <div class="grid grid-cols-2 gap-2 mb-2.5">
-        <!-- Widget 1: Revenue & Gross Profit (Switches together with Grid 4 mode) -->
+        <!-- Widget 1: Revenue & Product Cost (Exact same 20x20 icon height as Widget 2) -->
         <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${annualBizGrid1Label}</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400/50 shrink-0"></span>
+            <div class="flex items-center justify-between mb-1 gap-1">
+              <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${annualBizGrid1Label}</span>
+              <span class="w-5 h-5 -mr-0.5 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0"><i data-lucide="trending-up" class="w-3 h-3"></i></span>
             </div>
             <span class="font-mono font-bold text-emerald-400 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
               ${formatUSD(annualBizGrid1Value)}
@@ -11197,9 +11197,9 @@ function getAnalyticsViewHTML() {
           </div>
           <div class="border-t border-white/10 my-2.5"></div>
           <div>
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${annualBizGrid3Label}</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-rose-400 shadow-sm shadow-rose-400/50 shrink-0"></span>
+            <div class="flex items-center justify-between mb-1 gap-1">
+              <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${annualBizGrid3Label}</span>
+              <span class="w-5 h-5 -mr-0.5 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center shrink-0"><i data-lucide="package" class="w-3 h-3"></i></span>
             </div>
             <span class="font-mono font-bold text-rose-400 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
               ${annualBizGrid3Value > 0 ? '-' + formatUSD(annualBizGrid3Value) : '$0.00'}
@@ -11209,9 +11209,9 @@ function getAnalyticsViewHTML() {
 
         <!-- Widget 2: Operating Cost (Tap box to inspect breakdown, tap flame icon for Ads Payments) & Net Result -->
         <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
-          <div onclick="cycleAnalyticsBizGrid2OpexMode(event)" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចលើប្រអប់ដើម្បីមើលបំបែក ថ្លៃប្រតិបត្តិការ | ចុចរូបភ្លើងដើម្បីបើក Ads Payments">
+          <div onclick="cycleAnalyticsBizGrid2OpexMode(event)" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចលើប្រអប់ដើម្បីមើលបំបែក ថ្លៃប្រតិបត្តិការសរុប | ចុចរូបភ្លើងដើម្បីបើក Ads Payments">
             <div class="flex items-center justify-between mb-1 gap-1">
-              <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${annualBizGrid2Label}</span>
+              <span class="text-[9.5px] sm:text-[10px] tracking-tight text-slate-400 font-medium truncate">${annualBizGrid2Label}</span>
               <button type="button" onclick="event.stopPropagation(); openBoostModal(${currentActiveYear})" title="បើក Ads Payments (Boost)" class="w-5 h-5 -mr-0.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0 active:scale-95 transition"><i data-lucide="flame" class="w-3 h-3"></i></button>
             </div>
             <span class="font-mono font-bold ${annualBizGrid2ColorCls} block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
@@ -11226,7 +11226,7 @@ function getAnalyticsViewHTML() {
               <span class="text-[10px] tracking-tight ${isAnnualBizGrid4ManagerMode ? 'text-amber-300 font-semibold' : 'text-slate-400 font-medium'} truncate">${annualBizGrid4Label}</span>
               ${isManager
                 ? `<button type="button" onclick="event.stopPropagation(); openManagerLedgerModal(${currentActiveYear})" title="បើក Manager Ledger" class="w-5 h-5 -mr-0.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 flex items-center justify-center shrink-0 active:scale-95 transition"><i data-lucide="crown" class="w-3 h-3"></i></button>`
-                : `<span class="w-1.5 h-1.5 rounded-full ${annualBizGrid4Value >= 0 ? 'bg-teal-400 shadow-sm shadow-teal-400/50' : 'bg-rose-400 shadow-sm shadow-rose-400/50'} shrink-0"></span>`
+                : `<span class="w-5 h-5 -mr-0.5 rounded-lg ${annualBizGrid4Value >= 0 ? 'bg-teal-500/10 text-teal-400' : 'bg-rose-500/10 text-rose-400'} flex items-center justify-center shrink-0"><i data-lucide="wallet" class="w-3 h-3"></i></span>`
               }
             </div>
             <span class="font-mono font-bold ${annualBizGrid4ColorCls} block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
@@ -11255,9 +11255,9 @@ function getAnalyticsViewHTML() {
         <!-- Widget 1: Total & Count -->
         <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">ចំណាយសរុប</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-rose-400 shadow-sm shadow-rose-400/50"></span>
+            <div class="flex items-center justify-between mb-1 gap-1">
+              <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">ចំណាយសរុប</span>
+              <span class="w-5 h-5 -mr-0.5 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center shrink-0"><i data-lucide="receipt" class="w-3 h-3"></i></span>
             </div>
             <span class="font-mono font-bold text-rose-400 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
               ${formatUSD(yearExpense)}
@@ -11265,9 +11265,9 @@ function getAnalyticsViewHTML() {
           </div>
           <div class="border-t border-white/10 my-2.5"></div>
           <div>
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">ចំនួនដងចំណាយ</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-slate-300 shadow-sm shadow-slate-300/50"></span>
+            <div class="flex items-center justify-between mb-1 gap-1">
+              <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">ចំនួនដងចំណាយ</span>
+              <span class="w-5 h-5 -mr-0.5 rounded-lg bg-slate-500/15 text-slate-300 flex items-center justify-center shrink-0"><i data-lucide="list-ordered" class="w-3 h-3"></i></span>
             </div>
             <span class="font-mono font-bold text-slate-200 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
               ${yearExpenses.length} ដង
@@ -11278,9 +11278,9 @@ function getAnalyticsViewHTML() {
         <!-- Widget 2: Monthly Avg & Max Month -->
         <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
           <div>
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">មធ្យមភាគ/ខែ</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-sm shadow-amber-400/50"></span>
+            <div class="flex items-center justify-between mb-1 gap-1">
+              <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">មធ្យមភាគ/ខែ</span>
+              <span class="w-5 h-5 -mr-0.5 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0"><i data-lucide="calendar-days" class="w-3 h-3"></i></span>
             </div>
             <span class="font-mono font-bold text-amber-300 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
               ${formatUSD(displayMonths.length > 0 ? yearExpense / displayMonths.length : 0)}
@@ -11288,9 +11288,9 @@ function getAnalyticsViewHTML() {
           </div>
           <div class="border-t border-white/10 my-2.5"></div>
           <div>
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">ខែចំណាយច្រើនបំផុត</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-orange-400 shadow-sm shadow-orange-400/50"></span>
+            <div class="flex items-center justify-between mb-1 gap-1">
+              <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">ខែចំណាយច្រើនបំផុត</span>
+              <span class="w-5 h-5 -mr-0.5 rounded-lg bg-orange-500/10 text-orange-400 flex items-center justify-center shrink-0"><i data-lucide="arrow-up-right" class="w-3 h-3"></i></span>
             </div>
             <span class="font-mono font-bold text-orange-400 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
               ${maxExpMonthName}
@@ -23492,7 +23492,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.84';
+const CURRENT_APP_VERSION = '69.85';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
