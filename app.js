@@ -9981,6 +9981,13 @@ function getAnalyticsViewHTML() {
     const bizGrid2ColorCls = opexSubMode === 'boost'
       ? 'text-rose-400'
       : (opexSubMode === 'ship' ? 'text-sky-400' : (opexSubMode === 'team' ? 'text-orange-300' : 'text-amber-300'));
+    const bizGrid2IconHtml = opexSubMode === 'boost'
+      ? `<button type="button" onclick="event.stopPropagation(); openBoostModal(${parts[0]})" title="បើក Ads Payments (Boost)" class="w-5 h-5 -mr-0.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0 active:scale-95 transition"><i data-lucide="flame" class="w-3 h-3"></i></button>`
+      : (opexSubMode === 'team'
+          ? `<button type="button" onclick="event.stopPropagation(); openManagerLedgerModal(${parts[0]})" title="បើក Manager Ledger" class="w-5 h-5 -mr-0.5 rounded-lg bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/30 text-orange-300 flex items-center justify-center shrink-0 active:scale-95 transition"><i data-lucide="users" class="w-3 h-3"></i></button>`
+          : (opexSubMode === 'ship'
+              ? `<span class="w-5 h-5 -mr-0.5 rounded-lg bg-sky-500/10 text-sky-400 flex items-center justify-center shrink-0"><i data-lucide="truck" class="w-3 h-3"></i></span>`
+              : `<span class="w-5 h-5 -mr-0.5 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0"><i data-lucide="layers" class="w-3 h-3"></i></span>`));
     const bizGrid3Label = isEn ? 'Product Cost' : 'ថ្លៃដើម';
     const bizGrid3Value = monthProductCost;
     const displayedBizGrid4Value = isBizGrid4ManagerMode ? managerBusinessIncome : salesNetProfit;
@@ -10225,12 +10232,12 @@ function getAnalyticsViewHTML() {
             </div>
           </div>
 
-          <!-- Widget 2: Operating Cost (Tap box to inspect breakdown, tap flame icon for Ads Payments) & Net Result -->
+          <!-- Widget 2: Operating Cost (Context-aware icon) & Net Result (Context-aware icon) -->
           <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
-            <div onclick="cycleAnalyticsBizGrid2OpexMode(event)" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចលើប្រអប់ដើម្បីមើលបំបែក ថ្លៃប្រតិបត្តិការសរុប | ចុចរូបភ្លើងដើម្បីបើក Ads Payments">
+            <div onclick="cycleAnalyticsBizGrid2OpexMode(event)" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចលើប្រអប់ដើម្បីមើលបំបែក ថ្លៃប្រតិបត្តិការសរុប">
               <div class="flex items-center justify-between mb-1 gap-1">
                 <span class="text-[9.5px] sm:text-[10px] tracking-tight text-slate-400 font-medium truncate">${bizGrid2Label}</span>
-                <button type="button" onclick="event.stopPropagation(); openBoostModal(${parts[0]})" title="បើក Ads Payments (Boost)" class="w-5 h-5 -mr-0.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0 active:scale-95 transition"><i data-lucide="flame" class="w-3 h-3"></i></button>
+                ${bizGrid2IconHtml}
               </div>
               <span class="font-mono font-bold ${bizGrid2ColorCls} block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
                 ${bizGrid2Value > 0 ? '-' + formatUSD(bizGrid2Value) : '$0.00'}
@@ -10242,7 +10249,7 @@ function getAnalyticsViewHTML() {
                  title="${isManager ? 'ចុចលើប្រអប់ដើម្បីឆ្លាស់ ការលក់ផ្ទាល់ខ្លួន / អាជីវកម្មរួម' : ''}">
               <div class="flex items-center justify-between mb-1 gap-1">
                 <span class="text-[10px] tracking-tight ${isBizGrid4ManagerMode ? 'text-amber-300 font-semibold' : 'text-slate-400 font-medium'} truncate">${displayedBizGrid4Label}</span>
-                ${isManager
+                ${isBizGrid4ManagerMode
                   ? `<button type="button" onclick="event.stopPropagation(); openManagerLedgerModal(${parts[0]})" title="បើក Manager Ledger" class="w-5 h-5 -mr-0.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 flex items-center justify-center shrink-0 active:scale-95 transition"><i data-lucide="crown" class="w-3 h-3"></i></button>`
                   : `<span class="w-5 h-5 -mr-0.5 rounded-lg ${displayedBizGrid4Value >= 0 ? 'bg-teal-500/10 text-teal-400' : 'bg-rose-500/10 text-rose-400'} flex items-center justify-center shrink-0"><i data-lucide="wallet" class="w-3 h-3"></i></span>`
                 }
@@ -10960,6 +10967,13 @@ function getAnalyticsViewHTML() {
   const annualBizGrid2ColorCls = annualOpexSubMode === 'boost'
     ? 'text-rose-400'
     : (annualOpexSubMode === 'ship' ? 'text-sky-400' : (annualOpexSubMode === 'team' ? 'text-orange-300' : 'text-amber-300'));
+  const annualBizGrid2IconHtml = annualOpexSubMode === 'boost'
+    ? `<button type="button" onclick="event.stopPropagation(); openBoostModal(${currentActiveYear})" title="បើក Ads Payments (Boost)" class="w-5 h-5 -mr-0.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0 active:scale-95 transition"><i data-lucide="flame" class="w-3 h-3"></i></button>`
+    : (annualOpexSubMode === 'team'
+        ? `<button type="button" onclick="event.stopPropagation(); openManagerLedgerModal(${currentActiveYear})" title="បើក Manager Ledger" class="w-5 h-5 -mr-0.5 rounded-lg bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/30 text-orange-300 flex items-center justify-center shrink-0 active:scale-95 transition"><i data-lucide="users" class="w-3 h-3"></i></button>`
+        : (annualOpexSubMode === 'ship'
+            ? `<span class="w-5 h-5 -mr-0.5 rounded-lg bg-sky-500/10 text-sky-400 flex items-center justify-center shrink-0"><i data-lucide="truck" class="w-3 h-3"></i></span>`
+            : `<span class="w-5 h-5 -mr-0.5 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0"><i data-lucide="layers" class="w-3 h-3"></i></span>`));
   const annualBizGrid3Label = isEn ? 'Product Cost' : 'ថ្លៃដើម';
   const annualBizGrid3Value = yearProductCost;
   const annualBizGrid4Value = isAnnualBizGrid4ManagerMode ? yearManagerBusinessIncome : yearSalesNetProfit;
@@ -11207,12 +11221,12 @@ function getAnalyticsViewHTML() {
           </div>
         </div>
 
-        <!-- Widget 2: Operating Cost (Tap box to inspect breakdown, tap flame icon for Ads Payments) & Net Result -->
+        <!-- Widget 2: Operating Cost (Context-aware icon) & Net Result (Context-aware icon) -->
         <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
-          <div onclick="cycleAnalyticsBizGrid2OpexMode(event)" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចលើប្រអប់ដើម្បីមើលបំបែក ថ្លៃប្រតិបត្តិការសរុប | ចុចរូបភ្លើងដើម្បីបើក Ads Payments">
+          <div onclick="cycleAnalyticsBizGrid2OpexMode(event)" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចលើប្រអប់ដើម្បីមើលបំបែក ថ្លៃប្រតិបត្តិការសរុប">
             <div class="flex items-center justify-between mb-1 gap-1">
               <span class="text-[9.5px] sm:text-[10px] tracking-tight text-slate-400 font-medium truncate">${annualBizGrid2Label}</span>
-              <button type="button" onclick="event.stopPropagation(); openBoostModal(${currentActiveYear})" title="បើក Ads Payments (Boost)" class="w-5 h-5 -mr-0.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0 active:scale-95 transition"><i data-lucide="flame" class="w-3 h-3"></i></button>
+              ${annualBizGrid2IconHtml}
             </div>
             <span class="font-mono font-bold ${annualBizGrid2ColorCls} block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
               ${annualBizGrid2Value > 0 ? '-' + formatUSD(annualBizGrid2Value) : '$0.00'}
@@ -11224,7 +11238,7 @@ function getAnalyticsViewHTML() {
                title="${isManager ? 'ចុចលើប្រអប់ដើម្បីឆ្លាស់ ការលក់ផ្ទាល់ខ្លួន / អាជីវកម្មរួម' : ''}">
             <div class="flex items-center justify-between mb-1 gap-1">
               <span class="text-[10px] tracking-tight ${isAnnualBizGrid4ManagerMode ? 'text-amber-300 font-semibold' : 'text-slate-400 font-medium'} truncate">${annualBizGrid4Label}</span>
-              ${isManager
+              ${isAnnualBizGrid4ManagerMode
                 ? `<button type="button" onclick="event.stopPropagation(); openManagerLedgerModal(${currentActiveYear})" title="បើក Manager Ledger" class="w-5 h-5 -mr-0.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 flex items-center justify-center shrink-0 active:scale-95 transition"><i data-lucide="crown" class="w-3 h-3"></i></button>`
                 : `<span class="w-5 h-5 -mr-0.5 rounded-lg ${annualBizGrid4Value >= 0 ? 'bg-teal-500/10 text-teal-400' : 'bg-rose-500/10 text-rose-400'} flex items-center justify-center shrink-0"><i data-lucide="wallet" class="w-3 h-3"></i></span>`
               }
@@ -23492,7 +23506,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.85';
+const CURRENT_APP_VERSION = '69.86';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
