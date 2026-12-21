@@ -114,7 +114,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="bostar-icon-512.png">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="shortcut icon" href="bostar-touch-icon-180.png">
-  <link rel="manifest" href="manifest.json?v=69.79">
+  <link rel="manifest" href="manifest.json?v=69.80">
   <meta name="screen-orientation" content="portrait">
   <meta name="x5-orientation" content="portrait">
 
@@ -129,7 +129,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=69.79">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.80">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -6962,6 +6962,49 @@
     </div>
   </div>
 
+  <!-- Manager Ledger Modal (Dividends & Team Expenses by Year/Month - Manager Only) -->
+  <div id="manager-ledger-modal" onclick="if(typeof closeManagerLedgerYearDropdown==='function') closeManagerLedgerYearDropdown();" class="fixed inset-0 z-50 bg-[#070D18] hidden flex flex-col overflow-hidden transition-all duration-300">
+    <div class="w-full max-w-md mx-auto h-full flex flex-col relative">
+      <div id="manager-ledger-dropdown-backdrop" onclick="closeManagerLedgerYearDropdown()" class="hidden absolute inset-0 z-40 bg-black/45 backdrop-blur-[4px] transition-opacity duration-200"></div>
+
+      <!-- Sticky Header with Year Dropdown -->
+      <div class="modal-header-safe relative z-50 p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0 pr-2">
+          <button type="button" onclick="closeManagerLedgerModal()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white transition active:scale-95 shrink-0">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <div class="min-w-0">
+            <h3 id="manager-ledger-modal-title" class="font-bold text-sm text-white leading-tight truncate">Manager Ledger</h3>
+            <p id="manager-ledger-modal-subtitle" class="text-[11px] text-slate-400 mt-0.5 truncate">ភាគលាភ & ចំណាយក្រុមការងារ</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div class="relative">
+            <button id="manager-ledger-year-btn" type="button" onclick="toggleManagerLedgerYearDropdown(event)"
+                    class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 text-xs font-bold flex items-center gap-1 active:scale-95 transition">
+              <span id="manager-ledger-year-display">ឆ្នាំ 2026</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+            </button>
+            <div id="manager-ledger-year-dropdown" class="hidden absolute right-0 top-full mt-1.5 w-32 bg-[#0A1222]/95 backdrop-blur-3xl border border-white/20 shadow-2xl p-1.5 rounded-2xl z-50 space-y-1">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Summary Row -->
+      <div id="manager-ledger-summary" class="px-3 py-2 border-b border-white/10 bg-black/40 flex items-center justify-between gap-2 text-xs shrink-0">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Scrollable 12-Month Ledger List -->
+      <div id="manager-ledger-list" class="p-3 modal-scroll-safe-bottom overflow-y-auto flex-1 no-scrollbar space-y-2" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
   <!-- Expenses Full Drill-down Modal -->
   <div id="expenses-modal" class="fixed inset-0 z-50 bg-[#070D18] hidden flex flex-col overflow-hidden transition-all duration-300">
     <div class="w-full max-w-lg mx-auto flex flex-col h-full overflow-hidden shadow-2xl animate-fade-in relative">
@@ -10992,7 +11035,7 @@
 
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="dataService.js?v=69.79"></script>
-  <script src="app.min.js?v=69.79"></script>
+  <script src="dataService.js?v=69.80"></script>
+  <script src="app.min.js?v=69.80"></script>
 </body>
 </html>

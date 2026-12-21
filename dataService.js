@@ -71,6 +71,19 @@ function cleanNumber(val) {
   return isNaN(n) ? 0 : n;
 }
 
+// Parse integer counts that may use '.' as a thousands separator (e.g. '1.152' -> 1152, '2.700' -> 2700)
+function cleanIntCount(val) {
+  if (val === null || val === undefined || val === '') return 0;
+  if (typeof val === 'number') return isNaN(val) ? 0 : Math.round(val);
+  const s = String(val).trim().replace(/[,\s]/g, '');
+  if (/^\d{1,3}(\.\d{3})+$/.test(s)) {
+    const n = parseInt(s.replace(/\./g, ''), 10);
+    return isNaN(n) ? 0 : n;
+  }
+  const n = parseFloat(s.replace(/[$]/g, ''));
+  return isNaN(n) ? 0 : Math.round(n);
+}
+
 // Convert any date format to standardized DD/MM/YYYY
 function formatToDDMMYYYY(dateStr) {
   if (!dateStr) return '';
@@ -338,6 +351,8 @@ function getDemoMockData() {
     boostByMonth: {},
     adsPaymentsEntries: [],
     adsPaymentsByMonth: {},
+    managerLedgerEntries: [],
+    managerLedgerByMonth: {},
     dailyExpensesBoostEntries: [],
     dailyExpensesBoostByMonth: {},
     recentBoostEntries: [],
@@ -382,6 +397,8 @@ function getEmptyCustomData() {
     boostByMonth: {},
     adsPaymentsEntries: [],
     adsPaymentsByMonth: {},
+    managerLedgerEntries: [],
+    managerLedgerByMonth: {},
     dailyExpensesBoostEntries: [],
     dailyExpensesBoostByMonth: {},
     recentBoostEntries: [],
@@ -868,7 +885,7 @@ window.DataService = {
       const psTabParam = isMasterActive ? '1802751802' : 'Personal Sales';
       const expTabParam = isMasterActive ? '1413782774' : 'Daily Expenses';
 
-      const [psGviz, expCsvRows, bankCsvRows, teamGviz, teamSalesCsvRows, teamHierarchyCsvRows, bostarTrackCsvRows, monthlyTargetsCsvRows, dailyReportTabCsvRows, adsPaymentsCsvRows] = await Promise.all([
+      const [psGviz, expCsvRows, bankCsvRows, teamGviz, teamSalesCsvRows, teamHierarchyCsvRows, bostarTrackCsvRows, monthlyTargetsCsvRows, dailyReportTabCsvRows, adsPaymentsCsvRows, managerLedgerCsvRows] = await Promise.all([
         fetchGoogleSheetGViz(psTabParam, 'Personal Sales', null, forceRefresh).catch(e => { console.warn('PS fetch warning:', e); return null; }),
         fetchGoogleSheetCSV(expTabParam, 'Daily Expenses', null, forceRefresh).catch(e => { console.warn('Expenses fetch warning:', e); return []; }),
         fetchGoogleSheetCSV('1381982614', 'Bank & Cash Balance', isMasterActive ? MASTER_SDOEUNG_SHEET_ID : currentActiveSheetId, forceRefresh).catch(e => { console.warn('Bank fetch warning:', e); return []; }),
@@ -878,7 +895,8 @@ window.DataService = {
         fetchBostarTrackSalesCSV().catch(e => { console.warn('BostarTrack fetch warning:', e); return []; }),
         fetchMonthlyTargetsCSV().catch(e => { console.warn('Monthly Targets fetch warning:', e); return []; }),
         fetchDailyReportTabCSV().catch(e => { console.warn('Daily Report Tab fetch warning:', e); return []; }),
-        fetchGoogleSheetCSV('Ads Payments', 'Ads Payments', isMasterActive ? MASTER_SDOEUNG_SHEET_ID : currentActiveSheetId, forceRefresh).catch(e => { console.warn('Ads Payments fetch warning:', e); return []; })
+        fetchGoogleSheetCSV('Ads Payments', 'Ads Payments', isMasterActive ? MASTER_SDOEUNG_SHEET_ID : currentActiveSheetId, forceRefresh).catch(e => { console.warn('Ads Payments fetch warning:', e); return []; }),
+        fetchGoogleSheetCSV('Manager Ledger', 'Manager Ledger', isMasterActive ? MASTER_SDOEUNG_SHEET_ID : currentActiveSheetId, forceRefresh).catch(e => { console.warn('Manager Ledger fetch warning:', e); return []; })
       ]);
 
       // ==========================================
@@ -1164,6 +1182,59 @@ window.DataService = {
               source: 'Ads Payments'
             });
             adsPaymentsByMonth[ym] = Math.round(((adsPaymentsByMonth[ym] || 0) + amt) * 100) / 100;
+          }
+        }
+      }
+
+      // 2c. Process Manager Ledger Tab (Monthly Actual Dividends & Team Expenses by YYYY-MM)
+      const managerLedgerEntries = [];
+      const managerLedgerByMonth = {};
+      if (Array.isArray(managerLedgerCsvRows) && managerLedgerCsvRows.length > 0) {
+        const firstRowJoined = (managerLedgerCsvRows[0] || []).join(' ').toLowerCase();
+        const isWrongFallbackTab = firstRowJoined.includes('order date') || firstRowJoined.includes('ជ្រើសរើសខែ') || firstRowJoined.includes('personal sales') || firstRowJoined.includes('របាយការណ៍សង្ខេប');
+        if (!isWrongFallbackTab) {
+          for (let i = 0; i < managerLedgerCsvRows.length; i++) {
+            const r = managerLedgerCsvRows[i];
+            if (!r || r.length < 2) continue;
+            const rawYm = String(r[0] || '').trim().replace(/^'/, '');
+            let ym = '';
+            const ymMatch = rawYm.match(/^(\d{4})[-/](\d{1,2})$/);
+            const myMatch = rawYm.match(/^(\d{1,2})[-/](\d{4})$/);
+            if (ymMatch) {
+              ym = `${ymMatch[1]}-${ymMatch[2].padStart(2, '0')}`;
+            } else if (myMatch) {
+              ym = `${myMatch[2]}-${myMatch[1].padStart(2, '0')}`;
+            } else {
+              continue;
+            }
+            const rawDiv = String(r[1] || '').trim();
+            const rawTeamExp = String(r[2] || '').trim();
+            const hasDiv = rawDiv !== '';
+            const hasTeamExp = rawTeamExp !== '';
+            const dividend = hasDiv ? Math.max(0, cleanNumber(rawDiv)) : 0;
+            const teamExpense = hasTeamExp ? Math.max(0, cleanNumber(rawTeamExp)) : 0;
+            const note = String(r[4] !== undefined ? r[4] : (r[3] || '')).trim();
+            const entry = {
+              yearMonth: ym,
+              dividend: Math.round(dividend * 100) / 100,
+              teamExpense: Math.round(teamExpense * 100) / 100,
+              netTeam: Math.round((dividend - teamExpense) * 100) / 100,
+              hasDividend: hasDiv,
+              hasTeamExpense: hasTeamExp,
+              note,
+              source: 'Manager Ledger'
+            };
+            managerLedgerEntries.push(entry);
+            if (!managerLedgerByMonth[ym]) {
+              managerLedgerByMonth[ym] = { ...entry };
+            } else {
+              managerLedgerByMonth[ym].dividend = Math.round((managerLedgerByMonth[ym].dividend + entry.dividend) * 100) / 100;
+              managerLedgerByMonth[ym].teamExpense = Math.round((managerLedgerByMonth[ym].teamExpense + entry.teamExpense) * 100) / 100;
+              managerLedgerByMonth[ym].netTeam = Math.round((managerLedgerByMonth[ym].dividend - managerLedgerByMonth[ym].teamExpense) * 100) / 100;
+              managerLedgerByMonth[ym].hasDividend = managerLedgerByMonth[ym].hasDividend || hasDiv;
+              managerLedgerByMonth[ym].hasTeamExpense = managerLedgerByMonth[ym].hasTeamExpense || hasTeamExp;
+              if (note) managerLedgerByMonth[ym].note = note;
+            }
           }
         }
       }
@@ -1647,8 +1718,8 @@ window.DataService = {
           const kmName = String(r[1] || '').trim();
           const enName = String(r[2] || '').trim();
           const leader = String(r[3] || '').trim();
-          const orders = cleanNumber(r[4]);
-          const boxes = cleanNumber(r[5]);
+          const orders = cleanIntCount(r[4]);
+          const boxes = cleanIntCount(r[5]);
 
           if (kmName) {
             const no = parseInt(noRaw, 10) || (teamMembers.length + 1);
@@ -1668,9 +1739,9 @@ window.DataService = {
             const lEn = String(r[9] || '').trim();
             const lRole = String(r[10] || '').trim();
             const lManager = String(r[11] || '').trim();
-            const lMembers = cleanNumber(r[12]);
-            const lOrders = cleanNumber(r[13]);
-            const lBoxes = cleanNumber(r[14]);
+            const lMembers = cleanIntCount(r[12]);
+            const lOrders = cleanIntCount(r[13]);
+            const lBoxes = cleanIntCount(r[14]);
             if (lKm) {
               teamLeadersList.push({
                 km: lKm,
@@ -1690,10 +1761,10 @@ window.DataService = {
             const mEn = String(r[18] || '').trim();
             const mRole = String(r[19] || '').trim();
             const mDept = String(r[20] || '').trim();
-            const mLeaders = cleanNumber(r[21]);
-            const mMembers = cleanNumber(r[22]);
-            const mOrders = cleanNumber(r[23]);
-            const mBoxes = cleanNumber(r[24]);
+            const mLeaders = cleanIntCount(r[21]);
+            const mMembers = cleanIntCount(r[22]);
+            const mOrders = cleanIntCount(r[23]);
+            const mBoxes = cleanIntCount(r[24]);
             if (mKm) {
               teamManagersList.push({
                 km: mKm,
@@ -1713,8 +1784,8 @@ window.DataService = {
             const dKm = String(r[27] || '').trim();
             const dEn = String(r[28] || '').trim();
             const dRole = String(r[29] || '').trim();
-            const dOrders = cleanNumber(r[30]);
-            const dBoxes = cleanNumber(r[31]);
+            const dOrders = cleanIntCount(r[30]);
+            const dBoxes = cleanIntCount(r[31]);
             if (dKm) {
               teamDirectorsList.push({
                 km: dKm,
@@ -1937,6 +2008,8 @@ window.DataService = {
         boostByMonth,
         adsPaymentsEntries,
         adsPaymentsByMonth,
+        managerLedgerEntries,
+        managerLedgerByMonth,
         dailyExpensesBoostEntries,
         dailyExpensesBoostByMonth,
         recentBoostEntries,
