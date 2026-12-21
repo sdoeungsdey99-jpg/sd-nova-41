@@ -1446,6 +1446,10 @@ function onDataUpdated(service) {
   if (boostM && !boostM.classList.contains('hidden') && typeof renderBoostModal === 'function') {
     renderBoostModal();
   }
+  const mlM = document.getElementById('manager-ledger-modal');
+  if (mlM && !mlM.classList.contains('hidden') && typeof renderManagerLedgerModal === 'function') {
+    renderManagerLedgerModal();
+  }
   const codM = document.getElementById('cod-modal');
   if (codM && !codM.classList.contains('hidden')) {
     if (typeof renderCodSummary === 'function') renderCodSummary();
@@ -1653,6 +1657,7 @@ const UNIVERSAL_PULL_REFRESH_TARGETS = [
   'cod-thai-orders-list',
   'payables-modal-list',
   'boost-modal-list',
+  'manager-ledger-list',
   'all-customers-list',
   'team-sets-modal-table-container',
   'team-members-list',
@@ -1832,7 +1837,7 @@ function setupPullToRefresh() {
 function handleBackNavigation() {
   // ជំហានទី ១ (Step 1): បិទផ្ទាំង Popover / Dropdown / Modal ដែលកំពុងបើកមុនគេ
   // 1a. Close any open modal context menu (PDF/Share/Copy)
-  const contextMenuTypes = ['sales', 'payables', 'expenses', 'cod', 'member-daily'];
+  const contextMenuTypes = ['sales', 'payables', 'expenses', 'cod', 'member-daily', 'boost', 'manager-ledger'];
   for (const type of contextMenuTypes) {
     const m = document.getElementById(`modal-menu-${type}`);
     if (m && !m.classList.contains('hidden')) {
@@ -1987,7 +1992,7 @@ function handleBackNavigation() {
 
   // 1e. Close any other open modal if visible
   const openModals = [
-    'bostargift-modal', 'quick-boost-modal', 'thai-cod-schedule-modal', 'master-customer-auth-modal', 'birthday-celebration-modal', 'tutorial-modal', 'honors-modal', 'team-members-modal', 'all-customers-modal', 'attendance-modal', 'new-order-modal', 'new-expense-modal', 'global-search-modal', 'profile-settings-search-modal', 'sales-modal', 'payables-modal', 'expenses-modal', 'boost-modal',
+    'bostargift-modal', 'quick-boost-modal', 'thai-cod-schedule-modal', 'master-customer-auth-modal', 'birthday-celebration-modal', 'tutorial-modal', 'honors-modal', 'team-members-modal', 'all-customers-modal', 'attendance-modal', 'new-order-modal', 'new-expense-modal', 'global-search-modal', 'profile-settings-search-modal', 'sales-modal', 'payables-modal', 'expenses-modal', 'boost-modal', 'manager-ledger-modal',
     'cod-modal', 'bank-modal', 'team-sets-modal', 'notif-modal', 'about-modal', 'change-pin-modal', 'shortcut-modal', 'seller-reward-modal'
   ];
   for (const id of openModals) {
@@ -2010,6 +2015,11 @@ function handleBackNavigation() {
       }
       if (id === 'boost-modal' && typeof closeBoostModal === 'function') {
         closeBoostModal();
+        if (navigator.vibrate) navigator.vibrate(15);
+        return true;
+      }
+      if (id === 'manager-ledger-modal' && typeof closeManagerLedgerModal === 'function') {
+        closeManagerLedgerModal();
         if (navigator.vibrate) navigator.vibrate(15);
         return true;
       }
@@ -2071,7 +2081,7 @@ function handleBackNavigation() {
 function isAnyDrilldownModalOpen() {
   const modalIds = [
     'bostargift-modal', 'master-customer-auth-modal', 'team-members-modal', 'new-order-modal', 'new-expense-modal',
-    'global-search-modal', 'sales-modal', 'payables-modal', 'expenses-modal', 'boost-modal', 'quick-boost-modal',
+    'global-search-modal', 'sales-modal', 'payables-modal', 'expenses-modal', 'boost-modal', 'manager-ledger-modal', 'quick-boost-modal',
     'cod-modal', 'thai-cod-schedule-modal', 'bank-modal', 'team-sets-modal', 'notif-modal', 'all-customers-modal', 'attendance-modal', 'learning-modal',
     'executive-hierarchy-modal', 'member-daily-breakdown-modal', 'daily-report-modal', 'honors-modal', 'tutorial-modal',
     'attendance-leave-modal', 'attendance-manager-modal', 'attendance-top10-modal', 'attendance-certificate-modal', 'attendance-documents-modal',
@@ -2508,6 +2518,7 @@ function isDialogModalOpen() {
     'expenses-modal',
     'sales-modal',
     'boost-modal',
+    'manager-ledger-modal',
     'cod-modal',
     'bank-modal',
     'team-sets-modal',
@@ -3369,6 +3380,7 @@ function closeAllModals() {
     'payables-modal',
     'expenses-modal',
     'boost-modal',
+    'manager-ledger-modal',
     'quick-boost-modal',
     'cod-modal',
     'thai-cod-schedule-modal',
@@ -9931,16 +9943,42 @@ function getAnalyticsViewHTML() {
     const monthLedger = isManager && typeof getManagerLedgerForMonth === 'function'
       ? getManagerLedgerForMonth(parts[0], mNum)
       : { dividend: 0, teamExpense: 0, netTeam: 0 };
+    const monthDiv = monthLedger.dividend || 0;
+    const monthTeamExp = monthLedger.teamExpense || 0;
+    const monthNetTeam = monthDiv - monthTeamExp;
     const salesNetProfit = monthTotalProfit - monthBoost;
-    const managerBusinessIncome = salesNetProfit + (monthLedger.dividend || 0) - (monthLedger.teamExpense || 0);
+    const managerBusinessIncome = salesNetProfit + monthNetTeam;
     const isBizGrid4ManagerMode = isManager && appState.analyticsBizGrid4Mode === 'business';
-    const displayedBizGrid4Label = isBizGrid4ManagerMode
-      ? (isEn ? 'Business Income' : 'ចំណូល (អាជីវកម្ម)')
-      : (isEn ? 'Sales Profit' : 'ចំណេញពីការលក់');
+
+    // Sign-aware Business Tab numbers (All 4 grids switch scope together logically!)
+    const bizGrid1Label = isBizGrid4ManagerMode
+      ? (isEn ? 'Total Biz Revenue' : 'ចំណូលសរុប (លក់+ភាគលាភ)')
+      : (isEn ? 'Sales Revenue' : 'ចំណូលលក់');
+    const bizGrid1Value = isBizGrid4ManagerMode ? (monthTotalRevenue + monthDiv) : monthTotalRevenue;
+    const bizGrid2Label = isBizGrid4ManagerMode
+      ? (isEn ? 'Boost & Team' : 'Boost + ចំណាយក្រុម')
+      : (isEn ? 'Boost Amount' : 'ចំនួនលុយ Boost');
+    const bizGrid2Value = isBizGrid4ManagerMode ? (monthBoost + monthTeamExp) : monthBoost;
+    const bizGrid3Label = isBizGrid4ManagerMode
+      ? (isEn ? 'Gross + Dividend' : 'ចំណេញដុល + ភាគលាភ')
+      : (isEn ? 'Gross Profit (Sales)' : 'ចំណេញដុល (លក់)');
+    const bizGrid3Value = isBizGrid4ManagerMode ? (monthTotalProfit + monthDiv) : monthTotalProfit;
     const displayedBizGrid4Value = isBizGrid4ManagerMode ? managerBusinessIncome : salesNetProfit;
+    const displayedBizGrid4Label = isBizGrid4ManagerMode
+      ? (displayedBizGrid4Value >= 0 ? (isEn ? 'Business Profit' : 'ចំណេញសុទ្ធ (អាជីវកម្ម)') : (isEn ? 'Business Deficit' : 'ខាតសុទ្ធ (អាជីវកម្ម)'))
+      : (displayedBizGrid4Value >= 0 ? (isEn ? 'Sales Profit' : 'ចំណេញសុទ្ធ (លក់)') : (isEn ? 'Sales Deficit' : 'ខាតសុទ្ធ (លក់)'));
+
+    // Sign-aware Overview Tab numbers (Option A for Manager: Grid 1 Sales Net + Grid 2 Net Dividend = Grid 3 Total Biz Profit - Grid 4 Personal Expenses = Bottom Banner)
+    const ovSalesNetLabel = salesNetProfit >= 0 ? (isEn ? 'Sales Profit' : 'ចំណេញសុទ្ធ (លក់)') : (isEn ? 'Sales Deficit' : 'ខាតសុទ្ធ (លក់)');
+    const ovTeamNetLabel = monthNetTeam >= 0 ? (isEn ? 'Net Dividend' : 'ភាគលាភសុទ្ធ (ក្រុម)') : (isEn ? 'Team Deficit' : 'ឱនភាពក្រុម');
+    const ovBizTotLabel = managerBusinessIncome >= 0 ? (isEn ? 'Total Biz Profit' : 'ចំណេញអាជីវកម្មសរុប') : (isEn ? 'Total Biz Deficit' : 'ខាតអាជីវកម្មសរុប');
+
     const trueNetPocket = (isManager ? managerBusinessIncome : salesNetProfit) - monthTotalExpense;
+    const monthOverviewBannerTitle = trueNetPocket >= 0
+      ? `💵 ${isEn ? `Net Surplus (${parts[1]}/${parts[0]})` : `ចំណេញសល់សុទ្ធខែ ${parts[1]}`}`
+      : `📉 ${isEn ? `Net Deficit (${parts[1]}/${parts[0]})` : `ឱនភាពសុទ្ធប្រចាំខែ ${parts[1]}`}`;
     const overviewNetSubtitle = isManager
-      ? (isEn ? 'Business Income − Personal Expenses' : 'ចំណូល (អាជីវកម្ម) - ចំណាយផ្ទាល់ខ្លួន')
+      ? (isEn ? 'Total Biz Result − Personal Expenses' : `${managerBusinessIncome >= 0 ? 'ចំណេញអាជីវកម្មសរុប' : 'លទ្ធផលអាជីវកម្ម'} - ចំណាយផ្ទាល់ខ្លួន`)
       : (isEn ? 'Gross Profit − Boost − Expenses' : 'ចំណេញដុល - Boost - ចំណាយផ្ទាល់ខ្លួន');
 
     // Calculate max scale based on active tab
@@ -10033,7 +10071,55 @@ function getAnalyticsViewHTML() {
     let kpiGridHtml = '';
     let monthBottomBannerHtml = '';
     if (currentTab === 'all') {
-      kpiGridHtml = `
+      kpiGridHtml = isManager ? `
+        <div class="grid grid-cols-2 gap-2 sm:gap-2.5 mb-2.5">
+          <!-- Widget 1: Sales Net & Total Business Profit -->
+          <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${ovSalesNetLabel}</span>
+                <span class="w-1.5 h-1.5 rounded-full ${salesNetProfit >= 0 ? 'bg-emerald-400 shadow-sm shadow-emerald-400/50' : 'bg-rose-400 shadow-sm shadow-rose-400/50'} shrink-0"></span>
+              </div>
+              <span class="font-mono font-bold ${salesNetProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'} block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
+                ${formatUSD(salesNetProfit)}
+              </span>
+            </div>
+            <div class="border-t border-white/10 my-2.5"></div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${ovBizTotLabel}</span>
+                <span class="w-1.5 h-1.5 rounded-full ${managerBusinessIncome >= 0 ? 'bg-blue-400 shadow-sm shadow-blue-400/50' : 'bg-rose-400 shadow-sm shadow-rose-400/50'} shrink-0"></span>
+              </div>
+              <span class="font-mono font-bold ${managerBusinessIncome >= 0 ? 'text-blue-400' : 'text-rose-400'} block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
+                ${formatUSD(managerBusinessIncome)}
+              </span>
+            </div>
+          </div>
+
+          <!-- Widget 2: Net Dividend (Tap opens Manager Ledger) & Personal Expenses -->
+          <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
+            <div onclick="openManagerLedgerModal(${parts[0]})" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចដើម្បីមើលតារាង Manager Ledger">
+              <div class="flex items-center justify-between mb-1 gap-1">
+                <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${ovTeamNetLabel}</span>
+                <i data-lucide="crown" class="w-3 h-3 text-amber-400 shrink-0"></i>
+              </div>
+              <span class="font-mono font-bold ${monthNetTeam >= 0 ? 'text-amber-300' : 'text-rose-400'} block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
+                ${formatUSD(monthNetTeam)}
+              </span>
+            </div>
+            <div class="border-t border-white/10 my-2.5"></div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">${isEn ? 'Expenses' : 'ចំណាយផ្ទាល់ខ្លួន'}</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-rose-400 shadow-sm shadow-rose-400/50"></span>
+              </div>
+              <span class="font-mono font-bold text-rose-400 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
+                -${formatUSD(monthTotalExpense)}
+              </span>
+            </div>
+          </div>
+        </div>
+      ` : `
         <div class="grid grid-cols-2 gap-2 sm:gap-2.5 mb-2.5">
           <!-- Widget 1: Inflows & Profit -->
           <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
@@ -10084,63 +10170,66 @@ function getAnalyticsViewHTML() {
       `;
       monthBottomBannerHtml = `
         <!-- True Net Pocket Cash Highlight (placed at bottom of card) -->
-        <div class="p-2.5 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-blue-500/10 border border-emerald-500/30 flex items-center justify-between mt-3">
+        <div class="p-2.5 rounded-2xl ${trueNetPocket >= 0 ? 'bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-blue-500/10 border-emerald-500/30' : 'bg-rose-500/10 border-rose-500/30'} border flex items-center justify-between mt-3">
           <div class="min-w-0 pr-2">
-            <span class="text-xs font-bold text-emerald-300 block leading-tight truncate">💵 ${isEn ? `Net Result (${parts[1]}/${parts[0]})` : `លទ្ធផលសរុបប្រចាំខែ ${parts[1]}`}</span>
+            <span class="text-xs font-bold ${trueNetPocket >= 0 ? 'text-emerald-300' : 'text-rose-300'} block leading-tight truncate">${monthOverviewBannerTitle}</span>
             <span class="text-[9.5px] text-slate-400 block leading-tight mt-0.5 truncate">${overviewNetSubtitle}</span>
           </div>
           <span class="font-mono text-sm sm:text-base font-extrabold ${trueNetPocket >= 0 ? 'text-emerald-400' : 'text-rose-400'} shrink-0">${formatUSD(trueNetPocket)}</span>
         </div>
       `;
     } else if (currentTab === 'business') {
+      const bizGrid4ColorCls = displayedBizGrid4Value < 0
+        ? 'text-rose-400'
+        : (isBizGrid4ManagerMode ? 'text-amber-300' : 'text-teal-400');
       kpiGridHtml = `
         <div class="grid grid-cols-2 gap-2 sm:gap-2.5 mb-2.5">
-          <!-- Widget 1: Revenue & Profit -->
+          <!-- Widget 1: Revenue & Gross Profit (Switches together with Grid 4 mode) -->
           <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between mb-1">
-                <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">${isEn ? 'Sales Revenue' : 'ចំណូលលក់'}</span>
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400/50"></span>
+                <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${bizGrid1Label}</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400/50 shrink-0"></span>
               </div>
               <span class="font-mono font-bold text-emerald-400 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
-                ${formatUSD(monthTotalRevenue)}
+                ${formatUSD(bizGrid1Value)}
               </span>
             </div>
             <div class="border-t border-white/10 my-2.5"></div>
             <div>
               <div class="flex items-center justify-between mb-1">
-                <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">${isEn ? 'Gross Profit' : 'ចំណេញដុល'}</span>
-                <span class="w-1.5 h-1.5 rounded-full bg-blue-400 shadow-sm shadow-blue-400/50"></span>
+                <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${bizGrid3Label}</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-400 shadow-sm shadow-blue-400/50 shrink-0"></span>
               </div>
               <span class="font-mono font-bold text-blue-400 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
-                ${formatUSD(monthTotalProfit)}
+                ${formatUSD(bizGrid3Value)}
               </span>
             </div>
           </div>
 
-          <!-- Widget 2: Boost & Business Net -->
+          <!-- Widget 2: Operating Outflow & Net Business Result -->
           <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
-            <div onclick="openBoostModal(${parts[0]})" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចដើម្បីមើលតារាង Boost & ផែនការ">
+            <div onclick="openBoostModal(${parts[0]})" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចដើម្បីមើលតារាង Ads Payments">
               <div class="flex items-center justify-between mb-1">
-                <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">${isEn ? 'Boost Amount' : 'ចំនួនលុយ Boost'}</span>
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-sm shadow-amber-400/50"></span>
+                <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${bizGrid2Label}</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-sm shadow-amber-400/50 shrink-0"></span>
               </div>
               <span class="font-mono font-bold text-amber-300 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
-                ${monthBoost > 0 ? '-' + formatUSD(monthBoost) : '$0.00'}
+                ${bizGrid2Value > 0 ? '-' + formatUSD(bizGrid2Value) : '$0.00'}
               </span>
             </div>
             <div class="border-t border-white/10 my-2.5"></div>
-            <div ${isManager ? `onclick="toggleAnalyticsBizGrid4Mode(event)" ondblclick="event.stopPropagation(); openManagerLedgerModal(${parts[0]})"` : ''}
+            <div ${isManager ? `onclick="toggleAnalyticsBizGrid4Mode(event)"` : ''}
                  class="${isManager ? 'cursor-pointer hover:opacity-85 active:scale-95 transition' : ''}"
-                 title="${isManager ? 'ចុច ១ ដងដើម្បីឆ្លាស់ ចំណេញពីការលក់ / ចំណូល (អាជីវកម្ម) | ចុច ២ ដងដើម្បីបើក Manager Ledger' : ''}">
+                 title="${isManager ? 'ចុចលើប្រអប់ដើម្បីឆ្លាស់ ការលក់ផ្ទាល់ខ្លួន / អាជីវកម្មរួម' : ''}">
               <div class="flex items-center justify-between mb-1 gap-1">
                 <span class="text-[10px] sm:text-[11px] ${isBizGrid4ManagerMode ? 'text-amber-300 font-semibold' : 'text-slate-400 font-medium'} truncate">${displayedBizGrid4Label}</span>
-                <div class="flex items-center gap-1 shrink-0">
-                  ${isManager ? `<button type="button" onclick="event.stopPropagation(); openManagerLedgerModal(${parts[0]})" title="បើក Manager Ledger" class="w-4 h-4 rounded-md bg-white/5 hover:bg-amber-500/20 text-amber-300/80 hover:text-amber-300 flex items-center justify-center transition"><i data-lucide="sliders-horizontal" class="w-2.5 h-2.5"></i></button>` : ''}
-                  <span class="w-1.5 h-1.5 rounded-full ${isBizGrid4ManagerMode ? 'bg-amber-400 shadow-sm shadow-amber-400/50' : 'bg-teal-400 shadow-sm shadow-teal-400/50'}"></span>
-                </div>
+                ${isManager
+                  ? `<button type="button" onclick="event.stopPropagation(); openManagerLedgerModal(${parts[0]})" title="បើក Manager Ledger" class="w-5 h-5 -mr-0.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 flex items-center justify-center shrink-0 active:scale-95 transition"><i data-lucide="crown" class="w-3 h-3"></i></button>`
+                  : `<span class="w-1.5 h-1.5 rounded-full ${displayedBizGrid4Value >= 0 ? 'bg-teal-400 shadow-sm shadow-teal-400/50' : 'bg-rose-400 shadow-sm shadow-rose-400/50'} shrink-0"></span>`
+                }
               </div>
-              <span class="font-mono font-bold ${isBizGrid4ManagerMode ? 'text-amber-300' : 'text-teal-400'} block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
+              <span class="font-mono font-bold ${bizGrid4ColorCls} block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
                 ${formatUSD(displayedBizGrid4Value)}
               </span>
             </div>
@@ -10818,16 +10907,42 @@ function getAnalyticsViewHTML() {
   const yearLedger = isManager && typeof getManagerLedgerForYear === 'function'
     ? getManagerLedgerForYear(currentActiveYear)
     : { dividend: 0, teamExpense: 0, netTeam: 0 };
+  const yearDiv = yearLedger.dividend || 0;
+  const yearTeamExp = yearLedger.teamExpense || 0;
+  const yearNetTeam = yearDiv - yearTeamExp;
   const yearSalesNetProfit = yearProfit - yearBoost;
-  const yearManagerBusinessIncome = yearSalesNetProfit + (yearLedger.dividend || 0) - (yearLedger.teamExpense || 0);
+  const yearManagerBusinessIncome = yearSalesNetProfit + yearNetTeam;
   const isAnnualBizGrid4ManagerMode = isManager && appState.analyticsBizGrid4Mode === 'business';
-  const annualBizGrid4Label = isAnnualBizGrid4ManagerMode
-    ? (isEn ? 'Business Income' : 'ចំណូល (អាជីវកម្ម)')
-    : (isEn ? 'Sales Profit' : 'ចំណេញពីការលក់');
+
+  // Sign-aware Annual Business Tab numbers (All 4 grids switch scope together logically!)
+  const annualBizGrid1Label = isAnnualBizGrid4ManagerMode
+    ? (isEn ? 'Total Biz Revenue' : 'ចំណូលសរុប (លក់+ភាគលាភ)')
+    : (isEn ? 'Sales Revenue' : 'ចំណូលលក់សរុប');
+  const annualBizGrid1Value = isAnnualBizGrid4ManagerMode ? (yearRevenue + yearDiv) : yearRevenue;
+  const annualBizGrid2Label = isAnnualBizGrid4ManagerMode
+    ? (isEn ? 'Boost & Team' : 'Boost + ចំណាយក្រុម')
+    : (isEn ? 'Boost Amount' : 'ចំនួនលុយ Boost');
+  const annualBizGrid2Value = isAnnualBizGrid4ManagerMode ? (yearBoost + yearTeamExp) : yearBoost;
+  const annualBizGrid3Label = isAnnualBizGrid4ManagerMode
+    ? (isEn ? 'Gross + Dividend' : 'ចំណេញដុល + ភាគលាភ')
+    : (isEn ? 'Gross Profit (Sales)' : 'ចំណេញដុល (លក់)');
+  const annualBizGrid3Value = isAnnualBizGrid4ManagerMode ? (yearProfit + yearDiv) : yearProfit;
   const annualBizGrid4Value = isAnnualBizGrid4ManagerMode ? yearManagerBusinessIncome : yearSalesNetProfit;
+  const annualBizGrid4Label = isAnnualBizGrid4ManagerMode
+    ? (annualBizGrid4Value >= 0 ? (isEn ? 'Business Profit' : 'ចំណេញសុទ្ធ (អាជីវកម្ម)') : (isEn ? 'Business Deficit' : 'ខាតសុទ្ធ (អាជីវកម្ម)'))
+    : (annualBizGrid4Value >= 0 ? (isEn ? 'Sales Profit' : 'ចំណេញសុទ្ធ (លក់)') : (isEn ? 'Sales Deficit' : 'ខាតសុទ្ធ (លក់)'));
+
+  // Sign-aware Annual Overview Tab numbers (Option A for Manager)
+  const annualOvSalesNetLabel = yearSalesNetProfit >= 0 ? (isEn ? 'Sales Profit' : 'ចំណេញសុទ្ធ (លក់)') : (isEn ? 'Sales Deficit' : 'ខាតសុទ្ធ (លក់)');
+  const annualOvTeamNetLabel = yearNetTeam >= 0 ? (isEn ? 'Net Dividend' : 'ភាគលាភសុទ្ធ (ក្រុម)') : (isEn ? 'Team Deficit' : 'ឱនភាពក្រុម');
+  const annualOvBizTotLabel = yearManagerBusinessIncome >= 0 ? (isEn ? 'Total Biz Profit' : 'ចំណេញអាជីវកម្មសរុប') : (isEn ? 'Total Biz Deficit' : 'ខាតអាជីវកម្មសរុប');
+
   const trueNetPocket = (isManager ? yearManagerBusinessIncome : yearSalesNetProfit) - yearExpense;
+  const annualOverviewBannerTitle = trueNetPocket >= 0
+    ? `💵 ${isEn ? 'Annual Net Surplus' : 'ចំណេញសល់សុទ្ធប្រចាំឆ្នាំ'}`
+    : `📉 ${isEn ? 'Annual Net Deficit' : 'ឱនភាពសុទ្ធប្រចាំឆ្នាំ'}`;
   const annualOverviewNetSubtitle = isManager
-    ? (isEn ? 'Business Income − Personal Expenses' : 'ចំណូល (អាជីវកម្ម) - ចំណាយផ្ទាល់ខ្លួន')
+    ? (isEn ? 'Total Biz Result − Personal Expenses' : `${yearManagerBusinessIncome >= 0 ? 'ចំណេញអាជីវកម្មសរុប' : 'លទ្ធផលអាជីវកម្ម'} - ចំណាយផ្ទាល់ខ្លួន`)
     : (isEn ? 'Gross Profit − Boost − Expenses' : 'ចំណេញដុល - Boost - ចំណាយផ្ទាល់ខ្លួន');
 
   // Max revenue or expense for chart scaling
@@ -10923,7 +11038,55 @@ function getAnalyticsViewHTML() {
   let annualKpiHtml = '';
   let annualBottomBannerHtml = '';
   if (currentTab === 'all') {
-    annualKpiHtml = `
+    annualKpiHtml = isManager ? `
+      <div class="grid grid-cols-2 gap-2 mb-2.5">
+        <!-- Widget 1: Sales Net & Total Business Profit -->
+        <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${annualOvSalesNetLabel}</span>
+              <span class="w-1.5 h-1.5 rounded-full ${yearSalesNetProfit >= 0 ? 'bg-emerald-400 shadow-sm shadow-emerald-400/50' : 'bg-rose-400 shadow-sm shadow-rose-400/50'} shrink-0"></span>
+            </div>
+            <span class="font-mono font-bold ${yearSalesNetProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'} block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
+              ${formatUSD(yearSalesNetProfit)}
+            </span>
+          </div>
+          <div class="border-t border-white/10 my-2.5"></div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${annualOvBizTotLabel}</span>
+              <span class="w-1.5 h-1.5 rounded-full ${yearManagerBusinessIncome >= 0 ? 'bg-blue-400 shadow-sm shadow-blue-400/50' : 'bg-rose-400 shadow-sm shadow-rose-400/50'} shrink-0"></span>
+            </div>
+            <span class="font-mono font-bold ${yearManagerBusinessIncome >= 0 ? 'text-blue-400' : 'text-rose-400'} block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
+              ${formatUSD(yearManagerBusinessIncome)}
+            </span>
+          </div>
+        </div>
+
+        <!-- Widget 2: Net Dividend (Tap opens Manager Ledger) & Personal Expenses -->
+        <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
+          <div onclick="openManagerLedgerModal(${currentActiveYear})" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចដើម្បីមើលតារាង Manager Ledger">
+            <div class="flex items-center justify-between mb-1 gap-1">
+              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${annualOvTeamNetLabel}</span>
+              <i data-lucide="crown" class="w-3 h-3 text-amber-400 shrink-0"></i>
+            </div>
+            <span class="font-mono font-bold ${yearNetTeam >= 0 ? 'text-amber-300' : 'text-rose-400'} block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
+              ${formatUSD(yearNetTeam)}
+            </span>
+          </div>
+          <div class="border-t border-white/10 my-2.5"></div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">${isEn ? 'Expenses' : 'ចំណាយផ្ទាល់ខ្លួន'}</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-rose-400 shadow-sm shadow-rose-400/50"></span>
+            </div>
+            <span class="font-mono font-bold text-rose-400 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
+              -${formatUSD(yearExpense)}
+            </span>
+          </div>
+        </div>
+      </div>
+    ` : `
       <div class="grid grid-cols-2 gap-2 mb-2.5">
         <!-- Widget 1: Inflows & Profit -->
         <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
@@ -10974,63 +11137,66 @@ function getAnalyticsViewHTML() {
     `;
     annualBottomBannerHtml = `
       <!-- Net Pocket Cash Banner (placed at bottom of card) -->
-      <div class="p-2.5 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-blue-500/10 border border-emerald-500/30 flex items-center justify-between mt-3">
+      <div class="p-2.5 rounded-2xl ${trueNetPocket >= 0 ? 'bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-blue-500/10 border-emerald-500/30' : 'bg-rose-500/10 border-rose-500/30'} border flex items-center justify-between mt-3">
         <div class="min-w-0 pr-2">
-          <span class="text-xs font-bold text-emerald-300 block leading-tight truncate">💵 ${isEn ? 'Annual Net Result' : 'លទ្ធផលសរុបប្រចាំឆ្នាំ'}</span>
+          <span class="text-xs font-bold ${trueNetPocket >= 0 ? 'text-emerald-300' : 'text-rose-300'} block leading-tight truncate">${annualOverviewBannerTitle}</span>
           <span class="text-[9.5px] text-slate-400 block leading-tight mt-0.5 truncate">${annualOverviewNetSubtitle}</span>
         </div>
         <span class="font-mono text-sm sm:text-base font-extrabold ${trueNetPocket >= 0 ? 'text-emerald-400' : 'text-rose-400'} shrink-0">${formatUSD(trueNetPocket)}</span>
       </div>
     `;
   } else if (currentTab === 'business') {
+    const annualBizGrid4ColorCls = annualBizGrid4Value < 0
+      ? 'text-rose-400'
+      : (isAnnualBizGrid4ManagerMode ? 'text-amber-300' : 'text-teal-400');
     annualKpiHtml = `
       <div class="grid grid-cols-2 gap-2 mb-2.5">
-        <!-- Widget 1: Revenue & Profit -->
+        <!-- Widget 1: Revenue & Gross Profit (Switches together with Grid 4 mode) -->
         <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-1">
-              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">${isEn ? 'Sales Revenue' : 'ចំណូលលក់សរុប'}</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400/50"></span>
+              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${annualBizGrid1Label}</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400/50 shrink-0"></span>
             </div>
             <span class="font-mono font-bold text-emerald-400 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
-              ${formatUSD(yearRevenue)}
+              ${formatUSD(annualBizGrid1Value)}
             </span>
           </div>
           <div class="border-t border-white/10 my-2.5"></div>
           <div>
             <div class="flex items-center justify-between mb-1">
-              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">ចំណេញដុល</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-blue-400 shadow-sm shadow-blue-400/50"></span>
+              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${annualBizGrid3Label}</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-blue-400 shadow-sm shadow-blue-400/50 shrink-0"></span>
             </div>
             <span class="font-mono font-bold text-blue-400 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
-              ${formatUSD(yearProfit)}
+              ${formatUSD(annualBizGrid3Value)}
             </span>
           </div>
         </div>
 
-        <!-- Widget 2: Boost & Business Net -->
+        <!-- Widget 2: Operating Outflow & Net Business Result -->
         <div class="rounded-2xl bg-black/35 border border-white/10 p-3 shadow-lg flex flex-col justify-between">
-          <div onclick="openBoostModal(${currentActiveYear})" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចដើម្បីមើលតារាង Boost & ផែនការ">
+          <div onclick="openBoostModal(${currentActiveYear})" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចដើម្បីមើលតារាង Ads Payments">
             <div class="flex items-center justify-between mb-1">
-              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium">${isEn ? 'Boost Amount' : 'ចំនួនលុយ Boost'}</span>
-              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-sm shadow-amber-400/50"></span>
+              <span class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${annualBizGrid2Label}</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-sm shadow-amber-400/50 shrink-0"></span>
             </div>
             <span class="font-mono font-bold text-amber-300 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
-              ${yearBoost > 0 ? '-' + formatUSD(yearBoost) : '$0.00'}
+              ${annualBizGrid2Value > 0 ? '-' + formatUSD(annualBizGrid2Value) : '$0.00'}
             </span>
           </div>
           <div class="border-t border-white/10 my-2.5"></div>
-          <div ${isManager ? `onclick="toggleAnalyticsBizGrid4Mode(event)" ondblclick="event.stopPropagation(); openManagerLedgerModal(${currentActiveYear})"` : ''}
+          <div ${isManager ? `onclick="toggleAnalyticsBizGrid4Mode(event)"` : ''}
                class="${isManager ? 'cursor-pointer hover:opacity-85 active:scale-95 transition' : ''}"
-               title="${isManager ? 'ចុច ១ ដងដើម្បីឆ្លាស់ ចំណេញពីការលក់ / ចំណូល (អាជីវកម្ម) | ចុច ២ ដងដើម្បីបើក Manager Ledger' : ''}">
+               title="${isManager ? 'ចុចលើប្រអប់ដើម្បីឆ្លាស់ ការលក់ផ្ទាល់ខ្លួន / អាជីវកម្មរួម' : ''}">
             <div class="flex items-center justify-between mb-1 gap-1">
               <span class="text-[10px] sm:text-[11px] ${isAnnualBizGrid4ManagerMode ? 'text-amber-300 font-semibold' : 'text-slate-400 font-medium'} truncate">${annualBizGrid4Label}</span>
-              <div class="flex items-center gap-1 shrink-0">
-                ${isManager ? `<button type="button" onclick="event.stopPropagation(); openManagerLedgerModal(${currentActiveYear})" title="បើក Manager Ledger" class="w-4 h-4 rounded-md bg-white/5 hover:bg-amber-500/20 text-amber-300/80 hover:text-amber-300 flex items-center justify-center transition"><i data-lucide="sliders-horizontal" class="w-2.5 h-2.5"></i></button>` : ''}
-                <span class="w-1.5 h-1.5 rounded-full ${isAnnualBizGrid4ManagerMode ? 'bg-amber-400 shadow-sm shadow-amber-400/50' : 'bg-teal-400 shadow-sm shadow-teal-400/50'}"></span>
-              </div>
+              ${isManager
+                ? `<button type="button" onclick="event.stopPropagation(); openManagerLedgerModal(${currentActiveYear})" title="បើក Manager Ledger" class="w-5 h-5 -mr-0.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 flex items-center justify-center shrink-0 active:scale-95 transition"><i data-lucide="crown" class="w-3 h-3"></i></button>`
+                : `<span class="w-1.5 h-1.5 rounded-full ${annualBizGrid4Value >= 0 ? 'bg-teal-400 shadow-sm shadow-teal-400/50' : 'bg-rose-400 shadow-sm shadow-rose-400/50'} shrink-0"></span>`
+              }
             </div>
-            <span class="font-mono font-bold ${isAnnualBizGrid4ManagerMode ? 'text-amber-300' : 'text-teal-400'} block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
+            <span class="font-mono font-bold ${annualBizGrid4ColorCls} block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
               ${formatUSD(annualBizGrid4Value)}
             </span>
           </div>
@@ -11231,6 +11397,10 @@ function getAnalyticsViewHTML() {
     const mNetProf = isAnnualBizGrid4ManagerMode
       ? (mSalesNet + (mLed.dividend || 0) - (mLed.teamExpense || 0))
       : mSalesNet;
+    const mDisplayRev = isAnnualBizGrid4ManagerMode ? (stat.revenue + (mLed.dividend || 0)) : stat.revenue;
+    const mDisplayOut = isAnnualBizGrid4ManagerMode ? (stat.boost + (mLed.teamExpense || 0)) : stat.boost;
+    const mNetWord = mNetProf >= 0 ? (isEn ? 'Profit' : 'ចំណេញ') : (isEn ? 'Deficit' : 'ខាត');
+    const mNetColor = mNetProf < 0 ? 'text-rose-400' : (isAnnualBizGrid4ManagerMode ? 'text-amber-300' : 'text-teal-400');
     return `
       <div onclick="setAnalyticsMonth('${m}')" class="flex items-center justify-between p-2.5 rounded-2xl bg-black/25 border border-white/5 hover:border-orange-500/30 cursor-pointer transition">
         <div>
@@ -11238,11 +11408,10 @@ function getAnalyticsViewHTML() {
           <span class="text-[10px] text-slate-400 font-mono">${stat.qty} ${t('boxUnit')} • ${stat.salesCount || 0} orders</span>
         </div>
         <div class="text-right flex flex-col items-end">
-          <span class="font-mono text-xs text-emerald-400 font-bold block">${formatUSD(stat.revenue)}</span>
+          <span class="font-mono text-xs text-emerald-400 font-bold block">${formatUSD(mDisplayRev)}</span>
           <div class="flex items-center gap-1.5 mt-0.5 flex-wrap justify-end">
-            ${stat.boost > 0 ? `<span class="text-[10px] text-amber-300 font-mono">Boost -${formatUSD(stat.boost)}</span>` : ''}
-            ${isAnnualBizGrid4ManagerMode && mLed.dividend > 0 ? `<span class="text-[10px] text-emerald-300 font-mono">+ភាគលាភ ${formatUSD(mLed.dividend)}</span>` : ''}
-            <span class="text-[10px] ${isAnnualBizGrid4ManagerMode ? 'text-amber-300' : 'text-teal-400'} font-mono font-semibold">${isAnnualBizGrid4ManagerMode ? 'អាជីវកម្ម' : 'សុទ្ធ'} ${formatUSD(mNetProf)}</span>
+            ${mDisplayOut > 0 ? `<span class="text-[10px] text-amber-300 font-mono">${isAnnualBizGrid4ManagerMode && mLed.teamExpense > 0 ? 'Boost+ក្រុម' : 'Boost'} -${formatUSD(mDisplayOut)}</span>` : ''}
+            <span class="text-[10px] ${mNetColor} font-mono font-semibold">${mNetWord} ${formatUSD(mNetProf)}</span>
           </div>
         </div>
       </div>
@@ -23042,7 +23211,7 @@ function closeAllModalContextMenus() {
   document.querySelectorAll('.modal-context-backdrop').forEach(el => el.classList.add('hidden'));
   const backdrop = document.getElementById('member-daily-context-backdrop');
   if (backdrop) backdrop.classList.add('hidden');
-  ['sales', 'payables', 'expenses', 'cod', 'bank', 'teamsets', 'member-daily', 'boost'].forEach(type => {
+  ['sales', 'payables', 'expenses', 'cod', 'bank', 'teamsets', 'member-daily', 'boost', 'manager-ledger'].forEach(type => {
     const m = document.getElementById(`modal-menu-${type}`);
     if (m) m.classList.add('hidden');
   });
@@ -23269,7 +23438,7 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.80';
+const CURRENT_APP_VERSION = '69.81';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -39095,50 +39264,10 @@ function toggleAnalyticsBizGrid4Mode(event) {
 }
 window.toggleAnalyticsBizGrid4Mode = toggleAnalyticsBizGrid4Mode;
 
-function getLocalManagerLedgerMap() {
-  try {
-    const raw = localStorage.getItem('sd_local_manager_ledger');
-    const parsed = raw ? JSON.parse(raw) : {};
-    return (parsed && typeof parsed === 'object') ? parsed : {};
-  } catch (_) {
-    return {};
-  }
-}
-
-function saveLocalManagerLedgerMonth(ym, dividend, teamExpense, note = '') {
-  const map = getLocalManagerLedgerMap();
-  if (dividend === null && teamExpense === null) {
-    delete map[ym];
-  } else {
-    map[ym] = {
-      dividend: Math.max(0, Math.round((parseFloat(dividend) || 0) * 100) / 100),
-      teamExpense: Math.max(0, Math.round((parseFloat(teamExpense) || 0) * 100) / 100),
-      note: String(note || '').trim()
-    };
-  }
-  try { localStorage.setItem('sd_local_manager_ledger', JSON.stringify(map)); } catch (_) {}
-}
-
 function getManagerLedgerForMonth(year, monthNum) {
   const ym = `${String(year)}-${String(parseInt(monthNum, 10)).padStart(2, '0')}`;
-  const localMap = getLocalManagerLedgerMap();
   const d = (typeof DataService !== 'undefined' && DataService.data) ? DataService.data : null;
   const sheetRow = (d && d.managerLedgerByMonth && d.managerLedgerByMonth[ym]) ? d.managerLedgerByMonth[ym] : null;
-  const localRow = localMap[ym] || null;
-
-  if (localRow) {
-    const div = Math.max(0, parseFloat(localRow.dividend) || 0);
-    const exp = Math.max(0, parseFloat(localRow.teamExpense) || 0);
-    return {
-      yearMonth: ym,
-      dividend: Math.round(div * 100) / 100,
-      teamExpense: Math.round(exp * 100) / 100,
-      netTeam: Math.round((div - exp) * 100) / 100,
-      note: localRow.note || (sheetRow ? sheetRow.note : ''),
-      source: 'device',
-      hasSheet: Boolean(sheetRow && (sheetRow.hasDividend || sheetRow.hasTeamExpense))
-    };
-  }
   if (sheetRow) {
     return {
       yearMonth: ym,
@@ -39155,15 +39284,16 @@ function getManagerLedgerForMonth(year, monthNum) {
 window.getManagerLedgerForMonth = getManagerLedgerForMonth;
 
 function getManagerLedgerForYear(year) {
-  let dividend = 0, teamExpense = 0;
+  let dividend = 0, teamExpense = 0, activeMonths = 0;
   for (let m = 1; m <= 12; m++) {
     const row = getManagerLedgerForMonth(year, m);
+    if (row.hasSheet || row.dividend > 0 || row.teamExpense > 0) activeMonths++;
     dividend += row.dividend || 0;
     teamExpense += row.teamExpense || 0;
   }
   dividend = Math.round(dividend * 100) / 100;
   teamExpense = Math.round(teamExpense * 100) / 100;
-  return { dividend, teamExpense, netTeam: Math.round((dividend - teamExpense) * 100) / 100 };
+  return { dividend, teamExpense, netTeam: Math.round((dividend - teamExpense) * 100) / 100, activeMonths };
 }
 window.getManagerLedgerForYear = getManagerLedgerForYear;
 
@@ -39206,10 +39336,12 @@ function getTeamHierarchyRefForMonth(year, monthNum) {
 }
 
 let activeManagerLedgerYear = (new Date()).getFullYear();
+let expandedManagerLedgerMonth = null;
 
 function openManagerLedgerModal(year) {
   if (!isAnalyticsManagerUser()) return;
   activeManagerLedgerYear = parseInt(year, 10) || (new Date()).getFullYear();
+  expandedManagerLedgerMonth = null;
   const modal = document.getElementById('manager-ledger-modal');
   if (!modal) return;
   modal.classList.remove('hidden');
@@ -39222,147 +39354,350 @@ function closeManagerLedgerModal() {
   const modal = document.getElementById('manager-ledger-modal');
   if (modal) modal.classList.add('hidden');
   closeManagerLedgerYearDropdown();
+  if (typeof closeAllModalContextMenus === 'function') closeAllModalContextMenus();
 }
 window.closeManagerLedgerModal = closeManagerLedgerModal;
 
 function toggleManagerLedgerYearDropdown(event) {
   if (event && event.stopPropagation) event.stopPropagation();
-  const dd = document.getElementById('manager-ledger-year-dropdown');
+  if (typeof closeAllModalContextMenus === 'function') closeAllModalContextMenus();
+  const dd = document.getElementById('manager-ledger-year-dropdown-menu');
   const bd = document.getElementById('manager-ledger-dropdown-backdrop');
+  const chev = document.querySelector('#manager-ledger-year-btn i, #manager-ledger-year-btn svg');
   if (!dd) return;
   const isOpen = !dd.classList.contains('hidden');
   if (isOpen) {
     closeManagerLedgerYearDropdown();
     return;
   }
-  const years = [2025, 2026, 2027, 2028, 2029, 2030];
-  dd.innerHTML = years.map(y => `
-    <button type="button" onclick="selectManagerLedgerYear(${y}, event)"
-            class="w-full px-3 py-1.5 rounded-xl text-xs font-bold text-left flex items-center justify-between transition ${y === activeManagerLedgerYear ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'text-slate-300 hover:bg-white/10'}">
-      <span>ឆ្នាំ ${y}</span>
-      ${y === activeManagerLedgerYear ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>' : ''}
-    </button>
-  `).join('');
+  const isEn = appState.language === 'en';
+  const curY = (new Date()).getFullYear();
+  const d = (typeof DataService !== 'undefined' && DataService.data) ? DataService.data : null;
+  const yearSet = new Set([2025, 2026, 2027, 2028, 2029, 2030, curY, activeManagerLedgerYear]);
+  if (d && d.managerLedgerByMonth) {
+    Object.keys(d.managerLedgerByMonth).forEach(ym => {
+      const y = parseInt(ym.split('-')[0], 10);
+      if (y > 2000) yearSet.add(y);
+    });
+  }
+  const years = Array.from(yearSet).sort((a, b) => b - a);
+  dd.innerHTML = years.map(y => {
+    const isSel = (y === activeManagerLedgerYear);
+    const isRealCur = (y === curY);
+    const cls = isSel
+      ? 'bg-orange-500/20 border border-orange-500/45 text-white font-bold shadow-sm'
+      : (isRealCur ? 'border border-orange-500/55 text-orange-400 font-semibold hover:bg-white/5' : 'text-slate-200 hover:bg-white/10 font-medium');
+    return `
+      <button type="button" onclick="selectManagerLedgerYear(${y}, event)"
+              class="w-full px-3 py-1.5 rounded-xl text-xs text-left flex items-center justify-between gap-3 whitespace-nowrap transition active:scale-95 ${cls}">
+        <span>${isEn ? `Year ${y}` : `ឆ្នាំ ${y}`}</span>
+        ${isSel ? '<span class="w-1.5 h-1.5 rounded-full bg-orange-400"></span>' : ''}
+      </button>
+    `;
+  }).join('');
   dd.classList.remove('hidden');
   if (bd) bd.classList.remove('hidden');
+  if (chev) chev.style.transform = 'rotate(180deg)';
 }
 window.toggleManagerLedgerYearDropdown = toggleManagerLedgerYearDropdown;
 
 function closeManagerLedgerYearDropdown() {
-  const dd = document.getElementById('manager-ledger-year-dropdown');
+  const dd = document.getElementById('manager-ledger-year-dropdown-menu');
   const bd = document.getElementById('manager-ledger-dropdown-backdrop');
   if (dd) dd.classList.add('hidden');
   if (bd) bd.classList.add('hidden');
+  const chev = document.querySelector('#manager-ledger-year-btn i, #manager-ledger-year-btn svg');
+  if (chev) chev.style.transform = '';
 }
 window.closeManagerLedgerYearDropdown = closeManagerLedgerYearDropdown;
 
 function selectManagerLedgerYear(y, event) {
   if (event && event.stopPropagation) event.stopPropagation();
   activeManagerLedgerYear = parseInt(y, 10) || 2026;
+  expandedManagerLedgerMonth = null;
   closeManagerLedgerYearDropdown();
   renderManagerLedgerModal();
+  const listEl = document.getElementById('manager-ledger-list');
+  if (listEl) listEl.scrollTop = 0;
 }
 window.selectManagerLedgerYear = selectManagerLedgerYear;
 
-function saveManagerLedgerInlineRow(ym, event) {
+function toggleManagerLedgerContextMenu(event) {
   if (event && event.stopPropagation) event.stopPropagation();
-  const divEl = document.getElementById(`ml-div-${ym}`);
-  const expEl = document.getElementById(`ml-exp-${ym}`);
-  if (!divEl || !expEl) return;
-  const divVal = parseFloat(divEl.value) || 0;
-  const expVal = parseFloat(expEl.value) || 0;
-  saveLocalManagerLedgerMonth(ym, divVal, expVal);
-  renderManagerLedgerModal();
-  if (typeof renderCurrentView === 'function') renderCurrentView();
-  if (typeof showToastNotification === 'function') {
-    showToastNotification(`បានរក្សាទុក Manager Ledger (${ym})`);
+  closeManagerLedgerYearDropdown();
+  if (typeof toggleModalContextMenu === 'function') {
+    toggleModalContextMenu('manager-ledger', event);
   }
+  const isEn = appState.language === 'en';
+  const dlLbl = document.getElementById('manager-ledger-menu-label-download');
+  const reloadLbl = document.getElementById('manager-ledger-menu-label-reload');
+  if (dlLbl) dlLbl.textContent = isEn ? 'Download PDF' : 'ទាញយក PDF';
+  if (reloadLbl) reloadLbl.textContent = isEn ? 'Reload' : 'ទាញទិន្នន័យថ្មី';
 }
-window.saveManagerLedgerInlineRow = saveManagerLedgerInlineRow;
+window.toggleManagerLedgerContextMenu = toggleManagerLedgerContextMenu;
 
-function resetManagerLedgerInlineRow(ym, event) {
-  if (event && event.stopPropagation) event.stopPropagation();
-  saveLocalManagerLedgerMonth(ym, null, null);
-  renderManagerLedgerModal();
-  if (typeof renderCurrentView === 'function') renderCurrentView();
-  if (typeof showToastNotification === 'function') {
-    showToastNotification(`ត្រឡប់ទៅប្រើទិន្នន័យ Sheet (${ym})`);
+async function handleManagerLedgerMenuAction(action) {
+  if (typeof closeAllModalContextMenus === 'function') closeAllModalContextMenus();
+  if (action === 'download') {
+    await downloadManagerLedgerYearPDF();
+  } else if (action === 'reload') {
+    const icon = document.getElementById('manager-ledger-header-reload-icon');
+    if (icon) icon.classList.add('animate-spin');
+    try {
+      if (window.DataService && typeof DataService.fetchData === 'function') {
+        await DataService.fetchData(true, true);
+      }
+      if (typeof showToastNotification === 'function') {
+        showToastNotification(appState.language === 'en' ? 'Refreshed ✓' : 'ទាញទិន្នន័យរួចរាល់ ✓');
+      }
+    } catch (_) {}
+    if (icon) icon.classList.remove('animate-spin');
+    renderManagerLedgerModal();
+    if (typeof renderCurrentView === 'function') renderCurrentView();
   }
 }
-window.resetManagerLedgerInlineRow = resetManagerLedgerInlineRow;
+window.handleManagerLedgerMenuAction = handleManagerLedgerMenuAction;
+
+function toggleExpandManagerLedgerMonth(m) {
+  expandedManagerLedgerMonth = (expandedManagerLedgerMonth === m) ? null : m;
+  renderManagerLedgerModal();
+}
+window.toggleExpandManagerLedgerMonth = toggleExpandManagerLedgerMonth;
 
 function renderManagerLedgerModal() {
+  const isEn = appState.language === 'en';
   const yrDisp = document.getElementById('manager-ledger-year-display');
+  const titleEl = document.getElementById('manager-ledger-modal-title');
+  const subEl = document.getElementById('manager-ledger-modal-subtitle');
   const summaryEl = document.getElementById('manager-ledger-summary');
   const listEl = document.getElementById('manager-ledger-list');
   if (!listEl) return;
-  if (yrDisp) yrDisp.textContent = `ឆ្នាំ ${activeManagerLedgerYear}`;
 
-  const yrTot = getManagerLedgerForYear(activeManagerLedgerYear);
+  if (yrDisp) yrDisp.textContent = isEn ? `Year ${activeManagerLedgerYear}` : `ឆ្នាំ ${activeManagerLedgerYear}`;
+  if (titleEl) titleEl.textContent = 'Manager Ledger';
+  if (subEl) subEl.textContent = isEn ? 'Dividends & Team Expenses' : 'ភាគលាភ & ចំណាយក្រុមការងារ';
+
+  const kmMonths = ['', 'មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
+  const enMonths = ['', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const now = new Date();
+  const curY = now.getFullYear();
+  const curM = now.getMonth() + 1;
+
+  const visibleMonths = [];
+  let totalDiv = 0, totalTeamExp = 0, totalNet = 0;
+  for (let m = 1; m <= 12; m++) {
+    const row = getManagerLedgerForMonth(activeManagerLedgerYear, m);
+    if (row.hasSheet || row.dividend > 0 || row.teamExpense > 0) {
+      visibleMonths.push({ m, row });
+      totalDiv += row.dividend || 0;
+      totalTeamExp += row.teamExpense || 0;
+      totalNet += row.netTeam || 0;
+    }
+  }
+  const avgNet = visibleMonths.length > 0 ? (totalNet / visibleMonths.length) : 0;
+
   if (summaryEl) {
     summaryEl.innerHTML = `
-      <div class="flex items-center gap-1.5 min-w-0">
-        <span class="text-slate-400 text-[10.5px]">ភាគលាភ:</span>
-        <span class="font-mono font-bold text-emerald-400">${formatUSD(yrTot.dividend)}</span>
+      <div class="flex items-center gap-1.5 text-slate-300 text-[11px] sm:text-xs min-w-0 truncate">
+        <span class="font-semibold">${isEn ? 'Avg:' : 'មធ្យមភាគ:'} <span class="text-white font-mono font-bold">${formatUSD(avgNet)}</span></span>
+        <span class="text-slate-500">|</span>
+        <span class="text-sky-400 font-mono font-bold">${visibleMonths.length} ${isEn ? 'months' : 'ខែ'}</span>
       </div>
-      <div class="flex items-center gap-1.5 min-w-0">
-        <span class="text-slate-400 text-[10.5px]">ក្រុម:</span>
-        <span class="font-mono font-bold text-rose-400">-${formatUSD(yrTot.teamExpense)}</span>
-      </div>
-      <div class="flex items-center gap-1.5 min-w-0">
-        <span class="text-slate-400 text-[10.5px]">សុទ្ធ:</span>
-        <span class="font-mono font-bold text-amber-300">${formatUSD(yrTot.netTeam)}</span>
+      <div class="flex items-center gap-1.5 font-mono font-bold text-sm ${totalNet >= 0 ? 'text-amber-300' : 'text-rose-400'} text-right shrink-0">
+        <span class="text-[11px] text-slate-400 font-sans font-normal">${totalNet >= 0 ? (isEn ? 'Net:' : 'សរុបសុទ្ធ:') : (isEn ? 'Deficit:' : 'ឱនភាព:')}</span>
+        <span>${formatUSD(totalNet)}</span>
       </div>
     `;
   }
 
-  const kmMonths = ['មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
-  let html = '';
-  for (let m = 1; m <= 12; m++) {
-    const ym = `${activeManagerLedgerYear}-${String(m).padStart(2, '0')}`;
-    const row = getManagerLedgerForMonth(activeManagerLedgerYear, m);
+  const buildNetCompareBadge = (curAmt, prevRow) => {
+    if (!prevRow || !prevRow.hasSheet || !(Math.abs(prevRow.netTeam) > 0)) return '';
+    const diffPct = ((curAmt - prevRow.netTeam) / Math.abs(prevRow.netTeam)) * 100;
+    const absStr = Math.abs(diffPct).toFixed(1);
+    const isUp = diffPct > 0.05;
+    const isDown = diffPct < -0.05;
+    const sign = isUp ? '+' : (isDown ? '-' : '');
+    const arrow = isUp ? '↗' : (isDown ? '↘' : '→');
+    const cls = isUp
+      ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/25'
+      : (isDown ? 'text-rose-400 bg-rose-500/10 border-rose-500/25' : 'text-slate-400 bg-white/5 border-white/10');
+    return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full font-mono text-[9px] font-bold border ${cls} leading-none whitespace-nowrap">${sign}${absStr}% ${arrow}</span>`;
+  };
+
+  if (visibleMonths.length === 0) {
+    listEl.innerHTML = `
+      <div class="rounded-2xl bg-white/5 border border-white/10 p-6 text-center space-y-2.5">
+        <div class="w-11 h-11 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/25 text-amber-400 flex items-center justify-center">
+          <i data-lucide="crown" class="w-5 h-5"></i>
+        </div>
+        <p class="text-xs font-bold text-white">${isEn ? `No Manager Ledger data for ${activeManagerLedgerYear}` : `មិនទាន់មានទិន្នន័យ Manager Ledger ឆ្នាំ ${activeManagerLedgerYear} ទេ`}</p>
+        <p class="text-[11px] text-slate-400 leading-relaxed">${isEn ? 'Months appear automatically when recorded in the Manager Ledger Google Sheet tab.' : 'ខែនីមួយៗនឹងបង្ហាញស្វ័យប្រវត្តិពេលមានទិន្នន័យក្នុង Tab Manager Ledger នៃ Google Sheet។'}</p>
+      </div>
+    `;
+    if (window.lucide) window.lucide.createIcons({ root: listEl });
+    return;
+  }
+
+  let html = '<div class="space-y-1.5">';
+  visibleMonths.forEach(({ m, row }) => {
+    const isCur = (activeManagerLedgerYear === curY && m === curM);
+    const isExpanded = (expandedManagerLedgerMonth === m);
+    const monthLabel = isEn ? enMonths[m] : `ខែ${kmMonths[m]}`;
+    const prevY = m === 1 ? (activeManagerLedgerYear - 1) : activeManagerLedgerYear;
+    const prevM = m === 1 ? 12 : (m - 1);
+    const prevRow = getManagerLedgerForMonth(prevY, prevM);
+    const momBadge = buildNetCompareBadge(row.netTeam, prevRow);
     const ref = getTeamHierarchyRefForMonth(activeManagerLedgerYear, m);
-    const badge = row.source === 'device'
-      ? '<span class="px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-[9px] font-bold">Device</span>'
-      : (row.hasSheet ? '<span class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 text-[9px] font-bold">Sheet</span>' : '<span class="px-1.5 py-0.5 rounded-md bg-white/5 text-slate-400 text-[9px]">ទទេ</span>');
+    const netLabelWord = row.netTeam >= 0 ? (isEn ? 'Net Team Surplus' : 'ចំណេញសុទ្ធពីក្រុម') : (isEn ? 'Team Deficit' : 'ឱនភាពក្រុម');
 
     html += `
-      <div class="rounded-2xl bg-black/30 border border-white/10 p-3 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="text-xs font-bold text-white">${kmMonths[m - 1]} (${String(m).padStart(2, '0')}/${activeManagerLedgerYear})</span>
-            ${badge}
+      <div class="ios-glass-card rounded-2xl border overflow-hidden transition-all duration-200 ${isExpanded ? 'is-expanded border-orange-500/45 shadow-lg' : (isCur ? 'border-orange-500/35' : 'border-white/10')}">
+        <div onclick="toggleExpandManagerLedgerMonth(${m})"
+             class="py-2.5 px-3 flex items-center justify-between cursor-pointer select-none"
+             style="-webkit-tap-highlight-color:transparent;">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <div class="w-8 h-8 rounded-xl ${isCur ? 'bg-orange-500/20 text-orange-400 border border-orange-500/30' : 'bg-amber-500/15 text-amber-400 border border-amber-500/25'} flex items-center justify-center font-bold text-[11px] shrink-0 font-mono">
+              ${m < 10 ? '0' + m : m}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap leading-normal">
+                <span class="font-bold text-xs sm:text-sm text-white leading-normal">${monthLabel}</span>
+                ${isCur ? `<span class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-semibold text-[9px] border border-emerald-500/30 leading-none">${isEn ? 'Now' : 'ខែនេះ'}</span>` : ''}
+                ${momBadge}
+              </div>
+              <div class="text-[10.5px] text-slate-400 mt-0.5 leading-tight truncate font-mono">
+                ${isEn ? 'Div' : 'ភាគលាភ'} ${formatUSD(row.dividend)} · ${isEn ? 'Team' : 'ក្រុម'} -${formatUSD(row.teamExpense)}
+              </div>
+            </div>
           </div>
-          <span class="font-mono text-xs font-bold ${row.netTeam >= 0 ? 'text-amber-300' : 'text-rose-400'}">${formatUSD(row.netTeam)}</span>
+
+          <div class="text-right shrink-0 flex items-center gap-2 pl-2">
+            <span class="font-mono font-bold text-xs sm:text-sm ${row.netTeam >= 0 ? 'text-white' : 'text-rose-400'}">${formatUSD(row.netTeam)}</span>
+            <i data-lucide="${isExpanded ? 'chevron-down' : 'chevron-right'}" class="w-4 h-4 text-slate-500"></i>
+          </div>
         </div>
-        ${ref.boxes > 0 ? `
-          <div class="text-[10px] text-sky-300/90 font-mono bg-sky-500/10 border border-sky-500/20 rounded-lg px-2 py-1 flex items-center justify-between">
-            <span>យោង Team Hierarchy: ${ref.boxes} ប្រអប់</span>
-            <span>≈ ${formatUSD(ref.estDividend)}</span>
+
+        ${isExpanded ? `
+          <div class="p-3 border-t border-white/10 bg-black/30 rounded-b-2xl space-y-2 animate-fade-in">
+            <div class="rounded-xl bg-black/25 border border-white/10 divide-y divide-white/5">
+              <div class="px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                <span class="text-slate-300">${isEn ? 'Actual Dividend (Sheet)' : 'ភាគលាភទទួលបាន (Sheet)'}</span>
+                <span class="font-mono font-bold text-emerald-400">+${formatUSD(row.dividend)}</span>
+              </div>
+              <div class="px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                <span class="text-slate-300">${isEn ? 'Team Expenses (Sheet)' : 'ចំណាយក្រុមការងារ (Sheet)'}</span>
+                <span class="font-mono font-bold text-rose-400">-${formatUSD(row.teamExpense)}</span>
+              </div>
+              <div class="px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                <span class="font-semibold text-white">${netLabelWord}</span>
+                <span class="font-mono font-bold ${row.netTeam >= 0 ? 'text-amber-300' : 'text-rose-400'}">${formatUSD(row.netTeam)}</span>
+              </div>
+              ${ref.boxes > 0 ? `
+                <div class="px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
+                  <span class="text-slate-400">${isEn ? 'Team Boxes (BostarTrack)' : 'យោងប្រអប់ក្រុម (BostarTrack)'}</span>
+                  <span class="font-mono text-sky-400 font-semibold">${ref.boxes} ${isEn ? 'boxes' : 'ប្រអប់'}</span>
+                </div>
+              ` : ''}
+              ${row.note ? `
+                <div class="px-3 py-2 text-[11px] text-slate-300">
+                  <span class="text-slate-400">${isEn ? 'Note:' : 'កំណត់ចំណាំ៖'}</span> ${escapeHtml(row.note)}
+                </div>
+              ` : ''}
+            </div>
           </div>
         ` : ''}
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-[9.5px] text-slate-400 mb-0.5">ភាគលាភ ($)</label>
-            <input id="ml-div-${ym}" type="number" step="any" min="0" value="${row.dividend || ''}" placeholder="0.00"
-                   class="w-full px-2.5 py-1.5 rounded-xl bg-black/40 border border-white/10 text-emerald-300 font-mono text-xs font-bold focus:outline-none focus:border-emerald-400">
-          </div>
-          <div>
-            <label class="block text-[9.5px] text-slate-400 mb-0.5">ចំណាយក្រុម ($)</label>
-            <input id="ml-exp-${ym}" type="number" step="any" min="0" value="${row.teamExpense || ''}" placeholder="0.00"
-                   class="w-full px-2.5 py-1.5 rounded-xl bg-black/40 border border-white/10 text-rose-300 font-mono text-xs font-bold focus:outline-none focus:border-rose-400">
-          </div>
-        </div>
-        <div class="flex items-center justify-end gap-2 pt-0.5">
-          ${row.source === 'device' ? `<button type="button" onclick="resetManagerLedgerInlineRow('${ym}', event)" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 text-[10px] font-semibold transition">ប្រើ Sheet វិញ</button>` : ''}
-          <button type="button" onclick="saveManagerLedgerInlineRow('${ym}', event)" class="px-3 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-[10.5px] font-bold active:scale-95 transition">រក្សាទុក</button>
-        </div>
       </div>
     `;
-  }
+  });
+  html += '</div>';
   listEl.innerHTML = html;
+  if (window.lucide) window.lucide.createIcons({ root: listEl });
 }
 window.renderManagerLedgerModal = renderManagerLedgerModal;
+
+async function downloadManagerLedgerYearPDF() {
+  const kmMonths = ['', 'មករា', 'កុម្ភៈ', 'មីនា', 'មេសា', 'ឧសភា', 'មិថុនា', 'កក្កដា', 'សីហា', 'កញ្ញា', 'តុលា', 'វិច្ឆិកា', 'ធ្នូ'];
+  const rows = [];
+  let totalDiv = 0, totalExp = 0, totalNet = 0;
+  for (let m = 1; m <= 12; m++) {
+    const r = getManagerLedgerForMonth(activeManagerLedgerYear, m);
+    if (r.hasSheet || r.dividend > 0 || r.teamExpense > 0) {
+      rows.push({ m, name: kmMonths[m] || String(m).padStart(2, '0'), ...r });
+      totalDiv += r.dividend || 0;
+      totalExp += r.teamExpense || 0;
+      totalNet += r.netTeam || 0;
+    }
+  }
+  const avgNet = rows.length > 0 ? (totalNet / rows.length) : 0;
+
+  let host = document.getElementById('manager-ledger-pdf-host');
+  if (!host) {
+    host = document.createElement('div');
+    host.id = 'manager-ledger-pdf-host';
+    host.style.cssText = 'position:fixed;left:-9999px;top:0;width:740px;background:#ffffff;color:#0f172a;z-index:-1;';
+    document.body.appendChild(host);
+  }
+
+  const rowsHtml = rows.length > 0
+    ? rows.map((r, idx) => `
+        <tr style="border-bottom:1px solid #e2e8f0;background:${idx % 2 === 1 ? '#f8fafc' : '#ffffff'};">
+          <td style="padding:7px 10px;text-align:center;color:#64748b;font-weight:700;">${String(r.m).padStart(2, '0')}</td>
+          <td style="padding:7px 10px;font-weight:700;color:#0f172a;">ខែ${escapeHtml(r.name)} ${activeManagerLedgerYear}</td>
+          <td style="padding:7px 10px;text-align:right;font-family:monospace;font-weight:700;color:#059669;">$${(r.dividend || 0).toFixed(2)}</td>
+          <td style="padding:7px 10px;text-align:right;font-family:monospace;font-weight:700;color:#e11d48;">-$${(r.teamExpense || 0).toFixed(2)}</td>
+          <td style="padding:7px 10px;text-align:right;font-family:monospace;font-weight:800;color:${r.netTeam >= 0 ? '#0f172a' : '#e11d48'};">$${(r.netTeam || 0).toFixed(2)}</td>
+        </tr>
+      `).join('')
+    : `<tr><td colspan="5" style="padding:12px;text-align:center;color:#64748b;">មិនទាន់មានទិន្នន័យឆ្នាំ ${activeManagerLedgerYear} ទេ</td></tr>`;
+
+  host.innerHTML = `
+    <div id="manager-ledger-pdf-paper" style="padding:28px 32px;background:#ffffff;color:#0f172a;font-family:'Battambang','Kantumruy Pro',sans-serif;">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #f59e0b;padding-bottom:12px;margin-bottom:16px;">
+        <div>
+          <div style="font-size:18px;font-weight:800;color:#0f172a;">Manager Ledger — BOSTAR GROUP</div>
+          <div style="font-size:12px;color:#475569;margin-top:2px;">របាយការណ៍ភាគលាភ និងចំណាយក្រុមការងារ ប្រចាំឆ្នាំ ${activeManagerLedgerYear}</div>
+        </div>
+        <div style="text-align:right;font-size:11px;color:#475569;">
+          <div><strong>សរុបសុទ្ធ៖</strong> <span style="color:${totalNet >= 0 ? '#059669' : '#e11d48'};font-weight:800;font-size:14px;">$${totalNet.toFixed(2)}</span></div>
+          <div>មធ្យមភាគ៖ $${avgNet.toFixed(2)} / ខែ · ${rows.length} ខែ</div>
+        </div>
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:12px;border:1px solid #cbd5e1;">
+        <thead>
+          <tr style="background:#0f172a;color:#ffffff;">
+            <th style="padding:8px 10px;text-align:center;width:48px;">ខែ</th>
+            <th style="padding:8px 10px;text-align:left;">បរិយាយ</th>
+            <th style="padding:8px 10px;text-align:right;width:125px;">ភាគលាភ ($)</th>
+            <th style="padding:8px 10px;text-align:right;width:125px;">ចំណាយក្រុម ($)</th>
+            <th style="padding:8px 10px;text-align:right;width:125px;">សល់សុទ្ធ ($)</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+        <tfoot>
+          <tr style="background:#fef3c7;border-top:2px solid #f59e0b;font-weight:800;">
+            <td colspan="2" style="padding:9px 10px;text-align:left;">សរុបរួមឆ្នាំ ${activeManagerLedgerYear} (${rows.length} ខែ)</td>
+            <td style="padding:9px 10px;text-align:right;font-family:monospace;color:#059669;">$${totalDiv.toFixed(2)}</td>
+            <td style="padding:9px 10px;text-align:right;font-family:monospace;color:#e11d48;">-$${totalExp.toFixed(2)}</td>
+            <td style="padding:9px 10px;text-align:right;font-family:monospace;color:${totalNet >= 0 ? '#0f172a' : '#e11d48'};">$${totalNet.toFixed(2)}</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  `;
+
+  const paper = document.getElementById('manager-ledger-pdf-paper');
+  const fileName = `Manager_Ledger_${activeManagerLedgerYear}.pdf`;
+  try {
+    if (window.BostarCore && typeof window.BostarCore.exportElementAsPdf === 'function') {
+      const res = await window.BostarCore.exportElementAsPdf(paper, fileName, { preferShare: true });
+      if (res && res.ok && res.method !== 'cancelled' && typeof showToastNotification === 'function') {
+        showToastNotification(appState.language === 'en' ? 'PDF downloaded ✓' : 'ទាញយក PDF រួចរាល់ ✓');
+      }
+    }
+  } catch (_) {}
+  if (host) host.innerHTML = '';
+}
+window.downloadManagerLedgerYearPDF = downloadManagerLedgerYearPDF;
 
 function selectAnalyticsExpenseCategory(catName) {
   const decoded = decodeURIComponent(catName);

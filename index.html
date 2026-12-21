@@ -114,7 +114,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="bostar-icon-512.png">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="shortcut icon" href="bostar-touch-icon-180.png">
-  <link rel="manifest" href="manifest.json?v=69.80">
+  <link rel="manifest" href="manifest.json?v=69.81">
   <meta name="screen-orientation" content="portrait">
   <meta name="x5-orientation" content="portrait">
 
@@ -129,7 +129,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=69.80">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.81">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -2795,8 +2795,10 @@
     .light-theme #bank-modal > div,
     .light-theme #team-sets-modal > div,
     .light-theme #boost-modal > div,
+    .light-theme #manager-ledger-modal > div,
     .light-theme #quick-boost-modal > div,
     .light-theme #boost-year-dropdown-menu,
+    .light-theme #manager-ledger-year-dropdown-menu,
     .light-theme #notif-modal-card {
       background-color: #FFFFFF !important;
       border-color: #E2E8F0 !important;
@@ -2808,7 +2810,8 @@
     .light-theme #cod-modal .border-b,
     .light-theme #bank-modal .border-b,
     .light-theme #team-sets-modal .border-b,
-    .light-theme #boost-modal .border-b {
+    .light-theme #boost-modal .border-b,
+    .light-theme #manager-ledger-modal .border-b {
       background-color: #F8FAFC !important;
       border-color: #E2E8F0 !important;
     }
@@ -2817,6 +2820,7 @@
     .light-theme #cod-modal-footer,
     .light-theme #bank-modal-footer,
     .light-theme #boost-modal-summary,
+    .light-theme #manager-ledger-summary,
     .light-theme #team-sets-modal-summary > div {
       background-color: #F8FAFC !important;
       border-color: #E2E8F0 !important;
@@ -2825,20 +2829,24 @@
     .light-theme #expenses-modal .bg-white\/5,
     .light-theme #bank-modal .bg-white\/5,
     .light-theme #team-sets-modal .bg-white\/5,
-    .light-theme #boost-modal .bg-white\/5 {
+    .light-theme #boost-modal .bg-white\/5,
+    .light-theme #manager-ledger-modal .bg-white\/5 {
       background-color: #F8FAFC !important;
       border-color: #E2E8F0 !important;
     }
-    .light-theme #boost-modal-list .ios-glass-card {
+    .light-theme #boost-modal-list .ios-glass-card,
+    .light-theme #manager-ledger-list .ios-glass-card {
       background-color: #FFFFFF !important;
       border-color: #E2E8F0 !important;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
     }
-    .light-theme #boost-modal-list .ios-glass-card.is-expanded {
+    .light-theme #boost-modal-list .ios-glass-card.is-expanded,
+    .light-theme #manager-ledger-list .ios-glass-card.is-expanded {
       border-color: #FDBA74 !important;
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08) !important;
     }
-    #boost-modal-list .ios-glass-card.is-expanded:active {
+    #boost-modal-list .ios-glass-card.is-expanded:active,
+    #manager-ledger-list .ios-glass-card.is-expanded:active {
       transform: none !important;
     }
     #boost-year-dropdown-menu button {
@@ -2852,6 +2860,8 @@
     .light-theme #team-sets-modal .bg-black\/20,
     .light-theme #boost-modal .bg-black\/30,
     .light-theme #boost-modal .bg-black\/25,
+    .light-theme #manager-ledger-modal .bg-black\/30,
+    .light-theme #manager-ledger-modal .bg-black\/25,
     .light-theme #quick-boost-modal .bg-black\/30 {
       background-color: #F8FAFC !important;
       border-color: #E2E8F0 !important;
@@ -3379,6 +3389,7 @@
     .light-theme #month-dropdown-menu,
     .light-theme #year-dropdown-menu,
     .light-theme #boost-year-dropdown-menu,
+    .light-theme #manager-ledger-year-dropdown-menu,
     .light-theme #custom-dropdown-menu,
     .light-theme #expenses-day-dropdown-menu,
     .light-theme #expenses-month-dropdown-menu,
@@ -3407,7 +3418,8 @@
     .light-theme #expenses-dropdown-backdrop,
     .light-theme #team-dropdown-backdrop,
     .light-theme #exec-dropdown-backdrop,
-    .light-theme #boost-dropdown-backdrop {
+    .light-theme #boost-dropdown-backdrop,
+    .light-theme #manager-ledger-dropdown-backdrop {
       background-color: rgba(15, 23, 42, 0.06) !important;
       backdrop-filter: blur(2.5px) !important;
       -webkit-backdrop-filter: blur(2.5px) !important;
@@ -3419,6 +3431,7 @@
     .light-theme #month-dropdown-menu button[class*="bg-orange"],
     .light-theme #year-dropdown-menu button[class*="bg-orange"],
     .light-theme #boost-year-dropdown-menu button[class*="bg-orange"],
+    .light-theme #manager-ledger-year-dropdown-menu button[class*="bg-orange"],
     .light-theme #expenses-month-dropdown-menu button[class*="bg-orange"],
     .light-theme #expenses-year-dropdown-menu button[class*="bg-orange"],
     .light-theme #team-month-dropdown-menu button[class*="bg-orange"],
@@ -3432,6 +3445,7 @@
     .light-theme #month-dropdown-menu .border-orange-500\/55,
     .light-theme #year-dropdown-menu .border-orange-500\/55,
     .light-theme #boost-year-dropdown-menu .border-orange-500\/55,
+    .light-theme #manager-ledger-year-dropdown-menu .border-orange-500\/55,
     .light-theme #expenses-month-dropdown-menu .border-orange-500\/55,
     .light-theme #expenses-year-dropdown-menu .border-orange-500\/55,
     .light-theme #team-month-dropdown-menu .border-orange-500\/55,
@@ -3447,6 +3461,7 @@
     .light-theme #month-dropdown-menu button:not([class*="bg-orange"]):not(.border-orange-500\/55),
     .light-theme #year-dropdown-menu button:not([class*="bg-orange"]):not(.border-orange-500\/55),
     .light-theme #boost-year-dropdown-menu button:not([class*="bg-orange"]):not(.border-orange-500\/55),
+    .light-theme #manager-ledger-year-dropdown-menu button:not([class*="bg-orange"]):not(.border-orange-500\/55),
     .light-theme #team-day-dropdown-menu span,
     .light-theme #team-day-dropdown-menu button:not([class*="bg-orange"]):not(.border-orange-500\/60),
     .light-theme #team-month-dropdown-menu button:not([class*="bg-orange"]):not(.border-orange-500\/55),
@@ -3475,6 +3490,7 @@
     .light-theme #month-dropdown-menu button:not([class*="bg-orange"]):hover,
     .light-theme #year-dropdown-menu button:not([class*="bg-orange"]):hover,
     .light-theme #boost-year-dropdown-menu button:not([class*="bg-orange"]):hover,
+    .light-theme #manager-ledger-year-dropdown-menu button:not([class*="bg-orange"]):hover,
     .light-theme #custom-dropdown-menu button:not([class*="bg-orange"]):not(.accent-solid-btn):not(.custom-range-chip):hover,
     .light-theme #team-day-dropdown-menu button:not([class*="bg-orange"]):hover,
     .light-theme #team-month-dropdown-menu button:not([class*="bg-orange"]):hover,
@@ -3655,6 +3671,7 @@
     .light-theme #cod-modal,
     .light-theme #team-sets-modal,
     .light-theme #boost-modal,
+    .light-theme #manager-ledger-modal,
     .light-theme #all-customers-modal,
     .light-theme #team-members-modal,
     .light-theme #executive-hierarchy-modal,
@@ -5936,6 +5953,8 @@
     body:has(#sales-modal:not(.hidden)) #dock-blur-backdrop,
     body:has(#boost-modal:not(.hidden)) #bottom-dock,
     body:has(#boost-modal:not(.hidden)) #dock-blur-backdrop,
+    body:has(#manager-ledger-modal:not(.hidden)) #bottom-dock,
+    body:has(#manager-ledger-modal:not(.hidden)) #dock-blur-backdrop,
     body:has(#cod-modal:not(.hidden)) #bottom-dock,
     body:has(#cod-modal:not(.hidden)) #dock-blur-backdrop,
     body:has(#bank-modal:not(.hidden)) #bottom-dock,
@@ -6962,44 +6981,72 @@
     </div>
   </div>
 
-  <!-- Manager Ledger Modal (Dividends & Team Expenses by Year/Month - Manager Only) -->
+  <!-- Manager Ledger Modal (Read-Only from Google Sheet Manager Ledger — Matches Boost Modal Identity 100%) -->
   <div id="manager-ledger-modal" onclick="if(typeof closeManagerLedgerYearDropdown==='function') closeManagerLedgerYearDropdown();" class="fixed inset-0 z-50 bg-[#070D18] hidden flex flex-col overflow-hidden transition-all duration-300">
-    <div class="w-full max-w-md mx-auto h-full flex flex-col relative">
+    <div class="w-full max-w-lg mx-auto flex flex-col h-full overflow-hidden shadow-2xl animate-fade-in relative">
+      <!-- Backdrop Blur Overlay for Context Menu -->
+      <div onclick="closeAllModalContextMenus()" class="modal-context-backdrop hidden absolute inset-0 z-40 bg-black/50 backdrop-blur-sm transition-all duration-200"></div>
+
+      <!-- Backdrop Blur Overlay for Year Dropdown -->
       <div id="manager-ledger-dropdown-backdrop" onclick="closeManagerLedgerYearDropdown()" class="hidden absolute inset-0 z-40 bg-black/45 backdrop-blur-[4px] transition-opacity duration-200"></div>
 
-      <!-- Sticky Header with Year Dropdown -->
-      <div class="modal-header-safe relative z-50 p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0">
-        <div class="flex items-center gap-2.5 min-w-0 pr-2">
-          <button type="button" onclick="closeManagerLedgerModal()" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-slate-300 hover:text-white transition active:scale-95 shrink-0">
-            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+      <!-- Header -->
+      <div onclick="handleHeaderScrollToTop(event, 'manager-ledger-list')" class="modal-header-safe relative z-50 p-3 border-b border-white/10 flex items-center justify-between bg-[#0B1528]/95 backdrop-blur-xl shrink-0 cursor-pointer">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" onclick="closeManagerLedgerModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
+            <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
           </button>
-          <div class="min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center border border-amber-500/30 shrink-0">
+            <i data-lucide="crown" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0 truncate">
             <h3 id="manager-ledger-modal-title" class="font-bold text-sm text-white leading-tight truncate">Manager Ledger</h3>
             <p id="manager-ledger-modal-subtitle" class="text-[11px] text-slate-400 mt-0.5 truncate">ភាគលាភ & ចំណាយក្រុមការងារ</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 shrink-0">
-          <div class="relative">
+        <!-- Top-Right Actions: Year Dropdown + 3-Dot Context Menu (Read-Only: PDF + Reload) -->
+        <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation();">
+          <div class="relative shrink-0">
             <button id="manager-ledger-year-btn" type="button" onclick="toggleManagerLedgerYearDropdown(event)"
-                    class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 text-xs font-bold flex items-center gap-1 active:scale-95 transition">
+                    class="h-8 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-white font-bold text-xs flex items-center gap-1.5 transition shadow-sm whitespace-nowrap"
+                    title="ជ្រើសរើសឆ្នាំ">
               <span id="manager-ledger-year-display">ឆ្នាំ 2026</span>
-              <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-orange-400 transition-transform duration-200"></i>
             </button>
-            <div id="manager-ledger-year-dropdown" class="hidden absolute right-0 top-full mt-1.5 w-32 bg-[#0A1222]/95 backdrop-blur-3xl border border-white/20 shadow-2xl p-1.5 rounded-2xl z-50 space-y-1">
-              <!-- Populated dynamically -->
+            <div id="manager-ledger-year-dropdown-menu"
+                 class="hidden absolute right-0 top-full mt-1.5 w-max min-w-[96px] bg-[#0C1425] border border-white/20 shadow-2xl rounded-2xl p-1.5 z-[70] flex flex-col gap-0.5 animate-fade-in font-sans">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <div class="relative shrink-0 z-50">
+            <button type="button" onclick="toggleManagerLedgerContextMenu(event)"
+                    class="w-8 h-8 rounded-xl text-slate-400 hover:text-white bg-white/5 border border-white/10 flex items-center justify-center active:scale-95 transition"
+                    title="ជម្រើស">
+              <i data-lucide="more-horizontal" class="w-5 h-5"></i>
+            </button>
+            <div id="modal-menu-manager-ledger" class="hidden absolute right-0 top-full mt-1.5 w-max bg-[#0A1222]/85 backdrop-blur-3xl border border-white/20 shadow-[0_12px_40px_rgba(0,0,0,0.85)] ring-1 ring-white/10 p-1.5 rounded-2xl z-50 divide-y divide-white/10 animate-fade-in font-sans">
+              <button type="button" onclick="handleManagerLedgerMenuAction('download')" class="w-full px-3 py-2 text-left text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 rounded-xl flex items-center gap-2.5 whitespace-nowrap transition active:scale-95">
+                <i data-lucide="download" class="w-4 h-4 text-orange-400 shrink-0"></i>
+                <span id="manager-ledger-menu-label-download">ទាញយក PDF</span>
+              </button>
+              <button type="button" onclick="handleManagerLedgerMenuAction('reload')" class="w-full px-3 py-2 text-left text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 rounded-xl flex items-center gap-2.5 whitespace-nowrap transition active:scale-95">
+                <i id="manager-ledger-header-reload-icon" data-lucide="refresh-cw" class="w-4 h-4 text-sky-400 shrink-0"></i>
+                <span id="manager-ledger-menu-label-reload">ទាញទិន្នន័យថ្មី</span>
+              </button>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Top Summary Row -->
+      <!-- Top Summary Row (Single-Line Standard matching Boost / Sales / Expenses / Bank) -->
       <div id="manager-ledger-summary" class="px-3 py-2 border-b border-white/10 bg-black/40 flex items-center justify-between gap-2 text-xs shrink-0">
         <!-- Rendered dynamically -->
       </div>
 
-      <!-- Scrollable 12-Month Ledger List -->
-      <div id="manager-ledger-list" class="p-3 modal-scroll-safe-bottom overflow-y-auto flex-1 no-scrollbar space-y-2" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;">
+      <!-- Scrollable Month List -->
+      <div id="manager-ledger-list" class="p-3 modal-scroll-safe-bottom overflow-y-auto flex-1 no-scrollbar space-y-1.5" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;">
         <!-- Rendered dynamically -->
       </div>
     </div>
@@ -11035,7 +11082,7 @@
 
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="dataService.js?v=69.80"></script>
-  <script src="app.min.js?v=69.80"></script>
+  <script src="dataService.js?v=69.81"></script>
+  <script src="app.min.js?v=69.81"></script>
 </body>
 </html>
