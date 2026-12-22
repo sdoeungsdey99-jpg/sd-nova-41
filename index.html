@@ -116,7 +116,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="bostar-icon-512.png">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="shortcut icon" href="bostar-touch-icon-180.png">
-  <link rel="manifest" href="manifest.json?v=70.00">
+  <link rel="manifest" href="manifest.json?v=70.01">
   <meta name="screen-orientation" content="portrait">
   <meta name="x5-orientation" content="portrait">
 
@@ -131,7 +131,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=70.00">
+  <link rel="stylesheet" href="styles.tailwind.css?v=70.01">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -4771,6 +4771,10 @@
       color: #EA580C !important;
       font-weight: 700 !important;
     }
+    .light-theme .boost-glass-badge {
+      background: rgba(2, 132, 199, 0.72) !important;
+      border-color: rgba(2, 132, 199, 0.85) !important;
+    }
     .light-theme #analytics-month-label {
       background-color: #F1F5F9 !important;
       color: #334155 !important;
@@ -6905,8 +6909,8 @@
           <button onclick="closeBoostModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0 transition" title="ត្រឡប់">
             <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
           </button>
-          <div class="w-8 h-8 rounded-xl overflow-hidden flex items-center justify-center shrink-0 shadow-sm">
-            <svg class="w-8 h-8 shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="metaAdsModalHdrG" x1="6" y1="44" x2="42" y2="4" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#19D8EA"/><stop offset="48%" stop-color="#0B84FF"/><stop offset="100%" stop-color="#003ED6"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#metaAdsModalHdrG)"/><path d="M24 11.2L34.2 34.4C34.9 36.0 33.1 37.5 31.6 36.6L24 31.8L16.4 36.6C14.9 37.5 13.1 36.0 13.8 34.4L24 11.2Z" fill="#FFFFFF"/></svg>
+          <div class="boost-glass-badge w-8 h-8 rounded-xl bg-sky-500/20 border border-sky-400/35 flex items-center justify-center shrink-0 shadow-sm">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>
           </div>
           <div class="min-w-0 truncate">
             <h3 id="boost-modal-title" class="font-bold text-sm text-white leading-tight truncate">Ads Payments</h3>
@@ -6971,8 +6975,8 @@
   <div id="quick-boost-modal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-md hidden flex items-center justify-center p-4 transition-all duration-200">
     <div class="w-full max-w-sm rounded-2xl bg-[#0B1528] border border-white/15 p-4 shadow-2xl animate-fade-in relative font-sans">
       <div class="flex items-center gap-3 mb-3">
-        <div class="w-9 h-9 rounded-2xl overflow-hidden flex items-center justify-center shrink-0 shadow-sm">
-          <svg class="w-9 h-9 shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="metaAdsQuickHdrG" x1="6" y1="44" x2="42" y2="4" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#19D8EA"/><stop offset="48%" stop-color="#0B84FF"/><stop offset="100%" stop-color="#003ED6"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#metaAdsQuickHdrG)"/><path d="M24 11.2L34.2 34.4C34.9 36.0 33.1 37.5 31.6 36.6L24 31.8L16.4 36.6C14.9 37.5 13.1 36.0 13.8 34.4L24 11.2Z" fill="#FFFFFF"/></svg>
+        <div class="boost-glass-badge w-9 h-9 rounded-2xl bg-sky-500/20 border border-sky-400/35 flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-5 h-5 shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>
         </div>
         <div class="min-w-0">
           <h3 class="font-bold text-sm text-white leading-tight">កែប្រែចំនួនលុយ Boost</h3>
@@ -11114,7 +11118,7 @@
 
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="dataService.js?v=70.00"></script>
-  <script src="app.min.js?v=70.00"></script>
+  <script src="dataService.js?v=70.01"></script>
+  <script src="app.min.js?v=70.01"></script>
 </body>
 </html>

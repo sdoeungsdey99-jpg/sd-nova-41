@@ -660,7 +660,7 @@ function renderAnalyticsKpiBlock(tab, stats, scopeLabel, yearNum) {
         </div>
 
         <div class="kpi-card card-lift" onclick="openBoostModal(${yearNum})" style="cursor:pointer;" title="ចុចដើម្បីមើលតារាង Boost">
-          <div class="kpi-top"><span class="kpi-label">ថ្លៃប្រតិបត្តិការសរុប</span><span class="kpi-icon" style="background:transparent;border:none;padding:0;"><svg style="width:24px;height:24px;display:block;" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="deskMetaAdsKpi1" x1="6" y1="44" x2="42" y2="4" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#19D8EA"/><stop offset="48%" stop-color="#0B84FF"/><stop offset="100%" stop-color="#003ED6"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#deskMetaAdsKpi1)"/><path d="M24 11.2L34.2 34.4C34.9 36.0 33.1 37.5 31.6 36.6L24 31.8L16.4 36.6C14.9 37.5 13.1 36.0 13.8 34.4L24 11.2Z" fill="#FFFFFF"/></svg></span></div>
+          <div class="kpi-top"><span class="kpi-label">ថ្លៃប្រតិបត្តិការសរុប</span><span class="kpi-icon" style="background:rgba(14,165,233,0.20);border:1px solid rgba(56,189,248,0.35);"><svg style="width:18px;height:18px;display:block;" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg></span></div>
           <div class="kpi-value" style="color:var(--gold-text);">${stats.personalOpex > 0 ? '-' + ERP.fmtUSD(stats.personalOpex) : '$0.00'}</div>
           <div class="kpi-sub">Boost ${ERP.fmtUSD(stats.boost)} + ដឹក ${ERP.fmtUSD(stats.shipFee)}</div>
         </div>
@@ -720,7 +720,7 @@ function renderAnalyticsKpiBlock(tab, stats, scopeLabel, yearNum) {
         </div>
 
         <div class="kpi-card card-lift" onclick="openBoostModal(${yearNum})" style="cursor:pointer;" title="ចុចដើម្បីមើលតារាង Boost">
-          <div class="kpi-top"><span class="kpi-label">ថ្លៃប្រតិបត្តិការសរុប</span><span class="kpi-icon" style="background:transparent;border:none;padding:0;"><svg style="width:24px;height:24px;display:block;" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="deskMetaAdsKpi1" x1="6" y1="44" x2="42" y2="4" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#19D8EA"/><stop offset="48%" stop-color="#0B84FF"/><stop offset="100%" stop-color="#003ED6"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#deskMetaAdsKpi1)"/><path d="M24 11.2L34.2 34.4C34.9 36.0 33.1 37.5 31.6 36.6L24 31.8L16.4 36.6C14.9 37.5 13.1 36.0 13.8 34.4L24 11.2Z" fill="#FFFFFF"/></svg></span></div>
+          <div class="kpi-top"><span class="kpi-label">ថ្លៃប្រតិបត្តិការសរុប</span><span class="kpi-icon" style="background:rgba(14,165,233,0.20);border:1px solid rgba(56,189,248,0.35);"><svg style="width:18px;height:18px;display:block;" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg></span></div>
           <div class="kpi-value" style="color:var(--gold-text);">${shownOpex > 0 ? '-' + ERP.fmtUSD(shownOpex) : '$0.00'}</div>
           <div class="kpi-sub">${shownOpexSub}</div>
         </div>
