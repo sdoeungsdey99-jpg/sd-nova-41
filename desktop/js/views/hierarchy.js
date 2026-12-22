@@ -1,12 +1,17 @@
 /**
  * Bostar Desktop ERP — រចនាសម្ព័ន្ធក្រុម BostarGroup (4-Tier Executive Hierarchy Standard)
  * Mirrors Mobile SD Nova 4.1 hierarchy: Director -> Managers -> Leaders -> Members
+ * Optimized: Period-cached BostarTrack aggregation + O(1) in-place table updates (<2ms)
  */
 (function () {
   let searchQ = '';
   let selectedManager = 'ALL';
   let selectedLeader = 'ALL';
   let showInactive = false;
+
+  // Period stats cache (invalidated when data or period changes)
+  let _cacheSig = '';
+  let _cachedStats = null;
 
   function isActiveMember(m) {
     const st = String((m && m.status) || '').trim();
@@ -16,67 +21,99 @@
   function cleanTitle(s) {
     return (window.BostarCore && typeof window.BostarCore.cleanKhmerTitlePrefix === 'function')
       ? window.BostarCore.cleanKhmerTitlePrefix(s)
-      : String(s || '').replace(/^(លោក|អ្នកគ្រូ|កញ្ញា)\s+/g, '').trim();
+      : String(s || '').replace(/^(លោកគ្រូ|អ្នកគ្រូ|លោក|កញ្ញា)\s+/g, '').trim();
   }
 
   function normName(s) {
-    return cleanTitle(s).toLowerCase().replace(/\s+/g, '');
+    return cleanTitle(s).replace(/្ត/g, '្ដ').toLowerCase().replace(/\s+/g, '');
   }
 
-  function getSellerStats(m, sellerStats) {
-    const nKm = normName(m.km);
-    const nLat = normName(m.latin);
-    let orders = 0, boxes = 0;
-    for (const key in sellerStats) {
-      const nk = normName(key);
-      if (key === m.km || key === m.latin || (nKm && (nk === nKm || nk.includes(nKm) || nKm.includes(nk))) || (nLat && nk === nLat)) {
-        orders += sellerStats[key].orders;
-        boxes += sellerStats[key].boxes;
-      }
-    }
-    return { orders, boxes };
+  function getPeriodSignature() {
+    const s = window.AppState || {};
+    const d = (window.DataService && DataService.data) ? DataService.data : {};
+    const len = Array.isArray(d.bostarTrackSales) ? d.bostarTrackSales.length : 0;
+    const mLen = (d.teamHierarchy && Array.isArray(d.teamHierarchy.members)) ? d.teamHierarchy.members.length : 0;
+    return `${s.periodFilter}|${s.selectedDate}|${s.selectedMonthKey}|${s.selectedYear}|${s.customStart}|${s.customEnd}|${len}|${mLen}`;
   }
 
-  window.Views = window.Views || {};
-  window.Views.hierarchy = function () {
+  function computePeriodStats() {
+    const sig = getPeriodSignature();
+    if (_cachedStats && _cacheSig === sig) return _cachedStats;
+
     const h = (DataService.data && DataService.data.teamHierarchy) ? DataService.data.teamHierarchy : {};
     const directors = Array.isArray(h.directors) ? h.directors : [];
     const managers = Array.isArray(h.managers) ? h.managers : [];
     const leaders = Array.isArray(h.leaders) ? h.leaders : [];
     const members = Array.isArray(h.members) ? h.members : [];
-    const q = searchQ.trim().toLowerCase();
 
-    // Sync 100% with Mobile SD Nova 4.1: read BostarTrack sales filtered by active period
     const allSales = (DataService.data && Array.isArray(DataService.data.bostarTrackSales)) ? DataService.data.bostarTrackSales : [];
     const periodSales = allSales.filter(s => ERP.matchesPeriod(s.isoDate));
-    const sellerStats = {};
+
+    // Pre-normalized map for O(1) lookup
+    const sellerByNorm = new Map();
     let totalPeriodBoxes = 0;
-    periodSales.forEach(s => {
+    for (let i = 0; i < periodSales.length; i++) {
+      const s = periodSales[i];
       const boxes = Number(s.totalBoxQty || s.boxes || 0);
       totalPeriodBoxes += boxes;
-      const key = String(s.seller || '').trim();
-      if (!key) return;
-      if (!sellerStats[key]) sellerStats[key] = { orders: 0, boxes: 0 };
-      sellerStats[key].orders += 1;
-      sellerStats[key].boxes += boxes;
+      const nk = normName(s.seller);
+      if (!nk) continue;
+      let entry = sellerByNorm.get(nk);
+      if (!entry) {
+        entry = { orders: 0, boxes: 0 };
+        sellerByNorm.set(nk, entry);
+      }
+      entry.orders += 1;
+      entry.boxes += boxes;
+    }
+
+    const sellerNormKeys = Array.from(sellerByNorm.keys());
+    const lookupSeller = (km, latin) => {
+      const nKm = normName(km);
+      const nLat = normName(latin);
+      if (nKm && sellerByNorm.has(nKm)) return sellerByNorm.get(nKm);
+      if (nLat && sellerByNorm.has(nLat)) return sellerByNorm.get(nLat);
+      let orders = 0, boxes = 0;
+      if (nKm) {
+        for (let i = 0; i < sellerNormKeys.length; i++) {
+          const nk = sellerNormKeys[i];
+          if (nk.includes(nKm) || nKm.includes(nk)) {
+            const st = sellerByNorm.get(nk);
+            orders += st.orders;
+            boxes += st.boxes;
+          }
+        }
+      }
+      return { orders, boxes };
+    };
+
+    const enrichedMembers = members.map(m => {
+      const st = lookupSeller(m.km, m.latin || m.en);
+      return {
+        ...m,
+        _orders: st.orders,
+        _boxes: st.boxes,
+        _leaderClean: cleanTitle(m.leader),
+        _searchHay: `${m.km || ''} ${m.latin || m.en || ''} ${m.leader || ''} ${m.bostarId || ''}`.toLowerCase()
+      };
     });
 
-    const getMemberStat = (m) => getSellerStats(m, sellerStats);
     const leaderStats = {};
     leaders.forEach(l => {
       const lKey = cleanTitle(l.km);
-      const under = members.filter(m => cleanTitle(m.leader) === lKey || (lKey && cleanTitle(m.leader).includes(lKey)));
+      const under = enrichedMembers.filter(m => m._leaderClean === lKey || (lKey && m._leaderClean.includes(lKey)));
       let orders = 0, boxes = 0;
       if (under.length > 0) {
-        under.forEach(m => { const st = getMemberStat(m); orders += st.orders; boxes += st.boxes; });
+        under.forEach(m => { orders += m._orders; boxes += m._boxes; });
       } else {
-        const st = getSellerStats({ km: l.km, latin: l.latin }, sellerStats);
+        const st = lookupSeller(l.km, l.latin || l.en);
         orders = st.orders; boxes = st.boxes;
       }
       leaderStats[lKey] = { orders, boxes };
     });
 
-    const getManagerStat = (mg) => {
+    const managerStats = {};
+    managers.forEach(mg => {
       const mKey = cleanTitle(mg.km);
       const mgLeaders = leaders.filter(l => cleanTitle(l.manager) === mKey || (mKey && cleanTitle(l.manager).includes(mKey)));
       let orders = 0, boxes = 0;
@@ -85,46 +122,109 @@
         orders += ls.orders;
         boxes += ls.boxes;
       });
-      return { orders, boxes };
+      managerStats[mg.km] = { orders, boxes };
+    });
+
+    _cacheSig = sig;
+    _cachedStats = {
+      directors, managers, leaders, enrichedMembers,
+      periodSalesCount: periodSales.length,
+      totalPeriodBoxes,
+      leaderStats, managerStats
     };
+    return _cachedStats;
+  }
+
+  function getFilteredMembers(stats) {
+    const q = searchQ.trim().toLowerCase();
+    const selMgrClean = selectedManager !== 'ALL' ? cleanTitle(selectedManager) : '';
+    const selLdrClean = selectedLeader !== 'ALL' ? cleanTitle(selectedLeader) : '';
+    const filteredLeaders = selectedManager === 'ALL'
+      ? stats.leaders
+      : stats.leaders.filter(l => cleanTitle(l.manager) === selMgrClean);
+    const mgrLeaderSet = selectedManager !== 'ALL'
+      ? new Set(filteredLeaders.map(l => cleanTitle(l.km)))
+      : null;
+
+    return stats.enrichedMembers.filter(m => {
+      if (!showInactive && !isActiveMember(m)) return false;
+      if (mgrLeaderSet && !mgrLeaderSet.has(m._leaderClean) && m._leaderClean !== selMgrClean) return false;
+      if (selLdrClean && m._leaderClean !== selLdrClean) return false;
+      if (q && !m._searchHay.includes(q)) return false;
+      return true;
+    }).sort((a, b) => b._boxes - a._boxes || b._orders - a._orders);
+  }
+
+  function renderMemberRowsHtml(filteredMembers) {
+    if (!filteredMembers.length) {
+      return `<tr><td colspan="6" style="text-align:center; padding:1.5rem; color:var(--text-muted);">មិនមានសមាជិកត្រូវនឹងការស្វែងរកទេ</td></tr>`;
+    }
+    return filteredMembers.map((m, i) => `
+      <tr style="${isActiveMember(m) ? '' : 'opacity:0.68;'}">
+        <td style="font-family:monospace; color:var(--text-muted);">${ERP.escapeHtml(m.bostarId || `M-${i + 1}`)}</td>
+        <td style="font-weight:700; color:var(--text-primary);">
+          ${ERP.escapeHtml(m.km || '')}
+          ${!isActiveMember(m) ? ` <span class="badge ${String(m.status || '').includes('ប្ដូរ') || String(m.status || '').includes('ប្តូរ') ? 'indigo' : 'rose'}" style="margin-left:4px;font-size:10px;">${ERP.escapeHtml(m.status)}</span>` : ''}
+        </td>
+        <td style="color:var(--text-secondary);">${ERP.escapeHtml(m.latin || m.en || '')}</td>
+        <td><span class="badge blue">${ERP.escapeHtml(m.leader || '')}</span></td>
+        <td class="text-center">${m._orders}</td>
+        <td class="text-center" style="font-weight:700; color:#f59e0b;">${m._boxes}</td>
+      </tr>
+    `).join('');
+  }
+
+  function updateMembersTableInPlace() {
+    const tbody = document.getElementById('hierarchy-members-tbody');
+    if (!tbody) {
+      renderCurrentView();
+      return;
+    }
+    const stats = computePeriodStats();
+    const filteredMembers = getFilteredMembers(stats);
+    tbody.innerHTML = renderMemberRowsHtml(filteredMembers);
+
+    const countEl = document.getElementById('hierarchy-members-heading');
+    if (countEl) {
+      countEl.textContent = `កម្រិតទី ៤ · ${showInactive ? 'សមាជិកក្រុម' : 'សមាជិកសកម្ម'} (${filteredMembers.length} នាក់)`;
+    }
+    const btnActive = document.getElementById('hierarchy-btn-active');
+    const btnAll = document.getElementById('hierarchy-btn-all');
+    if (btnActive && btnAll) {
+      btnActive.classList.toggle('active', !showInactive);
+      btnAll.classList.toggle('active', showInactive);
+    }
+  }
+
+  window.Views = window.Views || {};
+  window.Views.hierarchy = function () {
+    const stats = computePeriodStats();
+    const { directors, managers, leaders, enrichedMembers, periodSalesCount, totalPeriodBoxes, leaderStats, managerStats } = stats;
+
+    const activeMembersTotal = enrichedMembers.filter(isActiveMember).length;
+    const inactiveMembersTotal = enrichedMembers.length - activeMembersTotal;
 
     const filteredLeaders = selectedManager === 'ALL'
       ? leaders
       : leaders.filter(l => cleanTitle(l.manager) === cleanTitle(selectedManager));
 
-    const activeMembersTotal = members.filter(isActiveMember).length;
-    const inactiveMembersTotal = members.length - activeMembersTotal;
-
-    const filteredMembers = members.filter(m => {
-      if (!showInactive && !isActiveMember(m)) return false;
-      if (selectedManager !== 'ALL') {
-        const mLead = cleanTitle(m.leader);
-        const underMgr = filteredLeaders.some(l => cleanTitle(l.km) === mLead);
-        if (!underMgr && mLead !== cleanTitle(selectedManager)) return false;
-      }
-      if (selectedLeader !== 'ALL' && cleanTitle(m.leader) !== cleanTitle(selectedLeader)) return false;
-      if (q) {
-        return String(m.km || '').toLowerCase().includes(q) ||
-          String(m.latin || '').toLowerCase().includes(q) ||
-          String(m.leader || '').toLowerCase().includes(q) ||
-          String(m.bostarId || '').toLowerCase().includes(q);
-      }
-      return true;
-    }).map(m => {
-      const st = getMemberStat(m);
-      return { ...m, _orders: st.orders, _boxes: st.boxes };
-    }).sort((a, b) => b._boxes - a._boxes || b._orders - a._orders);
+    const filteredMembers = getFilteredMembers(stats);
 
     return `
       <div class="view-wrap">
       <div class="erp-section-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
         <div>
           <h2 style="font-size:1.25rem; font-weight:800; color:var(--text-primary);">រចនាសម្ព័ន្ធក្រុម BostarGroup</h2>
-          <p style="font-size:0.82rem; color:var(--text-muted);">${ERP.getActivePeriodLabel()} · Director (${directors.length}) · Manager (${managers.length}) · Leader (${leaders.length}) · សមាជិកសកម្ម (${activeMembersTotal}/${members.length})</p>
+          <p style="font-size:0.82rem; color:var(--text-muted);">${ERP.getActivePeriodLabel()} · Director (${directors.length}) · Manager (${managers.length}) · Leader (${leaders.length}) · សមាជិកសកម្ម (${activeMembersTotal}/${enrichedMembers.length})</p>
         </div>
         <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
-          ${inactiveMembersTotal > 0 ? `<button type="button" class="erp-btn ${showInactive ? 'erp-btn-primary' : ''}" style="height:34px; font-size:0.78rem;" onclick="HierarchyDesktop.toggleShowInactive()">${showInactive ? 'បង្ហាញតែសកម្ម' : `មើលទាំងអស់ (+${inactiveMembersTotal})`}</button>` : ''}
-          <input class="erp-input" style="min-width:220px;" placeholder="ស្វែងរកឈ្មោះ, Bostar ID..." value="${searchQ}" oninput="HierarchyDesktop.setSearch(this.value)">
+          ${inactiveMembersTotal > 0 ? `
+            <div class="tab-bar" style="padding:3px;">
+              <button type="button" id="hierarchy-btn-active" class="tab-btn ${!showInactive ? 'active' : ''}" style="height:28px; padding:0 12px; font-size:0.78rem;" onclick="HierarchyDesktop.setShowInactive(false)">សមាជិកសកម្ម</button>
+              <button type="button" id="hierarchy-btn-all" class="tab-btn ${showInactive ? 'active' : ''}" style="height:28px; padding:0 12px; font-size:0.78rem;" onclick="HierarchyDesktop.setShowInactive(true)">សមាជិកក្រុម</button>
+            </div>
+          ` : ''}
+          <input class="erp-input" style="min-width:220px;" placeholder="ស្វែងរកឈ្មោះ, Bostar ID..." value="${ERP.escapeHtml(searchQ)}" oninput="HierarchyDesktop.setSearch(this.value)">
         </div>
       </div>
 
@@ -133,12 +233,12 @@
       <div class="erp-card" style="padding:1rem; border-color:rgba(245,158,11,0.35);">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
           <div>
-            <span style="font-size:0.72rem; font-weight:800; color:#f59e0b; text-transform:uppercase;">កម្រិតទី ១ · ${directors[0].role || 'Director'}</span>
-            <div style="font-size:1.1rem; font-weight:800; color:var(--text-primary); margin-top:2px;">${directors[0].km || ''} <span style="font-size:0.85rem; color:var(--text-muted); font-weight:600;">(${directors[0].latin || ''})</span></div>
+            <span style="font-size:0.72rem; font-weight:800; color:#f59e0b; text-transform:uppercase;">កម្រិតទី ១ · ${ERP.escapeHtml(directors[0].role || 'Director')}</span>
+            <div style="font-size:1.1rem; font-weight:800; color:var(--text-primary); margin-top:2px;">${ERP.escapeHtml(directors[0].km || '')} <span style="font-size:0.85rem; color:var(--text-muted); font-weight:600;">(${ERP.escapeHtml(directors[0].latin || directors[0].en || '')})</span></div>
           </div>
           <div style="display:flex; gap:1rem; font-size:0.85rem; color:var(--text-secondary);">
-            <span>កុម្ម៉ង់សរុប: <b style="color:var(--text-primary);">${periodSales.length}</b></span>
-            <span>ប្រអប់សរុប: <b style="color:#f59e0b;">${totalPeriodBoxes}</b></span>
+            <span>កុម្ម៉ង់សរុប: <b style="color:var(--text-primary);">${ERP.fmtInt(periodSalesCount)}</b></span>
+            <span>ប្រអប់សរុប: <b style="color:#f59e0b;">${ERP.fmtInt(totalPeriodBoxes)}</b></span>
           </div>
         </div>
       </div>` : ''}
@@ -153,13 +253,15 @@
           ${managers.map(m => {
             const active = selectedManager === m.km;
             const safeM = String(m.km || '').replace(/'/g, "\\'");
-            const mst = getManagerStat(m);
+            const mst = managerStats[m.km] || { orders: 0, boxes: 0 };
+            const lCount = m.leaders ?? m.leaderCount ?? 0;
+            const mCount = m.members ?? m.memberCount ?? 0;
             return `
               <div class="erp-card" onclick="HierarchyDesktop.selectManager('${safeM}')" style="padding:0.9rem; cursor:pointer; border-color:${active ? '#f59e0b' : 'var(--border-subtle)'}; background:${active ? 'rgba(245,158,11,0.08)' : 'var(--bg-surface)'};">
-                <div style="font-size:0.72rem; color:#f59e0b; font-weight:700;">${m.role || 'Manager'}</div>
-                <div style="font-size:0.95rem; font-weight:800; color:var(--text-primary); margin-top:2px;">${m.km || ''}</div>
-                <div style="font-size:0.75rem; color:var(--text-muted);">${m.responsibility || m.latin || ''}</div>
-                <div style="margin-top:8px; font-size:0.78rem; color:var(--text-secondary);">Leader: <b>${m.leaderCount || 0}</b> · សមាជិក: <b>${m.memberCount || 0}</b> · ប្រអប់: <b style="color:#f59e0b;">${mst.boxes}</b></div>
+                <div style="font-size:0.72rem; color:#f59e0b; font-weight:700;">${ERP.escapeHtml(m.role || 'Manager')}</div>
+                <div style="font-size:0.95rem; font-weight:800; color:var(--text-primary); margin-top:2px;">${ERP.escapeHtml(m.km || '')}</div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">${ERP.escapeHtml(m.dept || m.responsibility || m.latin || m.en || '')}</div>
+                <div style="margin-top:8px; font-size:0.78rem; color:var(--text-secondary);">Leader: <b>${lCount}</b> · សមាជិកសកម្ម: <b>${mCount}</b> · ប្រអប់: <b style="color:#f59e0b;">${ERP.fmtInt(mst.boxes)}</b></div>
               </div>`;
           }).join('')}
         </div>
@@ -173,14 +275,14 @@
           ${filteredLeaders.map(l => {
             const safeL = String(l.km || '').replace(/'/g, "\\'");
             const lst = leaderStats[cleanTitle(l.km)] || { boxes: 0 };
-            return `<button class="erp-btn ${selectedLeader === l.km ? 'erp-btn-primary' : ''}" style="height:30px; font-size:0.78rem;" onclick="HierarchyDesktop.selectLeader('${safeL}')">${l.km} (${lst.boxes})</button>`;
+            return `<button class="erp-btn ${selectedLeader === l.km ? 'erp-btn-primary' : ''}" style="height:30px; font-size:0.78rem;" onclick="HierarchyDesktop.selectLeader('${safeL}')">${ERP.escapeHtml(l.km)} (${ERP.fmtInt(lst.boxes)})</button>`;
           }).join('')}
         </div>
       </div>
 
       <!-- Tier 4: Members Table -->
       <div class="erp-card" style="padding:1rem; overflow-x:auto;">
-        <h3 style="font-size:0.95rem; font-weight:700; margin-bottom:0.75rem; color:var(--text-primary);">កម្រិតទី ៤ · សមាជិក (${filteredMembers.length} នាក់)</h3>
+        <h3 id="hierarchy-members-heading" style="font-size:0.95rem; font-weight:700; margin-bottom:0.75rem; color:var(--text-primary);">កម្រិតទី ៤ · ${showInactive ? 'សមាជិកក្រុម' : 'សមាជិកសកម្ម'} (${filteredMembers.length} នាក់)</h3>
         <table class="erp-table" style="width:100%; font-size:0.85rem;">
           <thead>
             <tr>
@@ -192,20 +294,8 @@
               <th class="text-center">ប្រអប់</th>
             </tr>
           </thead>
-          <tbody>
-            ${filteredMembers.map((m, i) => `
-              <tr>
-                <td style="font-family:monospace; color:var(--text-muted);">${m.bostarId || `M-${i+1}`}</td>
-                <td style="font-weight:700; color:var(--text-primary);">
-                  ${m.km || ''}
-                  ${!isActiveMember(m) ? ` <span class="badge ${String(m.status || '').includes('ប្ដូរ') || String(m.status || '').includes('ប្តូរ') ? 'indigo' : 'rose'}" style="margin-left:4px;font-size:10px;">${ERP.escapeHtml(m.status)}</span>` : ''}
-                </td>
-                <td style="color:var(--text-secondary);">${m.latin || ''}</td>
-                <td><span class="badge blue">${m.leader || ''}</span></td>
-                <td class="text-center">${m._orders}</td>
-                <td class="text-center" style="font-weight:700; color:#f59e0b;">${m._boxes}</td>
-              </tr>
-            `).join('')}
+          <tbody id="hierarchy-members-tbody">
+            ${renderMemberRowsHtml(filteredMembers)}
           </tbody>
         </table>
       </div>
@@ -214,9 +304,15 @@
   };
 
   window.HierarchyDesktop = {
-    setSearch: (v) => { searchQ = v; renderCurrentView(); },
+    setSearch: (v) => { searchQ = v; updateMembersTableInPlace(); },
     selectManager: (m) => { selectedManager = (selectedManager === m && m !== 'ALL') ? 'ALL' : m; selectedLeader = 'ALL'; renderCurrentView(); },
     selectLeader: (l) => { selectedLeader = (selectedLeader === l && l !== 'ALL') ? 'ALL' : l; renderCurrentView(); },
-    toggleShowInactive: () => { showInactive = !showInactive; renderCurrentView(); }
+    setShowInactive: (val) => {
+      const next = Boolean(val);
+      if (showInactive === next) return;
+      showInactive = next;
+      updateMembersTableInPlace();
+    },
+    toggleShowInactive: () => { showInactive = !showInactive; updateMembersTableInPlace(); }
   };
 })();

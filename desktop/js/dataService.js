@@ -875,7 +875,9 @@ window.DataService = {
       };
 
       try {
-        localStorage.setItem(isMaster ? KEYS.CACHE_MASTER : KEYS.CACHE_CUSTOM, JSON.stringify(this.data));
+        // Omit huge 10k-row bostarTrackSales from localStorage to prevent UI freeze & quota errors
+        const cacheCopy = { ...this.data, bostarTrackSales: [] };
+        localStorage.setItem(isMaster ? KEYS.CACHE_MASTER : KEYS.CACHE_CUSTOM, JSON.stringify(cacheCopy));
       } catch (_) {}
 
       this.lastFetched = new Date();
