@@ -2680,10 +2680,12 @@ function hookScrollableForDock(el, isMain = false) {
         if (diff > 8 && currentScrollTop > 25) {
           if (!custHeader.classList.contains('customer-header-scrolled')) {
             custHeader.classList.add('customer-header-scrolled');
+            if (typeof syncTopStatusBlurBackdrop === 'function') syncTopStatusBlurBackdrop();
           }
         } else if (diff < -6 || currentScrollTop <= 10) {
           if (custHeader.classList.contains('customer-header-scrolled')) {
             custHeader.classList.remove('customer-header-scrolled');
+            if (typeof syncTopStatusBlurBackdrop === 'function') syncTopStatusBlurBackdrop();
           }
         }
       }
@@ -3510,6 +3512,7 @@ function switchView(viewName, shouldReload = false) {
     } else {
       main.classList.remove('customer-view-active');
     }
+    if (typeof syncTopStatusBlurBackdrop === 'function') syncTopStatusBlurBackdrop();
   }
 
   // Reset scroll blur appearance on view switch
@@ -23208,6 +23211,7 @@ function handleHeaderScrollToTop(e, targetId = null) {
       if (studyH) studyH.classList.remove('filter-hidden');
       const custH = document.getElementById('customer-view-header');
       if (custH) custH.classList.remove('customer-header-scrolled');
+      if (typeof syncTopStatusBlurBackdrop === 'function') syncTopStatusBlurBackdrop();
     }
     // If scrolling customer list to top, ensure summary bar is revealed
     if (target.id === 'all-customers-list') {
@@ -23506,7 +23510,16 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-const CURRENT_APP_VERSION = '69.87';
+function syncTopStatusBlurBackdrop() {
+  const el = document.getElementById('top-status-blur-backdrop');
+  if (!el) return;
+  const isSettings = appState && appState.currentView === 'settings';
+  const custH = document.getElementById('customer-view-header');
+  const isScrolledCust = appState && appState.currentView === 'customer' && custH && custH.classList.contains('customer-header-scrolled');
+  el.classList.toggle('top-blur-visible', Boolean(isSettings || isScrolledCust));
+}
+
+const CURRENT_APP_VERSION = '69.88';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {

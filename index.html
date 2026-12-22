@@ -92,11 +92,13 @@
     html.gate-pending #onboarding-gate { display: flex !important; }
     html.gate-pending #app-container,
     html.gate-pending #bottom-dock,
-    html.gate-pending #dock-blur-backdrop { visibility: hidden !important; }
+    html.gate-pending #dock-blur-backdrop,
+    html.gate-pending #top-status-blur-backdrop { visibility: hidden !important; }
     html.lock-pending #lock-screen { display: flex !important; }
     html.lock-pending #app-container,
     html.lock-pending #bottom-dock,
-    html.lock-pending #dock-blur-backdrop { visibility: hidden !important; }
+    html.lock-pending #dock-blur-backdrop,
+    html.lock-pending #top-status-blur-backdrop { visibility: hidden !important; }
     html.theme-switching *,
     html.theme-switching *::before,
     html.theme-switching *::after { transition: none !important; }
@@ -114,7 +116,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="bostar-icon-512.png">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="shortcut icon" href="bostar-touch-icon-180.png">
-  <link rel="manifest" href="manifest.json?v=69.87">
+  <link rel="manifest" href="manifest.json?v=69.88">
   <meta name="screen-orientation" content="portrait">
   <meta name="x5-orientation" content="portrait">
 
@@ -129,7 +131,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=69.87">
+  <link rel="stylesheet" href="styles.tailwind.css?v=69.88">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -218,6 +220,24 @@
       background: linear-gradient(to top, rgba(7, 13, 24, 0.90) 0%, rgba(7, 13, 24, 0.40) 50%, transparent 100%);
       -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.70) 40%, rgba(0, 0, 0, 0.20) 75%, transparent 100%);
       mask-image: linear-gradient(to top, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.70) 40%, rgba(0, 0, 0, 0.20) 75%, transparent 100%);
+    }
+    .progressive-blur-top {
+      height: calc(env(safe-area-inset-top, 0px) + 18px);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      background: linear-gradient(to bottom, rgba(7, 13, 24, 0.82) 0%, rgba(7, 13, 24, 0.45) 65%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 62%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0%, #000 62%, transparent 100%);
+      transform: translateZ(0);
+      will-change: opacity;
+    }
+    .light-theme .progressive-blur-top {
+      background: linear-gradient(to bottom, rgba(248, 250, 252, 0.86) 0%, rgba(248, 250, 252, 0.48) 65%, transparent 100%);
+    }
+    #top-status-blur-backdrop.top-blur-visible,
+    body:has(#main-content.settings-view-active) #top-status-blur-backdrop,
+    body:has(#main-content.customer-view-active #customer-view-header.customer-header-scrolled) #top-status-blur-backdrop {
+      opacity: 1;
     }
     .liquid-orange-glow {
       box-shadow: 0 0 45px -8px rgba(249, 115, 22, 0.35);
@@ -6700,6 +6720,9 @@
     </main>
   </div>
 
+    <!-- SUBTLE PROGRESSIVE TOP STATUS BAR BLUR (Settings & Scrolled Customers Only) -->
+    <div id="top-status-blur-backdrop" class="fixed top-0 inset-x-0 pointer-events-none z-[35] progressive-blur-top opacity-0 transition-opacity duration-200"></div>
+
     <!-- ======================================================== -->
     <!-- TELEGRAM FLOATING CAPSULE BOTTOM DOCK & FROSTED BLUR BACKDROP -->
     <!-- ======================================================== -->
@@ -11082,7 +11105,7 @@
 
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="dataService.js?v=69.87"></script>
-  <script src="app.min.js?v=69.87"></script>
+  <script src="dataService.js?v=69.88"></script>
+  <script src="app.min.js?v=69.88"></script>
 </body>
 </html>
