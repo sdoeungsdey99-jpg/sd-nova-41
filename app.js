@@ -5756,8 +5756,8 @@ function getHierarchyStatusBadgeHtml(mem) {
 window.toggleExecHierarchyShowInactive = function (e) {
   if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
   execHierarchyFilterState.showInactiveMembers = !execHierarchyFilterState.showInactiveMembers;
-  if (typeof renderExecutiveHierarchyModal === 'function') renderExecutiveHierarchyModal();
-  if (typeof renderHomeHierarchyCard === 'function') renderHomeHierarchyCard();
+  if (typeof renderExecutiveHierarchyModalContent === 'function') renderExecutiveHierarchyModalContent();
+  if (typeof renderHomeView === 'function' && appState && appState.currentView === 'home') renderHomeView();
 };
 
 window.setExecHierarchyShowInactive = function (showAll, e) {
@@ -5765,8 +5765,8 @@ window.setExecHierarchyShowInactive = function (showAll, e) {
   const next = Boolean(showAll);
   if (execHierarchyFilterState.showInactiveMembers === next) return;
   execHierarchyFilterState.showInactiveMembers = next;
-  if (typeof renderExecutiveHierarchyModal === 'function') renderExecutiveHierarchyModal();
-  if (typeof renderHomeHierarchyCard === 'function') renderHomeHierarchyCard();
+  if (typeof renderExecutiveHierarchyModalContent === 'function') renderExecutiveHierarchyModalContent();
+  if (typeof renderHomeView === 'function' && appState && appState.currentView === 'home') renderHomeView();
 };
 
 function renderExecHierarchyStatusPillHtml() {
@@ -7162,8 +7162,13 @@ function renderExecutiveLeaderTeamTargetCard(selectedL, d, targetMonth = null) {
     teamRoster = leaderInList ? teamMembers : [{ ...selectedL, role: 'Leader' }, ...teamMembers];
   }
 
+  const inactiveCount = teamRoster.filter(m => !isHierarchyMemberActive(m)).length;
+  const visibleRoster = execHierarchyFilterState.showInactiveMembers
+    ? teamRoster
+    : teamRoster.filter(isHierarchyMemberActive);
+
   let groupTotalTarget = 0;
-  const rosterData = teamRoster.map(mem => {
+  const rosterData = visibleRoster.map(mem => {
     const data = getMemberBostarTrackSetsAndDaily(mem.km, d, activeMonth);
     if (data.target && data.target > 0) {
       groupTotalTarget += data.target;
@@ -7174,7 +7179,7 @@ function renderExecutiveLeaderTeamTargetCard(selectedL, d, targetMonth = null) {
   return `
     <div class="space-y-2 select-none">
       <!-- Section Header (Clean & Flat - Eliminates Nested Card Fatigue) -->
-      <div class="flex items-center justify-between gap-2 px-1 pt-1 pb-0.5">
+      <div class="flex items-center justify-between gap-2 px-1 pt-1 pb-0.5 flex-wrap">
         <div class="flex items-center gap-2 min-w-0">
           <div class="w-6 h-6 rounded-lg bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 shrink-0">
             <i data-lucide="users" class="w-3.5 h-3.5"></i>
@@ -7183,20 +7188,23 @@ function renderExecutiveLeaderTeamTargetCard(selectedL, d, targetMonth = null) {
             គោលដៅលក់តាមក្រុម <span class="text-sky-400 font-mono text-[11px] font-normal">(${rosterData.length} នាក់)</span>
           </h4>
         </div>
-        ${groupTotalTarget > 0 ? `
-          <div class="px-2.5 py-0.5 rounded-full bg-blue-500/20 border border-blue-500/30 flex items-center gap-1.5 text-blue-300 text-[11px] font-bold font-mono shrink-0">
-            <span>🎯</span>
-            <span>${groupTotalTarget} ប្រអប់</span>
-          </div>
-        ` : `
-          <span class="text-[10px] text-slate-400 font-sans">តម្លាភាព និងរួមគ្នាលូតលាស់</span>
-        `}
+        <div class="flex items-center gap-1.5 shrink-0">
+          ${inactiveCount > 0 ? renderExecHierarchyStatusPillHtml() : ''}
+          ${groupTotalTarget > 0 ? `
+            <div class="px-2.5 py-0.5 rounded-full bg-blue-500/20 border border-blue-500/30 flex items-center gap-1.5 text-blue-300 text-[11px] font-bold font-mono shrink-0">
+              <span>🎯</span>
+              <span>${groupTotalTarget} ប្រអប់</span>
+            </div>
+          ` : (inactiveCount === 0 ? `<span class="text-[10px] text-slate-400 font-sans">តម្លាភាព និងរួមគ្នាលូតលាស់</span>` : '')}
+        </div>
       </div>
 
       <!-- Member Rows (Flat & Open Layout with Set 1 to Set 6 Complete) -->
       <div class="space-y-1.5">
         ${rosterData.map(item => {
           const tickBadge = getMemberTickBadgeHTML(item.mem.km, item.mem.en);
+          const statusBadge = getHierarchyStatusBadgeHtml(item.mem);
+          const inactiveOpacity = isHierarchyMemberActive(item.mem) ? '' : 'opacity-65';
           const pctNum = parseFloat(item.percentage) || 0;
           const safeName = item.mem.km.replace(/'/g, "\\'");
           const hasTarget = item.target && item.target > 0;
@@ -7204,12 +7212,13 @@ function renderExecutiveLeaderTeamTargetCard(selectedL, d, targetMonth = null) {
 
           return `
             <div data-exec-card="1" onclick="openMemberDailyBreakdownModal('${safeName}', '${activeMonth}')" 
-                 class="ios-glass-card rounded-2xl p-2.5 px-3 border border-white/10 hover:border-amber-500/30 hover:bg-white/5 cursor-pointer active:scale-[0.99] transition duration-150 space-y-1.5 group select-none shadow-sm">
+                 class="ios-glass-card rounded-2xl p-2.5 px-3 border border-white/10 hover:border-amber-500/30 hover:bg-white/5 cursor-pointer active:scale-[0.99] transition duration-150 space-y-1.5 group select-none shadow-sm ${inactiveOpacity}">
               <!-- Top Row: Name + Verified + Target pill (Left) | Boxes + % + Chevron (Right) -->
               <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5 min-w-0">
+                <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
                   <span class="font-bold text-xs sm:text-sm text-white group-hover:text-amber-300 transition leading-normal py-[1px]">${item.mem.km}</span>
                   ${tickBadge}
+                  ${statusBadge}
                   <span class="px-1.5 py-0.2 rounded bg-white/5 border border-white/10 text-[9.5px] text-slate-300 font-mono shrink-0">
                     គោលដៅ: ${displayTargetText}
                   </span>
@@ -7851,22 +7860,14 @@ function renderManagerDrilldownLayout(selectedM, d, contextRole = 'manager', isC
   `;
 }
 
+let _execHierarchyParsedCache = { sig: '', parsed: null, prevParsed: null };
+
 function renderExecutiveHierarchyModalContent() {
   const container = document.getElementById('executive-hierarchy-scroll-body');
   if (!container) return;
 
   const d = DataService.data;
-  const statsMap = getExecFilteredStats(d);
   const execRole = sessionStorage.getItem('sd_exec_role') || 'manager';
-
-  const {
-    directorRaw,
-    directorBoxes,
-    directorOrders,
-    sortedManagers,
-    sortedLeaders,
-    sortedMembers
-  } = getExecutiveHierarchyParsedData(d, statsMap);
 
   const now = new Date();
   const curIsoMonth = getLocalIsoDate(now).slice(0, 7);
@@ -7877,12 +7878,34 @@ function renderExecutiveHierarchyModalContent() {
     ? String(execHierarchyFilterState.selectedDate).slice(0, 7)
     : (execHierarchyFilterState.selectedMonth || curIsoMonth);
 
+  const btLen = (d && Array.isArray(d.bostarTrackSales)) ? d.bostarTrackSales.length : 0;
+  const memLen = (d && d.teamHierarchy && Array.isArray(d.teamHierarchy.members)) ? d.teamHierarchy.members.length : 0;
+  const cacheSig = `${execHierarchyFilterState.mode}|${execHierarchyFilterState.selectedDate}|${execHierarchyFilterState.selectedMonth}|${execHierarchyFilterState.selectedYear}|${btLen}|${memLen}`;
+
+  let parsed = null;
   let prevParsed = null;
-  if (targetMonth) {
-    const prevMonth = getPreviousMonthKey(targetMonth);
-    const prevStatsMap = getExecMonthStatsMap(d, prevMonth);
-    prevParsed = getExecutiveHierarchyParsedData(d, prevStatsMap);
+  if (_execHierarchyParsedCache.sig === cacheSig && _execHierarchyParsedCache.parsed) {
+    parsed = _execHierarchyParsedCache.parsed;
+    prevParsed = _execHierarchyParsedCache.prevParsed;
+  } else {
+    const statsMap = getExecFilteredStats(d);
+    parsed = getExecutiveHierarchyParsedData(d, statsMap);
+    if (targetMonth) {
+      const prevMonth = getPreviousMonthKey(targetMonth);
+      const prevStatsMap = getExecMonthStatsMap(d, prevMonth);
+      prevParsed = getExecutiveHierarchyParsedData(d, prevStatsMap);
+    }
+    _execHierarchyParsedCache = { sig: cacheSig, parsed, prevParsed };
   }
+
+  const {
+    directorRaw,
+    directorBoxes,
+    directorOrders,
+    sortedManagers,
+    sortedLeaders,
+    sortedMembers
+  } = parsed;
 
   const selectedLdrName = execHierarchyFilterState.selectedLeader;
   const selectedL = selectedLdrName ? sortedLeaders.find(l => l.km === selectedLdrName) : null;
@@ -7972,7 +7995,7 @@ function renderExecutiveHierarchyModalContent() {
                       (${l.targetPercent}%)
                     </span>
                     <span class="px-1.5 py-0.5 rounded bg-white/5 text-slate-400 border border-white/10 text-[9px] font-mono">
-                      ${l.teamMembers.length} សមាជិក
+                      ${l.teamMembers.filter(isHierarchyMemberActive).length} សមាជិក
                     </span>
                   </div>
                 </div>
@@ -9138,7 +9161,7 @@ function getDashboardViewHTML() {
                         (${l.targetPercent}%)
                       </span>
                       <span class="px-1.5 py-0.5 rounded bg-white/5 text-slate-400 border border-white/10 text-[9px] font-mono">
-                        ${l.teamMembers.length} សមាជិក
+                        ${l.teamMembers.filter(isHierarchyMemberActive).length} សមាជិក
                       </span>
                     </div>
                   </div>
@@ -23634,7 +23657,7 @@ function renderMetaAdsIconSvg(cls = 'w-5 h-5') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="${gid}" x1="6" y1="44" x2="42" y2="4" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#19D8EA"/><stop offset="48%" stop-color="#0B84FF"/><stop offset="100%" stop-color="#003ED6"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#${gid})"/><path d="M24 11.2L34.2 34.4C34.9 36.0 33.1 37.5 31.6 36.6L24 31.8L16.4 36.6C14.9 37.5 13.1 36.0 13.8 34.4L24 11.2Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '69.94';
+const CURRENT_APP_VERSION = '69.95';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
