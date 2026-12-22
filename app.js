@@ -9990,7 +9990,7 @@ function getAnalyticsViewHTML() {
       ? 'text-rose-400'
       : (opexSubMode === 'ship' ? 'text-sky-400' : (opexSubMode === 'team' ? 'text-orange-300' : 'text-amber-300'));
     const bizGrid2IconHtml = opexSubMode === 'boost'
-      ? `<button type="button" onclick="event.stopPropagation(); openBoostModal(${parts[0]})" title="បើក Ads Payments (Boost)" class="w-5 h-5 -mr-0.5 rounded-full flex items-center justify-center shrink-0 active:scale-95 transition hover:opacity-90">${renderMetaAdsIconSvg('w-5 h-5')}</button>`
+      ? `<button type="button" onclick="event.stopPropagation(); openBoostModal(${parts[0]})" title="បើក Ads Payments (Boost)" class="w-5 h-5 -mr-0.5 rounded-lg overflow-hidden flex items-center justify-center shrink-0 active:scale-95 transition hover:opacity-90 shadow-sm">${renderMetaAdsIconSvg('w-5 h-5')}</button>`
       : (opexSubMode === 'team'
           ? `<button type="button" onclick="event.stopPropagation(); openManagerLedgerModal(${parts[0]})" title="បើក Manager Ledger" class="w-5 h-5 -mr-0.5 rounded-lg bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/30 text-orange-300 flex items-center justify-center shrink-0 active:scale-95 transition"><i data-lucide="users" class="w-3 h-3"></i></button>`
           : (opexSubMode === 'ship'
@@ -10182,7 +10182,7 @@ function getAnalyticsViewHTML() {
             <div onclick="openBoostModal(${parts[0]})" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចដើម្បីមើលតារាង Boost & ផែនការ">
               <div class="flex items-center justify-between mb-1 gap-1">
                 <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${isEn ? 'Boost Spend' : 'ចំណាយ Boost'}</span>
-                <span class="w-5 h-5 -mr-0.5 rounded-full flex items-center justify-center shrink-0">${renderMetaAdsIconSvg('w-5 h-5')}</span>
+                <span class="w-5 h-5 -mr-0.5 rounded-lg overflow-hidden flex items-center justify-center shrink-0 shadow-sm">${renderMetaAdsIconSvg('w-5 h-5')}</span>
               </div>
               <span class="font-mono font-bold text-amber-300 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
                 ${monthBoost > 0 ? '-' + formatUSD(monthBoost) : '$0.00'}
@@ -10976,7 +10976,7 @@ function getAnalyticsViewHTML() {
     ? 'text-rose-400'
     : (annualOpexSubMode === 'ship' ? 'text-sky-400' : (annualOpexSubMode === 'team' ? 'text-orange-300' : 'text-amber-300'));
   const annualBizGrid2IconHtml = annualOpexSubMode === 'boost'
-    ? `<button type="button" onclick="event.stopPropagation(); openBoostModal(${currentActiveYear})" title="បើក Ads Payments (Boost)" class="w-5 h-5 -mr-0.5 rounded-full flex items-center justify-center shrink-0 active:scale-95 transition hover:opacity-90">${renderMetaAdsIconSvg('w-5 h-5')}</button>`
+    ? `<button type="button" onclick="event.stopPropagation(); openBoostModal(${currentActiveYear})" title="បើក Ads Payments (Boost)" class="w-5 h-5 -mr-0.5 rounded-lg overflow-hidden flex items-center justify-center shrink-0 active:scale-95 transition hover:opacity-90 shadow-sm">${renderMetaAdsIconSvg('w-5 h-5')}</button>`
     : (annualOpexSubMode === 'team'
         ? `<button type="button" onclick="event.stopPropagation(); openManagerLedgerModal(${currentActiveYear})" title="បើក Manager Ledger" class="w-5 h-5 -mr-0.5 rounded-lg bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/30 text-orange-300 flex items-center justify-center shrink-0 active:scale-95 transition"><i data-lucide="users" class="w-3 h-3"></i></button>`
         : (annualOpexSubMode === 'ship'
@@ -11171,7 +11171,7 @@ function getAnalyticsViewHTML() {
           <div onclick="openBoostModal(${currentActiveYear})" class="cursor-pointer hover:opacity-85 active:scale-95 transition" title="ចុចដើម្បីមើលតារាង Boost & ផែនការ">
             <div class="flex items-center justify-between mb-1 gap-1">
               <span class="text-[10px] tracking-tight text-slate-400 font-medium truncate">${isEn ? 'Boost Spend' : 'ចំណាយ Boost'}</span>
-              <span class="w-5 h-5 -mr-0.5 rounded-full flex items-center justify-center shrink-0">${renderMetaAdsIconSvg('w-5 h-5')}</span>
+              <span class="w-5 h-5 -mr-0.5 rounded-lg overflow-hidden flex items-center justify-center shrink-0 shadow-sm">${renderMetaAdsIconSvg('w-5 h-5')}</span>
             </div>
             <span class="font-mono font-bold text-amber-300 block tracking-tight leading-tight whitespace-nowrap" style="font-size: clamp(0.9rem, 3.8vw, 1.25rem);">
               ${yearBoost > 0 ? '-' + formatUSD(yearBoost) : '$0.00'}
@@ -18405,8 +18405,8 @@ function renderBoostModalList() {
     }
     html += `
       <div class="rounded-2xl bg-white/5 border border-white/10 p-6 text-center space-y-2.5">
-        <div class="w-11 h-11 mx-auto rounded-full flex items-center justify-center shadow-sm">
-          ${renderMetaAdsIconSvg('w-10 h-10')}
+        <div class="w-11 h-11 mx-auto rounded-2xl overflow-hidden flex items-center justify-center shadow-sm">
+          ${renderMetaAdsIconSvg('w-11 h-11')}
         </div>
         <p class="text-xs font-bold text-white">${isEn ? `No Ads Payments data for ${activeBoostYear}` : `មិនទាន់មានទិន្នន័យ Ads Payments ឆ្នាំ ${activeBoostYear} ទេ`}</p>
         <p class="text-[11px] text-slate-400 leading-relaxed">${isEn ? 'Months will appear automatically when Ads Payments or Boost expenses are recorded.' : 'ខែនីមួយៗនឹងបង្ហាញស្វ័យប្រវត្តិពេលមានទិន្នន័យពី Tab Ads Payments ឬ Daily Expenses (Boost)។'}</p>
@@ -23556,10 +23556,10 @@ function syncTopStatusBlurBackdrop(scrollTopOverride) {
 let _metaAdsSvgSeq = 0;
 function renderMetaAdsIconSvg(cls = 'w-5 h-5') {
   const gid = `metaAdsG${++_metaAdsSvgSeq}`;
-  return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="${gid}" x1="10" y1="42" x2="38" y2="6" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#19D8EA"/><stop offset="48%" stop-color="#0B84FF"/><stop offset="100%" stop-color="#003ED6"/></linearGradient></defs><circle cx="24" cy="24" r="22" fill="url(#${gid})"/><path d="M24 11.2L34.2 34.4C34.9 36.0 33.1 37.5 31.6 36.6L24 31.8L16.4 36.6C14.9 37.5 13.1 36.0 13.8 34.4L24 11.2Z" fill="#FFFFFF"/></svg>`;
+  return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="${gid}" x1="6" y1="44" x2="42" y2="4" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#19D8EA"/><stop offset="48%" stop-color="#0B84FF"/><stop offset="100%" stop-color="#003ED6"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#${gid})"/><path d="M24 11.2L34.2 34.4C34.9 36.0 33.1 37.5 31.6 36.6L24 31.8L16.4 36.6C14.9 37.5 13.1 36.0 13.8 34.4L24 11.2Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '69.90';
+const CURRENT_APP_VERSION = '69.91';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {

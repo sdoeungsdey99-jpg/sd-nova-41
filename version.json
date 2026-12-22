@@ -1,5 +1,5 @@
 {
-  "version": "69.90",
+  "version": "69.91",
   "released": "2026-12-22",
-  "notes": "v69.90: ប្ដូររូបតំណាងចំណាយ Boost ទាំងអស់ទៅជារូប Meta Ads Manager (Inline SVG ច្បាស់មុត 0ms load, មិនស៊ី RAM/Network) គ្រប់ផ្ទាំងទាំង Mobile (វិភាគ Month/Full Year, ក្បាល Ads Payments Modal, Quick Boost Modal) និង Desktop (/desktop)។"
+  "notes": "v69.91: កែរូប Meta Ads Manager ពីរង្វង់មូលទៅជាប្រអប់ជ្រុងមូល (rounded-lg / rounded-xl) ឲ្យស្មើទម្រង់ ១០០% ជាមួយ Icon ផ្សេងៗទូទាំង Mobile & Desktop។"
 }
