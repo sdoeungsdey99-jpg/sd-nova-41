@@ -1,5 +1,5 @@
 {
-  "version": "69.89",
+  "version": "69.90",
   "released": "2026-12-22",
-  "notes": "v69.89: ជួសជុល Status Bar ឲ្យប្ដូរពណ៌តាម Dark/Light Mode ភ្លាមៗ និងសន្សំសំចៃ GPU/ថ្ម ១០០% — ដក backdrop-filter ពេលមិនប្រើ (Zero idle GPU), បង្ហាញ Top Blur លើផ្ទាំងកំណត់តែពេលអូសចុះ (>4px), Reset layer ១ frame ពេលប្ដូរ Mode និង Refresh meta theme-color ស្អាតលើ iOS។"
+  "notes": "v69.90: ប្ដូររូបតំណាងចំណាយ Boost ទាំងអស់ទៅជារូប Meta Ads Manager (Inline SVG ច្បាស់មុត 0ms load, មិនស៊ី RAM/Network) គ្រប់ផ្ទាំងទាំង Mobile (វិភាគ Month/Full Year, ក្បាល Ads Payments Modal, Quick Boost Modal) និង Desktop (/desktop)។"
 }
