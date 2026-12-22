@@ -6698,10 +6698,11 @@ function getExecMonthStatsMap(d, targetMonth) {
   filtered.forEach(o => {
     const sName = (o.seller || '').trim();
     if (!sName) return;
-    if (!statsMap[sName]) statsMap[sName] = { boxes: 0, orders: 0 };
+    if (!statsMap[sName]) statsMap[sName] = { boxes: 0, orders: 0, items: [] };
     const b = Number(o.totalBoxQty || o.boxes || 0);
     statsMap[sName].boxes += b;
     statsMap[sName].orders += 1;
+    statsMap[sName].items.push({ d: o.isoDate || '', b });
   });
   return statsMap;
 }
@@ -6733,10 +6734,11 @@ function getExecFilteredStats(d) {
   filtered.forEach(o => {
     const sName = (o.seller || '').trim();
     if (!sName) return;
-    if (!statsMap[sName]) statsMap[sName] = { boxes: 0, orders: 0 };
+    if (!statsMap[sName]) statsMap[sName] = { boxes: 0, orders: 0, items: [] };
     const b = Number(o.totalBoxQty || o.boxes || 0);
     statsMap[sName].boxes += b;
     statsMap[sName].orders += 1;
+    statsMap[sName].items.push({ d: o.isoDate || '', b });
   });
   return statsMap;
 }
@@ -6781,13 +6783,16 @@ function getExecutiveHierarchyParsedData(d, statsMap) {
     directorOrders = Object.values(statsMap).reduce((acc, s) => acc + s.orders, 0);
   }
 
-  // 1. Process 44 Members
+  // 1. Process Members (prevent double-counting transferred members across old & new leaders)
+  const activeMemberNormSet = new Set(
+    rawMembers.filter(isHierarchyMemberActive).map(m => normalizeSellerName(m.km)).filter(Boolean)
+  );
   const enrichedMembers = rawMembers.map(mem => {
     let displayBoxes = Number(mem.boxes) || 0;
     let displayOrders = Number(mem.orders) || 0;
 
     if (statsMap !== null) {
-      const memStat = getSellerAggregatedStats(mem, statsMap);
+      const memStat = getSellerAggregatedStats(mem, statsMap, { activeMemberNormSet });
       displayBoxes = memStat.boxes;
       displayOrders = memStat.orders;
     }
@@ -23629,7 +23634,7 @@ function renderMetaAdsIconSvg(cls = 'w-5 h-5') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="${gid}" x1="6" y1="44" x2="42" y2="4" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#19D8EA"/><stop offset="48%" stop-color="#0B84FF"/><stop offset="100%" stop-color="#003ED6"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#${gid})"/><path d="M24 11.2L34.2 34.4C34.9 36.0 33.1 37.5 31.6 36.6L24 31.8L16.4 36.6C14.9 37.5 13.1 36.0 13.8 34.4L24 11.2Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '69.93';
+const CURRENT_APP_VERSION = '69.94';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -27752,10 +27757,18 @@ function isCurrentUserSeller(seller) {
   return false;
 }
 
-function getSellerAggregatedStats(seller, sellerStatsMap) {
+function getSellerAggregatedStats(seller, sellerStatsMap, opts) {
   if (!seller || !sellerStatsMap) return { boxes: 0, orders: 0, totalAmount: 0 };
   const normKm = normalizeSellerName(seller.km);
   const normEn = normalizeSellerName(seller.en);
+  const stStr = String(seller.status || '').trim();
+  const isTransferredRow = stStr.includes('ប្ដូរក្រុម') || stStr.includes('ប្តូរក្រុម');
+  const transferDate = String(seller.transferDate || '').trim();
+
+  // Prevent double-counting: if transferred row has no cutoff date yet and member has an active row, return 0
+  if (isTransferredRow && !transferDate && opts && opts.activeMemberNormSet && normKm && opts.activeMemberNormSet.has(normKm)) {
+    return { boxes: 0, orders: 0, totalAmount: 0 };
+  }
 
   let boxes = 0;
   let orders = 0;
@@ -27767,9 +27780,21 @@ function getSellerAggregatedStats(seller, sellerStatsMap) {
         key === seller.en || 
         (normKm && (normKey === normKm || normKey.includes(normKm) || normKm.includes(normKey))) || 
         (normEn && normKey === normEn)) {
-      boxes += Number(sellerStatsMap[key].boxes || 0);
-      orders += Number(sellerStatsMap[key].orders || 0);
-      totalAmount += Number(sellerStatsMap[key].totalAmount || 0);
+      const entry = sellerStatsMap[key];
+      if (transferDate && Array.isArray(entry.items)) {
+        for (let i = 0; i < entry.items.length; i++) {
+          const it = entry.items[i];
+          const matchDate = isTransferredRow ? (it.d && it.d < transferDate) : (!it.d || it.d >= transferDate);
+          if (matchDate) {
+            boxes += Number(it.b || 0);
+            orders += 1;
+          }
+        }
+      } else {
+        boxes += Number(entry.boxes || 0);
+        orders += Number(entry.orders || 0);
+        totalAmount += Number(entry.totalAmount || 0);
+      }
     }
   }
 

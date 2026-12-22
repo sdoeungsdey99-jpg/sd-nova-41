@@ -60,25 +60,47 @@
       if (!nk) continue;
       let entry = sellerByNorm.get(nk);
       if (!entry) {
-        entry = { orders: 0, boxes: 0 };
+        entry = { orders: 0, boxes: 0, items: [] };
         sellerByNorm.set(nk, entry);
       }
       entry.orders += 1;
       entry.boxes += boxes;
+      entry.items.push({ d: s.isoDate || '', b: boxes });
     }
 
+    const activeMemberNormSet = new Set(members.filter(isActiveMember).map(m => normName(m.km)).filter(Boolean));
     const sellerNormKeys = Array.from(sellerByNorm.keys());
-    const lookupSeller = (km, latin) => {
+    const lookupSeller = (km, latin, memObj) => {
       const nKm = normName(km);
       const nLat = normName(latin);
-      if (nKm && sellerByNorm.has(nKm)) return sellerByNorm.get(nKm);
-      if (nLat && sellerByNorm.has(nLat)) return sellerByNorm.get(nLat);
+      const stStr = String((memObj && memObj.status) || '').trim();
+      const isTransferredRow = stStr.includes('ប្ដូរក្រុម') || stStr.includes('ប្តូរក្រុម');
+      const transferDate = String((memObj && memObj.transferDate) || '').trim();
+      if (isTransferredRow && !transferDate && nKm && activeMemberNormSet.has(nKm)) {
+        return { orders: 0, boxes: 0 };
+      }
+
+      const sumEntry = (entry) => {
+        if (transferDate && Array.isArray(entry.items)) {
+          let o = 0, b = 0;
+          for (let i = 0; i < entry.items.length; i++) {
+            const it = entry.items[i];
+            const ok = isTransferredRow ? (it.d && it.d < transferDate) : (!it.d || it.d >= transferDate);
+            if (ok) { o += 1; b += it.b; }
+          }
+          return { orders: o, boxes: b };
+        }
+        return { orders: entry.orders, boxes: entry.boxes };
+      };
+
+      if (nKm && sellerByNorm.has(nKm)) return sumEntry(sellerByNorm.get(nKm));
+      if (nLat && sellerByNorm.has(nLat)) return sumEntry(sellerByNorm.get(nLat));
       let orders = 0, boxes = 0;
       if (nKm) {
         for (let i = 0; i < sellerNormKeys.length; i++) {
           const nk = sellerNormKeys[i];
           if (nk.includes(nKm) || nKm.includes(nk)) {
-            const st = sellerByNorm.get(nk);
+            const st = sumEntry(sellerByNorm.get(nk));
             orders += st.orders;
             boxes += st.boxes;
           }
@@ -88,7 +110,7 @@
     };
 
     const enrichedMembers = members.map(m => {
-      const st = lookupSeller(m.km, m.latin || m.en);
+      const st = lookupSeller(m.km, m.latin || m.en, m);
       return {
         ...m,
         _orders: st.orders,

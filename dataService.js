@@ -1713,7 +1713,7 @@ window.DataService = {
           const r = teamHierarchyCsvRows[i];
           if (!r) continue;
 
-          // Member columns: 0: No, 1: Km, 2: En, 3: Leader, 4: Orders, 5: Boxes, 32 (AG): Status
+          // Member columns: 0: No, 1: Km, 2: En, 3: Leader, 4: Orders, 5: Boxes, 32 (AG): Status, 33 (AH): Transfer Date
           const noRaw = String(r[0] || '').trim();
           const kmName = String(r[1] || '').trim();
           const enName = String(r[2] || '').trim();
@@ -1721,6 +1721,8 @@ window.DataService = {
           const orders = cleanIntCount(r[4]);
           const boxes = cleanIntCount(r[5]);
           const status = String(r[32] || '').trim() || 'សកម្ម';
+          const rawTransfer = String(r[33] || '').trim();
+          const transferDate = rawTransfer ? (/^\d{4}-\d{2}-\d{2}$/.test(rawTransfer) ? rawTransfer : ddmmyyyyToIso(formatToDDMMYYYY(rawTransfer))) : '';
 
           if (kmName) {
             const no = parseInt(noRaw, 10) || (teamMembers.length + 1);
@@ -1731,7 +1733,8 @@ window.DataService = {
               leader: leader || '',
               orders,
               boxes,
-              status
+              status,
+              transferDate
             });
           }
 
