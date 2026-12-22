@@ -760,7 +760,7 @@ window.DataService = {
         const r = hierarchyRows[i];
         if (!r) continue;
         const km = String(r[1] || '').trim();
-        if (km && !km.includes('ឈ្មោះ')) teamMembers.push({ no: parseInt(r[0], 10) || (teamMembers.length + 1), km, en: String(r[2] || km).trim(), leader: String(r[3] || '').trim(), orders: cleanIntCount(r[4]), boxes: cleanIntCount(r[5]) });
+        if (km && !km.includes('ឈ្មោះ')) teamMembers.push({ no: parseInt(r[0], 10) || (teamMembers.length + 1), km, en: String(r[2] || km).trim(), latin: String(r[2] || km).trim(), leader: String(r[3] || '').trim(), orders: cleanIntCount(r[4]), boxes: cleanIntCount(r[5]), bostarId: String(r[6] || '').trim(), status: String(r[32] || '').trim() || 'សកម្ម' });
         if (r.length > 8 && String(r[8] || '').trim() && !String(r[8]).includes('ឈ្មោះ')) teamLeadersList.push({ km: String(r[8]).trim(), en: String(r[9] || r[8]).trim(), role: String(r[10] || 'Leader').trim(), manager: String(r[11] || '').trim(), members: cleanIntCount(r[12]), orders: cleanIntCount(r[13]), boxes: cleanIntCount(r[14]) });
         if (r.length > 17 && String(r[17] || '').trim() && !String(r[17]).includes('ឈ្មោះ')) teamManagersList.push({ km: String(r[17]).trim(), en: String(r[18] || r[17]).trim(), role: String(r[19] || 'Manager').trim(), dept: String(r[20] || '').trim(), leaders: cleanIntCount(r[21]), members: cleanIntCount(r[22]), orders: cleanIntCount(r[23]), boxes: cleanIntCount(r[24]) });
         if (r.length > 27 && String(r[27] || '').trim() && !String(r[27]).includes('ឈ្មោះ')) teamDirectorsList.push({ km: String(r[27]).trim(), en: String(r[28] || r[27]).trim(), role: String(r[29] || 'Director').trim(), orders: cleanIntCount(r[30]), boxes: cleanIntCount(r[31]) });

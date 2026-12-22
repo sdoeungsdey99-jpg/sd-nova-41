@@ -1713,13 +1713,14 @@ window.DataService = {
           const r = teamHierarchyCsvRows[i];
           if (!r) continue;
 
-          // Member columns: 0: No, 1: Km, 2: En, 3: Leader, 4: Orders, 5: Boxes
+          // Member columns: 0: No, 1: Km, 2: En, 3: Leader, 4: Orders, 5: Boxes, 32 (AG): Status
           const noRaw = String(r[0] || '').trim();
           const kmName = String(r[1] || '').trim();
           const enName = String(r[2] || '').trim();
           const leader = String(r[3] || '').trim();
           const orders = cleanIntCount(r[4]);
           const boxes = cleanIntCount(r[5]);
+          const status = String(r[32] || '').trim() || 'សកម្ម';
 
           if (kmName) {
             const no = parseInt(noRaw, 10) || (teamMembers.length + 1);
@@ -1729,7 +1730,8 @@ window.DataService = {
               en: enName || kmName,
               leader: leader || '',
               orders,
-              boxes
+              boxes,
+              status
             });
           }
 

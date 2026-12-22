@@ -5735,7 +5735,29 @@ let execHierarchyFilterState = {
   isDirectorExpanded: true,
   selectedManager: null,
   selectedLeader: null,
+  showInactiveMembers: false,
   userInteracted: false
+};
+
+function isHierarchyMemberActive(mem) {
+  const st = String((mem && mem.status) || '').trim();
+  return !st || st === 'សកម្ម';
+}
+
+function getHierarchyStatusBadgeHtml(mem) {
+  const st = String((mem && mem.status) || '').trim();
+  if (!st || st === 'សកម្ម') return '';
+  if (st.includes('ប្ដូរ') || st.includes('ប្តូរ')) {
+    return `<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 font-semibold">${st}</span>`;
+  }
+  return `<span class="text-[9px] px-1.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/30 font-semibold">${st}</span>`;
+}
+
+window.toggleExecHierarchyShowInactive = function (e) {
+  if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+  execHierarchyFilterState.showInactiveMembers = !execHierarchyFilterState.showInactiveMembers;
+  if (typeof renderExecutiveHierarchyModal === 'function') renderExecutiveHierarchyModal();
+  if (typeof renderHomeHierarchyCard === 'function') renderHomeHierarchyCard();
 };
 let execHierarchyScrollInitialized = false;
 
@@ -7730,17 +7752,29 @@ function renderManagerDrilldownLayout(selectedM, d, contextRole = 'manager', isC
       ` : ''}
 
       <!-- Members Section (Image 1 Format) -->
+      ${(() => {
+        const allTeamMembers = selectedM.teamMembers || [];
+        const inactiveCount = allTeamMembers.filter(m => !isHierarchyMemberActive(m)).length;
+        const visibleTeamMembers = execHierarchyFilterState.showInactiveMembers
+          ? allTeamMembers
+          : allTeamMembers.filter(isHierarchyMemberActive);
+        return `
       <div class="space-y-2">
-        <div class="flex items-center justify-between px-1">
+        <div class="flex items-center justify-between px-1 gap-2">
           <span class="text-[11px] font-bold uppercase text-emerald-400 flex items-center gap-1.5 tracking-wider">
             <i data-lucide="users" class="w-3.5 h-3.5"></i>
-            <span>សមាជិកលក់ក្នុងក្រុម (${selectedM.teamMembers.length} នាក់)</span>
+            <span>សមាជិកលក់ក្នុងក្រុម (${visibleTeamMembers.length} នាក់)</span>
           </span>
-          <span class="text-[9.5px] text-slate-400">ចុចឈ្មោះ Member មើលតារាងលម្អិត</span>
+          ${inactiveCount > 0 ? `
+            <button type="button" onclick="toggleExecHierarchyShowInactive(event)"
+                    class="text-[10px] px-2 py-0.5 rounded-full border transition active:scale-95 ${execHierarchyFilterState.showInactiveMembers ? 'bg-amber-500/20 text-amber-300 border-amber-400/40' : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'}">
+              ${execHierarchyFilterState.showInactiveMembers ? 'បង្ហាញតែសកម្ម' : `មើលទាំងអស់ (+${inactiveCount})`}
+            </button>
+          ` : `<span class="text-[9.5px] text-slate-400">ចុចឈ្មោះ Member មើលតារាងលម្អិត</span>`}
         </div>
 
         <div class="space-y-1.5 ${isCardE ? 'max-h-64 overflow-y-auto no-scrollbar pr-1' : ''}">
-          ${selectedM.teamMembers.length > 0 ? selectedM.teamMembers.map(mem => {
+          ${visibleTeamMembers.length > 0 ? visibleTeamMembers.map(mem => {
             const isMemBechNora = (mem.km && (mem.km.includes('ប៊ិច នោរ៉ា') || (mem.en && mem.en.toLowerCase().includes('bech nora'))));
             const isMemSdoeung = (mem.km && (mem.km.includes('ស្ដី ស្ដើង') || mem.km.includes('ស្តី ស្តើង')));
             const safeMemName = mem.km.replace(/'/g, "\\'");
@@ -7750,16 +7784,19 @@ function renderManagerDrilldownLayout(selectedM, d, contextRole = 'manager', isC
               extraClass: 'mt-0.5',
               tooltip: `ធៀបនឹងខែមុន (${memGrowth ? memGrowth.text : '0%'}) • ${mem.displayOrders} កុម្ម៉ង់`
             });
+            const statusBadge = getHierarchyStatusBadgeHtml(mem);
+            const inactiveOpacity = isHierarchyMemberActive(mem) ? '' : 'opacity-65';
             return `
               <div data-exec-card="1" onclick="openMemberDailyBreakdownModal('${safeMemName}', '${activeMonth}')" 
-                   class="p-2.5 rounded-xl bg-black/40 border border-white/5 hover:border-emerald-400/30 flex items-center justify-between gap-2 hover:bg-white/[0.04] cursor-pointer active:scale-[0.99] transition group shadow-sm"
+                   class="p-2.5 rounded-xl bg-black/40 border border-white/5 hover:border-emerald-400/30 flex items-center justify-between gap-2 hover:bg-white/[0.04] cursor-pointer active:scale-[0.99] transition group shadow-sm ${inactiveOpacity}"
                    title="ចុចដើម្បីមើលតារាងលម្អិតលក់តាមឈុត">
                 <div class="flex items-center gap-2 min-w-0">
-                  <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                  <span class="w-2 h-2 rounded-full ${isHierarchyMemberActive(mem) ? 'bg-emerald-400' : 'bg-slate-500'} shrink-0"></span>
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5 flex-wrap py-[1px]">
                       <span class="font-bold text-xs text-white group-hover:text-emerald-300 transition leading-normal py-[1px]">${mem.km}</span>
                       ${getMemberTickBadgeHTML(mem.km, mem.en)}
+                      ${statusBadge}
                       <span class="text-[10px] text-slate-400 font-mono">(${mem.en || mem.km})</span>
                     </div>
                     <div class="text-[10px] text-slate-400 mt-0.5">
@@ -7782,7 +7819,8 @@ function renderManagerDrilldownLayout(selectedM, d, contextRole = 'manager', isC
               មិនទាន់មានសមាជិករាយការណ៍ក្នុងក្រុមនេះទេ
             </div>
           `}
-        </div>
+        </div>`;
+      })()}
       </div>
     </div>
   `;
@@ -8023,12 +8061,16 @@ function renderExecutiveHierarchyModalContent() {
     }
   } 
   // ==========================================
-  // VIEW B: MEMBER ROLE (44 Members View)
+  // VIEW B: MEMBER ROLE (Active Members Default + Toggle All)
   // ==========================================
   else if (execRole === 'member') {
-    const topMemberBoxes = sortedMembers.length > 0 ? (sortedMembers[0].displayBoxes || 1) : 1;
+    const inactiveMembersCount = sortedMembers.filter(m => !isHierarchyMemberActive(m)).length;
+    const visibleSortedMembers = execHierarchyFilterState.showInactiveMembers
+      ? sortedMembers
+      : sortedMembers.filter(isHierarchyMemberActive);
+    const topMemberBoxes = visibleSortedMembers.length > 0 ? (visibleSortedMembers[0].displayBoxes || 1) : 1;
 
-    const membersListHtml = sortedMembers.map((mem, idx) => {
+    const membersListHtml = visibleSortedMembers.map((mem, idx) => {
       const rank = idx + 1;
       const rankBadge = getManagerRankBadge(rank);
       let borderAccent = 'border-white/5 hover:border-emerald-400/30';
@@ -8047,10 +8089,12 @@ function renderExecutiveHierarchyModalContent() {
         extraClass: 'mt-0.5',
         tooltip: `ធៀបនឹងខែមុន (${memGrowth ? memGrowth.text : '0%'}) • ${mem.displayOrders} កុម្ម៉ង់`
       });
+      const statusBadge = getHierarchyStatusBadgeHtml(mem);
+      const inactiveOpacity = isHierarchyMemberActive(mem) ? '' : 'opacity-65';
 
       return `
         <div data-exec-card="1" onclick="openMemberDailyBreakdownModal('${safeMemName}', '${breakdownMonth}')"
-             class="p-3 rounded-2xl bg-black/40 border ${borderAccent} space-y-2 hover:bg-white/[0.04] hover:border-emerald-400/40 cursor-pointer active:scale-[0.99] transition shadow-sm group"
+             class="p-3 rounded-2xl bg-black/40 border ${borderAccent} space-y-2 hover:bg-white/[0.04] hover:border-emerald-400/40 cursor-pointer active:scale-[0.99] transition shadow-sm group ${inactiveOpacity}"
              title="ចុចដើម្បីមើលតារាងលម្អិតលក់តាមឈុត">
           <div class="flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -8059,6 +8103,7 @@ function renderExecutiveHierarchyModalContent() {
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="font-bold text-xs text-white group-hover:text-emerald-300 transition leading-normal py-[1px]">${mem.km}</span>
                   ${getMemberTickBadgeHTML(mem.km, mem.en)}
+                  ${statusBadge}
                   <span class="text-[10px] text-slate-400 font-mono">(${mem.en || mem.km})</span>
                 </div>
                 <div class="text-[10px] text-slate-400 mt-0.5">
@@ -8085,12 +8130,17 @@ function renderExecutiveHierarchyModalContent() {
 
     bodyContentHtml = `
       <div class="space-y-2">
-        <div class="flex items-center justify-between px-1">
+        <div class="flex items-center justify-between px-1 gap-2">
           <span class="text-[11px] font-bold uppercase text-emerald-400 flex items-center gap-1.5 tracking-wider">
             <i data-lucide="users" class="w-3.5 h-3.5"></i>
-            <span>តារាងសមាជិកក្រុម (${sortedMembers.length} នាក់)</span>
+            <span>តារាងសមាជិកក្រុម (${visibleSortedMembers.length} នាក់)</span>
           </span>
-          <span class="text-[10px] text-slate-400 font-sans">តម្លាភាព និងរួមគ្នាលូតលាស់</span>
+          ${inactiveMembersCount > 0 ? `
+            <button type="button" onclick="toggleExecHierarchyShowInactive(event)"
+                    class="text-[10px] px-2 py-0.5 rounded-full border transition active:scale-95 ${execHierarchyFilterState.showInactiveMembers ? 'bg-amber-500/20 text-amber-300 border-amber-400/40' : 'bg-white/5 text-slate-300 border-white/10 hover:bg-white/10'}">
+              ${execHierarchyFilterState.showInactiveMembers ? 'បង្ហាញតែសកម្ម' : `មើលទាំងអស់ (+${inactiveMembersCount})`}
+            </button>
+          ` : `<span class="text-[10px] text-slate-400 font-sans">តម្លាភាព និងរួមគ្នាលូតលាស់</span>`}
         </div>
 
         <div class="space-y-1.5">
@@ -9181,12 +9231,15 @@ function getDashboardViewHTML() {
       }
     }
     // ==========================================
-    // VIEW B: MEMBER ROLE (44 Members View)
+    // VIEW B: MEMBER ROLE (Active Members Default)
     // ==========================================
     else if (execRole === 'member') {
-      const topMemberBoxes = sortedMembers.length > 0 ? (sortedMembers[0].displayBoxes || 1) : 1;
+      const visibleHomeMembers = execHierarchyFilterState.showInactiveMembers
+        ? sortedMembers
+        : sortedMembers.filter(isHierarchyMemberActive);
+      const topMemberBoxes = visibleHomeMembers.length > 0 ? (visibleHomeMembers[0].displayBoxes || 1) : 1;
 
-      const membersCardsHtml = sortedMembers.map((mem, idx) => {
+      const membersCardsHtml = visibleHomeMembers.map((mem, idx) => {
         const rank = idx + 1;
         const rankBadge = getManagerRankBadge(rank);
         let borderAccent = 'border-white/5 hover:border-emerald-400/30';
@@ -9198,6 +9251,7 @@ function getDashboardViewHTML() {
         const isMemSdoeung = (mem.km && (mem.km.includes('ស្ដី ស្ដើង') || mem.km.includes('ស្តី ស្តើង')));
         const percentOfTop = Math.min(100, Math.round(((Number(mem.displayBoxes) || 0) / (topMemberBoxes || 1)) * 100));
         const safeMemName = mem.km.replace(/'/g, "\\'");
+        const statusBadge = getHierarchyStatusBadgeHtml(mem);
 
         return `
           <div onclick="openMemberDailyBreakdownModal('${safeMemName}', '${activeTargetMonth}')"
@@ -9210,6 +9264,7 @@ function getDashboardViewHTML() {
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="font-bold text-xs text-white group-hover:text-emerald-300 transition leading-normal py-[1px]">${mem.km}</span>
                     ${getMemberTickBadgeHTML(mem.km, mem.en)}
+                    ${statusBadge}
                     <span class="text-[10px] text-slate-400 font-mono">(${mem.en || mem.km})</span>
                   </div>
                   <div class="text-[10px] text-slate-400 mt-0.5">
@@ -9241,7 +9296,7 @@ function getDashboardViewHTML() {
                title="ចុចដើម្បីពង្រីក ឬបង្រួម">
             <span class="text-[11px] font-bold uppercase text-emerald-400 flex items-center gap-1.5 tracking-wider">
               <i data-lucide="users" class="w-3.5 h-3.5"></i>
-              <span>តារាងសមាជិកក្រុម (${sortedMembers.length} នាក់)</span>
+              <span>តារាងសមាជិកក្រុម (${visibleHomeMembers.length} នាក់)</span>
             </span>
             <span class="text-[10px] text-emerald-400">ចុចលើ កាត ដើម្បីមើលសមាជិក ❯</span>
           </div>
@@ -23559,7 +23614,7 @@ function renderMetaAdsIconSvg(cls = 'w-5 h-5') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="${gid}" x1="6" y1="44" x2="42" y2="4" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#19D8EA"/><stop offset="48%" stop-color="#0B84FF"/><stop offset="100%" stop-color="#003ED6"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#${gid})"/><path d="M24 11.2L34.2 34.4C34.9 36.0 33.1 37.5 31.6 36.6L24 31.8L16.4 36.6C14.9 37.5 13.1 36.0 13.8 34.4L24 11.2Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '69.91';
+const CURRENT_APP_VERSION = '69.92';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {

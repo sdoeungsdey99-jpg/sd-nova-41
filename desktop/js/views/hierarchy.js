@@ -6,6 +6,12 @@
   let searchQ = '';
   let selectedManager = 'ALL';
   let selectedLeader = 'ALL';
+  let showInactive = false;
+
+  function isActiveMember(m) {
+    const st = String((m && m.status) || '').trim();
+    return !st || st === 'សកម្ម';
+  }
 
   function cleanTitle(s) {
     return (window.BostarCore && typeof window.BostarCore.cleanKhmerTitlePrefix === 'function')
@@ -86,7 +92,11 @@
       ? leaders
       : leaders.filter(l => cleanTitle(l.manager) === cleanTitle(selectedManager));
 
+    const activeMembersTotal = members.filter(isActiveMember).length;
+    const inactiveMembersTotal = members.length - activeMembersTotal;
+
     const filteredMembers = members.filter(m => {
+      if (!showInactive && !isActiveMember(m)) return false;
       if (selectedManager !== 'ALL') {
         const mLead = cleanTitle(m.leader);
         const underMgr = filteredLeaders.some(l => cleanTitle(l.km) === mLead);
@@ -110,9 +120,10 @@
       <div class="erp-section-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
         <div>
           <h2 style="font-size:1.25rem; font-weight:800; color:var(--text-primary);">រចនាសម្ព័ន្ធក្រុម BostarGroup</h2>
-          <p style="font-size:0.82rem; color:var(--text-muted);">${ERP.getActivePeriodLabel()} · Director (${directors.length}) · Manager (${managers.length}) · Leader (${leaders.length}) · Member (${members.length})</p>
+          <p style="font-size:0.82rem; color:var(--text-muted);">${ERP.getActivePeriodLabel()} · Director (${directors.length}) · Manager (${managers.length}) · Leader (${leaders.length}) · សមាជិកសកម្ម (${activeMembersTotal}/${members.length})</p>
         </div>
         <div style="display:flex; gap:0.5rem; align-items:center; flex-wrap:wrap;">
+          ${inactiveMembersTotal > 0 ? `<button type="button" class="erp-btn ${showInactive ? 'erp-btn-primary' : ''}" style="height:34px; font-size:0.78rem;" onclick="HierarchyDesktop.toggleShowInactive()">${showInactive ? 'បង្ហាញតែសកម្ម' : `មើលទាំងអស់ (+${inactiveMembersTotal})`}</button>` : ''}
           <input class="erp-input" style="min-width:220px;" placeholder="ស្វែងរកឈ្មោះ, Bostar ID..." value="${searchQ}" oninput="HierarchyDesktop.setSearch(this.value)">
         </div>
       </div>
@@ -185,7 +196,10 @@
             ${filteredMembers.map((m, i) => `
               <tr>
                 <td style="font-family:monospace; color:var(--text-muted);">${m.bostarId || `M-${i+1}`}</td>
-                <td style="font-weight:700; color:var(--text-primary);">${m.km || ''}</td>
+                <td style="font-weight:700; color:var(--text-primary);">
+                  ${m.km || ''}
+                  ${!isActiveMember(m) ? ` <span class="badge ${String(m.status || '').includes('ប្ដូរ') || String(m.status || '').includes('ប្តូរ') ? 'indigo' : 'rose'}" style="margin-left:4px;font-size:10px;">${ERP.escapeHtml(m.status)}</span>` : ''}
+                </td>
                 <td style="color:var(--text-secondary);">${m.latin || ''}</td>
                 <td><span class="badge blue">${m.leader || ''}</span></td>
                 <td class="text-center">${m._orders}</td>
@@ -202,6 +216,7 @@
   window.HierarchyDesktop = {
     setSearch: (v) => { searchQ = v; renderCurrentView(); },
     selectManager: (m) => { selectedManager = (selectedManager === m && m !== 'ALL') ? 'ALL' : m; selectedLeader = 'ALL'; renderCurrentView(); },
-    selectLeader: (l) => { selectedLeader = (selectedLeader === l && l !== 'ALL') ? 'ALL' : l; renderCurrentView(); }
+    selectLeader: (l) => { selectedLeader = (selectedLeader === l && l !== 'ALL') ? 'ALL' : l; renderCurrentView(); },
+    toggleShowInactive: () => { showInactive = !showInactive; renderCurrentView(); }
   };
 })();
