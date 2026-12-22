@@ -2673,6 +2673,11 @@ function hookScrollableForDock(el, isMain = false) {
       }
     }
 
+    // Settings View: Show subtle top status bar blur ONLY when scrolled down (> 4px) — zero idle GPU cost & clean Status Bar at top
+    if (isMain && appState.currentView === 'settings') {
+      if (typeof syncTopStatusBlurBackdrop === 'function') syncTopStatusBlurBackdrop(currentScrollTop);
+    }
+
     // Customer View Header: Reduce opacity to 0 when scrolling down (reading deeper), restore when scrolling up
     if (isMain && appState.currentView === 'customer') {
       const custHeader = document.getElementById('customer-view-header');
@@ -22750,22 +22755,24 @@ function toggleTheme(theme) {
   localStorage.setItem('sd_theme', theme);
   const root = document.documentElement;
   root.classList.add('theme-switching');
-  applyTheme(theme);
+  applyTheme(theme, true);
   renderCurrentView();
   if (typeof requestAnimationFrame === 'function') {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
         root.classList.remove('theme-switching');
+        if (typeof syncTopStatusBlurBackdrop === 'function') syncTopStatusBlurBackdrop();
       });
     });
   } else {
     root.classList.remove('theme-switching');
+    if (typeof syncTopStatusBlurBackdrop === 'function') syncTopStatusBlurBackdrop();
   }
 }
 
 let systemThemeMediaQueryListener = null;
 
-function applyTheme(theme) {
+function applyTheme(theme, forceRefreshStatusBar = false) {
   const metaTheme = document.getElementById('theme-color-meta');
   let isLight = false;
 
@@ -22780,12 +22787,16 @@ function applyTheme(theme) {
         if (appState.theme === 'auto') {
           const root = document.documentElement;
           root.classList.add('theme-switching');
-          applyTheme('auto');
+          applyTheme('auto', true);
           renderCurrentView();
           if (typeof requestAnimationFrame === 'function') {
-            requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-switching')));
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+              root.classList.remove('theme-switching');
+              if (typeof syncTopStatusBlurBackdrop === 'function') syncTopStatusBlurBackdrop();
+            }));
           } else {
             root.classList.remove('theme-switching');
+            if (typeof syncTopStatusBlurBackdrop === 'function') syncTopStatusBlurBackdrop();
           }
         }
       };
@@ -22827,12 +22838,25 @@ function applyTheme(theme) {
     root.style.colorScheme = nextScheme;
   }
 
-  if (document.body && document.body.style.colorScheme !== nextScheme) {
-    document.body.style.colorScheme = nextScheme;
+  if (document.body) {
+    if (document.body.style.colorScheme !== nextScheme) {
+      document.body.style.colorScheme = nextScheme;
+    }
+    const nextBodyBg = isLight ? '#F8FAFC' : '#070D18';
+    if (document.body.style.backgroundColor !== nextBodyBg) {
+      document.body.style.backgroundColor = nextBodyBg;
+    }
   }
 
-  // Only mutate theme-color meta when value actually differs (prevents iOS Status Bar clock/signal/battery repaint flash)
-  if (metaTheme && metaTheme.getAttribute('content') !== nextHex) {
+  // Update theme-color meta: on explicit mode switch, re-insert meta node so iOS Safari/PWA immediately updates Status Bar tint
+  if (forceRefreshStatusBar && document.head) {
+    if (metaTheme) metaTheme.remove();
+    const freshMeta = document.createElement('meta');
+    freshMeta.name = 'theme-color';
+    freshMeta.id = 'theme-color-meta';
+    freshMeta.content = nextHex;
+    document.head.appendChild(freshMeta);
+  } else if (metaTheme && metaTheme.getAttribute('content') !== nextHex) {
     metaTheme.setAttribute('content', nextHex);
   }
 }
@@ -23510,16 +23534,26 @@ function showToastNotification(msg) {
 // ==========================================
 // iOS PWA Standalone Auto-Update Detection
 // ==========================================
-function syncTopStatusBlurBackdrop() {
+function syncTopStatusBlurBackdrop(scrollTopOverride) {
   const el = document.getElementById('top-status-blur-backdrop');
   if (!el) return;
-  const isSettings = appState && appState.currentView === 'settings';
-  const custH = document.getElementById('customer-view-header');
-  const isScrolledCust = appState && appState.currentView === 'customer' && custH && custH.classList.contains('customer-header-scrolled');
-  el.classList.toggle('top-blur-visible', Boolean(isSettings || isScrolledCust));
+  const view = appState && appState.currentView;
+  let shouldShow = false;
+  if (view === 'settings') {
+    const top = typeof scrollTopOverride === 'number'
+      ? scrollTopOverride
+      : ((document.getElementById('main-content') || {}).scrollTop || 0);
+    shouldShow = top > 4;
+  } else if (view === 'customer') {
+    const custH = document.getElementById('customer-view-header');
+    shouldShow = Boolean(custH && custH.classList.contains('customer-header-scrolled'));
+  }
+  if (el.classList.contains('top-blur-visible') !== shouldShow) {
+    el.classList.toggle('top-blur-visible', shouldShow);
+  }
 }
 
-const CURRENT_APP_VERSION = '69.88';
+const CURRENT_APP_VERSION = '69.89';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {

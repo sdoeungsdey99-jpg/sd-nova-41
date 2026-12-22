@@ -1,5 +1,5 @@
 {
-  "version": "69.88",
+  "version": "69.89",
   "released": "2026-12-22",
-  "notes": "v69.88: បន្ថែមរបារ Progressive Top Status Bar Blur ស្ដើងស្រឡះ (safe-area-top + 18px, blur 10px, រលាយស្មើសាច់ទាំង Dark & Light Mode, មិនញាក់ Status Bar) លើផ្ទាំងកំណត់ (Settings) និងផ្ទាំងអតិថិជន (Customers ពេលអូសចុះក្រោម)។"
+  "notes": "v69.89: ជួសជុល Status Bar ឲ្យប្ដូរពណ៌តាម Dark/Light Mode ភ្លាមៗ និងសន្សំសំចៃ GPU/ថ្ម ១០០% — ដក backdrop-filter ពេលមិនប្រើ (Zero idle GPU), បង្ហាញ Top Blur លើផ្ទាំងកំណត់តែពេលអូសចុះ (>4px), Reset layer ១ frame ពេលប្ដូរ Mode និង Refresh meta theme-color ស្អាតលើ iOS។"
 }
