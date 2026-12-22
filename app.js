@@ -23657,7 +23657,7 @@ function renderMetaAdsIconSvg(cls = 'w-5 h-5') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="${gid}" x1="6" y1="44" x2="42" y2="4" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#19D8EA"/><stop offset="48%" stop-color="#0B84FF"/><stop offset="100%" stop-color="#003ED6"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#${gid})"/><path d="M24 11.2L34.2 34.4C34.9 36.0 33.1 37.5 31.6 36.6L24 31.8L16.4 36.6C14.9 37.5 13.1 36.0 13.8 34.4L24 11.2Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '69.95';
+const CURRENT_APP_VERSION = '69.96';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {

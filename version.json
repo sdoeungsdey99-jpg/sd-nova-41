@@ -1,5 +1,5 @@
 {
-  "version": "69.95",
+  "version": "69.96",
   "released": "2026-12-22",
-  "notes": "v69.95: ជួសជុលប៊ូតុង [សមាជិកសកម្ម | សមាជិកក្រុម] លើ Mobile ឱ្យឆ្លើយតបភ្លាមៗ + បន្ថែម Period Cache លើ Mobile Hierarchy (<5ms) និងច្រោះមិនបង្ហាញអ្នកឈប់ក្នុងផ្ទាំង Leader ដូច Manager ១០០%។"
+  "notes": "v69.96: កែរបារ Progressive Top Status Bar Blur លើផ្ទាំងអតិថិជន & កំណត់ ឲ្យថ្លាស្រាល-រលាយស្មូតៗដូច Google Gemini / iOS Native (Opacity 0.36 Dark / 0.45 Light, កម្ពស់ safe-area-top + 28px, blur 12px saturate 140% + multi-stop feather, មិនងងឹតឈឹង & សន្សំសំចៃ GPU ដដែល)។"
 }
