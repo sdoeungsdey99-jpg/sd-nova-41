@@ -1227,12 +1227,12 @@ function initApp() {
     }
   });
 
-  // iOS PWA Standalone Auto-Update Detection
+  // iOS PWA Standalone Auto-Update Detection (auto-bust stale index.html cache on cold launch)
   setTimeout(() => {
-    if (typeof checkAppVersionUpdate === 'function') checkAppVersionUpdate();
-  }, 2500);
+    if (typeof checkAppVersionUpdate === 'function') checkAppVersionUpdate(true);
+  }, 1200);
   setInterval(() => {
-    if (typeof checkAppVersionUpdate === 'function') checkAppVersionUpdate();
+    if (typeof checkAppVersionUpdate === 'function') checkAppVersionUpdate(false);
   }, 15 * 60 * 1000);
 
   // Purge any legacy leftover demo notifications
@@ -8745,7 +8745,7 @@ function getDashboardViewHTML() {
   const canToggleProfit = (appState.periodFilter === 'month' || appState.periodFilter === 'year');
   const isNetProfit = canToggleProfit && appState.profitNetBoostMode;
   const displayedProfit = isNetProfit ? (totalGrossProfit - activeBoostAmt) : totalGrossProfit;
-  const profitTitle = isNetProfit ? (isEn ? 'Net Result:' : 'លទ្ធផលសុទ្ធ:') : (isEn ? 'Gross Profit:' : 'ចំណេញដុល:');
+  const profitTitle = isNetProfit ? (isEn ? 'Net Result:' : 'លទ្ធផលសម្រេច:') : (isEn ? 'Gross Profit:' : 'ចំណេញដុល:');
 
   const netCash = (d.bank && d.bank.netCashPosition) || {};
   const livePendingCod = typeof getLivePendingCodTotal === 'function' ? getLivePendingCodTotal() : (netCash.pendingCodReceivables || 0);
@@ -8809,7 +8809,7 @@ function getDashboardViewHTML() {
         <!-- Box 3: Gross Profit / Net Result (ចុចប្តូរពេលរើស ១ ខែ ឬ ១ ឆ្នាំ) -->
         <div ${canToggleProfit ? 'onclick="toggleProfitNetBoost()"' : ''}
              class="p-3 rounded-2xl bg-black/25 border border-white/5 flex flex-col justify-between ${canToggleProfit ? 'cursor-pointer hover:border-blue-500/30 active:scale-95 transition' : ''}"
-             title="${canToggleProfit ? (isNetProfit ? 'ចុចដើម្បីបង្ហាញចំណេញដុល' : 'ចុចដើម្បីបង្ហាញលទ្ធផលសុទ្ធ (ដក Boost)') : ''}">
+             title="${canToggleProfit ? (isNetProfit ? 'ចុចដើម្បីបង្ហាញចំណេញដុល' : 'ចុចដើម្បីបង្ហាញលទ្ធផលសម្រេច (ដកប្រតិបត្តិការ)') : ''}">
           <span class="text-slate-400 text-[10px] block leading-tight mb-1">
             ${profitTitle}
           </span>
@@ -23687,7 +23687,7 @@ function renderMetaAdsIconSvg(cls = 'w-5 h-5') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="${gid}" x1="6" y1="44" x2="42" y2="4" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#19D8EA"/><stop offset="48%" stop-color="#0B84FF"/><stop offset="100%" stop-color="#003ED6"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#${gid})"/><path d="M24 11.2L34.2 34.4C34.9 36.0 33.1 37.5 31.6 36.6L24 31.8L16.4 36.6C14.9 37.5 13.1 36.0 13.8 34.4L24 11.2Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '69.99';
+const CURRENT_APP_VERSION = '70.00';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -23719,24 +23719,41 @@ window.applyAppUpdate = function() {
     }
   };
 
+  const cleanupTasks = [];
   if (typeof caches !== 'undefined' && caches.keys) {
-    caches.keys().then(keys => Promise.all(keys.map(k => caches.delete(k))))
-      .then(performReload)
-      .catch(performReload);
+    cleanupTasks.push(caches.keys().then(keys => Promise.all(keys.map(k => caches.delete(k)))).catch(() => {}));
+  }
+  if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+    cleanupTasks.push(navigator.serviceWorker.getRegistrations().then(regs => Promise.all(regs.map(r => r.unregister()))).catch(() => {}));
+  }
+  if (cleanupTasks.length > 0) {
+    Promise.all(cleanupTasks).then(performReload).catch(performReload);
   } else {
     performReload();
   }
 };
 
-async function checkAppVersionUpdate() {
+async function checkAppVersionUpdate(isInitialLaunch = false) {
   if (!navigator.onLine) return;
   try {
     const res = await fetch('version.json?_t=' + Date.now(), { cache: 'no-store' });
     if (!res.ok) return;
     const info = await res.json();
-    if (info && info.version && isVersionNewer(info.version, CURRENT_APP_VERSION) && !isUpdateToastShown) {
-      isUpdateToastShown = true;
-      showUpdateAvailableToast(info.version);
+    if (info && info.version && isVersionNewer(info.version, CURRENT_APP_VERSION)) {
+      if (isInitialLaunch) {
+        const guardKey = 'sd_auto_upd_' + info.version;
+        let alreadyTried = false;
+        try { alreadyTried = sessionStorage.getItem(guardKey) === '1'; } catch (_) {}
+        if (!alreadyTried) {
+          try { sessionStorage.setItem(guardKey, '1'); } catch (_) {}
+          window.applyAppUpdate();
+          return;
+        }
+      }
+      if (!isUpdateToastShown) {
+        isUpdateToastShown = true;
+        showUpdateAvailableToast(info.version);
+      }
     }
   } catch (_) {}
 }
