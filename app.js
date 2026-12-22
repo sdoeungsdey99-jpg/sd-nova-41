@@ -8745,7 +8745,7 @@ function getDashboardViewHTML() {
   const canToggleProfit = (appState.periodFilter === 'month' || appState.periodFilter === 'year');
   const isNetProfit = canToggleProfit && appState.profitNetBoostMode;
   const displayedProfit = isNetProfit ? (totalGrossProfit - activeBoostAmt) : totalGrossProfit;
-  const profitTitle = isNetProfit ? (isEn ? 'Net Profit:' : 'ចំណេញសុទ្ធ:') : (isEn ? 'Gross Profit:' : 'ចំណេញដុល:');
+  const profitTitle = isNetProfit ? (isEn ? 'Net Result:' : 'លទ្ធផលសុទ្ធ:') : (isEn ? 'Gross Profit:' : 'ចំណេញដុល:');
 
   const netCash = (d.bank && d.bank.netCashPosition) || {};
   const livePendingCod = typeof getLivePendingCodTotal === 'function' ? getLivePendingCodTotal() : (netCash.pendingCodReceivables || 0);
@@ -8806,14 +8806,14 @@ function getDashboardViewHTML() {
           <span class="font-mono text-emerald-400 font-bold text-base tracking-tight">${formatUSD(totalRevenue)}</span>
         </div>
 
-        <!-- Box 3: Gross / Net Profit (ចុចប្តូរពេលរើស ១ ខែ ឬ ១ ឆ្នាំ) -->
+        <!-- Box 3: Gross Profit / Net Result (ចុចប្តូរពេលរើស ១ ខែ ឬ ១ ឆ្នាំ) -->
         <div ${canToggleProfit ? 'onclick="toggleProfitNetBoost()"' : ''}
              class="p-3 rounded-2xl bg-black/25 border border-white/5 flex flex-col justify-between ${canToggleProfit ? 'cursor-pointer hover:border-blue-500/30 active:scale-95 transition' : ''}"
-             title="${canToggleProfit ? (isNetProfit ? 'ចុចដើម្បីបង្ហាញចំណេញដុល' : 'ចុចដើម្បីបង្ហាញចំណេញសុទ្ធ (ដក Boost)') : ''}">
+             title="${canToggleProfit ? (isNetProfit ? 'ចុចដើម្បីបង្ហាញចំណេញដុល' : 'ចុចដើម្បីបង្ហាញលទ្ធផលសុទ្ធ (ដក Boost)') : ''}">
           <span class="text-slate-400 text-[10px] block leading-tight mb-1">
             ${profitTitle}
           </span>
-          <span class="font-mono text-blue-400 font-bold text-base tracking-tight">${formatUSD(displayedProfit)}</span>
+          <span class="font-mono ${displayedProfit < 0 ? 'text-rose-400' : 'text-blue-400'} font-bold text-base tracking-tight">${formatUSD(displayedProfit)}</span>
         </div>
 
         <!-- Box 4: Boost Expense (ចំនួនលុយ Boost - Single Tap to View Modal, Double Tap to Edit) -->
@@ -9660,6 +9660,25 @@ function setAnalyticsYear(year) {
   renderCurrentView();
 }
 
+function jumpToCurrentAnalyticsMonth() {
+  const now = new Date();
+  const curY = String(now.getFullYear());
+  const curM = String(now.getMonth() + 1).padStart(2, '0');
+  appState.analyticsYear = curY;
+  appState.analyticsMonthKey = `${curY}-${curM}`;
+  if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) {}
+  renderCurrentView();
+  setTimeout(() => {
+    const activeBtn = document.querySelector('#analytics-month-tabs .analytics-month-active');
+    const tabsRow = document.getElementById('analytics-month-tabs');
+    if (activeBtn && tabsRow) {
+      const offsetLeft = activeBtn.offsetLeft - (tabsRow.clientWidth / 2) + (activeBtn.clientWidth / 2);
+      tabsRow.scrollTo({ left: Math.max(0, offsetLeft), behavior: 'smooth' });
+    }
+  }, 50);
+}
+window.jumpToCurrentAnalyticsMonth = jumpToCurrentAnalyticsMonth;
+
 function setAnalyticsMonth(monthKey) {
   appState.analyticsMonthKey = monthKey;
   renderCurrentView();
@@ -9706,6 +9725,7 @@ function cycleAnalyticsPerspective(event) {
   if (event && event.target) {
     const ignored = event.target.closest(
       'button, a, input, select, textarea, ' +
+      '#analytics-hero-card .grid.grid-cols-2, ' +
       '[onclick*="toggleAnalyticsProfitMode"], ' +
       '[onclick*="toggleAnalyticsBizGrid4Mode"], ' +
       '[onclick*="cycleAnalyticsBizGrid2OpexMode"], ' +
@@ -9984,10 +10004,12 @@ function getAnalyticsViewHTML() {
 
       <!-- Bar 3: Month Tabs Row (Telegram Continuous Capsule Track + Left "ខែ" Label) -->
       <div class="w-full flex items-center gap-2 select-none">
-        <!-- Left Static Label: "ខែ" (Clean Text, No Icon) -->
-        <div id="analytics-month-label" class="shrink-0 flex items-center justify-center h-8 px-3 rounded-full bg-white/5 border border-white/10 text-xs font-bold text-slate-300 shadow-sm transition-colors">
+        <!-- Left Quick-Jump Button: "ខែ" (Tap to jump back to Current Month) -->
+        <button type="button" id="analytics-month-label" onclick="jumpToCurrentAnalyticsMonth()"
+                title="${isEn ? 'Jump to current month' : 'លោតទៅខែបច្ចុប្បន្ន'}"
+                class="shrink-0 flex items-center justify-center h-8 px-3 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-300 hover:text-white shadow-sm transition active:scale-95 cursor-pointer">
           ${isEn ? 'Month' : 'ខែ'}
-        </div>
+        </button>
 
         <!-- Unified Telegram Continuous Capsule Track -->
         <div id="analytics-month-tabs" 
@@ -23665,7 +23687,7 @@ function renderMetaAdsIconSvg(cls = 'w-5 h-5') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="${gid}" x1="6" y1="44" x2="42" y2="4" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#19D8EA"/><stop offset="48%" stop-color="#0B84FF"/><stop offset="100%" stop-color="#003ED6"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#${gid})"/><path d="M24 11.2L34.2 34.4C34.9 36.0 33.1 37.5 31.6 36.6L24 31.8L16.4 36.6C14.9 37.5 13.1 36.0 13.8 34.4L24 11.2Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '69.98';
+const CURRENT_APP_VERSION = '69.99';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
