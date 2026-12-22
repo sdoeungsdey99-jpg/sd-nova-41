@@ -3479,7 +3479,7 @@ function switchView(viewName, shouldReload = false) {
   }
 
   if (viewName === 'analytics') {
-    appState.analyticsMonthKey = null; // Always open into 1-month drill-down
+    // Preserve selected analyticsYear & analyticsMonthKey within current session (resets only on Refresh / Clear App)
     appState.isAnalyticsDetailMinimized = true;
     appState.isAnalyticsTableMinimized = true;
   }
@@ -9649,7 +9649,14 @@ function getDashboardViewHTML() {
 // ==========================================
 function setAnalyticsYear(year) {
   appState.analyticsYear = year;
-  appState.analyticsMonthKey = null;
+  if (appState.analyticsMonthKey === 'all') {
+    appState.analyticsMonthKey = 'all';
+  } else if (typeof appState.analyticsMonthKey === 'string' && appState.analyticsMonthKey.includes('-')) {
+    const mm = appState.analyticsMonthKey.split('-')[1];
+    appState.analyticsMonthKey = mm ? `${year}-${mm}` : null;
+  } else {
+    appState.analyticsMonthKey = null;
+  }
   renderCurrentView();
 }
 
@@ -15458,7 +15465,7 @@ function getSettingsViewHTML() {
     <div id="settings-view-container" class="w-full p-3 space-y-3 main-dock-safe-bottom relative">
       
       <!-- Animated Khmer Apsara Motif with Twinkling Stars Behind (ផ្កាយក្រោយទេវតា និង Animation ទាំងទេវតា និងផ្កាយ) -->
-      <div class="absolute -top-3 right-3 w-28 h-32 pointer-events-none select-none overflow-hidden z-0 flex items-start justify-end">
+      <div id="settings-apsara-motif" class="absolute -top-3 right-3 w-28 h-32 pointer-events-none select-none overflow-hidden z-0 flex items-start justify-end" style="opacity: 1;">
         
         <!-- Twinkling Stars Behind Apsara (ផ្កាយនៅពីក្រោយទេវតា - ពន្លឺស្រទន់តិចៗ មិនភ្លឺចាំង) -->
         <div class="absolute inset-0 z-0 pointer-events-none">
@@ -23632,7 +23639,6 @@ function showToastNotification(msg) {
 // ==========================================
 function syncTopStatusBlurBackdrop(scrollTopOverride) {
   const el = document.getElementById('top-status-blur-backdrop');
-  if (!el) return;
   const view = appState && appState.currentView;
   let shouldShow = false;
   if (view === 'settings') {
@@ -23640,8 +23646,15 @@ function syncTopStatusBlurBackdrop(scrollTopOverride) {
       ? scrollTopOverride
       : ((document.getElementById('main-content') || {}).scrollTop || 0);
     shouldShow = top > 4;
+
+    const apsaraEl = document.getElementById('settings-apsara-motif');
+    if (apsaraEl) {
+      const fadeOpacity = Math.max(0, Math.min(1, 1 - (top / 20)));
+      apsaraEl.style.opacity = fadeOpacity.toFixed(3);
+      apsaraEl.classList.toggle('apsara-paused', fadeOpacity <= 0.01);
+    }
   }
-  if (el.classList.contains('top-blur-visible') !== shouldShow) {
+  if (el && el.classList.contains('top-blur-visible') !== shouldShow) {
     el.classList.toggle('top-blur-visible', shouldShow);
   }
 }
@@ -23652,7 +23665,7 @@ function renderMetaAdsIconSvg(cls = 'w-5 h-5') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="${gid}" x1="6" y1="44" x2="42" y2="4" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#19D8EA"/><stop offset="48%" stop-color="#0B84FF"/><stop offset="100%" stop-color="#003ED6"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#${gid})"/><path d="M24 11.2L34.2 34.4C34.9 36.0 33.1 37.5 31.6 36.6L24 31.8L16.4 36.6C14.9 37.5 13.1 36.0 13.8 34.4L24 11.2Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '69.97';
+const CURRENT_APP_VERSION = '69.98';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
