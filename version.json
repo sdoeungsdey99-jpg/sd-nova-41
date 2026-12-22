@@ -1,5 +1,5 @@
 {
-  "version": "69.96",
+  "version": "69.97",
   "released": "2026-12-22",
-  "notes": "v69.96: កែរបារ Progressive Top Status Bar Blur លើផ្ទាំងអតិថិជន & កំណត់ ឲ្យថ្លាស្រាល-រលាយស្មូតៗដូច Google Gemini / iOS Native (Opacity 0.36 Dark / 0.45 Light, កម្ពស់ safe-area-top + 28px, blur 12px saturate 140% + multi-stop feather, មិនងងឹតឈឹង & សន្សំសំចៃ GPU ដដែល)។"
+  "notes": "v69.97: ត្រឡប់របារ Top Blur លើផ្ទាំងកំណត់ (Settings) ទៅទម្រង់ v69.89 (safe-area-top + 18px, blur 10px, បង្ហាញតែពេលអូសចុះ >4px & Zero idle GPU) និងដករបារ Top Blur ចេញទាំងស្រុងពីផ្ទាំងអតិថិជន (Customers) ឲ្យច្បាស់ស្រឡះដូចដើម ១០០%។"
 }
