@@ -522,13 +522,13 @@
       const previewSrc = curPhoto || 'assets/profile.png';
       showModal('កែប្រែ Profile ផ្ទាល់ខ្លួន', `
         <div style="display:flex; flex-direction:column; gap:12px;">
-          <div style="display:flex; align-items:center; gap:14px; padding:10px 12px; border-radius:14px; background:var(--surface-2, rgba(255,255,255,0.04)); border:1px solid var(--border-subtle);">
+          <div style="display:flex; align-items:center; gap:14px; padding:10px 12px; border-radius:14px; background:var(--surface-2, rgba(255,255,255,0.04)); border:1px solid var(--border-subtle); position:relative;">
             <img id="dp-photo-preview" src="${ERP.escapeHtml(previewSrc)}" onerror="this.src='assets/profile.png'" alt="Profile" style="width:60px; height:60px; border-radius:50%; object-fit:cover; border:2px solid var(--accent-primary, #f97316); flex-shrink:0;">
             <div style="display:flex; flex-direction:column; gap:6px; min-width:0; flex:1;">
               <div style="font-size:12px; font-weight:700; color:var(--text-primary);">រូបភាព Profile ផ្ទាល់ខ្លួន</div>
-              <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                <input type="file" id="dp-photo-file" accept="image/*" style="display:none;" onchange="DesktopActions.handleProfilePhotoFile(this)">
-                <button type="button" class="erp-btn erp-btn-primary" style="padding:6px 10px; font-size:11.5px;" onclick="document.getElementById('dp-photo-file').click()"><i data-lucide="upload"></i> ជ្រើសរើសរូបពីកុំព្យូទ័រ</button>
+              <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                <input type="file" id="dp-photo-file" accept="image/*" style="position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none;" onchange="DesktopActions.handleProfilePhotoFile(this)">
+                <label for="dp-photo-file" class="erp-btn erp-btn-primary" style="padding:6px 10px; font-size:11.5px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; margin:0;"><i data-lucide="upload"></i> ជ្រើសរើសរូបពីកុំព្យូទ័រ</label>
                 <button type="button" class="erp-btn" style="padding:6px 10px; font-size:11.5px;" onclick="DesktopActions.clearProfilePhoto()"><i data-lucide="trash-2"></i> ដករូប</button>
               </div>
             </div>
@@ -558,7 +558,7 @@
       reader.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
-          const size = 256;
+          const size = 160;
           const canvas = document.createElement('canvas');
           canvas.width = size;
           canvas.height = size;
@@ -567,13 +567,16 @@
           const sx = (img.width - minSide) / 2;
           const sy = (img.height - minSide) / 2;
           ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
           const hidden = document.getElementById('dp-photo-dataurl');
           const urlInp = document.getElementById('dp-photo');
           const pv = document.getElementById('dp-photo-preview');
           if (hidden) hidden.value = dataUrl;
           if (urlInp) urlInp.value = '';
           if (pv) pv.src = dataUrl;
+        };
+        img.onerror = () => {
+          if (window.ERP) ERP.showToast('មិនអាចអានរូបភាពនេះបានទេ សូមសាករូប JPG/PNG ផ្សេង!', 'error');
         };
         img.src = ev.target.result;
       };
@@ -597,7 +600,23 @@
       const dataPhoto = (document.getElementById('dp-photo-dataurl')?.value || '').trim();
       const photo = urlPhoto || dataPhoto || '';
       const updated = { ...p, name: name || p.name || 'សមាជិក Bostar', role: role || p.role || 'BostarGroup', work: role || p.work || '', memberId, phone, photo, avatar: photo || 'bostar-logo.png' };
-      try { localStorage.setItem('sd_profile_data', JSON.stringify(updated)); } catch (_) {}
+      const payload = JSON.stringify(updated);
+      let saved = false;
+      try {
+        localStorage.setItem('sd_profile_data', payload);
+        saved = true;
+      } catch (_) {
+        // Evict heavy offline sheet caches and retry saving profile photo
+        try {
+          localStorage.removeItem('sd_offline_master_data');
+          localStorage.removeItem('sd_offline_custom_data');
+          localStorage.setItem('sd_profile_data', payload);
+          saved = true;
+        } catch (err2) {
+          if (window.ERP) ERP.showToast('រក្សាទុករូបភាពមិនបាន (Memory ពេញ) — សូមជ្រើសរូបតូចជាងនេះ!', 'error');
+        }
+      }
+      if (!saved) return;
       if (typeof window.syncDesktopProfileBadge === 'function') window.syncDesktopProfileBadge();
       if (typeof window.syncDesktopSidebarByRole === 'function') window.syncDesktopSidebarByRole();
       closeModal();

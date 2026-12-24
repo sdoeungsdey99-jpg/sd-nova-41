@@ -9,16 +9,6 @@
     if (/\/desktop$/.test(window.location.pathname)) {
       window.location.replace(window.location.pathname + '/' + window.location.search + window.location.hash);
     }
-    (function () {
-      try {
-        var customId = (localStorage.getItem('sd_custom_sheet_id') || '').trim();
-        var isMaster = localStorage.getItem('sd_master_admin_authenticated') === 'true';
-        if (!customId && !isMaster) {
-          var rootPath = window.location.pathname.replace(/\/desktop\/?(index\.html)?$/i, '/');
-          window.location.replace(rootPath + '?return=desktop');
-        }
-      } catch (e) {}
-    })();
   </script>
   <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
   <link rel="stylesheet" href="css/fonts.css">
@@ -160,6 +150,11 @@
         <button id="btn-sync-sheet" class="header-btn primary" onclick="triggerGlobalSync()" title="ទាញទិន្នន័យថ្មីពី Google Sheet">
           <i data-lucide="refresh-cw" id="sync-icon"></i>
           <span id="sync-label">ទាញទិន្នន័យ</span>
+        </button>
+
+        <button class="header-btn" id="btn-switch-mobile" onclick="try{sessionStorage.setItem('sd_prefer_mobile','1');}catch(_){} window.location.href='../?view=mobile';" title="ប្តូរទៅទម្រង់ទូរស័ព្ទ (Mobile)">
+          <i data-lucide="smartphone"></i>
+          <span>Mobile</span>
         </button>
 
         <button class="header-btn" id="btn-lang-toggle" onclick="toggleLanguage()" title="ប្តូរភាសា">
@@ -318,7 +313,7 @@
 <script src="js/views/customers.js?v=68.38"></script>
 <script src="js/views/stock2027.js?v=68.67"></script>
 <script src="js/views/hierarchy.js?v=69.94"></script>
-<script src="js/views/desktopActions.js?v=70.04"></script>
+<script src="js/views/desktopActions.js?v=70.05"></script>
 <script src="js/views/expenses.js?v=68.38"></script>
 <script src="js/views/dailyReport.js?v=2.0.0"></script>
 <script src="js/views/attendance.js?v=68.38"></script>
@@ -326,7 +321,7 @@
 <script src="js/views/honors.js?v=68.57"></script>
 <script src="js/views/settings.js?v=68.28"></script>
 <script src="js/unifiedPickers.js?v=68.86"></script>
-<script src="js/app.js?v=70.04"></script>
+<script src="js/app.js?v=70.05"></script>
 
 </body>
 </html>

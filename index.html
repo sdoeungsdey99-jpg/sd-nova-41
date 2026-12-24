@@ -116,7 +116,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="bostar-icon-512.png">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="shortcut icon" href="bostar-touch-icon-180.png">
-  <link rel="manifest" href="manifest.json?v=70.04">
+  <link rel="manifest" href="manifest.json?v=70.05">
   <meta name="screen-orientation" content="portrait">
   <meta name="x5-orientation" content="portrait">
 
@@ -131,7 +131,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=70.04">
+  <link rel="stylesheet" href="styles.tailwind.css?v=70.05">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -6659,9 +6659,9 @@
 
         <!-- Action Buttons -->
         <div id="header-right-actions" class="flex items-center gap-1.5 shrink-0">
-          <!-- PC-only Switch back to Desktop ERP (0% visible on iPhone / Mobile < 1024px) -->
+          <!-- Switch to Desktop ERP (visible on PC/tablet >= 640px; Mobile phones can also switch from Settings) -->
           <button type="button" onclick="try{sessionStorage.removeItem('sd_prefer_mobile');}catch(_){} window.location.href='./desktop/';"
-                  class="hidden lg:inline-flex h-9 px-2.5 rounded-xl bg-[#0F1B2E] hover:bg-[#16253D] active:scale-95 border border-orange-500/35 text-xs font-bold text-orange-400 items-center gap-1.5 transition shadow-sm"
+                  class="hidden sm:inline-flex h-9 px-2.5 rounded-xl bg-[#0F1B2E] hover:bg-[#16253D] active:scale-95 border border-orange-500/35 text-xs font-bold text-orange-400 items-center gap-1.5 transition shadow-sm"
                   title="ប្តូរទៅទម្រង់កុំព្យូទ័រ (Desktop ERP)">
             <i data-lucide="monitor" class="w-4 h-4"></i>
             <span>Desktop</span>
@@ -11154,7 +11154,7 @@
 
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="dataService.js?v=70.04"></script>
-  <script src="app.min.js?v=70.04"></script>
+  <script src="dataService.js?v=70.05"></script>
+  <script src="app.min.js?v=70.05"></script>
 </body>
 </html>

@@ -15715,6 +15715,24 @@ function getSettingsViewHTML() {
               <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
             </div>
           </div>
+
+          <!-- 4. ប្ដូរទៅទម្រង់កុំព្យូទ័រ (Switch to Desktop Mode) -->
+          <div onclick="try{sessionStorage.removeItem('sd_prefer_mobile');}catch(_){} window.location.href='./desktop/';" 
+               class="settings-row p-3.5 flex items-center justify-between cursor-pointer hover:bg-white/5 active:scale-[0.99] transition-all duration-150 select-none">
+            <div class="settings-row-left flex items-center gap-3 min-w-0">
+              <div class="settings-icon-box w-8 h-8 rounded-xl bg-orange-500/20 border border-orange-500/30 flex items-center justify-center shrink-0 transition-all duration-150">
+                <i data-lucide="monitor" class="w-4 h-4 text-orange-400"></i>
+              </div>
+              <div class="min-w-0">
+                <h4 class="settings-row-title text-xs font-bold text-white truncate leading-tight">${isKm ? 'ទម្រង់កុំព្យូទ័រ (Desktop)' : 'Desktop Mode'}</h4>
+                <p class="text-[10px] text-slate-400 mt-0.5 truncate settings-subtitle">${isKm ? 'ប្ដូរទៅប្រើផ្ទាំងធំលើកុំព្យូទ័រ ឬ iPad' : 'Switch to full Desktop Suite'}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-[10px] text-orange-400 bg-orange-500/10 border border-orange-500/20 font-bold px-2 py-0.5 rounded-full">Desktop</span>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -23789,7 +23807,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.04';
+const CURRENT_APP_VERSION = '70.05';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
