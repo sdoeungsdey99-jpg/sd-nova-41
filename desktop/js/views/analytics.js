@@ -103,11 +103,34 @@ window.setAnalyticsExpenseChartMode = function (mode) {
   renderCurrentView();
 };
 
-window.toggleDesktopAnalyticsMetric = function () {
-  if (AppState.analyticsTab === 'expenses') return;
-  AppState.analyticsChartMetric = (AppState.analyticsChartMetric === 'boxes') ? 'revenue' : 'boxes';
+window.setDesktopAnalyticsMetric = function (metric) {
+  if (AppState.analyticsTab !== 'business') return;
+  const next = (metric === 'boxes') ? 'boxes' : 'revenue';
+  if (AppState.analyticsChartMetric === next) return;
+  AppState.analyticsChartMetric = next;
   renderCurrentView();
 };
+
+window.toggleDesktopAnalyticsMetric = function () {
+  if (AppState.analyticsTab !== 'business') return;
+  window.setDesktopAnalyticsMetric(AppState.analyticsChartMetric === 'boxes' ? 'revenue' : 'boxes');
+};
+
+function renderDesktopMetricPillHtml(isBoxMetric) {
+  const isEn = AppState.language === 'en';
+  return `
+    <div onclick="event.stopPropagation()" style="display:inline-flex;align-items:center;padding:2px;border-radius:999px;background:var(--bg-surface-2);border:1px solid var(--border-subtle);gap:2px;">
+      <button type="button" onclick="setDesktopAnalyticsMetric('revenue')"
+              style="padding:4px 11px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer;transition:all 0.15s;border:1px solid ${!isBoxMetric ? 'rgba(52,211,153,0.45)' : 'transparent'};background:${!isBoxMetric ? 'rgba(16,185,129,0.20)' : 'transparent'};color:${!isBoxMetric ? 'var(--emerald-text)' : 'var(--text-muted)'};">
+        $
+      </button>
+      <button type="button" onclick="setDesktopAnalyticsMetric('boxes')"
+              style="padding:4px 11px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer;transition:all 0.15s;border:1px solid ${isBoxMetric ? 'rgba(251,191,36,0.45)' : 'transparent'};background:${isBoxMetric ? 'rgba(245,158,11,0.20)' : 'transparent'};color:${isBoxMetric ? 'var(--gold-text)' : 'var(--text-muted)'};">
+        ${isEn ? 'Box' : 'ប្រអប់'}
+      </button>
+    </div>
+  `;
+}
 
 window.selectAnalyticsExpenseCategory = function (cat) {
   AppState.analyticsExpenseCategory = (AppState.analyticsExpenseCategory === cat) ? null : cat;
@@ -158,7 +181,7 @@ function buildSmoothCurvePath(pts) {
 // Premium Annual Dual-Pill Bar + Animated Glowing Dashed Trend Curve (Matching Desktop Reference Video)
 function renderAnnualTrendSvg(monthlyStats, tab, year) {
   const isDark = AppState.theme !== 'light';
-  const isBoxMetric = (tab !== 'expenses' && AppState.analyticsChartMetric === 'boxes');
+  const isBoxMetric = (tab === 'business' && AppState.analyticsChartMetric === 'boxes');
   const showRev = tab !== 'expenses';
   const showExp = !isBoxMetric && tab !== 'business';
   const isDual = showRev && showExp;
@@ -275,11 +298,7 @@ function renderAnnualTrendSvg(monthlyStats, tab, year) {
         ` : ''}
       </div>
       <div id="annual-trend-hover-info" class="annual-hover-pill mono" style="display:flex;align-items:center;gap:10px;">
-        ${tab !== 'expenses' ? `
-          <button type="button" onclick="toggleDesktopAnalyticsMetric()" class="filter-pill ${isBoxMetric ? 'active' : ''}" style="padding:3px 10px;font-size:11px;font-weight:800;" title="ចុចដើម្បីឆ្លាស់ ចំនួនលុយ ($) ⇄ ចំនួនប្រអប់">
-            ${isBoxMetric ? '📦 ប្រអប់ ⇄ $' : '💵 $ ⇄ ប្រអប់'}
-          </button>
-        ` : ''}
+        ${tab === 'business' ? renderDesktopMetricPillHtml(isBoxMetric) : ''}
         <span>ដាក់ Mouse ឬចុចលើខែណាមួយ ដើម្បីមើលទិន្នន័យលម្អិតប្រចាំថ្ងៃ</span>
       </div>
     </div>
@@ -933,7 +952,7 @@ window.Views.analytics = function () {
   } else if (drillKey) {
     const [yr, mo] = drillKey.split('-');
     const daysInMonth = new Date(parseInt(yr, 10), parseInt(mo, 10), 0).getDate();
-    const isBoxMetric = (tab !== 'expenses' && AppState.analyticsChartMetric === 'boxes');
+    const isBoxMetric = (tab === 'business' && AppState.analyticsChartMetric === 'boxes');
     const _nowD = new Date();
     const _todayIso = `${_nowD.getFullYear()}-${String(_nowD.getMonth() + 1).padStart(2, '0')}-${String(_nowD.getDate()).padStart(2, '0')}`;
     const dailyRows = [];
@@ -963,7 +982,7 @@ window.Views.analytics = function () {
         <div class="card-header">
           <div>
             <div class="card-title"><i data-lucide="bar-chart-2" style="color:${isBoxMetric ? 'var(--gold)' : 'var(--emerald)'};"></i> ក្រាហ្វិកប្រចាំថ្ងៃ — ${ERP.escapeHtml(scopeLabel)}</div>
-            <div class="card-subtitle">${tab === 'expenses' ? 'ចំណាយប្រចាំថ្ងៃ' : (isBoxMetric ? 'ចំនួនប្រអប់លក់ប្រចាំថ្ងៃ (ចុចលើសសរដើម្បីប្ដូរទៅ $)' : 'ប្រៀបធៀបចំណូលលក់ និងចំណាយប្រចាំថ្ងៃ (ចុចលើសសរដើម្បីប្ដូរទៅ ប្រអប់)')}</div>
+            <div class="card-subtitle">${tab === 'expenses' ? 'ចំណាយប្រចាំថ្ងៃ' : (tab === 'business' ? (isBoxMetric ? 'ចំនួនប្រអប់លក់ប្រចាំថ្ងៃ (ចុចលើសសរ ឬប៊ូតុង $ | ប្រអប់)' : 'ចំណូលលក់ប្រចាំថ្ងៃ (ចុចលើសសរ ឬប៊ូតុង $ | ប្រអប់)') : 'ប្រៀបធៀបចំណូលលក់ និងចំណាយប្រចាំថ្ងៃ')}</div>
           </div>
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             ${tab === 'expenses' ? `
@@ -971,21 +990,16 @@ window.Views.analytics = function () {
                 <button type="button" class="tab-btn" onclick="setAnalyticsExpenseChartMode('donut')">រង្វង់ភាគរយ (%)</button>
                 <button type="button" class="tab-btn active" onclick="setAnalyticsExpenseChartMode('trend')">និន្នាការ (Bars)</button>
               </div>
-            ` : `
-              <button type="button" onclick="toggleDesktopAnalyticsMetric()" class="filter-pill ${isBoxMetric ? 'active' : ''}" style="font-weight:800;" title="ចុចដើម្បីឆ្លាស់ ចំនួនលុយ ($) ⇄ ចំនួនប្រអប់">
-                ${isBoxMetric ? '📦 ប្រអប់ ⇄ $' : '💵 $ ⇄ ប្រអប់'}
-              </button>
+            ` : (tab === 'business' ? renderDesktopMetricPillHtml(isBoxMetric) : `
               <div class="legend-row">
-                ${isBoxMetric
-                  ? '<span class="legend-item"><span class="legend-dot" style="background:var(--gold);"></span>ប្រអប់</span>'
-                  : `<span class="legend-item"><span class="legend-dot" style="background:var(--emerald);"></span>ចំណូល</span>${tab === 'all' ? '<span class="legend-item"><span class="legend-dot" style="background:var(--rose);"></span>ចំណាយ</span>' : ''}`
-                }
+                <span class="legend-item"><span class="legend-dot" style="background:var(--emerald);"></span>ចំណូល</span>
+                <span class="legend-item"><span class="legend-dot" style="background:var(--rose);"></span>ចំណាយ</span>
               </div>
-            `}
+            `)}
           </div>
         </div>
 
-        <div ${tab !== 'expenses' ? 'onclick="toggleDesktopAnalyticsMetric()" title="ចុចលើសសរដើម្បីឆ្លាស់ ចំនួនលុយ ($) ⇄ ប្រអប់"' : ''} style="overflow-x:auto;padding-top:8px;${tab !== 'expenses' ? 'cursor:pointer;' : ''}">
+        <div ${tab === 'business' ? 'onclick="toggleDesktopAnalyticsMetric()" title="ចុចលើសសរដើម្បីឆ្លាស់ $ ⇄ ប្រអប់"' : ''} style="overflow-x:auto;padding-top:8px;${tab === 'business' ? 'cursor:pointer;' : ''}">
           <div style="display:flex;align-items:flex-end;gap:6px;min-width:820px;height:244px;padding:20px 6px 26px;border-bottom:1px solid var(--border-subtle);">
             ${dailyRows.map(dd => {
               const isToday = dd.iso === _todayIso;

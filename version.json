@@ -1,5 +1,5 @@
 {
-  "version": "70.07",
+  "version": "70.08",
   "released": "2026-12-24",
-  "notes": "v70.07: បន្ថែមលេខលើសសរក្រាហ្វវិភាគ Desktop + ប៉ះសសរ/Legend ឆ្លាស់ ចំនួនលុយ ($) ⇄ ចំនួនប្រអប់ (ទាំង Mobile & Desktop, ខែ & ពេញ ១ ឆ្នាំ), ប៊ូតុងកត់ត្រា +កុម្ម៉ង់/+ចំណាយ លើ Top Header Desktop និងព្រិលធ្លាក់ស្រាលៗលើទំព័រដើម Desktop។"
+  "notes": "v70.08: រក្សាទិដ្ឋភាពរួម (Overview) ដូចដើម + ដាក់ប៊ូតុង Segmented Pill [ $ | ប្រអប់ ] លើផ្ទាំងអាជីវកម្ម (Mobile & Desktop, ខែ & ពេញ ១ ឆ្នាំ) និងធ្វើ UI Modal +កុម្ម៉ង់ / +ចំណាយ លើ Desktop ឲ្យដូច Mobile ១០០% (Stepper − 0 +, Quick Date, Telegram Copy Lock)។"
 }
