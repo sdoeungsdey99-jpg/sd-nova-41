@@ -39,7 +39,7 @@ window.saveCustomSheetConnection = async function () {
 
 window.resetMasterSheetConnection = async function () {
   await DataService.resetToMasterSheet();
-  ERP.showToast('បានត្រឡប់ទៅប្រើ Master Google Sheet វិញ', 'success');
+  ERP.showToast('បានផ្ដាច់តំណ Google Sheet ផ្ទាល់ខ្លួនរួចរាល់', 'info');
   renderCurrentView();
 };
 
@@ -67,7 +67,7 @@ window.clearDesktopCache = function () {
 window.Views.settings = function () {
   const customId = DataService.getCustomSheetId();
   const activeId = DataService.getActiveSheetId();
-  const isMaster = DataService.isMasterSheet();
+  const hasSheet = Boolean(activeId);
 
   return `
     <div class="view-wrap">
@@ -77,7 +77,7 @@ window.Views.settings = function () {
           <div>
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
               <span class="badge indigo">DATA INTEGRATION</span>
-              <span class="badge ${isMaster ? 'emerald' : 'orange'}">${isMaster ? 'Master Sheet Active' : 'Custom Sheet Active'}</span>
+              <span class="badge ${hasSheet ? 'emerald' : 'rose'}">${hasSheet ? 'បានភ្ជាប់ Sheet ផ្ទាល់ខ្លួន ✓' : 'មិនទាន់ភ្ជាប់ Sheet'}</span>
             </div>
             <h2 style="font-size:1.25rem;font-weight:800;">ភ្ជាប់ Google Sheet ផ្ទាល់ខ្លួន &amp; ការកំណត់ប្រព័ន្ធ</h2>
             <p style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">គ្រប់គ្រងការ Sync ទិន្នន័យការលក់ និងចំណាយដោយផ្ទាល់ពី Google Drive របស់អ្នក</p>
@@ -150,7 +150,7 @@ window.Views.settings = function () {
       <div class="card" style="display:flex;flex-direction:column;gap:14px;">
         <div class="card-title"><i data-lucide="link-2" style="color:var(--indigo);"></i> កំណត់តំណភ្ជាប់ Google Sheet របស់អ្នក</div>
         <div>
-          <label class="form-label">Google Sheet URL ឬ Sheet ID (បច្ចុប្បន្នកំពុងប្រើ៖ <span class="mono">${ERP.escapeHtml(activeId)}</span>)</label>
+          <label class="form-label">Google Sheet URL ឬ Sheet ID (បច្ចុប្បន្ន៖ <span class="mono">${hasSheet ? ERP.escapeHtml(activeId) : 'មិនទាន់ភ្ជាប់'}</span>)</label>
           <input type="text" id="settings-sheet-input" class="form-input mono"
                  value="${ERP.escapeHtml(customId)}"
                  placeholder="https://docs.google.com/spreadsheets/d/.../edit">
@@ -163,9 +163,9 @@ window.Views.settings = function () {
           <button type="button" class="header-btn primary" onclick="saveCustomSheetConnection()">
             <i data-lucide="save"></i> រក្សាទុក &amp; Sync
           </button>
-          ${!isMaster ? `
+          ${hasSheet ? `
             <button type="button" class="header-btn" onclick="resetMasterSheetConnection()">
-              <i data-lucide="rotate-ccw"></i> ត្រឡប់ទៅ Master Sheet
+              <i data-lucide="unlink"></i> ផ្ដាច់តំណ Sheet
             </button>
           ` : ''}
         </div>

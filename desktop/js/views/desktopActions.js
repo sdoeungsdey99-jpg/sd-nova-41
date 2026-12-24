@@ -149,6 +149,19 @@
     try { return localStorage.getItem('sd_apps_script_url') || DEFAULT_APPS_SCRIPT_URL; } catch (_) { return DEFAULT_APPS_SCRIPT_URL; }
   }
 
+  function getSafeWebhookSheetId() {
+    const ADMIN_MASTER_ID = '1Qu70irzkvKyYN49eoquTModvm33WT5ZEyTTjUFoEbWU';
+    const BOSTAR_MASTER_ID = '1yTLq_EepGZfxv_lR8cmTeWWVULgP6ADUkB6uZX2eNA4';
+    const TEMPLATE_ID = '1a7aqCSKWRGKuBiV8BoaNlJFT9Uarfx9ijoV5hLH-Beg';
+    const raw = (window.DataService && typeof DataService.getActiveSheetId === 'function')
+      ? String(DataService.getActiveSheetId() || '').trim()
+      : '';
+    if (!raw || raw === 'DEMO_MODE' || raw.length < 16 || raw === TEMPLATE_ID || raw === BOSTAR_MASTER_ID) return '';
+    const isAdmin = (typeof localStorage !== 'undefined' && localStorage.getItem('sd_master_admin_authenticated') === 'true');
+    if (raw === ADMIN_MASTER_ID && !isAdmin) return '';
+    return raw;
+  }
+
   function showModal(title, html) {
     const bd = document.getElementById('erp-modal') || document.getElementById('erp-modal-backdrop');
     const t = document.getElementById('erp-modal-title');
@@ -417,12 +430,18 @@
         d.currency !== 'USD' ? `[${d.rawRev} ${d.currency}]` : '',
         d.note
       ].filter(Boolean).join(' ');
+      const safeSheetId = getSafeWebhookSheetId();
+      if (!safeSheetId) {
+        if (window.ERP) ERP.showToast('សូមភ្ជាប់ Google Sheet ផ្ទាល់ខ្លួនក្នុងផ្ទាំង «កំណត់» ជាមុនសិន!', 'error');
+        return;
+      }
       try {
         await fetch(url, {
           method: 'POST', mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'addPersonalSale',
+            sheetId: safeSheetId,
             orderDate: d.date, seller: d.seller, sellerPhone: d.sellerPhone, orderId: d.orderId,
             customer: d.customer || 'អតិថិជនទូទៅ', phone: d.phone, location: d.location,
             qtyYL: d.yl, qtyYLP: d.ylp, qtyKN: d.kn, qtyPDO: d.pdo, qtyEmmi: d.emmi, qtySG: d.sgp, freeQty: d.free,
@@ -501,11 +520,16 @@
       const note = (document.getElementById('de-note')?.value || '').trim();
       if (!description || amount <= 0) { if (window.ERP) ERP.showToast('សូមបំពេញបរិយាយ និងទឹកប្រាក់!', 'error'); return; }
       const fullNote = [account, currency === 'KHR' ? `${Math.round(rawAmt).toLocaleString()} ៛` : '', note].filter(Boolean).join(' · ');
+      const safeSheetId = getSafeWebhookSheetId();
+      if (!safeSheetId) {
+        if (window.ERP) ERP.showToast('សូមភ្ជាប់ Google Sheet ផ្ទាល់ខ្លួនក្នុងផ្ទាំង «កំណត់» ជាមុនសិន!', 'error');
+        return;
+      }
       try {
         await fetch(getScriptUrl(), {
           method: 'POST', mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'addDailyExpense', date, category, account, description, amount, note: fullNote })
+          body: JSON.stringify({ action: 'addDailyExpense', sheetId: safeSheetId, date, category, account, description, amount, note: fullNote })
         });
         closeModal();
         if (window.ERP) ERP.showToast('បានរក្សាទុកចំណាយជោគជ័យ!', 'success');

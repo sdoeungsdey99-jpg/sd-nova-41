@@ -56,12 +56,14 @@ window.syncDesktopSidebarByRole = function () {
   const isMgrPlus = role === 'director' || role === 'manager';
   const isLeaderPlus = isMgrPlus || role === 'leader';
 
+  // Stock Payables (stock2027) matches Mobile: visible for all members (own payables) & Manager+ (full team)
   const stockBtn = document.querySelector('#sidebar-nav .nav-item[data-view="stock2027"]');
   const hierBtn = document.querySelector('#sidebar-nav .nav-item[data-view="hierarchy"]');
-  if (stockBtn) stockBtn.style.display = isMgrPlus ? '' : 'none';
+  if (stockBtn) stockBtn.style.display = '';
   if (hierBtn) hierBtn.style.display = isLeaderPlus ? '' : 'none';
+  if (typeof window.applyDesktopLanguageUI === 'function') window.applyDesktopLanguageUI();
 
-  if ((AppState.currentView === 'stock2027' && !isMgrPlus) || (AppState.currentView === 'hierarchy' && !isLeaderPlus)) {
+  if (AppState.currentView === 'hierarchy' && !isLeaderPlus) {
     window.switchView('dashboard');
   }
 };
@@ -93,10 +95,10 @@ window.switchView = function (viewName) {
     }
   }
 
-  // Show Global Date Filter Bar on data-driven views
+  // Show Global Date Filter Bar on data-driven views (hide on Analytics since it has its own Year + Month bar)
   const filterBar = document.getElementById('global-filter-bar');
   if (filterBar) {
-    const hideFilter = ['stock2027', 'learning', 'honors', 'settings'].includes(viewName);
+    const hideFilter = ['analytics', 'stock2027', 'learning', 'honors', 'settings'].includes(viewName);
     filterBar.classList.toggle('hidden', hideFilter);
   }
 
@@ -350,7 +352,9 @@ window.selectPeriodMonth = function (monthKey) {
 };
 
 function renderYearPopover(el) {
-  const years = ['2024', '2025', '2026', '2027'];
+  const maxYr = Math.max(2030, new Date().getFullYear() + 2);
+  const years = [];
+  for (let y = 2025; y <= maxYr; y++) years.push(String(y));
   el.innerHTML = `
     <div style="font-size:12.5px;font-weight:800;margin-bottom:10px;text-align:center;">ជ្រើសរើសឆ្នាំ</div>
     <div class="grid-2" style="gap:8px;">

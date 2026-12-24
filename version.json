@@ -1,5 +1,5 @@
 {
-  "version": "70.05",
+  "version": "70.06",
   "released": "2026-12-24",
-  "notes": "v70.05: ជួសជុលការ Upload រូប Profile លើ Desktop (native label + auto-compress 160px + retry cache eviction) និងបន្ថែមប៊ូតុងប្ដូរ Mobile ↔ Desktop ១ ចុចលើ Desktop Top Header និងក្នុងផ្ទាំងកំណត់ Mobile។"
+  "notes": "v70.06: Nova Desktop ត្រៀមឆ្នាំថ្មី 2027 — ដាក់ប្រព័ន្ធការពារ getSafeWebhookSheetId() លើកុម្ម៉ង់/ចំណាយ, លាក់ Global Filter Bar ក្នុងវិភាគ + ចូលខែបច្ចុប្បន្ន + ប៊ូតុងខែបច្ចុប្បន្ន, ឆ្នាំស្វ័យប្រវត្តិ 2025-2030 & ម៉ោងក្នុងស្រុក, Banner ភ្ជាប់ Sheet លើទំព័រដើម, Box 3 លទ្ធផលសម្រេច, សម្អាត Settings/Stock2027 ដូច Mobile ១០០%។"
 }

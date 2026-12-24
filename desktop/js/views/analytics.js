@@ -78,6 +78,16 @@ window.setAnalyticsYear = function (yr) {
   renderCurrentView();
 };
 
+window.jumpToCurrentDesktopAnalyticsMonth = function () {
+  const now = new Date();
+  const curY = String(now.getFullYear());
+  const curM = String(now.getMonth() + 1).padStart(2, '0');
+  AppState.selectedYear = curY;
+  AppState.analyticsMonthKey = `${curY}-${curM}`;
+  AppState.analyticsExpenseCategory = null;
+  renderCurrentView();
+};
+
 window.toggleAnalyticsBizMode = function () {
   if (!isAnalyticsManager()) return;
   AppState.analyticsBizMode = (AppState.analyticsBizMode === 'business') ? 'personal' : 'business';
@@ -1078,7 +1088,7 @@ window.Views.analytics = function () {
               ${[...new Set([...ANALYTICS_YEARS, String(new Date().getFullYear()), year])].sort().map(y => `<option value="${y}" ${year === y ? 'selected' : ''}>ឆ្នាំ ${y}</option>`).join('')}
             </select>
             <button type="button" class="header-btn primary" onclick="openBoostModal(${year})">
-              <svg style="width:15px;height:15px;flex-shrink:0;" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="deskMetaAdsBtnG" x1="6" y1="44" x2="42" y2="4" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#19D8EA"/><stop offset="48%" stop-color="#0B84FF"/><stop offset="100%" stop-color="#003ED6"/></linearGradient></defs><rect width="48" height="48" rx="12" fill="url(#deskMetaAdsBtnG)"/><path d="M24 11.2L34.2 34.4C34.9 36.0 33.1 37.5 31.6 36.6L24 31.8L16.4 36.6C14.9 37.5 13.1 36.0 13.8 34.4L24 11.2Z" fill="#FFFFFF"/></svg> តារាង Boost
+              <span style="width:18px;height:18px;border-radius:6px;background:rgba(14,165,233,0.22);border:1px solid rgba(56,189,248,0.40);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;"><svg style="width:11px;height:11px;display:block;" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg></span> តារាង Boost
             </button>
             ${isMgr ? `
               <button type="button" class="header-btn" onclick="openManagerLedgerModal(${year})">
@@ -1088,9 +1098,12 @@ window.Views.analytics = function () {
           </div>
         </div>
 
-        <!-- Month Capsule Track (ប្រចាំឆ្នាំ + ខែ ១ ដល់ ១២) -->
+        <!-- Month Capsule Track (ប្រចាំឆ្នាំ + ខែ ១ ដល់ ១២ + លោតទៅខែបច្ចុប្បន្ន) -->
         <div style="display:flex;align-items:center;gap:6px;overflow-x:auto;padding-bottom:2px;">
-          <span style="font-size:12px;font-weight:800;color:var(--text-muted);margin-right:4px;white-space:nowrap;">ខែ៖</span>
+          <button type="button" onclick="jumpToCurrentDesktopAnalyticsMonth()" title="លោតទៅខែបច្ចុប្បន្ន"
+                  class="filter-pill" style="white-space:nowrap;font-weight:800;border-color:var(--orange-border, rgba(249,115,22,0.4));color:var(--orange-text, #f97316);">
+            ខែបច្ចុប្បន្ន
+          </button>
           <button type="button" onclick="selectAnalyticsMonth(null)"
                   class="filter-pill ${!drillKey ? 'active' : ''}" style="white-space:nowrap;">
             ទាំងអស់ (${year})

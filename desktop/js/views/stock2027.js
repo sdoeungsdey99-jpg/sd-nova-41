@@ -14,7 +14,11 @@
 
   const def = (window.BostarCore && typeof window.BostarCore.getCurrentCycleDefaults === 'function')
     ? window.BostarCore.getCurrentCycleDefaults()
-    : { year: 2026, month: 12, cycle: Math.min(8, Math.ceil(new Date().getDate() / 4)), dateIso: new Date().toISOString().slice(0, 10) };
+    : (() => {
+        const d = new Date();
+        const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        return { year: d.getFullYear(), month: d.getMonth() + 1, cycle: Math.min(8, Math.ceil(d.getDate() / 4)), dateIso: iso };
+      })();
 
   const FALLBACK_LEADERS = [
     { km: 'លោក ស្ដី ស្ដើង', manager: 'លោក ស្ដី ស្ដើង' },
@@ -135,10 +139,8 @@
         if (p && p.name && p.name !== 'សមាជិក Bostar') profName = p.name;
       }
     } catch (_) {}
-    const customSheet = (typeof localStorage !== 'undefined') ? (localStorage.getItem('sd_custom_sheet_id') || '') : '';
-    const isAdmin = (typeof localStorage !== 'undefined' && localStorage.getItem('sd_master_admin_authenticated') === 'true')
-      || customSheet === '1Qu70irzkvKyYN49eoquTModvm33WT5ZEyTTjUFoEbWU';
-    const myClean = cleanKhmer(profName || (isAdmin ? 'ស្ដី ស្ដើង' : '')).toLowerCase();
+    const isAdmin = (typeof localStorage !== 'undefined' && localStorage.getItem('sd_master_admin_authenticated') === 'true');
+    const myClean = cleanKhmer(profName || '').toLowerCase();
     const isDir = Boolean(myClean) && (directors || []).some(d => cleanKhmer(d.km || d.name || '').toLowerCase() === myClean);
     const isMgr = Boolean(myClean) && (managers || []).some(m => cleanKhmer(m.km || m.name || '').toLowerCase() === myClean);
     const isDirectorOrAdmin = isAdmin || isDir;
