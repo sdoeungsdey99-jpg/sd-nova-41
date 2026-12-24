@@ -1,5 +1,5 @@
 {
-  "version": "70.03",
+  "version": "70.04",
   "released": "2026-12-24",
-  "notes": "v70.03: កែបញ្ហាសសរវិភាគខ្ពស់ និងញាក់ (Scroll ភ្លាមៗគ្មាន Delay និងដករបារ Banner ចេញ) ជំនួសដោយព្រិលធ្លាក់ស្រាលៗពេញផ្ទាំងទំព័រដើមពីលើដល់ក្រោម (24-26 ធ្នូ & ផ្កាភ្លើងមាស 31 ធ្នូ - 2 មករា)។"
+  "notes": "v70.04: Nova Desktop — ដក Sheet ផ្ទាល់ខ្លួនចេញពី Default (រក្សា Master Data Read-Only ដូច Mobile), បន្ថែម Upload រូប Profile ពីកុំព្យូទ័រ (Auto-Compress 256px), និងបង្ហាញ/លាក់ម៉ឺនុយ Sidebar តាមតួនាទី (Member / Leader / Manager+) ដូច Mobile ១០០%។"
 }

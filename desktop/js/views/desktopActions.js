@@ -56,7 +56,7 @@
   function getDefaultSellerName() {
     const p = getProfileObj();
     if (p && p.name && p.name !== 'សមាជិក Bostar') return p.name;
-    return 'ស្តី ស្តើង';
+    return '';
   }
 
   function cleanPersonName(val) {
@@ -518,20 +518,74 @@
     },
     openEditProfileModal: () => {
       const p = getProfileObj();
+      const curPhoto = (p.photo && String(p.photo).trim()) || (p.avatar && p.avatar !== 'bostar-logo.png' ? String(p.avatar).trim() : '');
+      const previewSrc = curPhoto || 'assets/profile.png';
       showModal('កែប្រែ Profile ផ្ទាល់ខ្លួន', `
         <div style="display:flex; flex-direction:column; gap:12px;">
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-            <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">ឈ្មោះពេញ (ខ្មែរ ឬ អង់គ្លេស)</label><input id="dp-name" class="erp-input" style="width:100%;" value="${ERP.escapeHtml(p.name || '')}" placeholder="ឧ. លោក ស្ដី ស្ដើង"></div>
-            <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">តួនាទី (Role)</label><input id="dp-role" class="erp-input" style="width:100%;" value="${ERP.escapeHtml(p.role || p.work || '')}" placeholder="ឧ. Manager / Leader / Member"></div>
-            <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Bostar ID</label><input id="dp-id" class="erp-input mono" style="width:100%;" value="${ERP.escapeHtml(p.memberId || '')}" placeholder="BG-162"></div>
-            <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">លេខទូរសព្ទ</label><input id="dp-phone" class="erp-input mono" style="width:100%;" value="${ERP.escapeHtml(p.phone || '')}" placeholder="087 513 666"></div>
+          <div style="display:flex; align-items:center; gap:14px; padding:10px 12px; border-radius:14px; background:var(--surface-2, rgba(255,255,255,0.04)); border:1px solid var(--border-subtle);">
+            <img id="dp-photo-preview" src="${ERP.escapeHtml(previewSrc)}" onerror="this.src='assets/profile.png'" alt="Profile" style="width:60px; height:60px; border-radius:50%; object-fit:cover; border:2px solid var(--accent-primary, #f97316); flex-shrink:0;">
+            <div style="display:flex; flex-direction:column; gap:6px; min-width:0; flex:1;">
+              <div style="font-size:12px; font-weight:700; color:var(--text-primary);">រូបភាព Profile ផ្ទាល់ខ្លួន</div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                <input type="file" id="dp-photo-file" accept="image/*" style="display:none;" onchange="DesktopActions.handleProfilePhotoFile(this)">
+                <button type="button" class="erp-btn erp-btn-primary" style="padding:6px 10px; font-size:11.5px;" onclick="document.getElementById('dp-photo-file').click()"><i data-lucide="upload"></i> ជ្រើសរើសរូបពីកុំព្យូទ័រ</button>
+                <button type="button" class="erp-btn" style="padding:6px 10px; font-size:11.5px;" onclick="DesktopActions.clearProfilePhoto()"><i data-lucide="trash-2"></i> ដករូប</button>
+              </div>
+            </div>
           </div>
-          <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">តំណរូបភាព Profile (URL ឬ ទុកទទេ)</label><input id="dp-photo" class="erp-input" style="width:100%;" value="${ERP.escapeHtml(p.photo || '')}" placeholder="https://..."></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">ឈ្មោះពេញ (ខ្មែរ ឬ អង់គ្លេស)</label><input id="dp-name" class="erp-input" style="width:100%;" value="${ERP.escapeHtml(p.name || '')}" placeholder="ឧ. ឈ្មោះសមាជិក"></div>
+            <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">តួនាទី (Role)</label><input id="dp-role" class="erp-input" style="width:100%;" value="${ERP.escapeHtml(p.role || p.work || '')}" placeholder="ឧ. Manager / Leader / Member"></div>
+            <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">Bostar ID</label><input id="dp-id" class="erp-input mono" style="width:100%;" value="${ERP.escapeHtml(p.memberId || '')}" placeholder="BG-001"></div>
+            <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">លេខទូរសព្ទ</label><input id="dp-phone" class="erp-input mono" style="width:100%;" value="${ERP.escapeHtml(p.phone || '')}" placeholder="012 345 678"></div>
+          </div>
+          <div><label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:4px;">ឬបិទភ្ជាប់តំណរូបភាព (URL)</label><input id="dp-photo" class="erp-input" style="width:100%;" value="${ERP.escapeHtml(curPhoto.startsWith('data:') ? '' : curPhoto)}" placeholder="https://..." oninput="const pv=document.getElementById('dp-photo-preview'); if(pv && this.value.trim()) pv.src=this.value.trim();"></div>
+          <input type="hidden" id="dp-photo-dataurl" value="${curPhoto.startsWith('data:') ? ERP.escapeHtml(curPhoto) : ''}">
           <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
             <button type="button" class="erp-btn" onclick="DesktopActions.closeModal()">បិទ</button>
             <button type="button" class="erp-btn erp-btn-primary" onclick="DesktopActions.saveProfile()"><i data-lucide="save"></i> រក្សាទុក Profile</button>
           </div>
         </div>`);
+    },
+    handleProfilePhotoFile: (input) => {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      if (!file.type || !file.type.startsWith('image/')) {
+        if (window.ERP) ERP.showToast('សូមជ្រើសរើសឯកសាររូបភាព (JPG / PNG / WebP)!', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const size = 256;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          const hidden = document.getElementById('dp-photo-dataurl');
+          const urlInp = document.getElementById('dp-photo');
+          const pv = document.getElementById('dp-photo-preview');
+          if (hidden) hidden.value = dataUrl;
+          if (urlInp) urlInp.value = '';
+          if (pv) pv.src = dataUrl;
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    },
+    clearProfilePhoto: () => {
+      const hidden = document.getElementById('dp-photo-dataurl');
+      const urlInp = document.getElementById('dp-photo');
+      const pv = document.getElementById('dp-photo-preview');
+      if (hidden) hidden.value = '';
+      if (urlInp) urlInp.value = '';
+      if (pv) pv.src = 'assets/profile.png';
     },
     saveProfile: () => {
       const p = getProfileObj();
@@ -539,10 +593,13 @@
       const role = (document.getElementById('dp-role')?.value || '').trim();
       const memberId = (document.getElementById('dp-id')?.value || '').trim();
       const phone = (document.getElementById('dp-phone')?.value || '').trim();
-      const photo = (document.getElementById('dp-photo')?.value || '').trim();
-      const updated = { ...p, name: name || p.name || 'សមាជិក Bostar', role: role || p.role || 'BostarGroup', work: role || p.work || '', memberId, phone, photo };
+      const urlPhoto = (document.getElementById('dp-photo')?.value || '').trim();
+      const dataPhoto = (document.getElementById('dp-photo-dataurl')?.value || '').trim();
+      const photo = urlPhoto || dataPhoto || '';
+      const updated = { ...p, name: name || p.name || 'សមាជិក Bostar', role: role || p.role || 'BostarGroup', work: role || p.work || '', memberId, phone, photo, avatar: photo || 'bostar-logo.png' };
       try { localStorage.setItem('sd_profile_data', JSON.stringify(updated)); } catch (_) {}
       if (typeof window.syncDesktopProfileBadge === 'function') window.syncDesktopProfileBadge();
+      if (typeof window.syncDesktopSidebarByRole === 'function') window.syncDesktopSidebarByRole();
       closeModal();
       if (window.ERP) ERP.showToast('បានរក្សាទុក Profile ជោគជ័យ!', 'success');
       if (typeof renderCurrentView === 'function') renderCurrentView();

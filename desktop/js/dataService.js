@@ -4,7 +4,7 @@
  * and shared localStorage keys (sd_*) for seamless future Mobile + Desktop unification.
  */
 
-const MASTER_SDOEUNG_SHEET_ID = '1Qu70irzkvKyYN49eoquTModvm33WT5ZEyTTjUFoEbWU';
+const MASTER_SDOEUNG_SHEET_ID = '';
 const TEAM_HIERARCHY_SHEET_ID = '1yTLq_EepGZfxv_lR8cmTeWWVULgP6ADUkB6uZX2eNA4';
 const TEMPLATE_SHEET_ID = '1a7aqCSKWRGKuBiV8BoaNlJFT9Uarfx9ijoV5hLH-Beg';
 
@@ -39,9 +39,6 @@ function getActiveSheetId() {
     const custom = (typeof localStorage !== 'undefined') ? localStorage.getItem(KEYS.CUSTOM_SHEET) : null;
     if (custom && custom.trim().length > 15 && custom.trim() !== TEMPLATE_SHEET_ID && custom.trim() !== TEAM_HIERARCHY_SHEET_ID) {
       return custom.trim();
-    }
-    if (typeof localStorage !== 'undefined' && localStorage.getItem('sd_master_admin_authenticated') === 'true') {
-      return MASTER_SDOEUNG_SHEET_ID;
     }
   } catch (_) {}
   return '';
@@ -335,7 +332,7 @@ window.DataService = {
   },
 
   isMasterSheet() {
-    return getActiveSheetId() === MASTER_SDOEUNG_SHEET_ID;
+    return false;
   },
 
   async testSheetConnection(input) {
@@ -374,16 +371,11 @@ window.DataService = {
 
     try {
       const activeId = getActiveSheetId();
-      if (!activeId) {
-        this.isLoading = false;
-        this.notify();
-        return this.data;
-      }
-      const isMaster = activeId === MASTER_SDOEUNG_SHEET_ID;
+      const hasPersonal = Boolean(activeId);
       let personalErr = null;
 
-      // Parallel fetch matching SD Dashboard 100%:
-      // Personal Sheet tabs (activeId) + Company Official Sheet tabs (TEAM_HIERARCHY_SHEET_ID)
+      // Parallel fetch matching Mobile 100%:
+      // Personal Sheet tabs (only when user connected their own Sheet) + Read-Only Company Master Data (TEAM_HIERARCHY_SHEET_ID)
       const [
         psGviz,
         expRows,
@@ -397,21 +389,21 @@ window.DataService = {
         adsPaymentsRows,
         managerLedgerRows
       ] = await Promise.all([
-        fetchGVizJson(isMaster ? TAB_GIDS.PERSONAL_SALES : 'Personal Sales', 'Personal Sales', activeId, forceRefresh).catch(e => { personalErr = e; return null; }),
-        fetchGVizCsv(isMaster ? TAB_GIDS.DAILY_EXPENSES : 'Daily Expenses', 'Daily Expenses', activeId, forceRefresh).catch(e => { if (!personalErr) personalErr = e; return []; }),
-        fetchGVizCsv(TAB_GIDS.BANK_BALANCE, 'Bank & Cash Balance', activeId, forceRefresh).catch(() => []),
-        fetchGVizCsv(TAB_GIDS.TEAM_SALES, 'Team Sales', activeId, forceRefresh).catch(() => []),
+        hasPersonal ? fetchGVizJson('Personal Sales', 'Personal Sales', activeId, forceRefresh).catch(e => { personalErr = e; return null; }) : Promise.resolve(null),
+        hasPersonal ? fetchGVizCsv('Daily Expenses', 'Daily Expenses', activeId, forceRefresh).catch(e => { if (!personalErr) personalErr = e; return []; }) : Promise.resolve([]),
+        hasPersonal ? fetchGVizCsv(TAB_GIDS.BANK_BALANCE, 'Bank & Cash Balance', activeId, forceRefresh).catch(() => []) : Promise.resolve([]),
+        hasPersonal ? fetchGVizCsv(TAB_GIDS.TEAM_SALES, 'Team Sales', activeId, forceRefresh).catch(() => []) : Promise.resolve([]),
         fetchGVizCsv(TAB_GIDS.TEAM_HIERARCHY, 'Team Hierarchy', TEAM_HIERARCHY_SHEET_ID, forceRefresh).catch(() => []),
         fetchGVizCsv(TAB_GIDS.BOSTAR_TRACK, 'BostarTrack', TEAM_HIERARCHY_SHEET_ID, forceRefresh).catch(() => []),
         fetchGVizCsv('Monthly Targets', 'Monthly Targets', TEAM_HIERARCHY_SHEET_ID, forceRefresh).catch(() => []),
         fetchGVizCsv(TAB_GIDS.DAILY_REPORT, 'Report', TEAM_HIERARCHY_SHEET_ID, forceRefresh).catch(() => []),
         fetchGVizCsv('Check in', 'Check in', TEAM_HIERARCHY_SHEET_ID, forceRefresh).catch(() => []),
-        fetchGVizCsv('Ads Payments', 'Ads Payments', activeId, forceRefresh).catch(() => []),
-        fetchGVizCsv('Manager Ledger', 'Manager Ledger', activeId, forceRefresh).catch(() => [])
+        hasPersonal ? fetchGVizCsv('Ads Payments', 'Ads Payments', activeId, forceRefresh).catch(() => []) : Promise.resolve([]),
+        hasPersonal ? fetchGVizCsv('Manager Ledger', 'Manager Ledger', activeId, forceRefresh).catch(() => []) : Promise.resolve([])
       ]);
 
       const isFileProtocol = (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:');
-      if (!psGviz && expRows.length === 0 && reportRows.length === 0) {
+      if (hasPersonal && !psGviz && expRows.length === 0 && reportRows.length === 0) {
         throw new Error(
           isFileProtocol
             ? 'Browser បិទទិន្នន័យលើ file:// — សូមបើកតាម http://localhost:8090'
@@ -440,7 +432,7 @@ window.DataService = {
         if (!date || !isoDate) continue;
 
         const customer = String(getCell(2) || 'អតិថិជនទូទៅ').trim();
-        const seller = String(getCell(3) || 'ស្តី ស្តើង').trim();
+        const seller = String(getCell(3) || '').trim();
         const orderId = String(getCell(4) || `#${i}`).trim();
         const location = String(getCell(5) || '').trim();
         const phone = String(getCell(6) || '').trim();
