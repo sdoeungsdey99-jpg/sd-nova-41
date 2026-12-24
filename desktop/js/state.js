@@ -32,6 +32,7 @@
     // View-specific states
     analyticsMonthKey: curMonthKey, // Default to current month 'YYYY-MM' (matching Mobile), null = Full Year
     analyticsTab: 'all',     // 'all' | 'business' | 'expenses'
+    analyticsChartMetric: 'revenue', // 'revenue' ($) | 'boxes' (ប្រអប់)
     analyticsExpenseChartMode: 'donut', // 'trend' | 'donut'
     analyticsExpenseCategory: null,     // selected category for Donut drill-down
     profitNetBoostMode: false,          // legacy toggle

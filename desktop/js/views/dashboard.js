@@ -170,7 +170,26 @@ window.Views.dashboard = function () {
     momExpBadge = fmtDelta(totalExpenses, prevExp.reduce((s, r) => s + (r.amount || 0), 0), true);
   }
 
+  const _mNow = _nowLocal.getMonth() + 1;
+  const _dNow = _nowLocal.getDate();
+  const _isXmas = (_mNow === 12 && _dNow >= 24 && _dNow <= 26);
+  const _isNewYear = ((_mNow === 12 && _dNow === 31) || (_mNow === 1 && _dNow <= 2));
+  const desktopSeasonalHtml = (_isXmas || _isNewYear) ? (() => {
+    const flakes = Array.from({ length: 18 }, (_, i) => {
+      const left = ((i * 37 + 7) % 96) + 2;
+      const dur = (8.0 + (i % 5) * 1.8).toFixed(1);
+      const negDelay = (-((i * 1.45) % 12)).toFixed(2);
+      const drift = ((i % 2 === 0 ? 1 : -1) * (14 + (i % 4) * 6)) + 'px';
+      const glyph = _isXmas ? (i % 3 === 0 ? '❄' : '•') : (i % 2 === 0 ? '✦' : '•');
+      const size = _isXmas ? (i % 3 === 0 ? (10 + (i % 3) * 2) : (6 + (i % 3) * 1.5)) : (i % 2 === 0 ? (9 + (i % 3) * 2) : (5 + (i % 2) * 2));
+      const op = (0.28 + (i % 4) * 0.11).toFixed(2);
+      return `<span class="desk-seasonal-flake" style="left:${left}%;--drift:${drift};--op:${op};font-size:${size}px;animation-duration:${dur}s;animation-delay:${negDelay}s;">${glyph}</span>`;
+    }).join('');
+    return `<div id="desktop-seasonal-overlay" class="desk-seasonal-overlay ${_isXmas ? 'is-xmas' : 'is-newyear'}" aria-hidden="true">${flakes}</div>`;
+  })() : '';
+
   return `
+    ${desktopSeasonalHtml}
     <div class="view-wrap">
       ${!hasConnectedSheet ? `
         <div class="hero-banner orange" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 18px;">

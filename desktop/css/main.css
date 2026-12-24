@@ -1615,3 +1615,41 @@ select.erp-input {
 .sd-pk-item:hover { background: var(--bg-surface-hover); color: var(--text-primary); }
 .sd-pk-item.selected { background: var(--orange-soft); border-color: var(--orange-border); color: var(--orange-text); font-weight: 800; }
 .sd-pk-item.selected svg { color: var(--orange); }
+
+/* Auto-dated Desktop Home Gentle Snow (Dec 24-26) & New Year Sparkles (Dec 31-Jan 2) */
+.desk-seasonal-overlay {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 25;
+  pointer-events: none;
+}
+.desk-seasonal-flake {
+  position: absolute;
+  top: -18px;
+  color: rgba(255, 255, 255, 0.72);
+  opacity: var(--op, 0.45);
+  will-change: transform;
+  animation: deskSeasonalFall linear infinite;
+  text-shadow: 0 0 4px rgba(255, 255, 255, 0.25);
+}
+.desk-seasonal-overlay.is-newyear .desk-seasonal-flake {
+  color: rgba(251, 191, 36, 0.78);
+  text-shadow: 0 0 6px rgba(251, 191, 36, 0.35);
+}
+@keyframes deskSeasonalFall {
+  0% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(var(--drift, 16px), 52vh, 0); }
+  100% { transform: translate3d(0, 106vh, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk-seasonal-overlay { display: none; }
+}
+html.light-mode .desk-seasonal-overlay.is-xmas .desk-seasonal-flake {
+  color: rgba(14, 165, 233, 0.48);
+  text-shadow: 0 0 3px rgba(255, 255, 255, 0.8);
+}
+html.light-mode .desk-seasonal-overlay.is-newyear .desk-seasonal-flake {
+  color: rgba(217, 119, 6, 0.58);
+  text-shadow: none;
+}
