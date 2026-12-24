@@ -109,6 +109,10 @@
     </nav>
 
     <div class="sidebar-footer" style="display:flex; flex-direction:column; gap:0.5rem;">
+      <button class="erp-btn" onclick="try{sessionStorage.setItem('sd_prefer_mobile','1');}catch(_){} window.location.href='../?view=mobile';" style="width:100%; justify-content:center; font-size:0.78rem;" title="ប្តូរទៅទម្រង់ទូរស័ព្ទ (Mobile)">
+        <i data-lucide="smartphone"></i>
+        <span id="sidebar-mobile-label">ទម្រង់ទូរស័ព្ទ (Mobile)</span>
+      </button>
       <div class="user-profile-badge" onclick="DesktopActions.openEditProfileModal()" style="cursor:pointer;" title="កែប្រែ Profile ផ្ទាល់ខ្លួន">
         <img id="sidebar-user-avatar" src="assets/profile.png" alt="Profile" class="user-avatar" onerror="this.src='assets/profile.png'">
         <div class="user-info">
@@ -146,11 +150,6 @@
         <button id="btn-sync-sheet" class="header-btn primary" onclick="triggerGlobalSync()" title="ទាញទិន្នន័យថ្មីពី Google Sheet">
           <i data-lucide="refresh-cw" id="sync-icon"></i>
           <span id="sync-label">ទាញទិន្នន័យ</span>
-        </button>
-
-        <button class="header-btn" id="btn-switch-mobile" onclick="try{sessionStorage.setItem('sd_prefer_mobile','1');}catch(_){} window.location.href='../?view=mobile';" title="ប្តូរទៅទម្រង់ទូរស័ព្ទ (Mobile)">
-          <i data-lucide="smartphone"></i>
-          <span>Mobile</span>
         </button>
 
         <button class="header-btn" id="btn-lang-toggle" onclick="toggleLanguage()" title="ប្តូរភាសា">

@@ -1,5 +1,5 @@
 {
-  "version": "70.10",
+  "version": "70.11",
   "released": "2026-12-24",
-  "notes": "v70.10: ដកប៊ូតុងប្ដូរ Mobile ស្ទួននៅបាត Sidebar Desktop ចេញ (រក្សាទុកតែប៊ូតុង 📱 Mobile ១ កន្លែងនៅ Top Header)។"
+  "notes": "v70.11: រក្សាប៊ូតុងប្ដូរទម្រង់ទូរស័ព្ទ (Mobile) នៅទីតាំងដើមបាត Sidebar Desktop និងដកប៊ូតុង Mobile ថ្មីចេញពី Top Header ឲ្យស្រឡះ។"
 }
