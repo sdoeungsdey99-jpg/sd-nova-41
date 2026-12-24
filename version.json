@@ -1,5 +1,5 @@
 {
-  "version": "70.14",
+  "version": "70.15",
   "released": "2026-12-24",
-  "notes": "v70.14: បន្ថែមប៊ូតុងទាញយក PDF របាយការណ៍ Pages (5-Section A4 Analytical PDF: KPI ៤ ប្រអប់, ប្រៀបធៀបតាមផេក, តារាងលម្អិត + សរុបរួម, និង Auto Insight) នៅជិតប៊ូតុង Reload ទាំង Mobile និង Desktop Nova 4.1។"
+  "notes": "v70.15: បន្ថែមផ្ទាំងមើល PDF Preview មុនទាញយកទាំងលើ Mobile និង Desktop, កែខ្នាត A4 820px + scrollX/Y=0 កុំឲ្យផ្ទាំងអណ្ដែត/ដាច់កូឡោន និងតម្រៀបបញ្ជីតាមថ្ងៃទីថ្មីបំផុត។"
 }

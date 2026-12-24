@@ -23904,7 +23904,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.14';
+const CURRENT_APP_VERSION = '70.15';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -34346,7 +34346,26 @@ function resetDailyReportFields() {
 window.renderDailyReportModal = renderDailyReportModal;
 window.closeDailyReportModal = closeDailyReportModal;
 window.resetDailyReportFields = resetDailyReportFields;
-async function downloadPagesReportPDF(event) {
+let _pagesReportPdfContext = { fileName: 'Pages_Report.pdf', isEn: false };
+
+function fitPagesReportPdfPreview() {
+  const scrollEl = document.getElementById('pages-report-pdf-scroll');
+  const frameEl = document.getElementById('pages-report-pdf-preview-frame');
+  const stageEl = document.getElementById('pages-report-pdf-preview-stage');
+  const paper = document.getElementById('pages-report-pdf-paper');
+  if (!scrollEl || !frameEl || !stageEl || !paper) return;
+  const availW = Math.max(260, scrollEl.clientWidth - 24);
+  const paperW = 820;
+  const scale = Math.min(1, availW / paperW);
+  stageEl.style.width = `${paperW}px`;
+  stageEl.style.transform = `scale(${scale})`;
+  const scaledW = Math.round(paperW * scale);
+  const scaledH = Math.ceil(paper.offsetHeight * scale);
+  frameEl.style.width = `${scaledW}px`;
+  frameEl.style.height = `${scaledH}px`;
+}
+
+function openPagesReportPdfModal(event) {
   if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
   const m = computePagesReportMetrics();
   if (!m || !Array.isArray(m.entries) || m.entries.length === 0) {
@@ -34355,38 +34374,82 @@ async function downloadPagesReportPDF(event) {
     }
     return;
   }
-  if (!window.BostarCore || typeof window.BostarCore.buildPagesReportPdfHTML !== 'function' || typeof window.BostarCore.exportElementAsPdf !== 'function') {
-    return;
-  }
-  const host = document.getElementById('invoice-pdf-render-host') || (() => {
-    const d = document.createElement('div');
-    d.id = 'invoice-pdf-render-host';
-    d.style.cssText = 'position:fixed;left:-99999px;top:0;z-index:-1;pointer-events:none;';
-    document.body.appendChild(d);
-    return d;
-  })();
+  if (!window.BostarCore || typeof window.BostarCore.buildPagesReportPdfHTML !== 'function') return;
+
+  const modal = document.getElementById('pages-report-pdf-modal');
+  const stageEl = document.getElementById('pages-report-pdf-preview-stage');
+  const subEl = document.getElementById('pages-report-pdf-subtitle');
+  if (!modal || !stageEl) return;
+
   const prof = (typeof getProfileData === 'function') ? getProfileData() : {};
   const memberSel = (pagesReportState.selectedMember && pagesReportState.selectedMember !== 'all')
     ? pagesReportState.selectedMember
     : (prof.name || 'ទាំងអស់');
+  const periodLabel = m.timeDisplayLabel || m.stepperLabel || '';
   const scopeLabel = `${m.isEn ? 'All Pages' : 'ផេកទាំងអស់'} · ${memberSel}`;
-  host.innerHTML = window.BostarCore.buildPagesReportPdfHTML({
+  if (subEl) subEl.textContent = `${periodLabel} · ${scopeLabel}`;
+
+  stageEl.innerHTML = window.BostarCore.buildPagesReportPdfHTML({
     entries: m.entries,
-    periodLabel: m.timeDisplayLabel || m.stepperLabel || '',
+    periodLabel,
     scopeLabel
   });
-  const paper = document.getElementById('pages-report-pdf-paper');
+
   const safePeriod = String(m.stepperLabel || 'Report').replace(/[^a-zA-Z0-9_-]+/g, '_');
-  const fileName = `Pages_Report_${safePeriod}.pdf`;
+  _pagesReportPdfContext = { fileName: `Pages_Report_${safePeriod}.pdf`, isEn: !!m.isEn };
+
+  modal.classList.remove('hidden');
+  if (typeof lucide !== 'undefined') lucide.createIcons();
+  requestAnimationFrame(() => {
+    fitPagesReportPdfPreview();
+    setTimeout(fitPagesReportPdfPreview, 120);
+  });
+}
+
+function closePagesReportPdfModal() {
+  const modal = document.getElementById('pages-report-pdf-modal');
+  if (modal) modal.classList.add('hidden');
+  const stageEl = document.getElementById('pages-report-pdf-preview-stage');
+  if (stageEl) stageEl.innerHTML = '';
+}
+
+async function confirmDownloadPagesReportPDF() {
+  const paper = document.getElementById('pages-report-pdf-paper');
+  const btn = document.getElementById('btn-confirm-pages-pdf');
+  if (!paper || !window.BostarCore || typeof window.BostarCore.exportElementAsPdf !== 'function') return;
+
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = `<span>${_pagesReportPdfContext.isEn ? 'Generating...' : 'កំពុងបង្កើត...'}</span>`;
+  }
   try {
-    const res = await window.BostarCore.exportElementAsPdf(paper, fileName, { preferShare: true });
+    const res = await window.BostarCore.exportElementAsPdf(paper, _pagesReportPdfContext.fileName, {
+      preferShare: true,
+      renderWidth: 820,
+      scale: 2.4,
+      skipInvoiceTweaks: true
+    });
     if (res && res.ok && res.method !== 'cancelled' && typeof showToastNotification === 'function') {
-      showToastNotification(m.isEn ? 'Pages Report PDF ready ✓' : 'ទាញយក PDF របាយការណ៍ Pages រួចរាល់ ✓');
+      showToastNotification(_pagesReportPdfContext.isEn ? 'Pages Report PDF ready ✓' : 'ទាញយក PDF របាយការណ៍ Pages រួចរាល់ ✓');
     }
   } catch (_) {}
-  host.innerHTML = '';
+  if (btn) {
+    btn.disabled = false;
+    btn.innerHTML = origHtml;
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+  }
 }
-window.downloadPagesReportPDF = downloadPagesReportPDF;
+
+window.addEventListener('resize', () => {
+  const m = document.getElementById('pages-report-pdf-modal');
+  if (m && !m.classList.contains('hidden')) fitPagesReportPdfPreview();
+});
+
+window.openPagesReportPdfModal = openPagesReportPdfModal;
+window.closePagesReportPdfModal = closePagesReportPdfModal;
+window.confirmDownloadPagesReportPDF = confirmDownloadPagesReportPDF;
+window.downloadPagesReportPDF = openPagesReportPdfModal;
 window.openDailyReportModal = openDailyReportModal;
 window.calculateDailyReportMetrics = calculateDailyReportMetrics;
 window.getDailyReportData = getDailyReportData;
