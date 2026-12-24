@@ -116,7 +116,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="bostar-icon-512.png">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="shortcut icon" href="bostar-touch-icon-180.png">
-  <link rel="manifest" href="manifest.json?v=70.02">
+  <link rel="manifest" href="manifest.json?v=70.03">
   <meta name="screen-orientation" content="portrait">
   <meta name="x5-orientation" content="portrait">
 
@@ -131,7 +131,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=70.02">
+  <link rel="stylesheet" href="styles.tailwind.css?v=70.03">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -4771,46 +4771,41 @@
       color: #EA580C !important;
       font-weight: 700 !important;
     }
-    .seasonal-flakes-layer {
-      position: absolute;
+    .seasonal-home-overlay {
+      position: fixed;
       inset: 0;
       overflow: hidden;
-      z-index: 1;
+      z-index: 25;
+      pointer-events: none;
     }
-    .seasonal-flake {
+    .seasonal-home-flake {
       position: absolute;
-      top: -12px;
-      color: rgba(255, 255, 255, 0.55);
-      will-change: transform, opacity;
-      animation: seasonalDrift linear infinite;
+      top: -18px;
+      color: rgba(255, 255, 255, 0.72);
+      opacity: var(--op, 0.45);
+      will-change: transform;
+      animation: seasonalHomeFall linear infinite;
+      text-shadow: 0 0 4px rgba(255, 255, 255, 0.25);
     }
-    .seasonal-newyear .seasonal-flake {
-      color: rgba(251, 191, 36, 0.65);
+    .seasonal-home-overlay.seasonal-newyear .seasonal-home-flake {
+      color: rgba(251, 191, 36, 0.75);
+      text-shadow: 0 0 6px rgba(251, 191, 36, 0.35);
     }
-    @keyframes seasonalDrift {
-      0% { transform: translate3d(0, 0, 0); opacity: 0; }
-      15% { opacity: 0.75; }
-      85% { opacity: 0.55; }
-      100% { transform: translate3d(10px, 64px, 0); opacity: 0; }
+    @keyframes seasonalHomeFall {
+      0% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(var(--drift, 14px), 52vh, 0); }
+      100% { transform: translate3d(0, 106vh, 0); }
     }
     @media (prefers-reduced-motion: reduce) {
-      .seasonal-flake { animation: none; opacity: 0.3; top: 40%; }
+      .seasonal-home-overlay { display: none; }
     }
-    .light-theme #seasonal-festive-banner.seasonal-xmas {
-      background: linear-gradient(90deg, rgba(16, 185, 129, 0.12), rgba(244, 63, 94, 0.08), rgba(245, 158, 11, 0.12)) !important;
-      border-color: rgba(16, 185, 129, 0.30) !important;
+    .light-theme .seasonal-home-overlay.seasonal-xmas .seasonal-home-flake {
+      color: rgba(14, 165, 233, 0.50);
+      text-shadow: 0 0 3px rgba(255, 255, 255, 0.8);
     }
-    .light-theme #seasonal-festive-banner.seasonal-newyear {
-      background: linear-gradient(90deg, rgba(245, 158, 11, 0.14), rgba(249, 115, 22, 0.09), rgba(14, 165, 233, 0.12)) !important;
-      border-color: rgba(245, 158, 11, 0.35) !important;
-    }
-    .light-theme #seasonal-festive-banner .seasonal-title { color: #0f172a !important; }
-    .light-theme #seasonal-festive-banner .seasonal-sub { color: #475569 !important; }
-    .light-theme #seasonal-festive-banner .seasonal-flake { color: rgba(14, 165, 233, 0.45); }
-    .light-theme #seasonal-festive-banner.seasonal-newyear .seasonal-flake { color: rgba(217, 119, 6, 0.55); }
-    .light-theme #seasonal-festive-banner .seasonal-close {
-      background: rgba(15, 23, 42, 0.08) !important;
-      color: #475569 !important;
+    .light-theme .seasonal-home-overlay.seasonal-newyear .seasonal-home-flake {
+      color: rgba(217, 119, 6, 0.58);
+      text-shadow: none;
     }
     .light-theme .boost-glass-badge {
       background: rgba(2, 132, 199, 0.72) !important;
@@ -11159,7 +11154,7 @@
 
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="dataService.js?v=70.02"></script>
-  <script src="app.min.js?v=70.02"></script>
+  <script src="dataService.js?v=70.03"></script>
+  <script src="app.min.js?v=70.03"></script>
 </body>
 </html>

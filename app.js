@@ -4564,8 +4564,6 @@ function syncAnalyticsHeroCardToHomeCard2(container) {
       const w = container.clientWidth || window.innerWidth || 390;
       probe.style.cssText = `position:fixed;left:-9999px;top:0;width:${w}px;visibility:hidden;pointer-events:none;z-index:-1;`;
       probe.innerHTML = getDashboardViewHTML();
-      const probeFestive = probe.querySelector('#seasonal-festive-banner');
-      if (probeFestive) probeFestive.remove();
       container.appendChild(probe);
       if (window.lucide) {
         try { window.lucide.createIcons(); } catch (_) {}
@@ -4630,15 +4628,15 @@ function renderCurrentView() {
       case 'analytics':
         container.innerHTML = getAnalyticsViewHTML();
         if (!window.__skipAnalyticsTabScroll) {
+          if (typeof scrollAnalyticsChartToCurrent === 'function') {
+            scrollAnalyticsChartToCurrent(false);
+          }
           setTimeout(() => {
             const activeBtn = document.querySelector('#analytics-month-tabs .analytics-month-active');
             const tabsRow = document.getElementById('analytics-month-tabs');
             if (activeBtn && tabsRow) {
               const offsetLeft = activeBtn.offsetLeft - (tabsRow.clientWidth / 2) + (activeBtn.clientWidth / 2);
               tabsRow.scrollTo({ left: Math.max(0, offsetLeft), behavior: 'smooth' });
-            }
-            if (typeof scrollAnalyticsChartToCurrent === 'function') {
-              scrollAnalyticsChartToCurrent(false);
             }
           }, 50);
         }
@@ -9612,9 +9610,8 @@ function getDashboardViewHTML() {
   const showTeamSales = cv.teamSales !== false;
   const showTools = cv.tools !== false;
 
-  const seasonalBannerHtml = typeof getSeasonalFestiveBannerHTML === 'function' ? getSeasonalFestiveBannerHTML() : '';
+  const seasonalOverlayHtml = typeof getSeasonalHomeOverlayHTML === 'function' ? getSeasonalHomeOverlayHTML() : '';
   const cardsInOrder = [
-    { key: 'seasonal', show: !!seasonalBannerHtml, html: seasonalBannerHtml },
     { key: 'filter', show: true, html: getStickyFilterBarHTML() },
     { key: 'banner', show: true, html: periodBanner },
     { key: 'performance', show: showPerformance, html: cardPerformance },
@@ -9645,6 +9642,7 @@ function getDashboardViewHTML() {
     `;
   }
   return `
+    ${seasonalOverlayHtml}
     <div id="dashboard-view-container" class="w-full p-3 space-y-2.5 main-dock-safe-bottom">
       ${renderedCards}
     </div>
@@ -9657,75 +9655,33 @@ function getActiveSeasonalEvent() {
   const d = now.getDate();
   const y = now.getFullYear();
   if (m === 12 && d >= 24 && d <= 26) {
-    return {
-      key: `xmas_${y}`,
-      kind: 'xmas',
-      icon: '🎄',
-      titleKm: 'Merry Christmas!',
-      titleEn: 'Merry Christmas!',
-      subKm: 'សូមជូនពរសំណាងល្អ និងការលក់រីកចម្រើន ✨',
-      subEn: 'Wishing you joy & thriving sales ✨'
-    };
+    return { key: `xmas_${y}`, kind: 'xmas' };
   }
   if ((m === 12 && d === 31) || (m === 1 && d <= 2)) {
     const nyYear = (m === 12) ? (y + 1) : y;
-    return {
-      key: `ny_${nyYear}`,
-      kind: 'newyear',
-      icon: '🎆',
-      titleKm: `Happy New Year ${nyYear}!`,
-      titleEn: `Happy New Year ${nyYear}!`,
-      subKm: 'សួស្ដីឆ្នាំថ្មី សម្រេចជោគជ័យថ្មីៗ ✨',
-      subEn: `Cheers to new milestones in ${nyYear} ✨`
-    };
+    return { key: `ny_${nyYear}`, kind: 'newyear' };
   }
   return null;
 }
 
-function dismissSeasonalBanner(key) {
-  try { sessionStorage.setItem('sd_seasonal_dismissed_' + key, '1'); } catch (_) {}
-  const el = document.getElementById('seasonal-festive-banner');
-  if (el) el.remove();
-}
-window.dismissSeasonalBanner = dismissSeasonalBanner;
-
-function getSeasonalFestiveBannerHTML() {
+function getSeasonalHomeOverlayHTML() {
   const ev = getActiveSeasonalEvent();
   if (!ev) return '';
-  try {
-    if (sessionStorage.getItem('sd_seasonal_dismissed_' + ev.key) === '1') return '';
-  } catch (_) {}
-  const isEn = appState.language === 'en';
   const isXmas = ev.kind === 'xmas';
-  const particles = Array.from({ length: 10 }, (_, i) => {
-    const left = (i * 10 + 4) % 96;
-    const delay = ((i * 0.7) % 4.2).toFixed(1);
-    const dur = (4.2 + (i % 4) * 1.1).toFixed(1);
+  const count = 18;
+  const flakes = Array.from({ length: count }, (_, i) => {
+    const left = ((i * 37 + 7) % 96) + 2;
+    const dur = (7.5 + (i % 5) * 1.6).toFixed(1);
+    const negDelay = (-((i * 1.35) % 12)).toFixed(2);
+    const drift = ((i % 2 === 0 ? 1 : -1) * (12 + (i % 4) * 6)) + 'px';
     const glyph = isXmas ? (i % 3 === 0 ? '❄' : '•') : (i % 2 === 0 ? '✦' : '•');
-    const size = i % 3 === 0 ? '10px' : '7px';
-    return `<span class="seasonal-flake" style="left:${left}%;animation-delay:${delay}s;animation-duration:${dur}s;font-size:${size};">${glyph}</span>`;
+    const size = isXmas
+      ? (i % 3 === 0 ? (9 + (i % 3) * 2) : (5 + (i % 3) * 1.5))
+      : (i % 2 === 0 ? (8 + (i % 3) * 2) : (5 + (i % 2) * 2));
+    const op = (0.28 + (i % 4) * 0.11).toFixed(2);
+    return `<span class="seasonal-home-flake" style="left:${left}%;--drift:${drift};--op:${op};font-size:${size}px;animation-duration:${dur}s;animation-delay:${negDelay}s;">${glyph}</span>`;
   }).join('');
-
-  const toneCls = isXmas
-    ? 'seasonal-xmas bg-gradient-to-r from-emerald-500/15 via-rose-500/10 to-amber-500/15 border-emerald-400/25'
-    : 'seasonal-newyear bg-gradient-to-r from-amber-500/15 via-orange-500/10 to-sky-500/15 border-amber-400/30';
-
-  return `
-    <div id="seasonal-festive-banner" class="relative overflow-hidden rounded-2xl border px-3 py-2 flex items-center justify-between gap-2 select-none shadow-sm ${toneCls}">
-      <div class="seasonal-flakes-layer pointer-events-none" aria-hidden="true">${particles}</div>
-      <div class="relative z-10 flex items-center gap-2 min-w-0">
-        <span class="text-base leading-none shrink-0">${ev.icon}</span>
-        <div class="min-w-0">
-          <p class="text-[11.5px] font-bold text-white leading-tight truncate seasonal-title">${isEn ? ev.titleEn : ev.titleKm}</p>
-          <p class="text-[10px] text-slate-300 leading-tight truncate mt-0.5 seasonal-sub">${isEn ? ev.subEn : ev.subKm}</p>
-        </div>
-      </div>
-      <button type="button" onclick="dismissSeasonalBanner('${ev.key}')" aria-label="Close"
-              class="relative z-10 w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center shrink-0 transition active:scale-90 seasonal-close">
-        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-      </button>
-    </div>
-  `;
+  return `<div id="seasonal-home-overlay" class="seasonal-home-overlay ${isXmas ? 'seasonal-xmas' : 'seasonal-newyear'} pointer-events-none" aria-hidden="true">${flakes}</div>`;
 }
 
 function scrollAnalyticsChartToCurrent(smooth = false) {
@@ -9768,7 +9724,11 @@ function scrollAnalyticsChartToCurrent(smooth = false) {
     maxScroll,
     Math.max(0, targetBar.offsetLeft - (scrollEl.clientWidth / 2) + (targetBar.clientWidth / 2))
   );
-  scrollEl.scrollTo({ left: targetLeft, behavior: smooth ? 'smooth' : 'auto' });
+  if (smooth) {
+    scrollEl.scrollTo({ left: targetLeft, behavior: 'smooth' });
+  } else {
+    scrollEl.scrollLeft = targetLeft;
+  }
 }
 window.scrollAnalyticsChartToCurrent = scrollAnalyticsChartToCurrent;
 
@@ -23829,7 +23789,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.02';
+const CURRENT_APP_VERSION = '70.03';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
