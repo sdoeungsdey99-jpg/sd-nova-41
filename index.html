@@ -53,6 +53,13 @@
       } catch (e) {}
       document.write('<meta name="theme-color" id="theme-color-meta" content="' + themeHex + '">');
       try {
+        var ua = navigator.userAgent || '';
+        var isMobileUA = /Android|iPhone|iPad|iPod|Mobile|BlackBerry|IEMobile|Opera Mini/i.test(ua)
+          || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        var isStandalone = (window.navigator && window.navigator.standalone) || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+        if (!isMobileUA && !isStandalone) {
+          document.documentElement.classList.add('is-desktop-pc');
+        }
         var params = new URLSearchParams(window.location.search || '');
         if (params.get('view') === 'mobile') {
           sessionStorage.setItem('sd_prefer_mobile', '1');
@@ -63,10 +70,6 @@
         } else if (sessionStorage.getItem('sd_prefer_mobile') !== '1') {
           var hasAuth = Boolean((localStorage.getItem('sd_custom_sheet_id') || '').trim())
             || localStorage.getItem('sd_master_admin_authenticated') === 'true';
-          var ua = navigator.userAgent || '';
-          var isMobileUA = /Android|iPhone|iPad|iPod|Mobile|BlackBerry|IEMobile|Opera Mini/i.test(ua)
-            || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-          var isStandalone = (window.navigator && window.navigator.standalone) || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
           var isFinePointerDesktop = window.innerWidth >= 1024 && window.matchMedia && window.matchMedia('(pointer: fine)').matches;
           if (hasAuth && (params.get('return') === 'desktop' || (!isMobileUA && !isStandalone && isFinePointerDesktop))) {
             params.delete('return');
@@ -102,6 +105,10 @@
     html.theme-switching *,
     html.theme-switching *::before,
     html.theme-switching *::after { transition: none !important; }
+    .pc-only-desktop-btn { display: none !important; }
+    @media (min-width: 1024px) and (pointer: fine) {
+      html.is-desktop-pc .pc-only-desktop-btn { display: inline-flex !important; }
+    }
   </style>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -116,7 +123,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="bostar-icon-512.png">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="shortcut icon" href="bostar-touch-icon-180.png">
-  <link rel="manifest" href="manifest.json?v=70.17">
+  <link rel="manifest" href="manifest.json?v=70.18">
   <meta name="screen-orientation" content="portrait">
   <meta name="x5-orientation" content="portrait">
 
@@ -131,7 +138,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=70.17">
+  <link rel="stylesheet" href="styles.tailwind.css?v=70.18">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -6662,10 +6669,10 @@
 
         <!-- Action Buttons -->
         <div id="header-right-actions" class="flex items-center gap-1.5 shrink-0">
-          <!-- Switch to Desktop ERP (visible on PC/tablet >= 640px; Mobile phones can also switch from Settings) -->
+          <!-- Return to Desktop ERP (strictly PC-only >= 1024px fine pointer; never shown on Mobile/iPad) -->
           <button type="button" onclick="try{sessionStorage.removeItem('sd_prefer_mobile');}catch(_){} window.location.href='./desktop/';"
-                  class="hidden sm:inline-flex h-9 px-2.5 rounded-xl bg-[#0F1B2E] hover:bg-[#16253D] active:scale-95 border border-orange-500/35 text-xs font-bold text-orange-400 items-center gap-1.5 transition shadow-sm"
-                  title="ប្តូរទៅទម្រង់កុំព្យូទ័រ (Desktop ERP)">
+                  class="pc-only-desktop-btn hidden h-9 px-2.5 rounded-xl bg-[#0F1B2E] hover:bg-[#16253D] active:scale-95 border border-orange-500/35 text-xs font-bold text-orange-400 items-center gap-1.5 transition shadow-sm"
+                  title="ត្រឡប់ទៅទម្រង់កុំព្យូទ័រ (Desktop ERP)">
             <i data-lucide="monitor" class="w-4 h-4"></i>
             <span>Desktop</span>
           </button>
@@ -11157,7 +11164,7 @@
 
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="dataService.js?v=70.17"></script>
-  <script src="app.min.js?v=70.17"></script>
+  <script src="dataService.js?v=70.18"></script>
+  <script src="app.min.js?v=70.18"></script>
 </body>
 </html>
