@@ -10653,7 +10653,7 @@ function getAnalyticsViewHTML() {
             <div data-chart-key="${dayIso}" class="flex-1 min-w-[32px] max-w-[42px] h-full flex flex-col items-center justify-end gap-1.5 group select-none relative z-20">
               <div class="w-full flex-1 relative min-h-0">
                 <div class="absolute inset-0 flex flex-col items-center justify-end gap-1">
-                  <span class="text-[7.5px] font-mono font-bold text-amber-300 text-center leading-none whitespace-nowrap shrink-0">${item.qty || 0}${isEn ? '' : 'ប'}</span>
+                  <span class="text-[7.5px] font-mono font-bold text-amber-300 text-center leading-none whitespace-nowrap shrink-0">${item.qty || 0}</span>
                   <div class="w-3/4 rounded-t-md bg-gradient-to-t from-orange-600 to-amber-400 shadow-sm shadow-amber-500/20"
                        style="height: ${boxBarStyle}" title="${item.qty || 0} ប្រអប់"></div>
                 </div>
@@ -11686,7 +11686,7 @@ function getAnalyticsViewHTML() {
           <div data-chart-key="${m}" onclick="setAnalyticsMonth('${m}')" class="flex-1 min-w-[36px] max-w-[44px] h-full flex flex-col items-center justify-end gap-1.5 group cursor-pointer select-none relative z-20">
             <div class="w-full flex-1 relative min-h-0">
               <div class="absolute inset-0 flex flex-col items-center justify-end gap-1">
-                <span class="text-[7.5px] font-mono font-bold text-amber-300 text-center leading-none whitespace-nowrap shrink-0">${stat.qty || 0}${isEn ? '' : 'ប'}</span>
+                <span class="text-[7.5px] font-mono font-bold text-amber-300 text-center leading-none whitespace-nowrap shrink-0">${stat.qty || 0}</span>
                 <div class="w-3/4 rounded-t-md bg-gradient-to-t from-orange-600 to-amber-400 shadow-sm shadow-amber-500/20"
                      style="height: ${boxBarStyle}" title="${stat.qty || 0} ប្រអប់"></div>
               </div>
@@ -23904,7 +23904,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.08';
+const CURRENT_APP_VERSION = '70.09';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {

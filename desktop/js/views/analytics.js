@@ -225,7 +225,7 @@ function renderAnnualTrendSvg(monthlyStats, tab, year) {
     const primaryVal = isBoxMetric ? (m.boxes || 0) : (tab === 'expenses' ? m.expense : m.revenue);
     const primaryH = tab === 'expenses' ? expH : revH;
     const topLabelText = isBoxMetric
-      ? `${Math.round(primaryVal).toLocaleString('en-US')}ប`
+      ? Math.round(primaryVal).toLocaleString('en-US')
       : ('$' + Math.round(primaryVal).toLocaleString('en-US'));
     const monthCode = `ខែ ${String(m.mNum).padStart(2, '0')}`;
 
@@ -1008,7 +1008,7 @@ window.Views.analytics = function () {
                 return `
                   <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
                     <div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:186px;">
-                      <span class="mono" style="font-size:9px;font-weight:800;color:var(--gold-text);line-height:1;white-space:nowrap;">${dd.boxes > 0 ? dd.boxes + 'ប' : ''}</span>
+                      <span class="mono" style="font-size:9px;font-weight:800;color:var(--gold-text);line-height:1;white-space:nowrap;">${dd.boxes > 0 ? dd.boxes : ''}</span>
                       <div title="ថ្ងៃទី ${dd.day}: ${dd.boxes} ប្រអប់ (${ERP.fmtUSD(dd.rev)})" style="width:14px;height:${boxH}px;border-radius:4px 4px 0 0;background:linear-gradient(to top,#EA580C,#FBBF24);"></div>
                     </div>
                     <span class="mono" style="font-size:10px;font-weight:${isToday ? '800' : '600'};color:${isToday ? 'var(--orange-text)' : 'var(--text-muted)'};">${dd.day}</span>

@@ -1,5 +1,5 @@
 {
-  "version": "70.08",
+  "version": "70.09",
   "released": "2026-12-24",
-  "notes": "v70.08: រក្សាទិដ្ឋភាពរួម (Overview) ដូចដើម + ដាក់ប៊ូតុង Segmented Pill [ $ | ប្រអប់ ] លើផ្ទាំងអាជីវកម្ម (Mobile & Desktop, ខែ & ពេញ ១ ឆ្នាំ) និងធ្វើ UI Modal +កុម្ម៉ង់ / +ចំណាយ លើ Desktop ឲ្យដូច Mobile ១០០% (Stepper − 0 +, Quick Date, Telegram Copy Lock)។"
+  "notes": "v70.09: ដកអក្សរ «ប» លើលេខប្រអប់សសរក្រាហ្វវិភាគ (បង្ហាញលេខសុទ្ធស្អាតទាំង Mobile & Desktop) និងដកប៊ូតុង +កុម្ម៉ង់/+ចំណាយ ចេញពី Top Header Desktop។"
 }
