@@ -116,7 +116,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="bostar-icon-512.png">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="shortcut icon" href="bostar-touch-icon-180.png">
-  <link rel="manifest" href="manifest.json?v=70.15">
+  <link rel="manifest" href="manifest.json?v=70.16">
   <meta name="screen-orientation" content="portrait">
   <meta name="x5-orientation" content="portrait">
 
@@ -131,7 +131,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=70.15">
+  <link rel="stylesheet" href="styles.tailwind.css?v=70.16">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -9188,7 +9188,7 @@
       </div>
 
       <!-- Scrollable Modal Body (Cards & Views) -->
-      <div id="daily-report-body-content" class="p-3 modal-scroll-safe-bottom overflow-y-auto flex-1 no-scrollbar space-y-2.5" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;">
+      <div id="daily-report-body-content" class="p-3 modal-scroll-safe-bottom overflow-y-auto overflow-x-hidden max-w-full flex-1 no-scrollbar space-y-2.5" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; overscroll-behavior-x: none; touch-action: pan-y;">
         <!-- Injected dynamically by renderDailyReportModal() -->
       </div>
 
@@ -10982,14 +10982,14 @@
   <!-- ========================================================= -->
   <div id="pages-report-pdf-modal" class="fixed inset-0 z-[99] bg-[#070D18]/95 backdrop-blur-md hidden flex flex-col overflow-hidden font-kantumruy select-none">
     <div class="stock-2027-header modal-header-safe shrink-0 bg-[#0B1528] border-b border-white/10 p-3">
-      <div class="flex items-center justify-between gap-2 max-w-3xl mx-auto">
+      <div class="flex items-center justify-between gap-2 max-w-2xl mx-auto">
         <div class="flex items-center gap-2 min-w-0">
           <button type="button" onclick="closePagesReportPdfModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-slate-200 flex items-center justify-center shrink-0" title="ត្រឡប់">
             <i data-lucide="chevron-left" class="w-4 h-4 text-orange-400"></i>
           </button>
           <div class="min-w-0">
-            <h3 class="font-bold text-xs sm:text-sm text-white truncate">របាយការណ៍ Pages (PDF Preview)</h3>
-            <p class="text-[10px] text-amber-400 truncate" id="pages-report-pdf-subtitle">ទម្រង់ A4 វិភាគ ៥ ផ្នែក · BostarGroup</p>
+            <h3 class="font-bold text-xs sm:text-sm text-white truncate">BOSTAR PAGES REPORT</h3>
+            <p class="text-[10px] text-amber-400 truncate" id="pages-report-pdf-subtitle">ទម្រង់ផ្លូវការ · BostarGroup</p>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
@@ -10997,12 +10997,15 @@
             <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
             <span>ទាញយក PDF</span>
           </button>
+          <button type="button" onclick="printPagesReportPDF()" class="invoice-chrome-btn h-8 w-8 rounded-xl bg-white/10 hover:bg-white/15 active:scale-95 border border-white/15 text-white flex items-center justify-center" title="បោះពុម្ព / Print">
+            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          </button>
         </div>
       </div>
     </div>
-    <div id="pages-report-pdf-scroll" class="flex-1 overflow-y-auto p-3 sm:p-5 modal-scroll-safe-bottom" style="-webkit-overflow-scrolling: touch;">
-      <div id="pages-report-pdf-preview-frame" class="mx-auto bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden" style="background:#ffffff;">
-        <div id="pages-report-pdf-preview-stage" style="transform-origin: top left;"></div>
+    <div id="pages-report-pdf-scroll" class="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-5 modal-scroll-safe-bottom space-y-2.5" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; overscroll-behavior-x: none; touch-action: pan-y;">
+      <div id="pages-report-pdf-paper" class="max-w-xl mx-auto bg-white text-slate-900 rounded-xl shadow-2xl border border-slate-200" style="background:#ffffff; color:#0f172a; padding:20px;">
+        <!-- Rendered dynamically by openPagesReportPdfModal() -->
       </div>
     </div>
   </div>
@@ -11193,9 +11196,9 @@
     </div>
   </div>
 
-  <script src="shared/bostarCore.js?v=70.15"></script>
+  <script src="shared/bostarCore.js?v=70.16"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="dataService.js?v=70.15"></script>
-  <script src="app.min.js?v=70.15"></script>
+  <script src="dataService.js?v=70.16"></script>
+  <script src="app.min.js?v=70.16"></script>
 </body>
 </html>

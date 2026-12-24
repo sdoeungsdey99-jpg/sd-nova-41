@@ -1,5 +1,5 @@
 {
-  "version": "70.15",
+  "version": "70.16",
   "released": "2026-12-24",
-  "notes": "v70.15: បន្ថែមផ្ទាំងមើល PDF Preview មុនទាញយកទាំងលើ Mobile និង Desktop, កែខ្នាត A4 820px + scrollX/Y=0 កុំឲ្យផ្ទាំងអណ្ដែត/ដាច់កូឡោន និងតម្រៀបបញ្ជីតាមថ្ងៃទីថ្មីបំផុត។"
+  "notes": "v70.16: បំបាត់ការអណ្ដែតឆ្វេង-ស្ដាំលើផ្ទាំង Pages Report (បង្រួមរបារ Day/Week/Month + This Month និងចាក់សោ overflow-x-hidden) ព្រមទាំងរៀបទម្រង់ Pages Report PDF តាមស្ដង់ដា BOSTAR INVOICE 540px (ល.រ តាមថ្ងៃទី ០១->៣១)។"
 }
