@@ -272,17 +272,6 @@ window.Views.daily_report = function () {
             </div>
             <div class="card-subtitle">បង្ហាញទិន្នន័យតាមកាលបរិច្ឆេទដែលបានជ្រើសរើស (${filteredReports.length} របាយការណ៍)</div>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="header-btn" onclick="downloadDesktopDailyReportPDF()" title="ទាញយក PDF របាយការណ៍ Pages (A4 វិភាគ)"
-                    style="border-color:rgba(249,115,22,0.45);background:rgba(249,115,22,0.14);color:var(--orange-text);font-weight:700;">
-              <i data-lucide="download"></i>
-              <span>ទាញយក PDF</span>
-            </button>
-            <button type="button" class="header-btn" onclick="triggerGlobalSync()" title="ទាញទិន្នន័យថ្មី">
-              <i data-lucide="refresh-cw"></i>
-              <span>ទាញថ្មី</span>
-            </button>
-          </div>
         </div>
 
         <div class="erp-table-wrap">
@@ -330,86 +319,4 @@ window.Views.daily_report = function () {
       </div>
     </div>
   `;
-};
-
-window._desktopPagesPdfFileName = 'BOSTAR_PAGES_REPORT.pdf';
-
-window.closeDesktopDailyReportPdfModal = function () {
-  const modal = document.getElementById('desktop-pages-pdf-modal');
-  if (modal) modal.remove();
-};
-
-window.confirmDesktopDailyReportPDF = async function () {
-  const paper = document.getElementById('desktop-pages-report-pdf-paper');
-  const btn = document.getElementById('btn-desktop-confirm-pages-pdf');
-  if (!paper || !window.BostarCore || typeof BostarCore.exportElementAsPdf !== 'function') return;
-  const orig = btn ? btn.innerHTML : '';
-  if (btn) { btn.disabled = true; btn.innerHTML = 'កំពុងបង្កើត PDF...'; }
-  try {
-    const res = await BostarCore.exportElementAsPdf(paper, window._desktopPagesPdfFileName, { preferShare: false });
-    if (res && res.ok && window.ERP) ERP.showToast('ទាញយក PDF របាយការណ៍ Pages រួចរាល់ ✓', 'success');
-  } catch (e) {
-    if (window.ERP) ERP.showToast('បរាជ័យក្នុងការទាញយក PDF៖ ' + e.message, 'error');
-  }
-  if (btn) { btn.disabled = false; btn.innerHTML = orig; }
-};
-
-window.downloadDesktopDailyReportPDF = function () {
-  const periodLabel = ERP.getActivePeriodLabel();
-  const allReports = (DataService.data || {}).dailyReportEntries || [];
-  const filteredReports = ERP.sortZA(allReports.filter(r => ERP.matchesPeriod(r.isoDate)));
-  if (!filteredReports.length) {
-    if (window.ERP) ERP.showToast('មិនមានទិន្នន័យរបាយការណ៍សម្រាប់រយៈពេលនេះទេ!', 'error');
-    return;
-  }
-  if (!window.BostarCore || typeof BostarCore.buildPagesReportPdfHTML !== 'function' || typeof BostarCore.exportElementAsPdf !== 'function') {
-    if (window.ERP) ERP.showToast('ប្រព័ន្ធ PDF មិនទាន់ផ្ទុករួចរាល់ទេ!', 'error');
-    return;
-  }
-  let profName = '';
-  try {
-    const raw = localStorage.getItem('sd_profile_data');
-    const p = raw ? JSON.parse(raw) : {};
-    if (p && p.name && p.name !== 'សមាជិក Bostar') profName = p.name;
-  } catch (_) {}
-
-  const scopeLabel = profName || 'ផេកទាំងអស់';
-  window._desktopPagesPdfFileName = `BOSTAR_PAGES_REPORT_${String(periodLabel).replace(/[^a-zA-Z0-9_-]+/g, '_')}.pdf`;
-
-  const existing = document.getElementById('desktop-pages-pdf-modal');
-  if (existing) existing.remove();
-
-  const overlay = document.createElement('div');
-  overlay.id = 'desktop-pages-pdf-modal';
-  overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(7,13,24,0.88);backdrop-filter:blur(8px);display:flex;flex-direction:column;overflow:hidden;';
-  overlay.innerHTML = `
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:#0B1528;border-bottom:1px solid rgba(255,255,255,0.1);flex-shrink:0;">
-      <div>
-        <div style="font-size:14px;font-weight:800;color:#ffffff;">BOSTAR PAGES REPORT (PDF Preview)</div>
-        <div style="font-size:11px;color:#fbbf24;">${ERP.escapeHtml(periodLabel)} · ${ERP.escapeHtml(scopeLabel)}</div>
-      </div>
-      <div style="display:flex;align-items:center;gap:10px;">
-        <button type="button" id="btn-desktop-confirm-pages-pdf" onclick="confirmDesktopDailyReportPDF()"
-          style="padding:8px 16px;border-radius:10px;border:none;background:linear-gradient(90deg,#f59e0b,#ea580c);color:#0f172a;font-weight:800;font-size:12px;cursor:pointer;">
-          📥 ទាញយក PDF
-        </button>
-        <button type="button" onclick="closeDesktopDailyReportPdfModal()"
-          style="padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.08);color:#e2e8f0;font-weight:700;font-size:12px;cursor:pointer;">
-          ✕ បិទ
-        </button>
-      </div>
-    </div>
-    <div style="flex:1;overflow-y:auto;overflow-x:hidden;padding:24px;display:flex;justify-content:center;align-items:flex-start;">
-      <div id="desktop-pages-report-pdf-paper" style="width:540px;max-width:100%;background:#ffffff;color:#0f172a;padding:20px;border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,0.5);box-sizing:border-box;">
-        ${BostarCore.buildPagesReportPdfHTML({
-          entries: filteredReports,
-          periodLabel,
-          scopeLabel,
-          logoSrc: '../bostar-gold-emblem.jpg',
-          profileName: profName
-        })}
-      </div>
-    </div>
-  `;
-  document.body.appendChild(overlay);
 };

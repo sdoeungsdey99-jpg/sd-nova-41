@@ -1865,11 +1865,6 @@ function handleBackNavigation() {
     if (navigator.vibrate) navigator.vibrate(15);
     return true;
   }
-  if (!document.getElementById('pages-report-pdf-modal')?.classList?.contains('hidden')) {
-    if (typeof closePagesReportPdfModal === 'function') closePagesReportPdfModal();
-    if (navigator.vibrate) navigator.vibrate(15);
-    return true;
-  }
   if (!document.getElementById('stock-2027-invoice-modal')?.classList?.contains('hidden')) {
     if (typeof closeStock2027InvoiceModal === 'function') closeStock2027InvoiceModal();
     if (navigator.vibrate) navigator.vibrate(15);
@@ -2152,8 +2147,6 @@ function setupSwipeToBack() {
     const isBostarGiftLbOpen = bostargiftLbEl && !bostargiftLbEl.classList.contains('hidden');
     const bostargiftEl = document.getElementById('bostargift-modal');
     const isBostarGiftOpen = bostargiftEl && !bostargiftEl.classList.contains('hidden');
-    const pagesPdfEl = document.getElementById('pages-report-pdf-modal');
-    const isPagesPdfOpen = pagesPdfEl && !pagesPdfEl.classList.contains('hidden');
     const reportEl = document.getElementById('daily-report-modal');
     const isReportOpen = reportEl && !reportEl.classList.contains('hidden');
     const dailyBreakdownEl = document.getElementById('member-daily-breakdown-modal');
@@ -2172,9 +2165,6 @@ function setupSwipeToBack() {
     } else if (isExecModalOpen && touchStartX <= 80) {
       isPotentialSwipe = true;
       swipeOrigin = 'executive-hierarchy-modal';
-    } else if (isPagesPdfOpen && touchStartX <= 80) {
-      isPotentialSwipe = true;
-      swipeOrigin = 'pages-report-pdf-modal';
     } else if (isReportOpen && touchStartX <= 80) {
       // Edge-swipe Left-to-Right from screen left edge (<= 80px) on Daily Report Modal -> Dismiss/Back
       isPotentialSwipe = true;
@@ -2308,14 +2298,6 @@ function setupSwipeToBack() {
         return;
       }
     }
-    if (swipeOrigin === 'pages-report-pdf-modal') {
-      if (deltaX >= 55 && deltaX > Math.abs(deltaY) * 1.2) {
-        if (typeof closePagesReportPdfModal === 'function') closePagesReportPdfModal();
-        if (navigator.vibrate) try { navigator.vibrate(15); } catch (_) {}
-        isPotentialSwipe = false;
-        return;
-      }
-    }
     if (swipeOrigin === 'stock-2027-invoice-modal') {
       if (deltaX >= 55 && deltaX > Math.abs(deltaY) * 1.2) {
         if (typeof closeStock2027InvoiceModal === 'function') closeStock2027InvoiceModal();
@@ -2403,8 +2385,6 @@ function setupSwipeToBack() {
     const isHonorsOpen = honorsEl && !honorsEl.classList.contains('hidden');
     const bostargiftEl = document.getElementById('bostargift-modal');
     const isBostarGiftOpen = bostargiftEl && !bostargiftEl.classList.contains('hidden');
-    const pagesPdfEl = document.getElementById('pages-report-pdf-modal');
-    const isPagesPdfOpen = pagesPdfEl && !pagesPdfEl.classList.contains('hidden');
     const reportEl = document.getElementById('daily-report-modal');
     const isReportOpen = reportEl && !reportEl.classList.contains('hidden');
     const dailyBreakdownEl = document.getElementById('member-daily-breakdown-modal');
@@ -23924,7 +23904,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.16';
+const CURRENT_APP_VERSION = '70.13';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -33609,46 +33589,46 @@ function renderPagesReportViewContent() {
         : (isEn ? '👥 All Team' : '👥 ក្រុមការងារទាំងអស់'));
 
   return `
-    <div id="pages-report-view-root" class="w-full max-w-full overflow-x-hidden space-y-2.5 select-none">
+    <div id="pages-report-view-root" class="space-y-2.5 select-none">
       
       <!-- Top Time Filter Pills (Day | Week | Month) -->
-      <div class="settings-list-card p-2.5 sm:p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 shadow-lg space-y-2.5 theme-light-card overflow-hidden">
-        <div class="flex items-center justify-between gap-1.5 min-w-0">
+      <div class="settings-list-card p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 shadow-lg space-y-2.5 theme-light-card">
+        <div class="flex items-center justify-between gap-2">
           <!-- Time Filter Segmented Control -->
-          <div class="flex items-center p-1 rounded-xl bg-white/5 border border-white/10 flex-1 min-w-0 theme-light-tab-bar">
+          <div class="flex items-center p-1 rounded-xl bg-white/5 border border-white/10 flex-1 theme-light-tab-bar">
             <button type="button" id="pages-rep-filter-day" onclick="setPagesReportTimeFilter('day')" 
-                    class="h-8 flex-1 min-w-0 px-1.5 rounded-lg font-bold text-[11px] sm:text-xs transition-colors flex items-center justify-center gap-1 whitespace-nowrap ${pagesReportState.timeFilter === 'day' ? 'bg-emerald-500 text-white shadow-md' : 'text-slate-300 hover:text-white theme-light-text-sub'}">
-              <i data-lucide="calendar" class="w-3 h-3 shrink-0"></i>
-              <span class="truncate">${isEn ? 'Day' : 'ថ្ងៃ'}</span>
+                    class="h-8 flex-1 px-2 rounded-lg font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 ${pagesReportState.timeFilter === 'day' ? 'bg-emerald-500 text-white shadow-md' : 'text-slate-300 hover:text-white theme-light-text-sub'}">
+              <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+              <span>${isEn ? 'Day' : 'ថ្ងៃ'}</span>
             </button>
             <button type="button" id="pages-rep-filter-week" onclick="setPagesReportTimeFilter('week')" 
-                    class="h-8 flex-1 min-w-0 px-1.5 rounded-lg font-bold text-[11px] sm:text-xs transition-colors flex items-center justify-center gap-1 whitespace-nowrap ${pagesReportState.timeFilter === 'week' ? 'bg-emerald-500 text-white shadow-md' : 'text-slate-300 hover:text-white theme-light-text-sub'}">
-              <i data-lucide="calendar-range" class="w-3 h-3 shrink-0"></i>
-              <span class="truncate">${isEn ? 'Week' : 'សប្តាហ៍'}</span>
+                    class="h-8 flex-1 px-2 rounded-lg font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 ${pagesReportState.timeFilter === 'week' ? 'bg-emerald-500 text-white shadow-md' : 'text-slate-300 hover:text-white theme-light-text-sub'}">
+              <i data-lucide="calendar-range" class="w-3.5 h-3.5"></i>
+              <span>${isEn ? 'Week' : 'សប្តាហ៍'}</span>
             </button>
             <button type="button" id="pages-rep-filter-month" onclick="setPagesReportTimeFilter('month')" 
-                    class="h-8 flex-1 min-w-0 px-1.5 rounded-lg font-bold text-[11px] sm:text-xs transition-colors flex items-center justify-center gap-1 whitespace-nowrap ${pagesReportState.timeFilter === 'month' ? 'bg-emerald-500 text-white shadow-md' : 'text-slate-300 hover:text-white theme-light-text-sub'}">
-              <i data-lucide="pie-chart" class="w-3 h-3 shrink-0"></i>
-              <span class="truncate">${isEn ? 'Month' : 'ខែ'}</span>
+                    class="h-8 flex-1 px-2 rounded-lg font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 ${pagesReportState.timeFilter === 'month' ? 'bg-emerald-500 text-white shadow-md' : 'text-slate-300 hover:text-white theme-light-text-sub'}">
+              <i data-lucide="pie-chart" class="w-3.5 h-3.5"></i>
+              <span>${isEn ? 'Month' : 'ខែ'}</span>
             </button>
           </div>
 
           <!-- Date Stepper Button (< ថ្ងៃនេះ >) with Perfect Height & Colors -->
           <div class="inline-flex items-center p-1 rounded-xl bg-white/5 border border-white/10 shrink-0 theme-light-tab-bar">
             <button type="button" onclick="stepPagesReportDate(-1)" 
-                    class="h-8 w-7 sm:w-8 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center transition-colors theme-light-stepper-btn" 
+                    class="h-8 w-8 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center transition-colors theme-light-stepper-btn" 
                     title="${isEn ? 'Previous' : 'ថយក្រោយ'}">
-              <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
             </button>
             <button type="button" onclick="resetPagesReportDateToToday()" 
-                    class="h-8 px-1.5 sm:px-2.5 rounded-lg hover:bg-white/10 text-emerald-400 font-bold text-[11px] sm:text-xs whitespace-nowrap transition-colors flex items-center justify-center border-x border-white/10 theme-light-stepper-text theme-light-divider" 
+                    class="h-8 px-2.5 sm:px-3 rounded-lg hover:bg-white/10 text-emerald-400 font-bold text-xs sm:text-sm transition-colors flex items-center justify-center border-x border-white/10 theme-light-stepper-text theme-light-divider" 
                     title="${stepperLabel}">
               <span id="pages-rep-stepper-label">${stepperLabel}</span>
             </button>
             <button type="button" onclick="stepPagesReportDate(1)" 
-                    class="h-8 w-7 sm:w-8 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center transition-colors theme-light-stepper-btn" 
+                    class="h-8 w-8 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center transition-colors theme-light-stepper-btn" 
                     title="${isEn ? 'Next' : 'ទៅមុខ'}">
-              <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
             </button>
           </div>
         </div>
@@ -33867,9 +33847,9 @@ function renderPagesReportDetailSection(entries = []) {
                 </div>
               </div>
 
-              <div class="p-2 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between gap-1.5 text-[11px] sm:text-xs border-t border-white/5 theme-light-divider min-w-0">
-                <span class="truncate min-w-0 flex-1 font-medium text-slate-300 theme-light-text-sub">👥 អ្នកលក់៖ ${Array.from(g.reporters).join(', ') || '—'}</span>
-                <span class="font-mono text-[11px] sm:text-xs font-semibold shrink-0 whitespace-nowrap">
+              <div class="p-2 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between text-xs border-t border-white/5 theme-light-divider">
+                <span class="truncate max-w-[170px] sm:max-w-[220px] font-medium text-slate-300 theme-light-text-sub">👥 អ្នកលក់៖ ${Array.from(g.reporters).join(', ') || '—'}</span>
+                <span class="font-mono text-xs font-semibold shrink-0">
                   <span class="text-slate-300 theme-light-text-sub">ថ្មី</span> <span class="${g.newB > 0 ? 'text-emerald-400 font-bold theme-light-target' : 'text-slate-400'}">${g.newB}</span> | 
                   <span class="text-slate-300 theme-light-text-sub">ចាស់</span> <span class="${g.oldB > 0 ? 'text-teal-400 font-bold' : 'text-slate-400'}">${g.oldB}</span> | 
                   <span class="text-slate-300 theme-light-text-sub">Follow</span> <span class="${g.followB > 0 ? 'text-sky-400 font-bold' : 'text-slate-400'}">${g.followB}</span>
@@ -33951,9 +33931,9 @@ function renderPagesReportDetailSection(entries = []) {
               </div>
             </div>
 
-            <div class="p-2 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between gap-1.5 text-[11px] sm:text-xs border-t border-white/5 theme-light-divider min-w-0">
-              <span class="truncate min-w-0 flex-1 font-medium text-slate-300 theme-light-text-sub">📄 ផេក៖ ${Array.from(g.pages).join(', ') || '—'}</span>
-              <span class="font-mono text-[11px] sm:text-xs font-semibold shrink-0 whitespace-nowrap">
+            <div class="p-2 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between text-xs border-t border-white/5 theme-light-divider">
+              <span class="truncate max-w-[170px] sm:max-w-[220px] font-medium text-slate-300 theme-light-text-sub">📄 ផេក៖ ${Array.from(g.pages).join(', ') || '—'}</span>
+              <span class="font-mono text-xs font-semibold shrink-0">
                 <span class="text-slate-300 theme-light-text-sub">ថ្មី</span> <span class="${g.newB > 0 ? 'text-emerald-400 font-bold theme-light-target' : 'text-slate-400'}">${g.newB}</span> | 
                 <span class="text-slate-300 theme-light-text-sub">ចាស់</span> <span class="${g.oldB > 0 ? 'text-teal-400 font-bold' : 'text-slate-400'}">${g.oldB}</span> | 
                 <span class="text-slate-300 theme-light-text-sub">Follow</span> <span class="${g.followB > 0 ? 'text-sky-400 font-bold' : 'text-slate-400'}">${g.followB}</span>
@@ -34049,7 +34029,6 @@ function renderDailyReportModal() {
   const headerSubtitle = document.getElementById('daily-report-header-subtitle');
   const headerIconBox = document.getElementById('daily-report-header-icon-box');
   const refreshBtn = document.getElementById('btn-daily-report-refresh');
-  const pdfBtn = document.getElementById('btn-daily-report-pdf');
   const resetBtn = document.getElementById('btn-daily-report-reset');
 
   const syncHeaderIcon = (iconName) => {
@@ -34063,7 +34042,6 @@ function renderDailyReportModal() {
     if (headerTitle) headerTitle.textContent = isEn ? 'Pages Report' : 'របាយការណ៍ Pages';
     if (headerSubtitle) headerSubtitle.textContent = isEn ? 'Real-time sync from Tab Report' : 'ស្រង់ទិន្នន័យជាក់ស្តែងតាមផេក និងសមាជិក';
     syncHeaderIcon('layout-grid');
-    if (pdfBtn) pdfBtn.classList.remove('hidden');
     if (refreshBtn) refreshBtn.classList.remove('hidden');
     if (resetBtn) resetBtn.classList.add('hidden');
     container.innerHTML = renderPagesReportViewContent();
@@ -34079,7 +34057,6 @@ function renderDailyReportModal() {
   if (headerTitle) headerTitle.textContent = isEn ? 'Daily Sales Report' : 'របាយការណ៍លក់ប្រចាំថ្ងៃ';
   if (headerSubtitle) headerSubtitle.textContent = isEn ? 'Quick [+] or [-] input' : 'បំពេញទិន្នន័យរហ័សដោយចុច [+] ឬ [-]';
   syncHeaderIcon('clipboard-check');
-  if (pdfBtn) pdfBtn.classList.add('hidden');
   if (refreshBtn) refreshBtn.classList.add('hidden');
   if (resetBtn) resetBtn.classList.remove('hidden');
 
@@ -34366,107 +34343,6 @@ function resetDailyReportFields() {
 window.renderDailyReportModal = renderDailyReportModal;
 window.closeDailyReportModal = closeDailyReportModal;
 window.resetDailyReportFields = resetDailyReportFields;
-let _pagesReportPdfContext = { fileName: 'BOSTAR_PAGES_REPORT.pdf', isEn: false };
-
-function openPagesReportPdfModal(event) {
-  if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
-  const m = computePagesReportMetrics();
-  if (!m || !Array.isArray(m.entries) || m.entries.length === 0) {
-    if (typeof showToastNotification === 'function') {
-      showToastNotification(appState.language === 'en' ? 'No reports found for this period' : 'មិនមានទិន្នន័យរបាយការណ៍សម្រាប់រយៈពេលនេះទេ');
-    }
-    return;
-  }
-  if (!window.BostarCore || typeof window.BostarCore.buildPagesReportPdfHTML !== 'function') return;
-
-  const modal = document.getElementById('pages-report-pdf-modal');
-  const paper = document.getElementById('pages-report-pdf-paper');
-  const subEl = document.getElementById('pages-report-pdf-subtitle');
-  const scrollEl = document.getElementById('pages-report-pdf-scroll');
-  if (!modal || !paper) return;
-
-  const prof = (typeof getProfileData === 'function') ? getProfileData() : {};
-  const profileName = (prof && prof.name && prof.name !== 'សមាជិក Bostar') ? prof.name : '';
-  const memberSel = (pagesReportState.selectedMember && pagesReportState.selectedMember !== 'all')
-    ? (pagesReportState.selectedMember === 'self' ? (profileName || 'ផ្ទាល់ខ្លួន') : pagesReportState.selectedMember)
-    : (m.userRole && m.userRole.isExecutive ? 'ក្រុមការងារទាំងអស់' : (profileName || 'ទាំងអស់'));
-  const periodLabel = m.timeDisplayLabel || m.stepperLabel || '';
-  const scopeLabel = memberSel;
-  if (subEl) subEl.textContent = `${periodLabel} · ${scopeLabel}`;
-
-  // Enrich entries with Khmer seller name just like the mobile cards
-  const enriched = m.entries.map(e => ({
-    ...e,
-    reporterKm: typeof mapSellerNameToKhmer === 'function' ? mapSellerNameToKhmer(e.reporter) : (e.reporter || '')
-  }));
-
-  paper.innerHTML = window.BostarCore.buildPagesReportPdfHTML({
-    entries: enriched,
-    periodLabel,
-    scopeLabel,
-    logoSrc: 'bostar-gold-emblem.jpg',
-    profileName
-  });
-
-  const safePeriod = String(periodLabel || 'Report').replace(/[^a-zA-Z0-9_-]+/g, '_');
-  _pagesReportPdfContext = { fileName: `BOSTAR_PAGES_REPORT_${safePeriod}.pdf`, isEn: !!m.isEn };
-
-  modal.classList.remove('hidden');
-  if (scrollEl) scrollEl.scrollTop = 0;
-  if (typeof lucide !== 'undefined') lucide.createIcons();
-}
-
-function closePagesReportPdfModal() {
-  const modal = document.getElementById('pages-report-pdf-modal');
-  if (modal) modal.classList.add('hidden');
-}
-
-function printPagesReportPDF() {
-  const paper = document.getElementById('pages-report-pdf-paper');
-  if (!paper) return;
-  if (window.BostarCore && typeof window.BostarCore.printElementAsVectorPdf === 'function') {
-    window.BostarCore.printElementAsVectorPdf(paper, _pagesReportPdfContext.fileName);
-    return;
-  }
-  window.print();
-}
-
-async function confirmDownloadPagesReportPDF() {
-  const paper = document.getElementById('pages-report-pdf-paper');
-  const btn = document.getElementById('btn-confirm-pages-pdf');
-  if (!paper || !window.BostarCore || typeof window.BostarCore.exportElementAsPdf !== 'function') return;
-
-  const origHtml = btn ? btn.innerHTML : '';
-  if (btn) {
-    btn.disabled = true;
-    btn.innerHTML = `<span>${_pagesReportPdfContext.isEn ? 'Generating...' : 'កំពុងបង្កើត...'}</span>`;
-  }
-  try {
-    // Exact same proven 540px BOSTAR INVOICE PDF pipeline
-    const res = await window.BostarCore.exportElementAsPdf(paper, _pagesReportPdfContext.fileName, { preferShare: true });
-    if (res && res.ok) {
-      if (res.method !== 'cancelled' && typeof showToastNotification === 'function') {
-        showToastNotification(_pagesReportPdfContext.isEn ? 'Pages Report PDF ready ✓' : 'ទាញយក PDF របាយការណ៍ Pages រួចរាល់ ✓');
-      }
-    } else {
-      printPagesReportPDF();
-    }
-  } catch (_) {
-    printPagesReportPDF();
-  } finally {
-    if (btn) {
-      btn.disabled = false;
-      btn.innerHTML = origHtml;
-      if (typeof lucide !== 'undefined') lucide.createIcons();
-    }
-  }
-}
-
-window.openPagesReportPdfModal = openPagesReportPdfModal;
-window.closePagesReportPdfModal = closePagesReportPdfModal;
-window.confirmDownloadPagesReportPDF = confirmDownloadPagesReportPDF;
-window.printPagesReportPDF = printPagesReportPDF;
-window.downloadPagesReportPDF = openPagesReportPdfModal;
 window.openDailyReportModal = openDailyReportModal;
 window.calculateDailyReportMetrics = calculateDailyReportMetrics;
 window.getDailyReportData = getDailyReportData;

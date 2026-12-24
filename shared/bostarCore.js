@@ -237,80 +237,70 @@
       try { await document.fonts.ready; } catch (_) {}
     }
 
-    // Clone offscreen at configurable width (default 540px for Invoice; 820px for wide A4 reports)
-    const renderWidth = Number(options.renderWidth) || 540;
-    const renderScale = Number(options.scale) || (renderWidth > 600 ? 2.4 : 3.2);
-    const skipInvoiceTweaks = !!options.skipInvoiceTweaks;
-
+    // Clone offscreen at 540px so 11-12px invoice typography scales to crisp ~12pt across A4 width
     const clone = paperEl.cloneNode(true);
     clone.style.position = 'fixed';
     clone.style.left = '-99999px';
     clone.style.top = '0';
-    clone.style.width = `${renderWidth}px`;
-    clone.style.maxWidth = `${renderWidth}px`;
-    clone.style.transform = 'none';
-    clone.style.transformOrigin = 'top left';
+    clone.style.width = '540px';
+    clone.style.maxWidth = '540px';
     clone.style.margin = '0';
     clone.style.border = 'none';
     clone.style.boxShadow = 'none';
     clone.style.borderRadius = '0';
     clone.style.background = '#ffffff';
     clone.style.color = '#0f172a';
-    if (!skipInvoiceTweaks) {
-      clone.style.padding = '20px';
-    }
+    clone.style.padding = '20px';
     clone.style.boxSizing = 'border-box';
     clone.style.fontFamily = "'Plus Jakarta Sans', 'Kantumruy Pro', Arial, sans-serif";
-    // Compensate html2canvas downward Khmer baseline shift in Invoice PDF export without altering live UI preview
-    if (!skipInvoiceTweaks) {
-      const isMobilePdf = typeof navigator !== 'undefined' && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
-      const headerLift = isMobilePdf ? '-6px' : '-2px';
-      const rootWrap = clone.firstElementChild;
-      const topHdr = rootWrap && rootWrap.firstElementChild;
-      if (topHdr) {
-        const logoImg = topHdr.querySelector('img');
-        if (isMobilePdf) {
-          topHdr.style.paddingBottom = '15px';
-          if (logoImg) logoImg.style.marginTop = '4px';
-          if (logoImg && logoImg.nextElementSibling) {
-            logoImg.nextElementSibling.style.marginTop = '-4px';
-            logoImg.nextElementSibling.style.paddingBottom = '4px';
-          }
-          if (topHdr.children && topHdr.children[1]) {
-            topHdr.children[1].style.marginTop = '-4px';
-            topHdr.children[1].style.paddingBottom = '4px';
-          }
-        } else {
-          if (logoImg && logoImg.nextElementSibling) {
-            logoImg.nextElementSibling.style.marginTop = headerLift;
-          }
-          if (topHdr.children && topHdr.children[1]) {
-            topHdr.children[1].style.marginTop = headerLift;
-          }
+    // Compensate html2canvas downward Khmer baseline shift in PDF export without altering live UI preview
+    const isMobilePdf = typeof navigator !== 'undefined' && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
+    const headerLift = isMobilePdf ? '-6px' : '-2px';
+    const rootWrap = clone.firstElementChild;
+    const topHdr = rootWrap && rootWrap.firstElementChild;
+    if (topHdr) {
+      const logoImg = topHdr.querySelector('img');
+      if (isMobilePdf) {
+        topHdr.style.paddingBottom = '15px';
+        if (logoImg) logoImg.style.marginTop = '4px';
+        if (logoImg && logoImg.nextElementSibling) {
+          logoImg.nextElementSibling.style.marginTop = '-4px';
+          logoImg.nextElementSibling.style.paddingBottom = '4px';
+        }
+        if (topHdr.children && topHdr.children[1]) {
+          topHdr.children[1].style.marginTop = '-4px';
+          topHdr.children[1].style.paddingBottom = '4px';
+        }
+      } else {
+        if (logoImg && logoImg.nextElementSibling) {
+          logoImg.nextElementSibling.style.marginTop = headerLift;
+        }
+        if (topHdr.children && topHdr.children[1]) {
+          topHdr.children[1].style.marginTop = headerLift;
         }
       }
-      const rowPadTop = isMobilePdf ? '2px' : '6px';
-      const rowPadBot = isMobilePdf ? '12px' : '8px';
-      const totPadTop = isMobilePdf ? '3px' : '7px';
-      const totPadBot = isMobilePdf ? '11px' : '7px';
-      clone.querySelectorAll('th, tbody tr:not(:last-child) td').forEach(cell => {
-        cell.style.paddingTop = rowPadTop;
-        cell.style.paddingBottom = rowPadBot;
-        cell.style.verticalAlign = 'middle';
-      });
-      clone.querySelectorAll('tbody tr:last-child td').forEach(cell => {
-        cell.style.paddingTop = totPadTop;
-        cell.style.paddingBottom = totPadBot;
-        cell.style.verticalAlign = 'middle';
-      });
-      clone.querySelectorAll('div').forEach(box => {
-        const bg = String(box.style.background || box.style.backgroundColor || '');
-        if (bg.includes('f1f5f9') || bg.includes('241, 245, 249')) {
-          box.style.paddingTop = rowPadTop;
-          box.style.paddingBottom = rowPadBot;
-        }
-      });
     }
+    const rowPadTop = isMobilePdf ? '2px' : '6px';
+    const rowPadBot = isMobilePdf ? '12px' : '8px';
+    const totPadTop = isMobilePdf ? '3px' : '7px';
+    const totPadBot = isMobilePdf ? '11px' : '7px';
+    clone.querySelectorAll('th, tbody tr:not(:last-child) td').forEach(cell => {
+      cell.style.paddingTop = rowPadTop;
+      cell.style.paddingBottom = rowPadBot;
+      cell.style.verticalAlign = 'middle';
+    });
+    clone.querySelectorAll('tbody tr:last-child td').forEach(cell => {
+      cell.style.paddingTop = totPadTop;
+      cell.style.paddingBottom = totPadBot;
+      cell.style.verticalAlign = 'middle';
+    });
+    clone.querySelectorAll('div').forEach(box => {
+      const bg = String(box.style.background || box.style.backgroundColor || '');
+      if (bg.includes('f1f5f9') || bg.includes('241, 245, 249')) {
+        box.style.paddingTop = rowPadTop;
+        box.style.paddingBottom = rowPadBot;
+      }
+    });
     document.body.appendChild(clone);
 
     try {
@@ -319,15 +309,7 @@
         img.complete ? Promise.resolve() : new Promise(r => { img.onload = r; img.onerror = r; })
       )));
 
-      const canvas = await html2canvas(clone, {
-        scale: renderScale,
-        useCORS: true,
-        backgroundColor: '#ffffff',
-        width: renderWidth,
-        windowWidth: renderWidth,
-        scrollX: 0,
-        scrollY: 0
-      });
+      const canvas = await html2canvas(clone, { scale: 3.2, useCORS: true, backgroundColor: '#ffffff', width: 540, windowWidth: 540 });
       const imgData = canvas.toDataURL('image/jpeg', 0.98);
       const { jsPDF } = global.jspdf;
       const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
@@ -628,238 +610,6 @@
     return { ok: true, method: 'vector_print' };
   }
 
-  function buildPagesReportPdfHTML({ entries = [], periodLabel = '', scopeLabel = '', logoSrc = 'bostar-gold-emblem.jpg', profileName = '' } = {}) {
-    const esc = (s) => String(s == null ? '' : s)
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
-
-    const toIsoSortKey = (r, dateStr) => {
-      const raw = String(r.isoDate || '').trim();
-      if (/^\d{4}-\d{2}-\d{2}/.test(raw)) return raw.slice(0, 10);
-      const m = String(dateStr || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-      if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
-      return '';
-    };
-
-    const formatShortDate = (isoKey, fallback) => {
-      if (/^\d{4}-\d{2}-\d{2}$/.test(isoKey)) {
-        return `${isoKey.slice(8, 10)}/${isoKey.slice(5, 7)}/${isoKey.slice(0, 4)}`;
-      }
-      return fallback || '—';
-    };
-
-    // Sort chronologically (01 -> 31) matching BOSTAR INVOICE dailyList standard, then by boxes high -> low
-    const norm = (Array.isArray(entries) ? entries : []).map(r => {
-      const rawDate = r.ddmmyyyy || r.date || r.isoDate || '—';
-      const isoKey = toIsoSortKey(r, rawDate);
-      const dateStr = formatShortDate(isoKey, rawDate);
-      const page = String(r.page || r.pageName || '—').trim() || '—';
-      const seller = String(r.reporterKm || r.reporter || r.seller || r.staff || '—').trim() || '—';
-      const target = num(r.chatTarget);
-      const mistake = num(r.chatMistake);
-      const chatTotal = num(r.chatTotal) || (target + mistake);
-      const calls = num(r.callDirect != null ? r.callDirect : r.calls);
-      const newP = num(r.buyNewP);
-      const newB = num(r.buyNewB);
-      const oldP = num(r.buyOldP);
-      const oldB = num(r.buyOldB);
-      const fwP = num(r.buyFollowP);
-      const fwB = num(r.buyFollowB);
-      const buyers = num(r.totalOrders) || (newP + oldP + fwP);
-      const boxes = num(r.totalBoxes) || (newB + oldB + fwB);
-      const closePct = target > 0 ? (buyers / target) * 100 : 0;
-      return { dateStr, isoDate: isoKey, page, seller, target, mistake, chatTotal, calls, newP, newB, oldP, oldB, fwP, fwB, buyers, boxes, closePct };
-    }).sort((a, b) => {
-      const byDate = (a.isoDate || '').localeCompare(b.isoDate || '');
-      if (byDate !== 0) return byDate;
-      const byBoxes = b.boxes - a.boxes;
-      if (byBoxes !== 0) return byBoxes;
-      return a.page.localeCompare(b.page);
-    });
-
-    const tot = norm.reduce((a, r) => {
-      a.target += r.target; a.mistake += r.mistake; a.chatTotal += r.chatTotal; a.calls += r.calls;
-      a.newP += r.newP; a.newB += r.newB; a.oldP += r.oldP; a.oldB += r.oldB;
-      a.fwP += r.fwP; a.fwB += r.fwB; a.buyers += r.buyers; a.boxes += r.boxes;
-      return a;
-    }, { target: 0, mistake: 0, chatTotal: 0, calls: 0, newP: 0, newB: 0, oldP: 0, oldB: 0, fwP: 0, fwB: 0, buyers: 0, boxes: 0 });
-
-    const targetPct = tot.chatTotal > 0 ? ((tot.target / tot.chatTotal) * 100).toFixed(1) : '0.0';
-    const mistakePct = tot.chatTotal > 0 ? ((tot.mistake / tot.chatTotal) * 100).toFixed(1) : '0.0';
-    const callPct = tot.target > 0 ? ((tot.calls / tot.target) * 100).toFixed(1) : '0.0';
-    const closingPct = tot.target > 0 ? ((tot.buyers / tot.target) * 100).toFixed(1) : '0.0';
-
-    // Page-by-page ranking (ranked #1 highest boxes -> lowest)
-    const pageMap = new Map();
-    norm.forEach(r => {
-      const cur = pageMap.get(r.page) || { page: r.page, count: 0, target: 0, mistake: 0, chatTotal: 0, calls: 0, buyers: 0, boxes: 0 };
-      cur.count += 1; cur.target += r.target; cur.mistake += r.mistake; cur.chatTotal += r.chatTotal;
-      cur.calls += r.calls; cur.buyers += r.buyers; cur.boxes += r.boxes;
-      pageMap.set(r.page, cur);
-    });
-    const pageList = Array.from(pageMap.values()).sort((a, b) => (b.boxes - a.boxes) || (b.target - a.target));
-
-    const pageSummaryHtml = pageList.length >= 2 ? `
-      <div style="font-size:10.5px; font-weight:800; color:#0f2c59; margin-top:12px; margin-bottom:5px;">
-        ១. សង្ខេបប្រៀបធៀបតាមផេក (${pageList.length} ផេក)
-      </div>
-      <table style="width:100%; border-collapse:collapse; font-size:10px;">
-        <thead>
-          <tr style="background:#0f2c59; color:#ffffff;">
-            <th style="padding:6px 4px; text-align:center; width:26px; vertical-align:middle;">ល.រ</th>
-            <th style="padding:6px 5px; text-align:left; vertical-align:middle;">ឈ្មោះផេក</th>
-            <th style="padding:6px 4px; text-align:center; white-space:nowrap; vertical-align:middle;">គោល/ប៉ះ</th>
-            <th style="padding:6px 4px; text-align:center; width:34px; white-space:nowrap; vertical-align:middle;">ខល</th>
-            <th style="padding:6px 4px; text-align:center; width:44px; white-space:nowrap; vertical-align:middle;">ប្រអប់</th>
-            <th style="padding:6px 5px; text-align:right; width:50px; white-space:nowrap; vertical-align:middle;">បិទ %</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${pageList.map((p, idx) => {
-            const pClose = p.target > 0 ? ((p.buyers / p.target) * 100).toFixed(1) : '0.0';
-            const closeCol = Number(pClose) >= 25 ? '#059669' : '#d97706';
-            return `
-              <tr style="border-bottom:1px solid #e2e8f0; background:${idx % 2 === 1 ? '#f8fafc' : '#ffffff'};">
-                <td style="padding:6px 4px; text-align:center; vertical-align:middle;">${idx + 1}</td>
-                <td style="padding:6px 5px; font-weight:700; color:#0f172a; vertical-align:middle;">${esc(p.page)} <span style="font-weight:500; color:#64748b; font-size:9px;">(${p.count})</span></td>
-                <td style="padding:6px 4px; text-align:center; white-space:nowrap; vertical-align:middle;"><b>${p.target}</b> <span style="color:#64748b;">/ ${p.mistake}</span></td>
-                <td style="padding:6px 4px; text-align:center; vertical-align:middle;">${p.calls}</td>
-                <td style="padding:6px 4px; text-align:center; font-weight:800; color:#0f2c59; vertical-align:middle;">${p.boxes}</td>
-                <td style="padding:6px 5px; text-align:right; font-weight:700; color:${closeCol}; white-space:nowrap; vertical-align:middle;">${pClose}%</td>
-              </tr>`;
-          }).join('')}
-          <tr style="background:#f8fafc; font-weight:700; border-top:1.5px solid #0f2c59;">
-            <td colspan="2" style="padding:6px 5px; text-align:right;">សរុបផេកទាំងអស់</td>
-            <td style="padding:6px 4px; text-align:center; white-space:nowrap;">${tot.target} / ${tot.mistake}</td>
-            <td style="padding:6px 4px; text-align:center;">${tot.calls}</td>
-            <td style="padding:6px 4px; text-align:center; color:#0f2c59;">${tot.boxes}</td>
-            <td style="padding:6px 5px; text-align:right; color:#059669;">${closingPct}%</td>
-          </tr>
-        </tbody>
-      </table>
-    ` : '';
-
-    // Auto Insights
-    const bestPage = pageList[0];
-    const dayMap = new Map();
-    norm.forEach(r => {
-      const cur = dayMap.get(r.dateStr) || { dateStr: r.dateStr, boxes: 0, target: 0 };
-      cur.boxes += r.boxes; cur.target += r.target;
-      dayMap.set(r.dateStr, cur);
-    });
-    const bestDay = Array.from(dayMap.values()).sort((a, b) => b.boxes - a.boxes)[0];
-    const sources = [
-      { label: 'ភ្ញៀវថ្មី', val: tot.newB },
-      { label: 'ភ្ញៀវចាស់', val: tot.oldB },
-      { label: 'Follow Up', val: tot.fwB }
-    ].sort((a, b) => b.val - a.val);
-    const topSrc = sources[0];
-    const topSrcPct = tot.boxes > 0 ? ((topSrc.val / tot.boxes) * 100).toFixed(1) : '0.0';
-
-    const now = new Date();
-    const pad2 = (n) => String(n).padStart(2, '0');
-    const dateStrNow = `${pad2(now.getDate())}.${pad2(now.getMonth() + 1)}.${now.getFullYear()}`;
-    const issuer = String(profileName || 'BOSTAR GROUP').trim();
-    const detailHeading = pageList.length >= 2
-      ? `២. តារាងរបាយការណ៍លម្អិតតាមថ្ងៃ (${norm.length} របាយការណ៍)`
-      : `តារាងរបាយការណ៍លម្អិតតាមថ្ងៃ (${norm.length} របាយការណ៍)`;
-
-    return `
-      <div style="font-family: 'Plus Jakarta Sans', 'Kantumruy Pro', Arial, sans-serif; background: #ffffff; color: #0f172a; font-size: 11px; line-height: 1.4;">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; border-bottom:2px solid #0f2c59; padding-bottom:10px;">
-          <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-            <img src="${esc(logoSrc)}" alt="Bostar" style="width:42px; height:42px; border-radius:8px; object-fit:cover; flex-shrink:0;">
-            <div style="min-width:0;">
-              <div style="font-weight:800; font-size:12.5px; color:#0f2c59;">BOSTAR GROUP CO., LTD</div>
-              <div style="font-size:9.5px; color:#475569; line-height:1.35;">របាយការណ៍វិភាគឆាត និងលទ្ធផលលក់តាមផេក</div>
-              <div style="font-size:9.5px; color:#334155;">វិសាលភាព៖ <b>${esc(scopeLabel || 'ផេកទាំងអស់')}</b></div>
-            </div>
-          </div>
-          <div style="text-align:right; flex-shrink:0;">
-            <div style="font-weight:900; font-size:14px; color:#0f2c59; letter-spacing:0.4px;">PAGES REPORT</div>
-            <div style="font-size:10px; color:#334155;">Date: ${dateStrNow}</div>
-            <div style="font-size:10px; color:#334155;">រយៈពេល៖ <b>${esc(periodLabel || 'ទាំងអស់')}</b></div>
-            <div style="font-size:9.5px; color:#475569;">Issued by: BostarApps</div>
-          </div>
-        </div>
-
-        <div style="display:flex; justify-content:space-between; align-items:center; background:#f1f5f9; padding:7px 10px; line-height:1.35; margin-top:10px; border-radius:6px; font-size:10.5px; font-weight:700; gap:8px; flex-wrap:wrap;">
-          <span>សរុបលក់បាន៖ <span style="color:#0f2c59;">${tot.boxes} ប្រអប់</span> (ថ្មី ${tot.newB} · ចាស់ ${tot.oldB} · FW ${tot.fwB})</span>
-          <span style="color:#059669;">អត្រាបិទលក់៖ ${closingPct}%</span>
-        </div>
-
-        <div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; margin-top:8px; font-size:10px;">
-          <div style="border:1px solid #e2e8f0; border-radius:6px; padding:6px 8px; background:#f8fafc; display:flex; justify-content:space-between; align-items:center;">
-            <span style="color:#475569;">ឆាតសរុប (គោល/ប៉ះ)</span>
-            <strong style="color:#0f172a;">${tot.chatTotal} (${tot.target}/${tot.mistake})</strong>
-          </div>
-          <div style="border:1px solid #e2e8f0; border-radius:6px; padding:6px 8px; background:#f8fafc; display:flex; justify-content:space-between; align-items:center;">
-            <span style="color:#475569;">ខលផ្ទាល់ (អត្រាខល)</span>
-            <strong style="color:#0f172a;">${tot.calls} (${callPct}%)</strong>
-          </div>
-        </div>
-
-        ${pageSummaryHtml}
-
-        <div style="font-size:10.5px; font-weight:800; color:#0f2c59; margin-top:12px; margin-bottom:5px;">
-          ${detailHeading}
-        </div>
-        <table style="width:100%; border-collapse:collapse; font-size:10px;">
-          <thead>
-            <tr style="background:#0f2c59; color:#ffffff;">
-              <th style="padding:6px 3px; text-align:center; width:24px; vertical-align:middle;">ល.រ</th>
-              <th style="padding:6px 4px; text-align:left; width:62px; white-space:nowrap; vertical-align:middle;">ថ្ងៃទី</th>
-              <th style="padding:6px 5px; text-align:left; vertical-align:middle;">ផេក / អ្នកលក់</th>
-              <th style="padding:6px 4px; text-align:center; white-space:nowrap; vertical-align:middle;">គោល/ប៉ះ</th>
-              <th style="padding:6px 4px; text-align:center; white-space:nowrap; vertical-align:middle;">ថ្មី·ចាស់·FW</th>
-              <th style="padding:6px 5px; text-align:right; width:42px; white-space:nowrap; vertical-align:middle;">ប្រអប់</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${norm.map((r, i) => `
-              <tr style="border-bottom:1px solid #e2e8f0; background:${i % 2 === 1 ? '#f8fafc' : '#ffffff'};">
-                <td style="padding:6px 3px; text-align:center; vertical-align:middle;">${i + 1}</td>
-                <td style="padding:6px 4px; white-space:nowrap; color:#334155; vertical-align:middle;">${esc(r.dateStr.slice(0, 5))}</td>
-                <td style="padding:6px 5px; vertical-align:middle; line-height:1.3;">
-                  <div style="font-weight:700; color:#0f172a;">${esc(r.page)}</div>
-                  <div style="font-size:9px; color:#64748b;">${esc(r.seller)}${r.calls > 0 ? ` · ខល ${r.calls}` : ''}</div>
-                </td>
-                <td style="padding:6px 4px; text-align:center; white-space:nowrap; vertical-align:middle;"><b>${r.target}</b> <span style="color:#64748b;">/ ${r.mistake}</span></td>
-                <td style="padding:6px 4px; text-align:center; white-space:nowrap; color:#334155; vertical-align:middle;">${r.newB}·${r.oldB}·${r.fwB}</td>
-                <td style="padding:6px 5px; text-align:right; font-weight:800; color:#0f2c59; white-space:nowrap; vertical-align:middle;">${r.boxes}</td>
-              </tr>
-            `).join('')}
-            <tr style="background:#f8fafc; font-weight:700; border-top:2px solid #0f2c59;">
-              <td colspan="3" style="padding:7px 5px; text-align:right; vertical-align:middle;">សរុបរួម (TOTAL)</td>
-              <td style="padding:7px 4px; text-align:center; white-space:nowrap; vertical-align:middle;">${tot.target} / ${tot.mistake}</td>
-              <td style="padding:7px 4px; text-align:center; white-space:nowrap; vertical-align:middle;">${tot.newB}·${tot.oldB}·${tot.fwB}</td>
-              <td style="padding:7px 5px; text-align:right; color:#0f2c59; font-weight:800; white-space:nowrap; vertical-align:middle;">${tot.boxes}</td>
-            </tr>
-            <tr style="background:#ecfdf5; font-weight:800; border-top:1px solid #a7f3d0;">
-              <td colspan="5" style="padding:7px 5px; text-align:right; color:#065f46; vertical-align:middle;">អត្រាបិទការលក់សរុប (ភ្ញៀវទិញ ${tot.buyers} / គោលដៅ ${tot.target})</td>
-              <td style="padding:7px 5px; text-align:right; color:#059669; white-space:nowrap; vertical-align:middle;">${closingPct}%</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <div style="margin-top:10px; padding:8px 10px; border-radius:6px; background:#f8fafc; border:1px solid #e2e8f0; font-size:9.5px; color:#334155; line-height:1.55;">
-          <b style="color:#0f2c59;">សង្ខេបវិភាគ (Insight)៖</b>
-          ${bestPage ? `ផេកលេចធ្លោ៖ <b>${esc(bestPage.page)}</b> (${bestPage.boxes} ប្រអប់) · ` : ''}
-          ${bestDay ? `ថ្ងៃខ្ពស់បំផុត៖ <b>${esc(bestDay.dateStr)}</b> (${bestDay.boxes} ប្រអប់) · ` : ''}
-          គោលដៅ ${targetPct}% (ប៉ះដៃ ${mistakePct}%) · ប្រភពចម្បង៖ <b>${topSrc.label} (${topSrcPct}%)</b>
-        </div>
-
-        <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-top:14px; font-size:9.5px; color:#475569;">
-          <span>របាយការណ៍ផេកផ្លូវការ — BOSTAR GROUP CO., LTD</span>
-          <div style="text-align:right;">
-            <div>Prepared By</div>
-            <div style="font-weight:800; color:#0f172a; margin-top:2px;">${esc(issuer)}</div>
-          </div>
-        </div>
-      </div>
-    `;
-  }
-
   global.BostarCore = {
     COST_STANDARD,
     COST_EMMI,
@@ -875,7 +625,6 @@
     exportElementAsPdf,
     printElementAsVectorPdf,
     formatProductBreakdown,
-    buildInvoiceHtml,
-    buildPagesReportPdfHTML
+    buildInvoiceHtml
   };
 })(typeof window !== 'undefined' ? window : globalThis);

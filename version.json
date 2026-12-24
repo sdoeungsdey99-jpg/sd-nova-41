@@ -1,5 +1,5 @@
 {
-  "version": "70.16",
+  "version": "70.13",
   "released": "2026-12-24",
-  "notes": "v70.16: បំបាត់ការអណ្ដែតឆ្វេង-ស្ដាំលើផ្ទាំង Pages Report (បង្រួមរបារ Day/Week/Month + This Month និងចាក់សោ overflow-x-hidden) ព្រមទាំងរៀបទម្រង់ Pages Report PDF តាមស្ដង់ដា BOSTAR INVOICE 540px (ល.រ តាមថ្ងៃទី ០១->៣១)។"
+  "notes": "v70.13: ផ្ដល់រំញោចប៉ះស្តង់ដា iOS (scale 0.992 ដូចកាត Expenses) លើគ្រប់កាតទាំងអស់ និងប្រើ scaleX(0.993) translateY(1px) លើកាតតារាងវែងក្នុងវិភាគ ដើម្បីមានរំញោចស្អាតតែគ្មានគម្លាតលោត។"
 }
