@@ -23904,7 +23904,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.13';
+const CURRENT_APP_VERSION = '70.17';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -33487,9 +33487,9 @@ function computePagesReportMetrics() {
 
   let stepperLabel = isEn ? 'Today' : 'ថ្ងៃនេះ';
   if (pagesReportState.timeFilter === 'week') {
-    stepperLabel = isEn ? 'This Week' : 'សប្តាហ៍នេះ';
+    stepperLabel = isEn ? 'Current' : 'សប្តាហ៍នេះ';
   } else if (pagesReportState.timeFilter === 'month') {
-    stepperLabel = isEn ? 'This Month' : 'ខែនេះ';
+    stepperLabel = isEn ? 'Current' : 'ខែនេះ';
   }
 
   let macroBoxBadgeClass = 'text-slate-400 bg-white/5 border border-white/10 box-badge-muted';
@@ -33514,7 +33514,7 @@ function updatePagesReportViewInPlace() {
   if (!rootEl || !detailSlot) return false;
 
   const m = computePagesReportMetrics();
-  const timeBtnBase = 'h-8 flex-1 px-2 rounded-lg font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 ';
+  const timeBtnBase = 'h-8 flex-1 min-w-0 px-1.5 sm:px-2 rounded-lg font-bold text-[11.5px] sm:text-sm transition-colors flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap ';
   ['day', 'week', 'month'].forEach(f => {
     const btn = document.getElementById(`pages-rep-filter-${f}`);
     if (btn) {
@@ -33589,26 +33589,26 @@ function renderPagesReportViewContent() {
         : (isEn ? '👥 All Team' : '👥 ក្រុមការងារទាំងអស់'));
 
   return `
-    <div id="pages-report-view-root" class="space-y-2.5 select-none">
+    <div id="pages-report-view-root" class="w-full max-w-full overflow-x-hidden space-y-2.5 select-none">
       
       <!-- Top Time Filter Pills (Day | Week | Month) -->
       <div class="settings-list-card p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 shadow-lg space-y-2.5 theme-light-card">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
           <!-- Time Filter Segmented Control -->
-          <div class="flex items-center p-1 rounded-xl bg-white/5 border border-white/10 flex-1 theme-light-tab-bar">
+          <div class="flex items-center p-1 rounded-xl bg-white/5 border border-white/10 flex-1 min-w-0 theme-light-tab-bar">
             <button type="button" id="pages-rep-filter-day" onclick="setPagesReportTimeFilter('day')" 
-                    class="h-8 flex-1 px-2 rounded-lg font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 ${pagesReportState.timeFilter === 'day' ? 'bg-emerald-500 text-white shadow-md' : 'text-slate-300 hover:text-white theme-light-text-sub'}">
-              <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                    class="h-8 flex-1 min-w-0 px-1.5 sm:px-2 rounded-lg font-bold text-[11.5px] sm:text-sm transition-colors flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap ${pagesReportState.timeFilter === 'day' ? 'bg-emerald-500 text-white shadow-md' : 'text-slate-300 hover:text-white theme-light-text-sub'}">
+              <i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0"></i>
               <span>${isEn ? 'Day' : 'ថ្ងៃ'}</span>
             </button>
             <button type="button" id="pages-rep-filter-week" onclick="setPagesReportTimeFilter('week')" 
-                    class="h-8 flex-1 px-2 rounded-lg font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 ${pagesReportState.timeFilter === 'week' ? 'bg-emerald-500 text-white shadow-md' : 'text-slate-300 hover:text-white theme-light-text-sub'}">
-              <i data-lucide="calendar-range" class="w-3.5 h-3.5"></i>
+                    class="h-8 flex-1 min-w-0 px-1.5 sm:px-2 rounded-lg font-bold text-[11.5px] sm:text-sm transition-colors flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap ${pagesReportState.timeFilter === 'week' ? 'bg-emerald-500 text-white shadow-md' : 'text-slate-300 hover:text-white theme-light-text-sub'}">
+              <i data-lucide="calendar-range" class="w-3.5 h-3.5 shrink-0"></i>
               <span>${isEn ? 'Week' : 'សប្តាហ៍'}</span>
             </button>
             <button type="button" id="pages-rep-filter-month" onclick="setPagesReportTimeFilter('month')" 
-                    class="h-8 flex-1 px-2 rounded-lg font-bold text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 ${pagesReportState.timeFilter === 'month' ? 'bg-emerald-500 text-white shadow-md' : 'text-slate-300 hover:text-white theme-light-text-sub'}">
-              <i data-lucide="pie-chart" class="w-3.5 h-3.5"></i>
+                    class="h-8 flex-1 min-w-0 px-1.5 sm:px-2 rounded-lg font-bold text-[11.5px] sm:text-sm transition-colors flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap ${pagesReportState.timeFilter === 'month' ? 'bg-emerald-500 text-white shadow-md' : 'text-slate-300 hover:text-white theme-light-text-sub'}">
+              <i data-lucide="pie-chart" class="w-3.5 h-3.5 shrink-0"></i>
               <span>${isEn ? 'Month' : 'ខែ'}</span>
             </button>
           </div>
@@ -33616,17 +33616,17 @@ function renderPagesReportViewContent() {
           <!-- Date Stepper Button (< ថ្ងៃនេះ >) with Perfect Height & Colors -->
           <div class="inline-flex items-center p-1 rounded-xl bg-white/5 border border-white/10 shrink-0 theme-light-tab-bar">
             <button type="button" onclick="stepPagesReportDate(-1)" 
-                    class="h-8 w-8 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center transition-colors theme-light-stepper-btn" 
+                    class="h-8 w-7 sm:w-8 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center transition-colors theme-light-stepper-btn" 
                     title="${isEn ? 'Previous' : 'ថយក្រោយ'}">
               <i data-lucide="chevron-left" class="w-4 h-4"></i>
             </button>
             <button type="button" onclick="resetPagesReportDateToToday()" 
-                    class="h-8 px-2.5 sm:px-3 rounded-lg hover:bg-white/10 text-emerald-400 font-bold text-xs sm:text-sm transition-colors flex items-center justify-center border-x border-white/10 theme-light-stepper-text theme-light-divider" 
+                    class="h-8 px-2 sm:px-3 rounded-lg hover:bg-white/10 text-emerald-400 font-bold text-[11.5px] sm:text-sm whitespace-nowrap transition-colors flex items-center justify-center border-x border-white/10 theme-light-stepper-text theme-light-divider" 
                     title="${stepperLabel}">
               <span id="pages-rep-stepper-label">${stepperLabel}</span>
             </button>
             <button type="button" onclick="stepPagesReportDate(1)" 
-                    class="h-8 w-8 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center transition-colors theme-light-stepper-btn" 
+                    class="h-8 w-7 sm:w-8 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center transition-colors theme-light-stepper-btn" 
                     title="${isEn ? 'Next' : 'ទៅមុខ'}">
               <i data-lucide="chevron-right" class="w-4 h-4"></i>
             </button>
@@ -33833,7 +33833,7 @@ function renderPagesReportDetailSection(entries = []) {
 
               <div class="grid grid-cols-2 gap-1.5 text-[11px] sm:text-xs pt-1.5 border-t border-white/5 theme-light-divider">
                 <div class="px-2 py-1.5 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between gap-1 min-w-0">
-                  <span class="text-slate-300 font-medium theme-light-text-sub whitespace-nowrap shrink-0">💬 ឆាត៖</span>
+                  <span class="text-slate-300 font-medium theme-light-text-sub whitespace-nowrap shrink-0">💬 ${isEn ? 'Chat' : 'ឆាត'}៖</span>
                   <span class="font-mono font-bold text-white theme-light-text inline-flex items-center gap-0.5 whitespace-nowrap shrink-0">
                     <span>${g.chat}</span>
                     <span class="text-[10.5px] sm:text-xs font-mono font-normal text-slate-400">
@@ -33842,16 +33842,16 @@ function renderPagesReportDetailSection(entries = []) {
                   </span>
                 </div>
                 <div class="px-2 py-1.5 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between gap-1 min-w-0">
-                  <span class="text-slate-300 font-medium theme-light-text-sub whitespace-nowrap shrink-0">📞 ខល៖</span>
-                  <span class="font-mono font-bold text-white theme-light-text whitespace-nowrap shrink-0">${g.calls} នាក់</span>
+                  <span class="text-slate-300 font-medium theme-light-text-sub whitespace-nowrap shrink-0">📞 ${isEn ? 'Calls' : 'ខល'}៖</span>
+                  <span class="font-mono font-bold text-white theme-light-text whitespace-nowrap shrink-0">${g.calls} ${isEn ? 'Calls' : 'នាក់'}</span>
                 </div>
               </div>
 
-              <div class="p-2 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between text-xs border-t border-white/5 theme-light-divider">
-                <span class="truncate max-w-[170px] sm:max-w-[220px] font-medium text-slate-300 theme-light-text-sub">👥 អ្នកលក់៖ ${Array.from(g.reporters).join(', ') || '—'}</span>
-                <span class="font-mono text-xs font-semibold shrink-0">
-                  <span class="text-slate-300 theme-light-text-sub">ថ្មី</span> <span class="${g.newB > 0 ? 'text-emerald-400 font-bold theme-light-target' : 'text-slate-400'}">${g.newB}</span> | 
-                  <span class="text-slate-300 theme-light-text-sub">ចាស់</span> <span class="${g.oldB > 0 ? 'text-teal-400 font-bold' : 'text-slate-400'}">${g.oldB}</span> | 
+              <div class="p-2 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between gap-2 text-[11px] sm:text-xs border-t border-white/5 theme-light-divider min-w-0">
+                <span class="truncate min-w-0 flex-1 font-medium text-slate-300 theme-light-text-sub">👥 ${isEn ? 'Seller:' : 'អ្នកលក់៖'} ${Array.from(g.reporters).join(', ') || '—'}</span>
+                <span class="font-mono text-[11px] sm:text-xs font-semibold shrink-0 whitespace-nowrap">
+                  <span class="text-slate-300 theme-light-text-sub">${isEn ? 'New' : 'ថ្មី'}</span> <span class="${g.newB > 0 ? 'text-emerald-400 font-bold theme-light-target' : 'text-slate-400'}">${g.newB}</span> | 
+                  <span class="text-slate-300 theme-light-text-sub">${isEn ? 'Repeat' : 'ចាស់'}</span> <span class="${g.oldB > 0 ? 'text-teal-400 font-bold' : 'text-slate-400'}">${g.oldB}</span> | 
                   <span class="text-slate-300 theme-light-text-sub">Follow</span> <span class="${g.followB > 0 ? 'text-sky-400 font-bold' : 'text-slate-400'}">${g.followB}</span>
                 </span>
               </div>
@@ -33917,7 +33917,7 @@ function renderPagesReportDetailSection(entries = []) {
 
             <div class="grid grid-cols-2 gap-1.5 text-[11px] sm:text-xs pt-1.5 border-t border-white/5 theme-light-divider">
               <div class="px-2 py-1.5 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between gap-1 min-w-0">
-                <span class="text-slate-300 font-medium theme-light-text-sub whitespace-nowrap shrink-0">💬 ឆាត៖</span>
+                <span class="text-slate-300 font-medium theme-light-text-sub whitespace-nowrap shrink-0">💬 ${isEn ? 'Chat' : 'ឆាត'}៖</span>
                 <span class="font-mono font-bold text-white theme-light-text inline-flex items-center gap-0.5 whitespace-nowrap shrink-0">
                   <span>${g.chat}</span>
                   <span class="text-[10.5px] sm:text-xs font-mono font-normal text-slate-400">
@@ -33926,16 +33926,16 @@ function renderPagesReportDetailSection(entries = []) {
                 </span>
               </div>
               <div class="px-2 py-1.5 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between gap-1 min-w-0">
-                <span class="text-slate-300 font-medium theme-light-text-sub whitespace-nowrap shrink-0">📞 ខល៖</span>
-                <span class="font-mono font-bold text-white theme-light-text whitespace-nowrap shrink-0">${g.calls} នាក់</span>
+                <span class="text-slate-300 font-medium theme-light-text-sub whitespace-nowrap shrink-0">📞 ${isEn ? 'Calls' : 'ខល'}៖</span>
+                <span class="font-mono font-bold text-white theme-light-text whitespace-nowrap shrink-0">${g.calls} ${isEn ? 'Calls' : 'នាក់'}</span>
               </div>
             </div>
 
-            <div class="p-2 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between text-xs border-t border-white/5 theme-light-divider">
-              <span class="truncate max-w-[170px] sm:max-w-[220px] font-medium text-slate-300 theme-light-text-sub">📄 ផេក៖ ${Array.from(g.pages).join(', ') || '—'}</span>
-              <span class="font-mono text-xs font-semibold shrink-0">
-                <span class="text-slate-300 theme-light-text-sub">ថ្មី</span> <span class="${g.newB > 0 ? 'text-emerald-400 font-bold theme-light-target' : 'text-slate-400'}">${g.newB}</span> | 
-                <span class="text-slate-300 theme-light-text-sub">ចាស់</span> <span class="${g.oldB > 0 ? 'text-teal-400 font-bold' : 'text-slate-400'}">${g.oldB}</span> | 
+            <div class="p-2 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between gap-2 text-[11px] sm:text-xs border-t border-white/5 theme-light-divider min-w-0">
+              <span class="truncate min-w-0 flex-1 font-medium text-slate-300 theme-light-text-sub">📄 ${isEn ? 'Pages:' : 'ផេក៖'} ${Array.from(g.pages).join(', ') || '—'}</span>
+              <span class="font-mono text-[11px] sm:text-xs font-semibold shrink-0 whitespace-nowrap">
+                <span class="text-slate-300 theme-light-text-sub">${isEn ? 'New' : 'ថ្មី'}</span> <span class="${g.newB > 0 ? 'text-emerald-400 font-bold theme-light-target' : 'text-slate-400'}">${g.newB}</span> | 
+                <span class="text-slate-300 theme-light-text-sub">${isEn ? 'Repeat' : 'ចាស់'}</span> <span class="${g.oldB > 0 ? 'text-teal-400 font-bold' : 'text-slate-400'}">${g.oldB}</span> | 
                 <span class="text-slate-300 theme-light-text-sub">Follow</span> <span class="${g.followB > 0 ? 'text-sky-400 font-bold' : 'text-slate-400'}">${g.followB}</span>
               </span>
             </div>
@@ -33991,7 +33991,7 @@ function renderSingleCompactPageReportCard(e) {
       <!-- Traffic Line (Chat & Call) -->
       <div class="grid grid-cols-2 gap-1.5 text-[11px] sm:text-xs pt-1.5 border-t border-white/5 theme-light-divider">
         <div class="px-2 py-1.5 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between gap-1 min-w-0">
-          <span class="text-slate-300 font-medium theme-light-text-sub whitespace-nowrap shrink-0">💬 ឆាត៖</span>
+          <span class="text-slate-300 font-medium theme-light-text-sub whitespace-nowrap shrink-0">💬 ${isEn ? 'Chat' : 'ឆាត'}៖</span>
           <span class="font-mono font-bold text-white theme-light-text inline-flex items-center gap-0.5 whitespace-nowrap shrink-0">
             <span>${e.chatTotal || 0}</span>
             <span class="text-[10.5px] sm:text-xs font-mono font-normal text-slate-400">
@@ -34000,17 +34000,17 @@ function renderSingleCompactPageReportCard(e) {
           </span>
         </div>
         <div class="px-2 py-1.5 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between gap-1 min-w-0">
-          <span class="text-slate-300 font-medium theme-light-text-sub whitespace-nowrap shrink-0">📞 ខល៖</span>
-          <span class="font-mono font-bold text-white theme-light-text whitespace-nowrap shrink-0">${e.callDirect || 0} នាក់</span>
+          <span class="text-slate-300 font-medium theme-light-text-sub whitespace-nowrap shrink-0">📞 ${isEn ? 'Calls' : 'ខល'}៖</span>
+          <span class="font-mono font-bold text-white theme-light-text whitespace-nowrap shrink-0">${e.callDirect || 0} ${isEn ? 'Calls' : 'នាក់'}</span>
         </div>
       </div>
 
       <!-- Sales Breakdown Line -->
       <div class="px-2 py-1.5 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between gap-1.5 text-[11px] sm:text-xs">
-        <span class="text-slate-300 font-medium theme-light-text-sub whitespace-nowrap shrink-0">📦 លទ្ធផលលក់៖</span>
+        <span class="text-slate-300 font-medium theme-light-text-sub whitespace-nowrap shrink-0">📦 ${isEn ? 'Sales' : 'លទ្ធផលលក់'}៖</span>
         <span class="font-mono font-semibold text-[11px] sm:text-xs whitespace-nowrap shrink-0">
-          <span class="text-slate-300 theme-light-text-sub">ថ្មី</span> <span class="${(e.buyNewB || 0) > 0 ? 'text-emerald-300 font-bold theme-light-target' : 'text-slate-400'}">${e.buyNewB || 0}</span> | 
-          <span class="text-slate-300 theme-light-text-sub">ចាស់</span> <span class="${(e.buyOldB || 0) > 0 ? 'text-teal-300 font-bold' : 'text-slate-400'}">${e.buyOldB || 0}</span> | 
+          <span class="text-slate-300 theme-light-text-sub">${isEn ? 'New' : 'ថ្មី'}</span> <span class="${(e.buyNewB || 0) > 0 ? 'text-emerald-300 font-bold theme-light-target' : 'text-slate-400'}">${e.buyNewB || 0}</span> | 
+          <span class="text-slate-300 theme-light-text-sub">${isEn ? 'Repeat' : 'ចាស់'}</span> <span class="${(e.buyOldB || 0) > 0 ? 'text-teal-300 font-bold' : 'text-slate-400'}">${e.buyOldB || 0}</span> | 
           <span class="text-slate-300 theme-light-text-sub">Follow</span> <span class="${(e.buyFollowB || 0) > 0 ? 'text-sky-300 font-bold' : 'text-slate-400'}">${e.buyFollowB || 0}</span>
         </span>
       </div>

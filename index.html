@@ -116,7 +116,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="bostar-icon-512.png">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="shortcut icon" href="bostar-touch-icon-180.png">
-  <link rel="manifest" href="manifest.json?v=70.13">
+  <link rel="manifest" href="manifest.json?v=70.17">
   <meta name="screen-orientation" content="portrait">
   <meta name="x5-orientation" content="portrait">
 
@@ -131,7 +131,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=70.13">
+  <link rel="stylesheet" href="styles.tailwind.css?v=70.17">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -9180,7 +9180,7 @@
       </div>
 
       <!-- Scrollable Modal Body (Cards & Views) -->
-      <div id="daily-report-body-content" class="p-3 modal-scroll-safe-bottom overflow-y-auto flex-1 no-scrollbar space-y-2.5" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;">
+      <div id="daily-report-body-content" class="p-3 modal-scroll-safe-bottom overflow-y-auto overflow-x-hidden max-w-full flex-1 no-scrollbar space-y-2.5" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; overscroll-behavior-x: none; touch-action: pan-y;">
         <!-- Injected dynamically by renderDailyReportModal() -->
       </div>
 
@@ -11157,7 +11157,7 @@
 
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="dataService.js?v=70.13"></script>
-  <script src="app.min.js?v=70.13"></script>
+  <script src="dataService.js?v=70.17"></script>
+  <script src="app.min.js?v=70.17"></script>
 </body>
 </html>
