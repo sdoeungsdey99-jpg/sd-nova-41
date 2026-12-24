@@ -1,5 +1,5 @@
 {
-  "version": "70.13",
+  "version": "70.14",
   "released": "2026-12-24",
-  "notes": "v70.13: ផ្ដល់រំញោចប៉ះស្តង់ដា iOS (scale 0.992 ដូចកាត Expenses) លើគ្រប់កាតទាំងអស់ និងប្រើ scaleX(0.993) translateY(1px) លើកាតតារាងវែងក្នុងវិភាគ ដើម្បីមានរំញោចស្អាតតែគ្មានគម្លាតលោត។"
+  "notes": "v70.14: បន្ថែមប៊ូតុងទាញយក PDF របាយការណ៍ Pages (5-Section A4 Analytical PDF: KPI ៤ ប្រអប់, ប្រៀបធៀបតាមផេក, តារាងលម្អិត + សរុបរួម, និង Auto Insight) នៅជិតប៊ូតុង Reload ទាំង Mobile និង Desktop Nova 4.1។"
 }

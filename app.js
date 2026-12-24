@@ -23904,7 +23904,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.13';
+const CURRENT_APP_VERSION = '70.14';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -34029,6 +34029,7 @@ function renderDailyReportModal() {
   const headerSubtitle = document.getElementById('daily-report-header-subtitle');
   const headerIconBox = document.getElementById('daily-report-header-icon-box');
   const refreshBtn = document.getElementById('btn-daily-report-refresh');
+  const pdfBtn = document.getElementById('btn-daily-report-pdf');
   const resetBtn = document.getElementById('btn-daily-report-reset');
 
   const syncHeaderIcon = (iconName) => {
@@ -34042,6 +34043,7 @@ function renderDailyReportModal() {
     if (headerTitle) headerTitle.textContent = isEn ? 'Pages Report' : 'របាយការណ៍ Pages';
     if (headerSubtitle) headerSubtitle.textContent = isEn ? 'Real-time sync from Tab Report' : 'ស្រង់ទិន្នន័យជាក់ស្តែងតាមផេក និងសមាជិក';
     syncHeaderIcon('layout-grid');
+    if (pdfBtn) pdfBtn.classList.remove('hidden');
     if (refreshBtn) refreshBtn.classList.remove('hidden');
     if (resetBtn) resetBtn.classList.add('hidden');
     container.innerHTML = renderPagesReportViewContent();
@@ -34057,6 +34059,7 @@ function renderDailyReportModal() {
   if (headerTitle) headerTitle.textContent = isEn ? 'Daily Sales Report' : 'របាយការណ៍លក់ប្រចាំថ្ងៃ';
   if (headerSubtitle) headerSubtitle.textContent = isEn ? 'Quick [+] or [-] input' : 'បំពេញទិន្នន័យរហ័សដោយចុច [+] ឬ [-]';
   syncHeaderIcon('clipboard-check');
+  if (pdfBtn) pdfBtn.classList.add('hidden');
   if (refreshBtn) refreshBtn.classList.add('hidden');
   if (resetBtn) resetBtn.classList.remove('hidden');
 
@@ -34343,6 +34346,47 @@ function resetDailyReportFields() {
 window.renderDailyReportModal = renderDailyReportModal;
 window.closeDailyReportModal = closeDailyReportModal;
 window.resetDailyReportFields = resetDailyReportFields;
+async function downloadPagesReportPDF(event) {
+  if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
+  const m = computePagesReportMetrics();
+  if (!m || !Array.isArray(m.entries) || m.entries.length === 0) {
+    if (typeof showToastNotification === 'function') {
+      showToastNotification(appState.language === 'en' ? 'No reports found for this period' : 'មិនមានទិន្នន័យរបាយការណ៍សម្រាប់រយៈពេលនេះទេ');
+    }
+    return;
+  }
+  if (!window.BostarCore || typeof window.BostarCore.buildPagesReportPdfHTML !== 'function' || typeof window.BostarCore.exportElementAsPdf !== 'function') {
+    return;
+  }
+  const host = document.getElementById('invoice-pdf-render-host') || (() => {
+    const d = document.createElement('div');
+    d.id = 'invoice-pdf-render-host';
+    d.style.cssText = 'position:fixed;left:-99999px;top:0;z-index:-1;pointer-events:none;';
+    document.body.appendChild(d);
+    return d;
+  })();
+  const prof = (typeof getProfileData === 'function') ? getProfileData() : {};
+  const memberSel = (pagesReportState.selectedMember && pagesReportState.selectedMember !== 'all')
+    ? pagesReportState.selectedMember
+    : (prof.name || 'ទាំងអស់');
+  const scopeLabel = `${m.isEn ? 'All Pages' : 'ផេកទាំងអស់'} · ${memberSel}`;
+  host.innerHTML = window.BostarCore.buildPagesReportPdfHTML({
+    entries: m.entries,
+    periodLabel: m.timeDisplayLabel || m.stepperLabel || '',
+    scopeLabel
+  });
+  const paper = document.getElementById('pages-report-pdf-paper');
+  const safePeriod = String(m.stepperLabel || 'Report').replace(/[^a-zA-Z0-9_-]+/g, '_');
+  const fileName = `Pages_Report_${safePeriod}.pdf`;
+  try {
+    const res = await window.BostarCore.exportElementAsPdf(paper, fileName, { preferShare: true });
+    if (res && res.ok && res.method !== 'cancelled' && typeof showToastNotification === 'function') {
+      showToastNotification(m.isEn ? 'Pages Report PDF ready ✓' : 'ទាញយក PDF របាយការណ៍ Pages រួចរាល់ ✓');
+    }
+  } catch (_) {}
+  host.innerHTML = '';
+}
+window.downloadPagesReportPDF = downloadPagesReportPDF;
 window.openDailyReportModal = openDailyReportModal;
 window.calculateDailyReportMetrics = calculateDailyReportMetrics;
 window.getDailyReportData = getDailyReportData;

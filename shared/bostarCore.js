@@ -610,6 +610,221 @@
     return { ok: true, method: 'vector_print' };
   }
 
+  function buildPagesReportPdfHTML({ entries = [], periodLabel = '', scopeLabel = '' } = {}) {
+    const esc = (s) => String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+
+    const norm = (Array.isArray(entries) ? entries : []).map(r => {
+      const dateStr = r.ddmmyyyy || r.date || r.isoDate || '—';
+      const page = String(r.page || r.pageName || '—').trim() || '—';
+      const seller = String(r.reporter || r.seller || r.staff || '—').trim() || '—';
+      const target = num(r.chatTarget);
+      const mistake = num(r.chatMistake);
+      const chatTotal = num(r.chatTotal) || (target + mistake);
+      const calls = num(r.callDirect != null ? r.callDirect : r.calls);
+      const newP = num(r.buyNewP);
+      const newB = num(r.buyNewB);
+      const oldP = num(r.buyOldP);
+      const oldB = num(r.buyOldB);
+      const fwP = num(r.buyFollowP);
+      const fwB = num(r.buyFollowB);
+      const buyers = num(r.totalOrders) || (newP + oldP + fwP);
+      const boxes = num(r.totalBoxes) || (newB + oldB + fwB);
+      const closePct = target > 0 ? (buyers / target) * 100 : 0;
+      return { dateStr, isoDate: r.isoDate || '', page, seller, target, mistake, chatTotal, calls, newP, newB, oldP, oldB, fwP, fwB, buyers, boxes, closePct };
+    });
+
+    const tot = norm.reduce((a, r) => {
+      a.target += r.target; a.mistake += r.mistake; a.chatTotal += r.chatTotal; a.calls += r.calls;
+      a.newP += r.newP; a.newB += r.newB; a.oldP += r.oldP; a.oldB += r.oldB;
+      a.fwP += r.fwP; a.fwB += r.fwB; a.buyers += r.buyers; a.boxes += r.boxes;
+      return a;
+    }, { target: 0, mistake: 0, chatTotal: 0, calls: 0, newP: 0, newB: 0, oldP: 0, oldB: 0, fwP: 0, fwB: 0, buyers: 0, boxes: 0 });
+
+    const targetPct = tot.chatTotal > 0 ? ((tot.target / tot.chatTotal) * 100).toFixed(1) : '0.0';
+    const mistakePct = tot.chatTotal > 0 ? ((tot.mistake / tot.chatTotal) * 100).toFixed(1) : '0.0';
+    const callPct = tot.target > 0 ? ((tot.calls / tot.target) * 100).toFixed(1) : '0.0';
+    const closingPct = tot.target > 0 ? ((tot.buyers / tot.target) * 100).toFixed(1) : '0.0';
+
+    // Section 3: Page-by-page aggregation
+    const pageMap = new Map();
+    norm.forEach(r => {
+      const cur = pageMap.get(r.page) || { page: r.page, count: 0, target: 0, mistake: 0, chatTotal: 0, calls: 0, buyers: 0, boxes: 0 };
+      cur.count += 1; cur.target += r.target; cur.mistake += r.mistake; cur.chatTotal += r.chatTotal;
+      cur.calls += r.calls; cur.buyers += r.buyers; cur.boxes += r.boxes;
+      pageMap.set(r.page, cur);
+    });
+    const pageList = Array.from(pageMap.values()).sort((a, b) => (b.boxes - a.boxes) || (b.target - a.target));
+
+    const pageSummaryHtml = pageList.length >= 2 ? `
+      <div style="font-size:12px;font-weight:800;color:#0f172a;margin:16px 0 8px;display:flex;align-items:center;gap:6px;">
+        <span style="display:inline-block;width:4px;height:14px;border-radius:2px;background:#ea580c;"></span>
+        សង្ខេបប្រៀបធៀបតាមផេក (Page-by-Page Comparison)
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:11px;border:1px solid #cbd5e1;">
+        <thead>
+          <tr style="background:#0f172a;color:#ffffff;">
+            <th style="padding:7px 8px;text-align:left;">ឈ្មោះផេក</th>
+            <th style="padding:7px 6px;text-align:center;">របាយការណ៍</th>
+            <th style="padding:7px 6px;text-align:center;">គោលដៅ</th>
+            <th style="padding:7px 6px;text-align:center;">ប៉ះដៃ (%)</th>
+            <th style="padding:7px 6px;text-align:center;">ខលផ្ទាល់</th>
+            <th style="padding:7px 6px;text-align:center;">ភ្ញៀវទិញ</th>
+            <th style="padding:7px 6px;text-align:center;">ប្រអប់សរុប</th>
+            <th style="padding:7px 6px;text-align:center;">អត្រាបិទ %</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${pageList.map((p, idx) => {
+            const pMistake = p.chatTotal > 0 ? ((p.mistake / p.chatTotal) * 100).toFixed(1) : '0.0';
+            const pClose = p.target > 0 ? ((p.buyers / p.target) * 100).toFixed(1) : '0.0';
+            const closeCol = Number(pClose) >= 28 ? '#059669' : '#d97706';
+            return `
+              <tr style="background:${idx % 2 === 1 ? '#f8fafc' : '#ffffff'};border-bottom:1px solid #e2e8f0;">
+                <td style="padding:6px 8px;font-weight:700;text-align:left;">${esc(p.page)}</td>
+                <td style="padding:6px;text-align:center;font-family:monospace;">${p.count}</td>
+                <td style="padding:6px;text-align:center;font-family:monospace;">${p.target}</td>
+                <td style="padding:6px;text-align:center;font-family:monospace;">${p.mistake} (${pMistake}%)</td>
+                <td style="padding:6px;text-align:center;font-family:monospace;">${p.calls}</td>
+                <td style="padding:6px;text-align:center;font-family:monospace;">${p.buyers}</td>
+                <td style="padding:6px;text-align:center;font-family:monospace;font-weight:800;color:#ea580c;">${p.boxes}</td>
+                <td style="padding:6px;text-align:center;font-family:monospace;font-weight:800;color:${closeCol};">${pClose}%</td>
+              </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    ` : '';
+
+    // Section 5: Auto Insights
+    const bestPage = pageList[0];
+    const dayMap = new Map();
+    norm.forEach(r => {
+      const cur = dayMap.get(r.dateStr) || { dateStr: r.dateStr, boxes: 0, target: 0 };
+      cur.boxes += r.boxes; cur.target += r.target;
+      dayMap.set(r.dateStr, cur);
+    });
+    const bestDay = Array.from(dayMap.values()).sort((a, b) => b.boxes - a.boxes)[0];
+    const sources = [
+      { label: 'ភ្ញៀវថ្មី', val: tot.newB },
+      { label: 'ភ្ញៀវចាស់', val: tot.oldB },
+      { label: 'Follow Up', val: tot.fwB }
+    ].sort((a, b) => b.val - a.val);
+    const topSrc = sources[0];
+    const topSrcPct = tot.boxes > 0 ? ((topSrc.val / tot.boxes) * 100).toFixed(1) : '0.0';
+
+    const now = new Date();
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const genAt = `${pad2(now.getDate())}/${pad2(now.getMonth() + 1)}/${now.getFullYear()} ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+
+    return `
+      <div id="pages-report-pdf-paper" style="padding:26px 28px;background:#ffffff;color:#0f172a;font-family:'Battambang','Kantumruy Pro',sans-serif;width:820px;box-sizing:border-box;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0f172a;padding-bottom:12px;margin-bottom:16px;gap:12px;">
+          <div>
+            <div style="font-size:18px;font-weight:900;color:#0f172a;">BOSTAR <span style="color:#ea580c;">PAGE REPORT</span></div>
+            <div style="font-size:11.5px;color:#475569;margin-top:2px;">របាយការណ៍វិភាគឆាត និងលទ្ធផលលក់តាមផេក (A4 Analytical PDF)</div>
+          </div>
+          <div style="text-align:right;font-size:11px;color:#475569;line-height:1.6;">
+            <div>រយៈពេល៖ <strong style="color:#0f172a;">${esc(periodLabel || 'ទាំងអស់')}</strong></div>
+            <div>ផេក / វិសាលភាព៖ <strong style="color:#0f172a;">${esc(scopeLabel || 'ទាំងអស់')}</strong></div>
+            <div>ទាញយកថ្ងៃទី៖ <span style="font-family:monospace;">${genAt}</span></div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px;">
+          <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;background:#f8fafc;">
+            <div style="font-size:10px;color:#64748b;font-weight:700;">ឆាតសរុប (Total Chats)</div>
+            <div style="font-size:19px;font-weight:900;font-family:monospace;color:#0f172a;margin:3px 0 2px;">${tot.chatTotal}</div>
+            <div style="font-size:10px;color:#475569;">គោលដៅ <strong>${tot.target}</strong> (${targetPct}%) · ប៉ះដៃ <strong>${tot.mistake}</strong></div>
+          </div>
+          <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;background:#f8fafc;">
+            <div style="font-size:10px;color:#64748b;font-weight:700;">ខលផ្ទាល់ (Direct Calls)</div>
+            <div style="font-size:19px;font-weight:900;font-family:monospace;color:#0f172a;margin:3px 0 2px;">${tot.calls}</div>
+            <div style="font-size:10px;color:#475569;">អត្រាខល/គោលដៅ៖ <strong>${callPct}%</strong></div>
+          </div>
+          <div style="border:1px solid #fed7aa;border-radius:10px;padding:10px 12px;background:#fff7ed;">
+            <div style="font-size:10px;color:#9a3412;font-weight:700;">ប្រអប់លក់សរុប (Boxes)</div>
+            <div style="font-size:19px;font-weight:900;font-family:monospace;color:#ea580c;margin:3px 0 2px;">${tot.boxes}</div>
+            <div style="font-size:10px;color:#475569;">ថ្មី <strong>${tot.newB}</strong> · ចាស់ <strong>${tot.oldB}</strong> · Follow <strong>${tot.fwB}</strong></div>
+          </div>
+          <div style="border:1px solid #a7f3d0;border-radius:10px;padding:10px 12px;background:#ecfdf5;">
+            <div style="font-size:10px;color:#065f46;font-weight:700;">អត្រាបិទការលក់ (Closing)</div>
+            <div style="font-size:19px;font-weight:900;font-family:monospace;color:#059669;margin:3px 0 2px;">${closingPct}%</div>
+            <div style="font-size:10px;color:#475569;">ភ្ញៀវទិញ <strong>${tot.buyers}</strong> / គោលដៅ <strong>${tot.target}</strong></div>
+          </div>
+        </div>
+
+        ${pageSummaryHtml}
+
+        <div style="font-size:12px;font-weight:800;color:#0f172a;margin:16px 0 8px;display:flex;align-items:center;gap:6px;">
+          <span style="display:inline-block;width:4px;height:14px;border-radius:2px;background:#ea580c;"></span>
+          តារាងរបាយការណ៍លម្អិតតាមថ្ងៃ (${norm.length} របាយការណ៍)
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:10.5px;border:1px solid #cbd5e1;">
+          <thead>
+            <tr style="background:#0f172a;color:#ffffff;">
+              <th style="padding:7px 6px;text-align:left;">ថ្ងៃទី</th>
+              <th style="padding:7px 6px;text-align:left;">ឈ្មោះផេក</th>
+              <th style="padding:7px 6px;text-align:left;">អ្នកលក់</th>
+              <th style="padding:7px 4px;text-align:center;">គោលដៅ</th>
+              <th style="padding:7px 4px;text-align:center;">ប៉ះដៃ</th>
+              <th style="padding:7px 4px;text-align:center;">ខល</th>
+              <th style="padding:7px 4px;text-align:center;">ថ្មី (ន/ប)</th>
+              <th style="padding:7px 4px;text-align:center;">ចាស់ (ន/ប)</th>
+              <th style="padding:7px 4px;text-align:center;">Follow</th>
+              <th style="padding:7px 4px;text-align:center;">ប្រអប់</th>
+              <th style="padding:7px 4px;text-align:center;">បិទ %</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${norm.map((r, idx) => {
+              const closeCol = r.closePct >= 28 ? '#059669' : '#d97706';
+              return `
+                <tr style="background:${idx % 2 === 1 ? '#f8fafc' : '#ffffff'};border-bottom:1px solid #e2e8f0;">
+                  <td style="padding:6px;font-family:monospace;text-align:left;">${esc(r.dateStr)}</td>
+                  <td style="padding:6px;font-weight:700;text-align:left;">${esc(r.page)}</td>
+                  <td style="padding:6px;text-align:left;">${esc(r.seller)}</td>
+                  <td style="padding:6px 4px;text-align:center;font-family:monospace;">${r.target}</td>
+                  <td style="padding:6px 4px;text-align:center;font-family:monospace;">${r.mistake}</td>
+                  <td style="padding:6px 4px;text-align:center;font-family:monospace;">${r.calls}</td>
+                  <td style="padding:6px 4px;text-align:center;font-family:monospace;">${r.newP}/${r.newB}</td>
+                  <td style="padding:6px 4px;text-align:center;font-family:monospace;">${r.oldP}/${r.oldB}</td>
+                  <td style="padding:6px 4px;text-align:center;font-family:monospace;">${r.fwP}/${r.fwB}</td>
+                  <td style="padding:6px 4px;text-align:center;font-family:monospace;font-weight:800;color:#ea580c;">${r.boxes}</td>
+                  <td style="padding:6px 4px;text-align:center;font-family:monospace;font-weight:800;color:${closeCol};">${r.closePct.toFixed(1)}%</td>
+                </tr>`;
+            }).join('')}
+          </tbody>
+          <tfoot>
+            <tr style="background:#fff7ed;border-top:2px solid #ea580c;font-weight:900;">
+              <td colspan="3" style="padding:8px 6px;text-align:left;">សរុបរួម (${norm.length} របាយការណ៍)</td>
+              <td style="padding:8px 4px;text-align:center;font-family:monospace;">${tot.target}</td>
+              <td style="padding:8px 4px;text-align:center;font-family:monospace;">${tot.mistake}</td>
+              <td style="padding:8px 4px;text-align:center;font-family:monospace;">${tot.calls}</td>
+              <td style="padding:8px 4px;text-align:center;font-family:monospace;">${tot.newP}/${tot.newB}</td>
+              <td style="padding:8px 4px;text-align:center;font-family:monospace;">${tot.oldP}/${tot.oldB}</td>
+              <td style="padding:8px 4px;text-align:center;font-family:monospace;">${tot.fwP}/${tot.fwB}</td>
+              <td style="padding:8px 4px;text-align:center;font-family:monospace;color:#ea580c;font-size:12px;">${tot.boxes}</td>
+              <td style="padding:8px 4px;text-align:center;font-family:monospace;color:#059669;">${closingPct}%</td>
+            </tr>
+          </tfoot>
+        </table>
+
+        <div style="margin-top:14px;padding:11px 14px;border-radius:10px;background:#f0f9ff;border:1px solid #bae6fd;font-size:11px;color:#0c4a6e;line-height:1.7;">
+          <strong>💡 សង្ខេបវិភាគស្វ័យប្រវត្តិ (Auto Insight)៖</strong><br/>
+          ${bestPage ? `• <strong>ផេកលេចធ្លោបំផុត៖</strong> ${esc(bestPage.page)} (${bestPage.boxes} ប្រអប់ · អត្រាបិទ ${bestPage.target > 0 ? ((bestPage.buyers / bestPage.target) * 100).toFixed(1) : '0.0'}%)<br/>` : ''}
+          ${bestDay ? `• <strong>ថ្ងៃលក់ខ្ពស់បំផុត៖</strong> ${esc(bestDay.dateStr)} (${bestDay.boxes} ប្រអប់ · ឆាតគោលដៅ ${bestDay.target})<br/>` : ''}
+          • <strong>គុណភាពឆាត៖</strong> ឆាតគោលដៅ ${targetPct}% · ឆាតប៉ះដៃ ${mistakePct}% · ប្រភពលក់ច្រើនជាងគេ៖ <strong>${topSrc.label} (${topSrcPct}%)</strong>
+        </div>
+
+        <div style="margin-top:12px;display:flex;justify-content:space-between;font-size:10px;color:#64748b;">
+          <span>BostarGroup ERP — របាយការណ៍ផេកស្វ័យប្រវត្តិសម្រាប់ការវិភាគ</span>
+          <span>ទាញយកថ្ងៃទី ${genAt}</span>
+        </div>
+      </div>
+    `;
+  }
+
   global.BostarCore = {
     COST_STANDARD,
     COST_EMMI,
@@ -625,6 +840,7 @@
     exportElementAsPdf,
     printElementAsVectorPdf,
     formatProductBreakdown,
-    buildInvoiceHtml
+    buildInvoiceHtml,
+    buildPagesReportPdfHTML
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -116,7 +116,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="bostar-icon-512.png">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="shortcut icon" href="bostar-touch-icon-180.png">
-  <link rel="manifest" href="manifest.json?v=70.13">
+  <link rel="manifest" href="manifest.json?v=70.14">
   <meta name="screen-orientation" content="portrait">
   <meta name="x5-orientation" content="portrait">
 
@@ -131,7 +131,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=70.13">
+  <link rel="stylesheet" href="styles.tailwind.css?v=70.14">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -9164,7 +9164,10 @@
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0" id="daily-report-header-actions">
-          <button type="button" id="btn-daily-report-refresh" onclick="refreshDailyReportData()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-emerald-400 border border-white/10 flex items-center justify-center transition-colors" title="Refresh">
+          <button type="button" id="btn-daily-report-pdf" onclick="event.stopPropagation(); downloadPagesReportPDF(event)" class="w-8 h-8 rounded-xl bg-orange-500/15 hover:bg-orange-500/25 text-orange-400 border border-orange-500/35 flex items-center justify-center transition-colors active:scale-95" title="ទាញយក PDF របាយការណ៍ Pages">
+            <i data-lucide="download" class="w-4 h-4"></i>
+          </button>
+          <button type="button" id="btn-daily-report-refresh" onclick="event.stopPropagation(); refreshDailyReportData()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-emerald-400 border border-white/10 flex items-center justify-center transition-colors" title="Refresh">
             <i data-lucide="rotate-cw" class="w-4 h-4"></i>
           </button>
           <button type="button" id="btn-daily-report-reset" onclick="resetDailyReportFields()" class="hidden h-8 px-2.5 rounded-xl text-slate-300 hover:text-emerald-400 bg-white/5 border border-white/10 text-[11px] font-semibold transition-colors flex items-center gap-1.5" title="កំណត់ឡើងវិញ">
@@ -11155,9 +11158,9 @@
     </div>
   </div>
 
-  <script src="shared/bostarCore.js?v=68.91"></script>
+  <script src="shared/bostarCore.js?v=70.14"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="dataService.js?v=70.13"></script>
-  <script src="app.min.js?v=70.13"></script>
+  <script src="dataService.js?v=70.14"></script>
+  <script src="app.min.js?v=70.14"></script>
 </body>
 </html>

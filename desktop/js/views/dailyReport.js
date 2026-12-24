@@ -272,6 +272,17 @@ window.Views.daily_report = function () {
             </div>
             <div class="card-subtitle">បង្ហាញទិន្នន័យតាមកាលបរិច្ឆេទដែលបានជ្រើសរើស (${filteredReports.length} របាយការណ៍)</div>
           </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="header-btn" onclick="downloadDesktopDailyReportPDF()" title="ទាញយក PDF របាយការណ៍ Pages (A4 វិភាគ)"
+                    style="border-color:rgba(249,115,22,0.45);background:rgba(249,115,22,0.14);color:var(--orange-text);font-weight:700;">
+              <i data-lucide="download"></i>
+              <span>ទាញយក PDF</span>
+            </button>
+            <button type="button" class="header-btn" onclick="triggerGlobalSync()" title="ទាញទិន្នន័យថ្មី">
+              <i data-lucide="refresh-cw"></i>
+              <span>ទាញថ្មី</span>
+            </button>
+          </div>
         </div>
 
         <div class="erp-table-wrap">
@@ -319,4 +330,45 @@ window.Views.daily_report = function () {
       </div>
     </div>
   `;
+};
+
+window.downloadDesktopDailyReportPDF = async function () {
+  const periodLabel = ERP.getActivePeriodLabel();
+  const allReports = (DataService.data || {}).dailyReportEntries || [];
+  const filteredReports = ERP.sortZA(allReports.filter(r => ERP.matchesPeriod(r.isoDate)));
+  if (!filteredReports.length) {
+    if (window.ERP) ERP.showToast('មិនមានទិន្នន័យរបាយការណ៍សម្រាប់រយៈពេលនេះទេ!', 'error');
+    return;
+  }
+  if (!window.BostarCore || typeof BostarCore.buildPagesReportPdfHTML !== 'function' || typeof BostarCore.exportElementAsPdf !== 'function') {
+    if (window.ERP) ERP.showToast('ប្រព័ន្ធ PDF មិនទាន់ផ្ទុករួចរាល់ទេ!', 'error');
+    return;
+  }
+  const host = document.getElementById('desktop-pages-pdf-host') || (() => {
+    const d = document.createElement('div');
+    d.id = 'desktop-pages-pdf-host';
+    d.style.cssText = 'position:fixed;left:-99999px;top:0;z-index:-1;pointer-events:none;';
+    document.body.appendChild(d);
+    return d;
+  })();
+  let profName = 'ទាំងអស់';
+  try {
+    const raw = localStorage.getItem('sd_profile_data');
+    const p = raw ? JSON.parse(raw) : {};
+    if (p && p.name) profName = p.name;
+  } catch (_) {}
+  host.innerHTML = BostarCore.buildPagesReportPdfHTML({
+    entries: filteredReports,
+    periodLabel,
+    scopeLabel: `ផេកទាំងអស់ · ${profName}`
+  });
+  const paper = document.getElementById('pages-report-pdf-paper');
+  const safeName = `Pages_Report_${String(periodLabel).replace(/[^a-zA-Z0-9_-]+/g, '_')}.pdf`;
+  try {
+    const res = await BostarCore.exportElementAsPdf(paper, safeName, { preferShare: false });
+    if (res && res.ok && window.ERP) ERP.showToast('ទាញយក PDF របាយការណ៍ Pages រួចរាល់ ✓', 'success');
+  } catch (e) {
+    if (window.ERP) ERP.showToast('បរាជ័យក្នុងការទាញយក PDF៖ ' + e.message, 'error');
+  }
+  host.innerHTML = '';
 };
