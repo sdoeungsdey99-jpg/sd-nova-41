@@ -1,5 +1,5 @@
 {
-  "version": "70.20",
+  "version": "70.21",
   "released": "2026-12-25",
-  "notes": "v70.20: កែសម្រួលផ្ទាំងកត់ត្រា Telegram លើភាសា English ឲ្យបង្ហាញពេញស្អាតមិនដាច់អក្សរ (Telegram Order, ប៊ូតុង Paste និង Order Type: Standard / Reward Sale / Return)។"
+  "notes": "v70.21: បន្ថែមមុខងារ enUnit() កែវេយ្យាករណ៍ឯកវចនៈ/ពហុវចនៈស្វ័យប្រវត្តិទូទាំងកម្មវិធីលើភាសា English (1 box / 2 boxes, 1 order / 2 orders, 1 item / 2 items, 1 Call / 2 Calls, 1 Report / 2 Reports) ជាពិសេសលើផ្ទាំង Customers។"
 }
