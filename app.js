@@ -23934,7 +23934,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.19';
+const CURRENT_APP_VERSION = '70.20';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -36076,7 +36076,7 @@ function openNewOrderModal(mode = 'dock') {
 
   if (currentOrderEntryMode === 'telegram') {
     cleanupAssistantOrders();
-    if (modalTitle) modalTitle.textContent = isKm ? 'កត់ត្រាពី Telegram' : 'Record from Telegram';
+    if (modalTitle) modalTitle.textContent = isKm ? 'កត់ត្រាពី Telegram' : 'Telegram Order';
     
     // Check saved state in sessionStorage
     try {
@@ -39657,7 +39657,7 @@ function updateModalLanguage() {
 
   if (orderTitle) {
     orderTitle.textContent = currentOrderEntryMode === 'telegram'
-      ? (isKm ? 'កត់ត្រាពី Telegram' : 'Record from Telegram')
+      ? (isKm ? 'កត់ត្រាពី Telegram' : 'Telegram Order')
       : (isKm ? 'បញ្ចូលការកុម្ម៉ង់ថ្មី' : 'New Order Entry');
   }
   if (orderSubtitle) {
@@ -39668,10 +39668,10 @@ function updateModalLanguage() {
   if (orderBtnClear) orderBtnClear.textContent = isKm ? 'សម្អាត' : 'Clear';
   if (orderPastePrompt) orderPastePrompt.innerHTML = `<i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i><span>${isKm ? 'សារពី Telegram:' : 'Telegram Message:'}</span>`;
   if (orderLabelType) orderLabelType.textContent = isKm ? 'ប្រភេទការលក់:' : 'Order Type:';
-  if (btnTypeStdText) btnTypeStdText.textContent = isKm ? 'ស្តុកក្រុមហ៊ុន' : 'Company Stock';
+  if (btnTypeStdText) btnTypeStdText.textContent = isKm ? 'ស្តុកក្រុមហ៊ុន' : 'Standard';
   if (btnTypeRwdText) btnTypeRwdText.textContent = isKm ? 'លក់រង្វាន់' : 'Reward Sale';
   const btnTypeRetText = document.getElementById('btn-type-return-text');
-  if (btnTypeRetText) btnTypeRetText.textContent = isKm ? 'លក់អីវ៉ាន់ត្រឡប់' : 'Returned Resale';
+  if (btnTypeRetText) btnTypeRetText.textContent = isKm ? 'លក់អីវ៉ាន់ត្រឡប់' : 'Return';
   if (orderTypeDesc) {
     if (currentOrderType === 'reward') {
       orderTypeDesc.textContent = isKm ? 'ថ្លៃដើមផលិតផលរង្វាន់៖ $5/ប្រអប់' : 'Reward product cost: $5/box';
