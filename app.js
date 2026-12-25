@@ -11974,6 +11974,31 @@ function getAnalyticsViewHTML() {
 // ==========================================
 let customerViewScopeMode = 'personal'; // 'personal' or 'all'
 let customerViewSortMode = 'latest'; // 'latest', 'top', 'name'
+let customerViewStatusFilter = 'all'; // 'all' | 'ordered' | 'prepared' | 'unpaid' | 'canceled' | 'free'
+
+const CUSTOMER_STATUS_FILTERS = [
+  { key: 'all', km: 'ទាំងអស់', en: 'All Customers', dot: '#94A3B8' },
+  { key: 'ordered', km: 'បានដាក់ការកុម្ម៉ង់', en: 'Ordered', dot: '#38BDF8' },
+  { key: 'prepared', km: 'បានរៀបចំ', en: 'Prepared', dot: '#EF4444' },
+  { key: 'unpaid', km: 'មិនទាន់ទូទាត់', en: 'Unpaid', dot: '#FB923C' },
+  { key: 'canceled', km: 'សុំ Canceled', en: 'Canceled', dot: '#F43F5E' },
+  { key: 'free', km: 'ហ្វ្រី (Free)', en: 'Free', dot: '#64748B' }
+];
+
+function getCustomerLatestStatusKey(c) {
+  if (!c || !Array.isArray(c.orders) || c.orders.length === 0) return 'other';
+  let latest = c.orders[0];
+  for (let i = 1; i < c.orders.length; i++) {
+    if ((c.orders[i].isoDate || '') > (latest.isoDate || '')) latest = c.orders[i];
+  }
+  const s = String(latest.codStatus || '').trim();
+  if (!s || s.includes('មិនទាន់ទូទាត់')) return 'unpaid';
+  if (s.includes('បានដាក់ការកុម្ម')) return 'ordered';
+  if (s.includes('បានរៀបចំ')) return 'prepared';
+  if (s.toLowerCase().includes('canceled')) return 'canceled';
+  if (s.includes('ហ្វ្រី') || s.toLowerCase().includes('free')) return 'free';
+  return 'other';
+}
 let expandedCustomerViewKey = null;
 let customerViewHeartbeatFilterActive = false;
 
@@ -12212,9 +12237,10 @@ function getCustomerViewHTML() {
               <div class="customer-header-icon-box shrink-0 w-11 h-11 rounded-2xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400">
                 <i data-lucide="users" class="w-5 h-5 text-blue-400"></i>
               </div>
-              <div id="customer-view-title-heading" class="min-w-0 flex-1 truncate">
+              <div id="customer-view-title-heading" onclick="toggleCustomerViewStatusMenu(event)" class="min-w-0 flex-1 truncate cursor-pointer rounded-xl py-0.5 px-1 -ml-1 hover:bg-white/5 active:bg-white/10 transition">
                 <div class="flex items-center gap-1.5 min-w-0">
                   <h1 class="font-bold text-[15.5px] text-white leading-tight brand-title truncate">${isEn ? 'Customers' : 'បញ្ជីអតិថិជន'}</h1>
+                  <i id="customer-view-status-chevron" data-lucide="chevron-down" class="w-4 h-4 text-orange-400 shrink-0 transition-transform duration-200"></i>
                   <span id="customer-view-scope-badge" class="cust-plain-scope text-[11.5px] font-semibold text-blue-400 leading-tight shrink-0">${isEn ? '(Personal)' : '(ទិន្នន័យផ្ទាល់ខ្លួន)'}</span>
                 </div>
                 <p class="text-[11.5px] text-amber-400 font-semibold leading-tight truncate">
@@ -12324,6 +12350,10 @@ function getCustomerViewHTML() {
             </button>
           </div>
         </div>
+        <!-- Status Filter Dropdown Menu (Column S View-Only, 6 Statuses) -->
+        <div id="customer-view-status-dropdown" onclick="event.stopPropagation()"
+             class="hidden absolute left-3 top-full mt-1.5 w-60 bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 rounded-2xl shadow-2xl p-1.5 z-[100] animate-fade-in select-none">
+        </div>
       </div>
 
       <!-- Customer Cards List (Directly below header, NO summary cards) -->
@@ -12397,15 +12427,50 @@ window.clearAndHideCustomerViewSearch = clearAndHideCustomerViewSearch;
 
 function toggleCustomerViewSortMenu(event) {
   if (event) event.stopPropagation();
+  const statusMenu = document.getElementById('customer-view-status-dropdown');
+  if (statusMenu) statusMenu.classList.add('hidden');
+  const chev = document.getElementById('customer-view-status-chevron');
+  if (chev) chev.classList.remove('rotate-180');
   const menu = document.getElementById('customer-view-sort-dropdown');
   if (!menu) return;
   menu.classList.toggle('hidden');
 }
 
+function toggleCustomerViewStatusMenu(event) {
+  if (event) event.stopPropagation();
+  const sortMenu = document.getElementById('customer-view-sort-dropdown');
+  if (sortMenu) sortMenu.classList.add('hidden');
+  const menu = document.getElementById('customer-view-status-dropdown');
+  const chev = document.getElementById('customer-view-status-chevron');
+  if (!menu) return;
+  const willOpen = menu.classList.contains('hidden');
+  menu.classList.toggle('hidden', !willOpen);
+  if (chev) chev.classList.toggle('rotate-180', willOpen);
+}
+
+function setCustomerViewStatusFilter(statusKey) {
+  customerViewStatusFilter = statusKey || 'all';
+  expandedCustomerViewKey = null;
+  const menu = document.getElementById('customer-view-status-dropdown');
+  const chev = document.getElementById('customer-view-status-chevron');
+  if (menu) menu.classList.add('hidden');
+  if (chev) chev.classList.remove('rotate-180');
+  if (navigator.vibrate) try { navigator.vibrate(10); } catch (_) {}
+  renderCustomerViewList();
+}
+window.toggleCustomerViewStatusMenu = toggleCustomerViewStatusMenu;
+window.setCustomerViewStatusFilter = setCustomerViewStatusFilter;
+
 document.addEventListener('click', (e) => {
   if (!e.target.closest('#btn-customer-view-sort-trigger') && !e.target.closest('#customer-view-sort-dropdown')) {
     const menu = document.getElementById('customer-view-sort-dropdown');
     if (menu) menu.classList.add('hidden');
+  }
+  if (!e.target.closest('#customer-view-title-heading') && !e.target.closest('#customer-view-status-dropdown')) {
+    const smenu = document.getElementById('customer-view-status-dropdown');
+    if (smenu) smenu.classList.add('hidden');
+    const chev = document.getElementById('customer-view-status-chevron');
+    if (chev) chev.classList.remove('rotate-180');
   }
 });
 
@@ -12636,6 +12701,24 @@ function renderCustomerViewBatch(isAppend = false, countOverride = null) {
       return;
     }
 
+    if (customerViewStatusFilter !== 'all') {
+      const curSt = CUSTOMER_STATUS_FILTERS.find(s => s.key === customerViewStatusFilter);
+      const stName = curSt ? (isEn ? curSt.en : curSt.km) : customerViewStatusFilter;
+      listEl.innerHTML = `
+        <div class="text-center py-12 px-4 space-y-2.5 select-none">
+          <div class="w-11 h-11 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto">
+            <span class="w-3 h-3 rounded-full" style="background:${curSt ? curSt.dot : '#FB923C'}"></span>
+          </div>
+          <p class="text-xs font-bold text-white">${isEn ? `No customers in "${stName}"` : `មិនមានអតិថិជនក្នុងស្ថានភាព «${stName}» ទេ`}</p>
+          <button onclick="setCustomerViewStatusFilter('all')" class="mt-1 px-3.5 py-1.5 rounded-xl bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/35 active:scale-95 text-xs text-orange-300 font-semibold transition">
+            ${isEn ? 'Show All Customers' : 'បង្ហាញអតិថិជនទាំងអស់'}
+          </button>
+        </div>`;
+      customerViewRenderedCount = 0;
+      if (window.lucide) window.lucide.createIcons();
+      return;
+    }
+
     listEl.innerHTML = (customerViewScopeMode === 'all'
       ? `<div class="text-center py-12 px-4 space-y-2">
            <div class="w-11 h-11 rounded-2xl bg-amber-500/15 border border-amber-500/25 flex items-center justify-center mx-auto text-amber-400">
@@ -12707,6 +12790,46 @@ function renderCustomerViewList(preserveCount = false) {
     customers = customers.filter(c => getCustomerFollowUpInfo(c).hasHeartbeat);
   }
 
+  // Update Status Dropdown menu with live counts (based on Latest Order status, Column S)
+  const isEn = appState.language === 'en';
+  const statusCounts = { all: customers.length, ordered: 0, prepared: 0, unpaid: 0, canceled: 0, free: 0 };
+  customers.forEach(c => {
+    const k = getCustomerLatestStatusKey(c);
+    if (statusCounts[k] !== undefined) statusCounts[k]++;
+  });
+  const statusMenuEl = document.getElementById('customer-view-status-dropdown');
+  if (statusMenuEl) {
+    statusMenuEl.innerHTML = `
+      <div class="px-2.5 py-1.5 mb-1 border-b border-white/10 flex items-center justify-between text-[10px] font-bold text-slate-400">
+        <span>${isEn ? 'Filter by Status' : 'ច្រោះតាមស្ថានភាព (ជួរ S)'}</span>
+        <span class="text-[9px] text-slate-500 font-mono">${isEn ? 'Latest' : 'ចុងក្រោយ'}</span>
+      </div>
+      <div class="space-y-0.5">
+        ${CUSTOMER_STATUS_FILTERS.map(s => {
+          const isAct = (customerViewStatusFilter === s.key);
+          return `
+            <button type="button" onclick="setCustomerViewStatusFilter('${s.key}')"
+                    class="w-full text-left px-2.5 py-2 text-xs rounded-xl flex items-center justify-between gap-2 transition ${isAct ? 'bg-orange-500/15 text-orange-400 font-bold' : 'text-white hover:bg-white/10 font-medium'}">
+              <span class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background:${s.dot}"></span>
+                <span class="truncate">${isEn ? s.en : s.km}</span>
+              </span>
+              <span class="flex items-center gap-1.5 shrink-0">
+                <span class="px-1.5 py-0.5 rounded-full bg-white/10 text-[10px] font-mono text-slate-300">${statusCounts[s.key] || 0}</span>
+                ${isAct ? '<i data-lucide="check" class="w-3.5 h-3.5 text-orange-400 shrink-0"></i>' : ''}
+              </span>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  // Apply Column S Status Filter (Latest Order)
+  if (customerViewStatusFilter !== 'all') {
+    customers = customers.filter(c => getCustomerLatestStatusKey(c) === customerViewStatusFilter);
+  }
+
   if (q) {
     customers = customers.filter(c =>
       c.name.toLowerCase().includes(q) ||
@@ -12726,10 +12849,14 @@ function renderCustomerViewList(preserveCount = false) {
 
   currentCustomerViewList = customers;
 
-  const isEn = appState.language === 'en';
   const heading = document.getElementById('customer-view-title-heading');
   const countText = document.getElementById('customer-view-count-text');
   const countDisplay = isEn ? `(${customers.length} Cust)` : `(${customers.length} នាក់)`;
+  const activeStatusMeta = customerViewStatusFilter !== 'all'
+    ? CUSTOMER_STATUS_FILTERS.find(s => s.key === customerViewStatusFilter)
+    : null;
+  const isDropdownOpen = Boolean(statusMenuEl && !statusMenuEl.classList.contains('hidden'));
+  const chevRot = isDropdownOpen ? ' rotate-180' : '';
   
   if (heading) {
     if (customerViewHeartbeatFilterActive) {
@@ -12742,10 +12869,28 @@ function renderCustomerViewList(preserveCount = false) {
           ${isEn ? 'Due for check-in:' : 'អតិថិជនត្រូវតាមដាន និង សួរសុខទុក្ខ:'} <span class="font-mono text-white font-bold">${isEn ? customers.length : `${customers.length} នាក់`}</span>
         </p>
       `;
+    } else if (activeStatusMeta) {
+      heading.innerHTML = `
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${activeStatusMeta.dot}"></span>
+          <h1 class="font-bold text-[15.5px] text-white leading-tight brand-title truncate">${isEn ? activeStatusMeta.en : activeStatusMeta.km}</h1>
+          <i id="customer-view-status-chevron" data-lucide="chevron-down" class="w-4 h-4 text-orange-400 shrink-0 transition-transform duration-200${chevRot}"></i>
+        </div>
+        <div class="flex items-center gap-1.5 mt-0.5 min-w-0">
+          <span class="text-[11.5px] text-amber-400 font-semibold leading-tight truncate">
+            ${isEn ? 'Total:' : 'ចំនួនសរុប:'} <span id="customer-view-count-text" class="font-mono text-blue-300">${countDisplay}</span>
+          </span>
+          <button type="button" onclick="event.stopPropagation(); setCustomerViewStatusFilter('all');"
+                  class="px-1.5 py-0.5 rounded-full bg-orange-500/15 border border-orange-500/35 text-orange-400 text-[9.5px] font-bold leading-none shrink-0 active:scale-95 transition">
+            ✕ ${isEn ? 'All' : 'ទាំងអស់'}
+          </button>
+        </div>
+      `;
     } else if (customerViewScopeMode === 'all') {
       heading.innerHTML = `
         <div class="flex items-center gap-1.5 min-w-0">
           <h1 class="font-bold text-[15.5px] text-white leading-tight brand-title truncate">${isEn ? 'All Customers' : 'អតិថិជនទាំងអស់'}</h1>
+          <i id="customer-view-status-chevron" data-lucide="chevron-down" class="w-4 h-4 text-orange-400 shrink-0 transition-transform duration-200${chevRot}"></i>
           <span class="cust-plain-scope-master text-[11.5px] font-semibold text-amber-400 leading-tight shrink-0">(Master)</span>
         </div>
         <p class="text-[11.5px] text-amber-400 font-semibold leading-tight truncate">
@@ -12756,6 +12901,7 @@ function renderCustomerViewList(preserveCount = false) {
       heading.innerHTML = `
         <div class="flex items-center gap-1.5 min-w-0">
           <h1 class="font-bold text-[15.5px] text-white leading-tight brand-title truncate">${isEn ? 'Customers' : 'បញ្ជីអតិថិជន'}</h1>
+          <i id="customer-view-status-chevron" data-lucide="chevron-down" class="w-4 h-4 text-orange-400 shrink-0 transition-transform duration-200${chevRot}"></i>
           <span id="customer-view-scope-badge" class="cust-plain-scope text-[11.5px] font-semibold text-blue-400 leading-tight shrink-0">${isEn ? '(Personal)' : '(ទិន្នន័យផ្ទាល់ខ្លួន)'}</span>
         </div>
         <p class="text-[11.5px] text-amber-400 font-semibold leading-tight truncate">
@@ -23982,7 +24128,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.23';
+const CURRENT_APP_VERSION = '70.24';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
