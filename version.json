@@ -1,5 +1,5 @@
 {
-  "version": "70.21",
+  "version": "70.22",
   "released": "2026-12-25",
-  "notes": "v70.21: បន្ថែមមុខងារ enUnit() កែវេយ្យាករណ៍ឯកវចនៈ/ពហុវចនៈស្វ័យប្រវត្តិទូទាំងកម្មវិធីលើភាសា English (1 box / 2 boxes, 1 order / 2 orders, 1 item / 2 items, 1 Call / 2 Calls, 1 Report / 2 Reports) ជាពិសេសលើផ្ទាំង Customers។"
+  "notes": "v70.22: អនុវត្តស្ដង់ដាពន្លាដូច Ads Payments ទូទាំងកម្មវិធី (Smart Auto-Scroll គិតកម្ពស់ Bottom Dock + ស៊ុមពណ៌ទឹកក្រូច is-expanded គ្មានញ័រពេលប៉ះខាងក្នុង) លើ កំណត់, អតិថិជន, ចំណាយ, ទូទាត់ស្តុក, មេរៀន និងរចនាសម្ព័ន្ធក្រុម។"
 }

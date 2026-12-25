@@ -534,12 +534,15 @@ function toggleSettingsItem(itemName) {
   if (itemName === 'cardLayout' || itemName === 'cardVisibility') {
     itemName = 'cardPreferences';
   }
-  if (appState.activeSettingsItem === itemName) {
-    appState.activeSettingsItem = null;
-  } else {
-    appState.activeSettingsItem = itemName;
-  }
+  const expanding = (appState.activeSettingsItem !== itemName);
+  const mainEl = document.getElementById('main-content');
+  const prevScroll = mainEl ? mainEl.scrollTop : 0;
+  appState.activeSettingsItem = expanding ? itemName : null;
   renderCurrentView();
+  if (mainEl) mainEl.scrollTop = prevScroll;
+  if (expanding && typeof scrollExpandedCardIntoFullView === 'function') {
+    scrollExpandedCardIntoFullView('main-content', `settings-item-${itemName}`);
+  }
 }
 
 function getLocalIsoDate(d = new Date()) {
@@ -5719,6 +5722,9 @@ function toggleManagerRoster(idx, event) {
     const isNowHidden = roster.classList.toggle('hidden');
     if (chev) {
       chev.style.transform = isNowHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+    }
+    if (!isNowHidden && typeof scrollExpandedCardIntoFullView === 'function') {
+      scrollExpandedCardIntoFullView('main-content', roster.parentElement || roster);
     }
   }
   if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) {}
@@ -12449,12 +12455,13 @@ async function setCustomerViewScope(mode) {
 
 function toggleCustomerViewOrderHistory(encodedKey) {
   const key = decodeURIComponent(encodedKey);
-  if (expandedCustomerViewKey === key) {
-    expandedCustomerViewKey = null;
-  } else {
-    expandedCustomerViewKey = key;
-  }
+  const expanding = (expandedCustomerViewKey !== key);
+  expandedCustomerViewKey = expanding ? key : null;
   renderCustomerViewList(true);
+  if (expanding && typeof scrollExpandedCardIntoFullView === 'function') {
+    const cardEl = document.querySelector(`#customer-view-list [data-cust-key="${encodedKey}"]`);
+    if (cardEl) scrollExpandedCardIntoFullView('main-content', cardEl);
+  }
 }
 
 const CUSTOMER_VIEW_CHUNK_SIZE = 40;
@@ -12468,7 +12475,7 @@ function getCustomerViewCardHTML(c, idx, isEn) {
   const fInfo = getCustomerFollowUpInfo(c);
 
   return `
-    <div class="ios-glass-card rounded-2xl py-2 px-3 border border-white/10 hover:border-orange-500/30 hover:bg-white/5 transition flex flex-col gap-1.5 select-none">
+    <div data-cust-key="${encodedKey}" class="ios-glass-card rounded-2xl py-2 px-3 border transition-all duration-200 flex flex-col gap-1.5 select-none ${isExpanded ? 'is-expanded border-orange-500/45 shadow-lg' : 'border-white/10 hover:border-orange-500/30 hover:bg-white/5'}">
       <div onclick="toggleCustomerViewOrderHistory('${encodedKey}')" class="flex items-stretch justify-between gap-2.5 cursor-pointer select-none">
         <!-- Left Column: 3-Row Layout (Explicitly Row-Locked with Right Column) -->
         <div class="min-w-0 flex-1 flex flex-col justify-between gap-[2px]">
@@ -13312,7 +13319,7 @@ window.updateTrainerContentArea = updateTrainerContentArea;
 function renderSingleLessonCardHTML(l) {
   const isExpanded = appState.expandedLessons && appState.expandedLessons[l.num];
   return `
-    <div class="ios-glass-card rounded-2xl border border-white/10 overflow-hidden transition-all duration-300 hover:border-amber-500/30">
+    <div id="lesson-card-${l.num}" class="ios-glass-card rounded-2xl border overflow-hidden transition-all duration-300 ${isExpanded ? 'is-expanded border-orange-500/45 shadow-lg' : 'border-white/10 hover:border-amber-500/30'}">
       <!-- Header Bar (Click to toggle) -->
       <div onclick="toggleLessonAccordion(${l.num})" 
            class="p-3 flex items-start justify-between gap-2.5 cursor-pointer select-none hover:bg-white/[0.02] active:scale-[0.99] transition">
@@ -15014,15 +15021,28 @@ function renderLessonSpecificBody(l) {
 function toggleLessonAccordion(num) {
   if (!appState.expandedLessons) appState.expandedLessons = {};
   appState.expandedLessons[num] = !appState.expandedLessons[num];
+  const expanding = !!appState.expandedLessons[num];
   const body = document.getElementById(`lesson-body-${num}`);
   const chevron = document.getElementById(`lesson-chevron-${num}`);
+  const card = document.getElementById(`lesson-card-${num}`);
   if (body) {
-    if (appState.expandedLessons[num]) {
+    if (expanding) {
       body.classList.remove('hidden');
       if (chevron) chevron.classList.add('rotate-180');
+      if (card) {
+        card.classList.add('is-expanded', 'border-orange-500/45', 'shadow-lg');
+        card.classList.remove('border-white/10');
+      }
+      if (typeof scrollExpandedCardIntoFullView === 'function') {
+        scrollExpandedCardIntoFullView('main-content', `lesson-card-${num}`);
+      }
     } else {
       body.classList.add('hidden');
       if (chevron) chevron.classList.remove('rotate-180');
+      if (card) {
+        card.classList.remove('is-expanded', 'border-orange-500/45', 'shadow-lg');
+        card.classList.add('border-white/10');
+      }
     }
   }
 }
@@ -15888,7 +15908,7 @@ function getSettingsViewHTML() {
           </div>
 
         <!-- 2. ពណ៌ចម្បង (Theme Accent - ដកកូដពណ៌ចេញ ជំនួសដោយអក្សរ) -->
-        <div>
+        <div id="settings-item-accent" class="transition-colors duration-200 ${active === 'accent' ? 'bg-orange-500/[0.04]' : ''}">
           <div onclick="toggleSettingsItem('accent')" 
                class="settings-row p-3.5 flex items-center justify-between cursor-pointer hover:bg-white/5 transition-all duration-150 select-none">
             <div class="settings-row-left flex items-center gap-3 min-w-0">
@@ -15954,7 +15974,7 @@ function getSettingsViewHTML() {
         </div>
 
         <!-- 3. ពុម្ពអក្សរ (Font Family - 9 ជម្រើសរួមមាន AKbalthom & SN Fonts) -->
-        <div>
+        <div id="settings-item-fonts" class="transition-colors duration-200 ${active === 'fonts' ? 'bg-orange-500/[0.04]' : ''}">
           <div onclick="toggleSettingsItem('fonts')" 
                class="settings-row p-3.5 flex items-center justify-between cursor-pointer hover:bg-white/5 transition-all duration-150 select-none">
             <div class="settings-row-left flex items-center gap-3 min-w-0">
@@ -16047,7 +16067,7 @@ function getSettingsViewHTML() {
         </div>
 
         <!-- 4. ទំហំអក្សរ (Text Size - Accordion with >) -->
-        <div>
+        <div id="settings-item-textSize" class="transition-colors duration-200 ${active === 'textSize' ? 'bg-orange-500/[0.04]' : ''}">
           <div onclick="toggleSettingsItem('textSize')" 
                class="settings-row p-3.5 flex items-center justify-between cursor-pointer hover:bg-white/5 transition-all duration-150 select-none">
             <div class="settings-row-left flex items-center gap-3 min-w-0">
@@ -19135,16 +19155,36 @@ async function downloadAdsPaymentsMonthPDF(monthNum, event) {
   if (host) host.innerHTML = '';
 }
 
-function scrollExpandedCardIntoFullView(listId, cardId) {
+function scrollExpandedCardIntoFullView(listId, cardOrId) {
   requestAnimationFrame(() => {
     setTimeout(() => {
-      const listEl = document.getElementById(listId);
-      const cardEl = document.getElementById(cardId);
+      const listEl = (typeof listId === 'string') ? document.getElementById(listId) : listId;
+      const cardEl = (typeof cardOrId === 'string') ? document.getElementById(cardOrId) : cardOrId;
       if (!listEl || !cardEl) return;
       const listRect = listEl.getBoundingClientRect();
       const cardRect = cardEl.getBoundingClientRect();
-      const padBottom = 20;
-      const padTop = 10;
+
+      let padTop = 10;
+      let padBottom = 20;
+      if (listEl.id === 'main-content') {
+        const dock = document.getElementById('bottom-dock');
+        if (dock && !dock.classList.contains('hidden') && !dock.classList.contains('dock-hidden')) {
+          const dockRect = dock.getBoundingClientRect();
+          if (dockRect.height > 0 && dockRect.top < listRect.bottom) {
+            padBottom = Math.max(20, Math.round(listRect.bottom - dockRect.top + 16));
+          } else {
+            padBottom = 104;
+          }
+        }
+        const stickyHdr = document.querySelector('#customer-view-header, #study-sticky-header');
+        if (stickyHdr) {
+          const hRect = stickyHdr.getBoundingClientRect();
+          if (hRect.height > 0 && hRect.bottom > listRect.top && hRect.bottom < listRect.bottom - 120) {
+            padTop = Math.max(padTop, Math.round(hRect.bottom - listRect.top + 10));
+          }
+        }
+      }
+
       if (cardRect.height >= listRect.height - (padTop + padBottom)) {
         const delta = (cardRect.top - listRect.top) - padTop;
         listEl.scrollBy({ top: delta, behavior: 'smooth' });
@@ -20395,17 +20435,21 @@ function updateExpensesViewTabButtons() {
 
 function toggleExpenseCategoryAccordion(catName, catId) {
   const isExp = !!expensesFilterState.expandedCategories[catName];
-  expensesFilterState.expandedCategories[catName] = !isExp;
+  const expanding = !isExp;
+  expensesFilterState.expandedCategories[catName] = expanding;
 
   const subEl = document.getElementById(`exp-subitems-${catId}`);
   const chevEl = document.getElementById(`exp-chevron-${catId}`);
   if (subEl) {
-    if (!isExp) subEl.classList.remove('hidden');
+    if (expanding) subEl.classList.remove('hidden');
     else subEl.classList.add('hidden');
   }
   if (chevEl) {
-    if (!isExp) chevEl.classList.add('rotate-180', 'text-orange-400');
+    if (expanding) chevEl.classList.add('rotate-180', 'text-orange-400');
     else chevEl.classList.remove('rotate-180', 'text-orange-400');
+  }
+  if (expanding && typeof scrollExpandedCardIntoFullView === 'function') {
+    scrollExpandedCardIntoFullView('expenses-modal-list', `exp-cat-group-${catId}`);
   }
   if (window.lucide) window.lucide.createIcons();
 }
@@ -20571,7 +20615,7 @@ function renderExpensesBreakdownView(items, totalAmount, listEl) {
         const isExpanded = !!expensesFilterState.expandedCategories[c.name] || (activeCat.toLowerCase() === c.name.toLowerCase());
         const catId = `cat-${idx}`;
         return `
-          <div class="category-accordion-group">
+          <div id="exp-cat-group-${catId}" class="category-accordion-group">
             <!-- Header Row -->
             <div onclick="toggleExpenseCategoryAccordion('${c.name.replace(/'/g, "\\'")}', '${catId}')"
                  class="p-3.5 flex items-center justify-between cursor-pointer hover:bg-white/[0.04] active:bg-white/[0.08] transition select-none">
@@ -23938,7 +23982,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.21';
+const CURRENT_APP_VERSION = '70.22';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -29218,8 +29262,13 @@ async function loadAndActivateMasterCustomers(seller) {
 
 function toggleCustomerOrderHistory(encodedKey) {
   const key = decodeURIComponent(encodedKey);
-  expandedCustomerKey = (expandedCustomerKey === key) ? null : key;
+  const expanding = (expandedCustomerKey !== key);
+  expandedCustomerKey = expanding ? key : null;
   renderAllCustomersList(true);
+  if (expanding && typeof scrollExpandedCardIntoFullView === 'function') {
+    const cardEl = document.querySelector(`#all-customers-list [data-cust-key="${encodedKey}"]`);
+    if (cardEl) scrollExpandedCardIntoFullView('all-customers-list', cardEl);
+  }
 }
 
 function getOrderProductSummary(o) {
@@ -29241,7 +29290,7 @@ function getAllCustomerCardHTML(c, idx, expandFirstFromUrl, isEn) {
   const fInfo = getCustomerFollowUpInfo(c);
 
   return `
-      <div class="ios-glass-card rounded-2xl py-2 px-3 border border-white/10 hover:border-orange-500/30 hover:bg-white/5 transition flex flex-col gap-1.5 select-none">
+      <div data-cust-key="${encodedKey}" class="ios-glass-card rounded-2xl py-2 px-3 border transition-all duration-200 flex flex-col gap-1.5 select-none ${isExpanded ? 'is-expanded border-orange-500/45 shadow-lg' : 'border-white/10 hover:border-orange-500/30 hover:bg-white/5'}">
         <div onclick="toggleCustomerOrderHistory('${encodedKey}')" class="flex items-stretch justify-between gap-2.5 cursor-pointer select-none">
           <!-- Left Column: 3-Row Layout (Explicitly Row-Locked with Right Column) -->
           <div class="min-w-0 flex-1 flex flex-col justify-between gap-[2px]">
@@ -43390,7 +43439,7 @@ function renderStock2027Dashboard() {
 
     const maskMoney = Boolean(ownCtx.isMemberOnly && !r.isSelf);
     return `
-      <div class="stock-2027-card ios-glass-card rounded-2xl p-3.5 border border-white/10 space-y-2.5">
+      <div data-s27-member="${encodeURIComponent(r.member)}" class="stock-2027-card ios-glass-card rounded-2xl p-3.5 border transition-all duration-200 space-y-2.5 ${isExpanded ? 'is-expanded border-orange-500/45 shadow-lg' : 'border-white/10'}">
         <div class="flex items-center justify-between gap-2">
           <button type="button" onclick="toggleStock2027MemberDaily('${safeMember}')" class="flex items-center gap-2.5 min-w-0 flex-1 text-left active:opacity-75 transition">
             <span class="w-6 h-6 rounded-lg bg-white/10 text-[11px] font-mono font-bold text-slate-300 flex items-center justify-center shrink-0">${idx + 1}</span>
@@ -43432,13 +43481,18 @@ function renderStock2027Dashboard() {
 }
 
 function toggleStock2027MemberDaily(memberName) {
-  if (stock2027State.expandedMembers.has(memberName)) {
-    stock2027State.expandedMembers.delete(memberName);
-  } else {
+  const expanding = !stock2027State.expandedMembers.has(memberName);
+  if (expanding) {
     stock2027State.expandedMembers.add(memberName);
+  } else {
+    stock2027State.expandedMembers.delete(memberName);
   }
   if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) {}
   renderStock2027Dashboard();
+  if (expanding && typeof scrollExpandedCardIntoFullView === 'function') {
+    const cardEl = document.querySelector(`#stock-2027-body [data-s27-member="${encodeURIComponent(memberName)}"]`);
+    if (cardEl) scrollExpandedCardIntoFullView('stock-2027-body', cardEl);
+  }
 }
 
 function formatStock2027CaptionPeriod(periodLabel) {
