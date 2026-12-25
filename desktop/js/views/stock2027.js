@@ -161,16 +161,28 @@
     return { leader: leaders[0] ? leaders[0].km.trim() : '', selfName: profName, isMemberOnly: !isMgrOrAbove, isMgrOrAbove, isDirectorOrAdmin };
   }
 
-  function getScopedMembers(selectedLeader, scope, hierarchy) {
+  function isMemberInScopeForDate(m, refDateIso) {
+    const st = String((m && m.status) || '').trim();
+    const isTransferred = st.includes('ប្ដូរក្រុម') || st.includes('ប្តូរក្រុម');
+    const td = String((m && m.transferDate) || '').trim();
+    if (!refDateIso) return !isTransferred;
+    if (isTransferred) return Boolean(td && refDateIso < td);
+    if (td) return refDateIso >= td;
+    return true;
+  }
+
+  function getScopedMembers(selectedLeader, scope, hierarchy, refDateIso) {
     const members = Array.isArray(hierarchy.members) ? hierarchy.members : [];
     const leaders = Array.isArray(hierarchy.leaders) ? hierarchy.leaders : [];
     const targetClean = cleanKhmer(selectedLeader);
+    const refIso = refDateIso || new Date().toISOString().slice(0, 10);
     const set = new Set();
     if (scope === 'manager') {
       const myLeads = leaders.filter(l => cleanKhmer(l.manager) === targetClean || cleanKhmer(l.km) === targetClean);
       const lCleans = myLeads.map(l => cleanKhmer(l.km));
       lCleans.forEach(c => { if (c) set.add(c); });
       members.forEach(m => {
+        if (!isMemberInScopeForDate(m, refIso)) return;
         const ml = cleanKhmer(m.leader);
         if (ml === targetClean || lCleans.includes(ml)) {
           if (m.km) set.add(cleanKhmer(m.km));
@@ -179,6 +191,7 @@
     } else {
       if (targetClean) set.add(targetClean);
       members.forEach(m => {
+        if (!isMemberInScopeForDate(m, refIso)) return;
         if (cleanKhmer(m.leader) === targetClean && m.km) set.add(cleanKhmer(m.km));
       });
     }
@@ -323,19 +336,23 @@
     }
 
     const sales = Array.isArray(DataService.masterDataSalesCache) ? DataService.masterDataSalesCache : [];
-    const scoped = hierarchy.members.length > 0 ? getScopedMembers(s27.selectedLeader, s27.scope, hierarchy) : new Set();
 
     let periodLabel = '';
     let bounds = null;
+    let periodRefIso = '';
     if (s27.mode === 'daily') {
       const p = s27.dateIso.split('-');
       periodLabel = p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : s27.dateIso;
+      periodRefIso = s27.dateIso;
     } else if (s27.mode === 'cycle') {
       bounds = getCycleBounds(s27.year, s27.month, s27.cycle);
       periodLabel = bounds.label;
+      periodRefIso = `${s27.year}-${String(s27.month).padStart(2, '0')}-${String(bounds.startDay).padStart(2, '0')}`;
     } else {
       periodLabel = `ខែ ${String(s27.month).padStart(2, '0')}/${s27.year}`;
+      periodRefIso = `${s27.year}-${String(s27.month).padStart(2, '0')}-01`;
     }
+    const scoped = hierarchy.members.length > 0 ? getScopedMembers(s27.selectedLeader, s27.scope, hierarchy, periodRefIso) : new Set();
 
     const memberMap = {};
     sales.forEach(o => {
@@ -628,11 +645,13 @@
     renderVerifyModal: () => {
       const bodyEl = document.getElementById('erp-modal-body');
       if (!bodyEl) return;
-      const hierarchy = (DataService.data && DataService.data.teamHierarchy) ? DataService.data.teamHierarchy : { leaders: [], members: [] };
-      const scopedSet = getScopedMembers(s27.selectedLeader, 'manager', hierarchy);
-      const scopedMembers = Array.from(scopedSet).sort((a, b) => a.localeCompare(b, 'km'));
-
       const v = s27.verify;
+      const vRefIso = v.mode === 'daily'
+        ? v.dateIso
+        : `${v.year}-${String(v.month).padStart(2, '0')}-${v.mode === 'cycle' ? String(getCycleBounds(v.year, v.month, v.cycle).startDay).padStart(2, '0') : '01'}`;
+      const hierarchy = (DataService.data && DataService.data.teamHierarchy) ? DataService.data.teamHierarchy : { leaders: [], members: [] };
+      const scopedSet = getScopedMembers(s27.selectedLeader, 'manager', hierarchy, vRefIso);
+      const scopedMembers = Array.from(scopedSet).sort((a, b) => a.localeCompare(b, 'km'));
       const cycleOptions = [1, 2, 3, 4, 5, 6, 7, 8].map(c => {
         const b = getCycleBounds(v.year, v.month, c);
         const rng = ` (${String(b.startDay).padStart(2, '0')}-${String(b.endDay).padStart(2, '0')})`;
@@ -699,8 +718,6 @@
       const v = s27.verify;
       const esc = (str) => String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       const hierarchy = (DataService.data && DataService.data.teamHierarchy) ? DataService.data.teamHierarchy : { leaders: [], members: [] };
-      const scopedSet = getScopedMembers(s27.selectedLeader, 'manager', hierarchy);
-      const scopedLower = new Set(Array.from(scopedSet).map(x => cleanKhmer(x).toLowerCase()));
 
       let startIso = '', endIso = '', periodDesc = '';
       if (v.mode === 'daily') {
@@ -718,6 +735,8 @@
         endIso = `${v.year}-${String(v.month).padStart(2, '0')}-${String(b.endDay).padStart(2, '0')}`;
         periodDesc = b.label;
       }
+      const scopedSet = getScopedMembers(s27.selectedLeader, 'manager', hierarchy, startIso);
+      const scopedLower = new Set(Array.from(scopedSet).map(x => cleanKhmer(x).toLowerCase()));
 
       const allSales = Array.isArray(DataService.masterDataSalesCache) ? DataService.masterDataSalesCache : [];
       const groupOrders = allSales.filter(o => {

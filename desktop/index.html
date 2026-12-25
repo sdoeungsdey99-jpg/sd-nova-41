@@ -12,7 +12,7 @@
   </script>
   <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
   <link rel="stylesheet" href="css/fonts.css">
-  <link rel="stylesheet" href="css/main.css?v=70.07">
+  <link rel="stylesheet" href="css/main.css?v=70.28">
 
   <!-- Early Theme Initialization (Zero Flash, Shared with SD Dashboard sd_theme: dark | light | auto) -->
   <script>
@@ -31,8 +31,13 @@
 
 <div id="app-layout">
 
-  <!-- ==================== LEFT SIDEBAR ==================== -->
-  <aside id="sidebar">
+  <!-- ==================== LEFT SIDEBAR (LIQUID GLASS) ==================== -->
+  <aside id="sidebar" class="glassy-sidebar">
+    <!-- Floating Circular Edge Collapse/Expand Button -->
+    <button type="button" id="sidebar-edge-toggle" class="sidebar-edge-toggle" onclick="toggleSidebar()" title="បង្រួម / ពន្លា" aria-label="បង្រួម ឬ ពន្លា Sidebar">
+      <i data-lucide="chevron-left"></i>
+    </button>
+
     <div class="sidebar-header">
       <a href="#" class="brand-wrapper" onclick="switchView('dashboard'); return false;">
         <img src="assets/bostar-gold-crest.png" alt="Bostar ERP" class="brand-logo-img" onerror="this.src='assets/bostar-star-logo.png'">
@@ -43,7 +48,19 @@
       </a>
     </div>
 
+    <!-- Integrated Glass Search Bar (⌘K) -->
+    <div class="sidebar-search-wrap">
+      <button type="button" class="sidebar-search-btn" onclick="openSpotlightModal()" data-tooltip-km="ស្វែងរកទំព័រ (⌘K)" data-tooltip-en="Search pages (⌘K)">
+        <i data-lucide="search"></i>
+        <span id="sidebar-search-label" class="sidebar-search-label">ស្វែងរកទំព័រ...</span>
+        <kbd class="sidebar-search-kbd">⌘K</kbd>
+      </button>
+    </div>
+
     <nav class="sidebar-nav" id="sidebar-nav">
+      <!-- Elastic Liquid Glass Active Pill -->
+      <div id="sidebar-liquid-pill" class="sidebar-liquid-pill" aria-hidden="true"></div>
+
       <span class="nav-section-title" data-i18n="navOverview">ទិដ្ឋភាពរួម</span>
 
       <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">
@@ -108,13 +125,26 @@
       </button>
     </nav>
 
-    <div class="sidebar-footer" style="display:flex; flex-direction:column; gap:0.5rem;">
-      <button class="erp-btn" onclick="try{sessionStorage.setItem('sd_prefer_mobile','1');}catch(_){} window.location.href='../?view=mobile';" style="width:100%; justify-content:center; font-size:0.78rem;" title="ប្តូរទៅទម្រង់ទូរស័ព្ទ (Mobile)">
+    <div class="sidebar-footer">
+      <!-- Night Mode Toggle Switch (Synced with sd_theme) -->
+      <button type="button" id="sidebar-theme-row" class="sidebar-theme-row" onclick="toggleTheme()" data-tooltip-km="ប្តូរផ្ទៃងងឹត / ភ្លឺ" data-tooltip-en="Toggle Night Mode">
+        <span class="sidebar-theme-left">
+          <i id="sidebar-theme-icon" data-lucide="moon"></i>
+          <span id="sidebar-theme-label" class="sidebar-theme-label">ផ្ទៃងងឹត</span>
+        </span>
+        <span class="glass-switch" aria-hidden="true"><span class="glass-switch-knob"></span></span>
+      </button>
+
+      <button type="button" class="erp-btn sidebar-mobile-btn" onclick="try{sessionStorage.setItem('sd_prefer_mobile','1');}catch(_){} window.location.href='../?view=mobile';" data-tooltip-km="ទម្រង់ទូរស័ព្ទ (Mobile)" data-tooltip-en="Mobile Mode" title="ប្តូរទៅទម្រង់ទូរស័ព្ទ (Mobile)">
         <i data-lucide="smartphone"></i>
         <span id="sidebar-mobile-label">ទម្រង់ទូរស័ព្ទ (Mobile)</span>
       </button>
-      <div class="user-profile-badge" onclick="DesktopActions.openEditProfileModal()" style="cursor:pointer;" title="កែប្រែ Profile ផ្ទាល់ខ្លួន">
-        <img id="sidebar-user-avatar" src="assets/profile.png" alt="Profile" class="user-avatar" onerror="this.src='assets/profile.png'">
+
+      <div class="user-profile-badge" onclick="DesktopActions.openEditProfileModal()" style="cursor:pointer;" data-tooltip-km="កែប្រែ Profile ផ្ទាល់ខ្លួន" data-tooltip-en="Edit Profile" title="កែប្រែ Profile ផ្ទាល់ខ្លួន">
+        <span class="user-avatar-wrap">
+          <img id="sidebar-user-avatar" src="assets/profile.png" alt="Profile" class="user-avatar" onerror="this.src='assets/profile.png'">
+          <span class="user-online-dot" aria-hidden="true"></span>
+        </span>
         <div class="user-info">
           <span id="sidebar-user-name" class="user-name">សមាជិក Bostar</span>
           <span id="sidebar-user-role" class="user-role">BostarGroup</span>
@@ -126,13 +156,9 @@
   <!-- ==================== MAIN WRAPPER ==================== -->
   <div id="main-wrapper">
 
-    <!-- TOP HEADER BAR -->
+    <!-- TOP HEADER BAR (Clean, Zero Duplicates) -->
     <header id="top-header">
       <div class="header-left">
-        <button id="btn-sidebar-toggle" class="icon-btn" title="បង្រួម / ពង្រីក Sidebar" onclick="toggleSidebar()">
-          <i data-lucide="panel-left"></i>
-        </button>
-
         <div class="breadcrumb">
           <span class="breadcrumb-root">Bostar ERP</span>
           <span class="breadcrumb-sep">/</span>
@@ -141,12 +167,6 @@
       </div>
 
       <div class="header-right">
-        <button class="header-btn search-trigger" onclick="openSpotlightModal()" title="ស្វែងរករហ័ស (⌘K)">
-          <i data-lucide="search"></i>
-          <span id="hdr-btn-search">ស្វែងរក...</span>
-          <kbd>⌘K</kbd>
-        </button>
-
         <button id="btn-sync-sheet" class="header-btn primary" onclick="triggerGlobalSync()" title="ទាញទិន្នន័យថ្មីពី Google Sheet">
           <i data-lucide="refresh-cw" id="sync-icon"></i>
           <span id="sync-label">ទាញទិន្នន័យ</span>
@@ -155,10 +175,6 @@
         <button class="header-btn" id="btn-lang-toggle" onclick="toggleLanguage()" title="ប្តូរភាសា">
           <span id="lang-flag">🇰🇭</span>
           <span id="lang-code">KH</span>
-        </button>
-
-        <button class="icon-btn" id="btn-theme-toggle" onclick="toggleTheme()" title="ប្តូរ Light / Dark Mode">
-          <i id="theme-icon" data-lucide="sun"></i>
         </button>
       </div>
     </header>
@@ -257,6 +273,9 @@
   </div>
 </div>
 
+<!-- FLOATING GLASS RAIL TOOLTIP (When Sidebar is Collapsed) -->
+<div id="sidebar-rail-tooltip" class="sidebar-rail-tooltip" role="tooltip" aria-hidden="true"></div>
+
 <!-- TOAST CONTAINER -->
 <div id="toast-container"></div>
 
@@ -306,7 +325,7 @@
 <script src="../shared/bostarCore.js?v=68.91"></script>
 <script src="../shared/gynecologyBook.js?v=68.69"></script>
 <script src="js/views/customers.js?v=68.38"></script>
-<script src="js/views/stock2027.js?v=70.06"></script>
+<script src="js/views/stock2027.js?v=70.23"></script>
 <script src="js/views/hierarchy.js?v=69.94"></script>
 <script src="js/views/desktopActions.js?v=70.08"></script>
 <script src="js/views/expenses.js?v=68.38"></script>
@@ -316,7 +335,7 @@
 <script src="js/views/honors.js?v=68.57"></script>
 <script src="js/views/settings.js?v=70.06"></script>
 <script src="js/unifiedPickers.js?v=68.86"></script>
-<script src="js/app.js?v=70.06"></script>
+<script src="js/app.js?v=70.27"></script>
 
 </body>
 </html>

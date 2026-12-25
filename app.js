@@ -23982,7 +23982,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.22';
+const CURRENT_APP_VERSION = '70.23';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -33322,6 +33322,8 @@ function getManagedMembersForCurrentUser() {
     });
     const leaderNames = myLeaders.map(l => l.km.trim());
     const memberNames = members.filter(m => {
+      const st = String((m && m.status) || '').trim();
+      if (st.includes('ប្ដូរក្រុម') || st.includes('ប្តូរក្រុម')) return false;
       const mLead = (m.leader || '').replace('លោក ', '').replace('អ្នកគ្រូ ', '').trim();
       return myLeaders.some(l => l.km.includes(mLead) || mLead.includes(l.km.replace('លោក ', '').replace('អ្នកគ្រូ ', '').trim()));
     }).map(m => m.km.trim());
@@ -33333,6 +33335,8 @@ function getManagedMembersForCurrentUser() {
   if (userRole.role === 'leader') {
     const ldrClean = (userRole.name || '').replace('លោក ', '').replace('អ្នកគ្រូ ', '').trim();
     const memberNames = members.filter(m => {
+      const st = String((m && m.status) || '').trim();
+      if (st.includes('ប្ដូរក្រុម') || st.includes('ប្តូរក្រុម')) return false;
       const mLead = (m.leader || '').replace('លោក ', '').replace('អ្នកគ្រូ ', '').trim();
       return mLead === ldrClean || (mLead && ldrClean.includes(mLead));
     }).map(m => m.km.trim());
@@ -39915,7 +39919,13 @@ function getTeamHierarchyRefForMonth(year, monthNum) {
     }).map(l => String(l.km || '').replace(/^(លោកគ្រូ|អ្នកគ្រូ|លោក|កញ្ញា)\s+/g, '').trim().toLowerCase());
     if (!myLeaders.includes(myNorm)) myLeaders.push(myNorm);
 
+    const refIso = `${ym}-01`;
     const memberNames = (d.teamHierarchy.members || []).filter(mem => {
+      const st = String((mem && mem.status) || '').trim();
+      const isTr = st.includes('ប្ដូរក្រុម') || st.includes('ប្តូរក្រុម');
+      const td = String((mem && mem.transferDate) || '').trim();
+      if (isTr && !(td && refIso < td)) return false;
+      if (!isTr && td && refIso < td) return false;
       const lNorm = String(mem.leader || '').replace(/^(លោកគ្រូ|អ្នកគ្រូ|លោក|កញ្ញា)\s+/g, '').trim().toLowerCase();
       return lNorm && myLeaders.some(ln => lNorm.includes(ln) || ln.includes(lNorm));
     }).map(mem => String(mem.km || '').replace(/^(លោកគ្រូ|អ្នកគ្រូ|លោក|កញ្ញា)\s+/g, '').trim().toLowerCase());
@@ -42819,12 +42829,23 @@ function getStock2027LeaderOptions() {
   return role.name ? [role.name] : [];
 }
 
-function getStock2027ScopedMembers(selectedLeaderName, scopeMode) {
+function isHierarchyMemberActiveForDate(m, refDateIso) {
+  const st = String((m && m.status) || '').trim();
+  const isTransferred = st.includes('ប្ដូរក្រុម') || st.includes('ប្តូរក្រុម');
+  const td = String((m && m.transferDate) || '').trim();
+  if (!refDateIso) return !isTransferred;
+  if (isTransferred) return Boolean(td && refDateIso < td);
+  if (td) return refDateIso >= td;
+  return true;
+}
+
+function getStock2027ScopedMembers(selectedLeaderName, scopeMode, refDateIso) {
   const d = (window.DataService && window.DataService.data) ? window.DataService.data : {};
   const hierarchy = d.teamHierarchy || {};
   const members = Array.isArray(hierarchy.members) ? hierarchy.members : [];
   const leaders = Array.isArray(hierarchy.leaders) ? hierarchy.leaders : [];
   const targetClean = cleanKhmerTitlePrefix(selectedLeaderName);
+  const refIso = refDateIso || (typeof getLocalIsoDate === 'function' ? getLocalIsoDate(new Date()) : new Date().toISOString().slice(0, 10));
   const set = new Set();
 
   if (scopeMode === 'manager') {
@@ -42835,6 +42856,7 @@ function getStock2027ScopedMembers(selectedLeaderName, scopeMode) {
     const leaderCleans = myLeaders.map(l => cleanKhmerTitlePrefix(l.km));
     leaderCleans.forEach(lc => { if (lc) set.add(lc); });
     members.forEach(m => {
+      if (!isHierarchyMemberActiveForDate(m, refIso)) return;
       const mLead = cleanKhmerTitlePrefix(m.leader);
       if (mLead === targetClean || leaderCleans.includes(mLead)) {
         if (m.km) set.add(String(m.km).trim());
@@ -42844,6 +42866,7 @@ function getStock2027ScopedMembers(selectedLeaderName, scopeMode) {
     // Direct members of the selected Leader only
     if (targetClean) set.add(targetClean);
     members.forEach(m => {
+      if (!isHierarchyMemberActiveForDate(m, refIso)) return;
       if (cleanKhmerTitlePrefix(m.leader) === targetClean && m.km) {
         set.add(String(m.km).trim());
       }
@@ -43168,22 +43191,26 @@ function renderStock2027Dashboard() {
 
   const selectedLeader = stock2027State.selectedLeader || document.getElementById('stock-2027-leader-select')?.value || '';
   const ownCtx = getStock2027OwnTeamContext();
-  const scopedMembers = getStock2027ScopedMembers(selectedLeader, stock2027State.scope);
   const sales = (window.DataService && Array.isArray(window.DataService.masterDataSalesCache))
     ? window.DataService.masterDataSalesCache
     : [];
 
   let periodLabel = '';
   let cycleBounds = null;
+  let periodRefIso = '';
   if (stock2027State.mode === 'daily') {
     const parts = dateIso.split('-');
     periodLabel = parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : dateIso;
+    periodRefIso = dateIso;
   } else if (stock2027State.mode === 'cycle') {
     cycleBounds = get4DayCycleBoundsMethod1(year, month, cycleIdx);
     periodLabel = cycleBounds.label;
+    periodRefIso = `${year}-${String(month).padStart(2, '0')}-${String(cycleBounds.startDay).padStart(2, '0')}`;
   } else {
     periodLabel = `ខែ ${String(month).padStart(2, '0')}/${year}`;
+    periodRefIso = `${year}-${String(month).padStart(2, '0')}-01`;
   }
+  const scopedMembers = getStock2027ScopedMembers(selectedLeader, stock2027State.scope, periodRefIso);
 
   const memberMap = {};
   sales.forEach(order => {
@@ -43751,14 +43778,6 @@ function renderStock2027VerifyList() {
   const selectedLeader = stock2027State.selectedLeader || document.getElementById('stock-2027-leader-select')?.value || '';
   const leaderDisplay = selectedLeader ? `ក្រុម ${cleanKhmerTitlePrefix(selectedLeader)}` : ((stock2027State.currentSummary && stock2027State.currentSummary.leaderLabel) || 'ក្រុម');
 
-  // Strict Manager-group scoping across ALL buttons/modes (never show members outside Manager's group)
-  const rawScoped = getStock2027ScopedMembers(selectedLeader, 'manager');
-  const scopedCleanSet = new Set();
-  rawScoped.forEach(nm => {
-    const c = cleanKhmerTitlePrefix(nm).toLowerCase();
-    if (c) scopedCleanSet.add(c);
-  });
-
   // Compute active period bounds & label
   let startIso = '', endIso = '', periodDesc = '';
   const mode = stock2027VerifyState.mode || 'cycle';
@@ -43783,6 +43802,14 @@ function renderStock2027VerifyList() {
     endIso = `${y}-${String(m).padStart(2, '0')}-${String(b.endDay).padStart(2, '0')}`;
     periodDesc = formatStock2027CaptionPeriod(b.label);
   }
+
+  // Strict Manager-group scoping across ALL buttons/modes (never show members outside Manager's group)
+  const rawScoped = getStock2027ScopedMembers(selectedLeader, 'manager', startIso);
+  const scopedCleanSet = new Set();
+  rawScoped.forEach(nm => {
+    const c = cleanKhmerTitlePrefix(nm).toLowerCase();
+    if (c) scopedCleanSet.add(c);
+  });
 
   if (subEl) {
     subEl.textContent = `${leaderDisplay} · ${periodDesc}`;
