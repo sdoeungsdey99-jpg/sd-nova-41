@@ -12193,6 +12193,23 @@ function copyCustomerPhoneWithFeedback(btn, phone) {
   }, 1200);
 }
 
+function copyCustomerNameSilent(encodedName, el) {
+  let name = '';
+  try { name = decodeURIComponent(encodedName || '').trim(); } catch (_) { name = String(encodedName || '').trim(); }
+  if (!name || name === '—') return;
+  fallbackCopyText(name);
+  if (navigator.vibrate) try { navigator.vibrate(10); } catch (_) {}
+  if (el) {
+    el.classList.add('text-emerald-400');
+    setTimeout(() => el.classList.remove('text-emerald-400'), 650);
+  }
+  const isEn = appState.language === 'en';
+  if (typeof showToastNotification === 'function') {
+    showToastNotification(isEn ? `✓ Copied: ${name}` : `✓ បានចម្លង: ${name}`);
+  }
+}
+window.copyCustomerNameSilent = copyCustomerNameSilent;
+
 function toggleCustomerViewFollowupFilter() {
   customerViewHeartbeatFilterActive = !customerViewHeartbeatFilterActive;
   const btn = document.getElementById('btn-customer-view-followup-toggle');
@@ -12545,7 +12562,7 @@ function getCustomerViewCardHTML(c, idx, isEn) {
           <div class="flex items-center gap-1.5 min-w-0 h-[18px]">
             <span class="font-mono font-bold text-[11px] text-orange-400 shrink-0">${idx + 1}.</span>
             <span class="font-mono text-[10px] text-slate-400 shrink-0 whitespace-nowrap">${c.lastDate || '—'}</span>
-            <h4 class="font-bold text-xs text-white truncate min-w-0">${c.name}</h4>
+            <h4 onclick="event.stopPropagation(); copyCustomerNameSilent('${encodeURIComponent(c.name || '')}', this)" class="font-bold text-xs text-white truncate min-w-0 active:opacity-70 transition-colors">${c.name}</h4>
             <span class="px-1.5 py-0.2 rounded bg-white/10 text-[9px] font-mono text-slate-300 shrink-0 whitespace-nowrap">${c.totalOrders} ${isEn ? enUnit(c.totalOrders, 'order', 'orders') : 'ដង'}</span>
           </div>
           <!-- Row 2 (Left): Phone + Location (Locked to ฿/៛/---) -->
@@ -24097,7 +24114,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.25';
+const CURRENT_APP_VERSION = '70.26';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -29413,7 +29430,7 @@ function getAllCustomerCardHTML(c, idx, expandFirstFromUrl, isEn) {
             <div class="flex items-center gap-1.5 min-w-0 h-[18px]">
               <span class="font-mono font-bold text-[11px] text-orange-400 shrink-0">${idx + 1}.</span>
               <span class="font-mono text-[10px] text-slate-400 shrink-0 whitespace-nowrap">${c.lastDate || '—'}</span>
-              <h4 class="font-bold text-xs text-white truncate min-w-0">${c.name}</h4>
+              <h4 onclick="event.stopPropagation(); copyCustomerNameSilent('${encodeURIComponent(c.name || '')}', this)" class="font-bold text-xs text-white truncate min-w-0 active:opacity-70 transition-colors">${c.name}</h4>
               <span class="px-1.5 py-0.2 rounded bg-white/10 text-[9px] font-mono text-slate-300 shrink-0 whitespace-nowrap">${c.totalOrders} ${isEn ? enUnit(c.totalOrders, 'order', 'orders') : 'ដង'}</span>
             </div>
 
