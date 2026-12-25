@@ -10804,8 +10804,8 @@ function getAnalyticsViewHTML() {
             <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
           </div>
           <div class="min-w-0">
-            <span class="text-xs font-semibold text-white block truncate leading-tight">${e.category || e.description || 'ចំណាយទូទៅ'}</span>
-            <span class="text-[10px] text-slate-400 font-mono block truncate mt-0.5">${e.date || e.isoDate} ${e.note ? '• ' + e.note : ''}</span>
+            <span class="text-xs font-semibold text-white block truncate leading-tight">${e.category ? formatExpenseCategoryLabel(e.category, isEn) : (e.description || (isEn ? 'General Expense' : 'ចំណាយទូទៅ'))}</span>
+            <span class="text-[10px] text-slate-400 font-mono block truncate mt-0.5">${e.date || e.isoDate} ${(e.description && e.category) ? '• ' + e.description : (e.note ? '• ' + e.note : '')}</span>
           </div>
         </div>
         <div class="text-right shrink-0 pl-1">
@@ -10899,7 +10899,7 @@ function getAnalyticsViewHTML() {
           </div>
           ${firstExp ? renderExpItem(firstExp) : `
             <div class="py-8 text-center text-slate-400 text-xs">
-              មិនមានការចំណាយសម្រាប់ខែនេះទេ
+              ${isEn ? 'No expenses recorded for this month' : 'មិនមានការចំណាយសម្រាប់ខែនេះទេ'}
             </div>
           `}
           ${remainingExp.length > 0 ? `
@@ -11010,26 +11010,27 @@ function getAnalyticsViewHTML() {
               <span class="font-mono font-bold text-xl tracking-tight leading-none drop-shadow-md donut-center-amt ${isCatSelected ? 'text-amber-300' : 'text-white'}">
                 ${formatUSD(isCatSelected ? selectedCatObj.total : monthTotalExpense)}
               </span>
-              <span class="text-[9.5px] font-sans font-bold uppercase tracking-wider mt-1.5 truncate max-w-[110px] donut-center-sub ${isCatSelected ? 'text-orange-400' : 'text-slate-300'}">
-                ${isCatSelected ? selectedCatObj.name : 'ចំណាយសរុប'}
+              <span class="text-[9.5px] font-sans font-bold uppercase tracking-wider mt-1.5 truncate max-w-[114px] donut-center-sub ${isCatSelected ? 'text-orange-400' : 'text-slate-300'}">
+                ${isCatSelected ? formatExpenseCategoryLabel(selectedCatObj.name, isEn) : (isEn ? 'Total Spend' : 'ចំណាយសរុប')}
               </span>
               <span class="text-[9.5px] font-mono text-slate-400 mt-0.5 donut-center-count">
-                ${isCatSelected ? `${selectedCatObj.items.length} មុខ (${selectedCatObj.pct.toFixed(1)}%)` : `${monthExpenses.length} មុខ`}
+                ${isCatSelected ? (isEn ? `${selectedCatObj.items.length} items (${selectedCatObj.pct.toFixed(1)}%)` : `${selectedCatObj.items.length} មុខ (${selectedCatObj.pct.toFixed(1)}%)`) : (isEn ? `${monthExpenses.length} items` : `${monthExpenses.length} មុខ`)}
               </span>
             </div>
           </div>
 
-          <!-- Category Legend Grid -->
+          <!-- Category Legend Grid (2-Column Option A with Short Standard Labels) -->
           <div class="w-full grid grid-cols-2 gap-2 mt-3 pt-2.5 border-t border-white/10">
             ${sortedCats.map(c => {
               const isSelected = isCatSelected && (activeCatFilter.toLowerCase() === c.name.toLowerCase());
+              const shortCatLabel = formatExpenseCategoryLabel(c.name, isEn);
               return `
                 <div onclick="event.stopPropagation(); selectAnalyticsExpenseCategory('${encodeURIComponent(c.name)}')"
-                     title="ចុចដើម្បីបង្ហាញការចំណាយ ${c.name}"
+                     title="${isEn ? `Tap to view ${shortCatLabel}` : `ចុចដើម្បីបង្ហាញការចំណាយ ${c.name}`}"
                      class="p-2 rounded-xl border flex items-center justify-between text-xs transition cursor-pointer select-none active:scale-[0.98] donut-legend-item ${isSelected ? 'bg-white/15 border-orange-400/80 ring-1 ring-orange-400 shadow-md' : 'bg-black/30 border-white/5 hover:border-white/15'}">
-                  <div class="flex items-center gap-2 min-w-0 pr-1">
+                  <div class="flex items-center gap-1.5 min-w-0 pr-1">
                     <span class="w-2.5 h-2.5 rounded-full shrink-0 shadow-sm" style="background-color: ${c.style.color}"></span>
-                    <span class="font-medium text-[11px] truncate leading-tight donut-cat-name ${isSelected ? 'text-orange-300 font-bold' : 'text-white'}">${c.name}</span>
+                    <span class="font-medium text-[11px] truncate leading-tight donut-cat-name ${isSelected ? 'text-orange-300 font-bold' : 'text-white'}">${shortCatLabel}</span>
                   </div>
                   <div class="text-right shrink-0">
                     <span class="font-mono font-bold text-[11px] block leading-tight text-rose-400">${formatUSD(c.total)}</span>
@@ -11040,19 +11041,19 @@ function getAnalyticsViewHTML() {
             }).join('')}
           </div>
 
-          <!-- Selected Category Items Drill-Down List ("ដោយប៉ះចំភាគរយ លើរង្វង Chart នឹងបង្ហាញ ការចំណាយនោះ") -->
+          <!-- Selected Category Items Drill-Down List -->
           ${isCatSelected ? `
             <div class="w-full mt-3 pt-2.5 border-t border-white/10 space-y-2 animate-fade-in">
-              <div class="flex items-center justify-between px-1">
-                <div class="flex items-center gap-1.5 min-w-0">
+              <div class="flex items-center justify-between gap-2 px-1">
+                <div class="flex items-center gap-1.5 min-w-0 flex-1">
                   <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${selectedCatObj.style.color}"></span>
                   <span class="text-xs font-bold text-white truncate">
-                    បញ្ជីចំណាយ: ${selectedCatObj.name} (${selectedCatObj.items.length} មុខ)
+                    ${formatExpenseCategoryLabel(selectedCatObj.name, isEn)} (${selectedCatObj.items.length} ${isEn ? 'items' : 'មុខ'})
                   </span>
                 </div>
                 <button onclick="event.stopPropagation(); selectAnalyticsExpenseCategory('all')" 
-                        class="text-[10.5px] text-orange-400 hover:text-orange-300 font-semibold px-2 py-0.5 rounded-lg bg-white/5 border border-white/10 active:scale-95 transition">
-                  ✕ បង្ហាញទាំងអស់
+                        class="shrink-0 whitespace-nowrap text-[10.5px] text-orange-400 hover:text-orange-300 font-semibold px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 active:scale-95 transition">
+                  ✕ ${isEn ? 'All' : 'ទាំងអស់'}
                 </button>
               </div>
 
@@ -11064,7 +11065,7 @@ function getAnalyticsViewHTML() {
                         ${iIdx + 1}
                       </span>
                       <div class="min-w-0">
-                        <p class="text-white font-medium text-xs truncate leading-tight">${item.description || item.category || 'ចំណាយទូទៅ'}</p>
+                        <p class="text-white font-medium text-xs truncate leading-tight">${item.description || formatExpenseCategoryLabel(item.category, isEn) || (isEn ? 'General' : 'ចំណាយទូទៅ')}</p>
                         <div class="flex items-center gap-2 text-[10px] text-slate-400 mt-0.5 font-mono">
                           <span>${item.date}</span>
                           ${item.time ? `<span class="text-amber-300">⏰ ${item.time}</span>` : ''}
@@ -11080,8 +11081,8 @@ function getAnalyticsViewHTML() {
             </div>
           ` : `
             <p class="text-[10.5px] text-slate-400 text-center mt-2.5 font-mono flex items-center justify-center gap-1.5 opacity-80">
-              <i data-lucide="pie-chart" class="w-3.5 h-3.5 text-orange-400"></i>
-              <span>ចុចលើភាគរយ % នៃរង្វង់ Chart ដើម្បីបង្ហាញបញ្ជីចំណាយប្រភេទនោះ</span>
+              <i data-lucide="pie-chart" class="w-3.5 h-3.5 text-orange-400 shrink-0"></i>
+              <span>${isEn ? 'Tap a % slice or category card to view items' : 'ចុចលើភាគរយ % នៃរង្វង់ Chart ដើម្បីបង្ហាញបញ្ជីចំណាយប្រភេទនោះ'}</span>
             </p>
           `}
         </div>
@@ -20308,6 +20309,51 @@ function getExpenseCategoryStyle(name, index) {
   return fallbackColors[index % fallbackColors.length];
 }
 
+// Short, standardized bilingual display label for Expense Categories (preserves raw Google Sheet category key)
+function formatExpenseCategoryLabel(name, isEn = (appState && appState.language === 'en')) {
+  const raw = String(name || '').trim();
+  if (!raw) return isEn ? 'Others' : 'ផ្សេងៗ';
+  const n = raw.toLowerCase();
+  if (n.includes('ads') || n.includes('boost') || n.includes('ផ្សព្វផ្សាយ')) {
+    return isEn ? 'Ads & Boost' : 'ផ្សព្វផ្សាយ';
+  }
+  if (n.includes('ថេរ') || n.includes('ផ្ទះ') || n.includes('បន្ទប់') || n.includes('ទឹកភ្លើង') || n.includes('ជួល') || n === 'fixed bills') {
+    return isEn ? 'Fixed Bills' : 'ចំណាយថេរ';
+  }
+  if (n.includes('ហូប') || n.includes('បាយ') || n.includes('ម្ហូប') || n.includes('អាហារ') || n.includes('ញ៉ាំ') || n === 'food & daily') {
+    return isEn ? 'Food & Daily' : 'ហូបចុក';
+  }
+  if (n.includes('វិនិយោគ') || n.includes('អភិវឌ្ឍន៍') || n === 'investment') {
+    return isEn ? 'Investment' : 'វិនិយោគ';
+  }
+  if (n.includes('កម្សាន្ត') || n.includes('ចំណង់') || n === 'lifestyle' || n === 'leisure') {
+    return isEn ? 'Lifestyle' : 'កម្សាន្ត';
+  }
+  if (n.includes('ទាន') || n.includes('បន្ទាន់') || n.includes('សង្គ្រោះ') || n === 'charity & aid') {
+    return isEn ? 'Charity & Aid' : 'ធម៌ទាន';
+  }
+  if (n.includes('សុខភាព') || n.includes('ថែទាំ') || n.includes('ថ្នាំ') || n.includes('ពេទ្យ') || n === 'healthcare') {
+    return isEn ? 'Healthcare' : 'សុខភាព';
+  }
+  if (n.includes('ដឹក') || n.includes('សាំង') || n.includes('កង់បី') || n.includes('passapp') || n.includes('ធ្វើដំណើរ') || n === 'transport') {
+    return isEn ? 'Transport' : 'ធ្វើដំណើរ';
+  }
+  if (n.includes('ស្តុក') || n.includes('វេចខ្ចប់') || n === 'stock & pack') {
+    return isEn ? 'Stock & Pack' : 'ស្តុក & ខ្ចប់';
+  }
+  if (n.includes('បុគ្គលិក') || n.includes('កម្រៃជើងសា') || n === 'staff & comm.') {
+    return isEn ? 'Staff & Comm.' : 'បុគ្គលិក';
+  }
+  if (n.includes('ទូរស័ព្ទ') || n.includes('wifi') || n.includes('internet') || n.includes('net')) {
+    return isEn ? 'Internet' : 'អ៊ីនធឺណិត';
+  }
+  if (n === 'ផ្សេងៗ' || n === 'ទូទៅ' || n === 'others' || n === 'other') {
+    return isEn ? 'Others' : 'ផ្សេងៗ';
+  }
+  return raw;
+}
+window.formatExpenseCategoryLabel = formatExpenseCategoryLabel;
+
 function setExpensesViewTab(tab) {
   expensesFilterState.viewTab = tab;
   updateExpensesViewTabButtons();
@@ -20454,7 +20500,8 @@ function renderExpensesBreakdownView(items, totalAmount, listEl) {
     accumulatedPct += cat.pct;
   });
 
-  const periodLabel = expensesFilterState.currentPeriodLabel || 'ទាំងអស់';
+  const isEn = appState.language === 'en';
+  const periodLabel = expensesFilterState.currentPeriodLabel || (isEn ? 'All' : 'ទាំងអស់');
 
   listEl.innerHTML = `
     <!-- 1. Top Donut Chart Container (iOS Storage Style) -->
@@ -20477,18 +20524,18 @@ function renderExpensesBreakdownView(items, totalAmount, listEl) {
             ${formatUSD(totalAmount)}
           </span>
           <span class="text-[10px] sm:text-[11px] font-sans font-bold text-slate-300 uppercase tracking-wider mt-1.5">
-            ចំណាយសរុប
+            ${isEn ? 'Total Spend' : 'ចំណាយសរុប'}
           </span>
           <span class="text-[10px] font-mono text-slate-400 mt-0.5">
-            ${items.length} មុខ
+            ${items.length} ${isEn ? 'items' : 'មុខ'}
           </span>
         </div>
       </div>
 
       <!-- Title & Subtitle -->
       <div class="text-center mt-2 mb-2">
-        <h4 class="text-sm font-bold text-white tracking-tight">ការបែងចែកចំណាយ (Expense Breakdown)</h4>
-        <p class="text-[11px] text-slate-400 mt-0.5 font-mono">${periodLabel} • សរុប ${items.length} មុខ</p>
+        <h4 class="text-sm font-bold text-white tracking-tight">${isEn ? 'Expense Breakdown' : 'ការបែងចែកចំណាយ (Expense Breakdown)'}</h4>
+        <p class="text-[11px] text-slate-400 mt-0.5 font-mono">${periodLabel} • ${isEn ? `Total ${items.length} items` : `សរុប ${items.length} មុខ`}</p>
       </div>
     </div>
 
@@ -20498,7 +20545,7 @@ function renderExpensesBreakdownView(items, totalAmount, listEl) {
         <button type="button" onclick="filterExpensesByCategory('all')"
                 ${activeCat === 'all' ? 'id="active-expense-cat-pill"' : ''}
                 class="py-1.5 px-3 rounded-xl transition whitespace-nowrap active:scale-95 shrink-0 ${activeCat === 'all' ? 'bg-orange-500 text-white font-bold shadow-md shadow-orange-500/30' : 'text-slate-400 hover:text-white'}">
-          ទាំងអស់ (${items.length})
+          ${isEn ? 'All' : 'ទាំងអស់'} (${items.length})
         </button>
         ${allCategories.map(c => {
           const isSelected = activeCat.toLowerCase() === c.name.toLowerCase();
@@ -20507,7 +20554,7 @@ function renderExpensesBreakdownView(items, totalAmount, listEl) {
                     ${isSelected ? 'id="active-expense-cat-pill"' : ''}
                     class="py-1.5 px-2.5 rounded-xl transition whitespace-nowrap active:scale-95 shrink-0 flex items-center gap-1.5 ${isSelected ? 'bg-white/25 text-white font-bold shadow-md ring-2 ring-orange-400/80 border border-white/30' : 'text-slate-400 hover:text-white border border-transparent'}">
               <span class="w-2 h-2 rounded-full shrink-0 ${isSelected ? 'animate-pulse' : ''}" style="background-color: ${c.style.color};"></span>
-              <span>${c.name}</span>
+              <span>${formatExpenseCategoryLabel(c.name, isEn)}</span>
             </button>
           `;
         }).join('')}
@@ -20530,10 +20577,10 @@ function renderExpensesBreakdownView(items, totalAmount, listEl) {
                 </div>
                 <div class="min-w-0">
                   <div class="flex items-center gap-2">
-                    <span class="font-bold text-xs sm:text-sm text-white truncate">${c.name}</span>
+                    <span class="font-bold text-xs sm:text-sm text-white truncate">${formatExpenseCategoryLabel(c.name, isEn)}</span>
                     <span class="text-[11px] font-mono text-slate-400 font-semibold">${c.pct.toFixed(1)}%</span>
                   </div>
-                  <p class="text-[10px] text-slate-500 font-mono mt-0.5">${c.items.length} ប្រតិបត្តិការ</p>
+                  <p class="text-[10px] text-slate-500 font-mono mt-0.5">${c.items.length} ${isEn ? 'items' : 'ប្រតិបត្តិការ'}</p>
                 </div>
               </div>
               <div class="flex items-center gap-2 shrink-0">
@@ -20585,6 +20632,7 @@ function renderExpensesBreakdownView(items, totalAmount, listEl) {
 }
 
 function getExpenseModalRowHTML(item, idx) {
+  const isEn = appState.language === 'en';
   return `
       <div class="p-2.5 px-3 rounded-2xl ios-glass-card border border-white/10 hover:border-rose-500/30 flex flex-col gap-1.5 transition select-none shadow-sm">
         <div class="flex items-center justify-between">
@@ -20592,16 +20640,16 @@ function getExpenseModalRowHTML(item, idx) {
             <span class="w-6 h-6 rounded-full bg-rose-500/20 text-rose-400 font-mono font-bold text-xs flex items-center justify-center shrink-0">
               ${idx + 1}
             </span>
-            <span class="font-bold text-xs text-white truncate">${item.description || item.category}</span>
+            <span class="font-bold text-xs text-white truncate">${item.description || formatExpenseCategoryLabel(item.category, isEn)}</span>
           </div>
           <span class="font-mono text-rose-400 font-bold text-xs shrink-0 whitespace-nowrap">${formatUSD(item.amount)}</span>
         </div>
         <div class="text-[10px] text-slate-400 flex items-center justify-between pt-1 border-t border-white/5">
           <div class="flex items-center gap-2">
-            <span>កាលបរិច្ឆេទ: <strong class="text-white">${item.date}</strong></span>
+            <span>${isEn ? 'Date:' : 'កាលបរិច្ឆេទ:'} <strong class="text-white">${item.date}</strong></span>
             ${item.time ? `<span class="text-amber-300 font-mono">⏰ ${item.time}</span>` : ''}
           </div>
-          <span>ប្រភេទ: <strong class="text-slate-300">${item.category || 'ទូទៅ'}</strong></span>
+          <span>${isEn ? 'Type:' : 'ប្រភេទ:'} <strong class="text-slate-300">${formatExpenseCategoryLabel(item.category || 'ផ្សេងៗ', isEn)}</strong></span>
         </div>
       </div>
     `;
@@ -23886,7 +23934,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.18';
+const CURRENT_APP_VERSION = '70.19';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
