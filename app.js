@@ -16328,11 +16328,9 @@ function renderPersonalSalesModalBody() {
   const isEn = appState.language === 'en';
   const salesTitleEl = document.getElementById('sales-modal-title');
   if (salesTitleEl) {
-    if (salesModalOrderedOnly) {
-      salesTitleEl.innerHTML = `<span class="inline-flex items-center gap-1.5 min-w-0 max-w-full"><span class="w-2.5 h-2.5 rounded-full shrink-0 bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.65)]"></span><span class="truncate">${isEn ? 'Ordered' : 'បានដាក់ការកុម្ម៉ង់'}</span></span>`;
-    } else {
-      salesTitleEl.textContent = isEn ? 'Sales Orders' : 'បញ្ជីការលក់លម្អិត';
-    }
+    salesTitleEl.textContent = salesModalOrderedOnly
+      ? (isEn ? 'Ordered' : 'បានដាក់ការកុម្ម៉ង់')
+      : (isEn ? 'Sales Orders' : 'បញ្ជីការលក់លម្អិត');
   }
   if (subtitle) {
     subtitle.textContent = salesModalOrderedOnly
@@ -20268,6 +20266,8 @@ function applyExpensesFilterAndRender() {
   }
 
   const isEn = appState.language === 'en';
+  const expTitleEl = document.getElementById('expenses-modal-title');
+  if (expTitleEl) expTitleEl.textContent = isEn ? 'Expenses' : 'ចំណាយផ្ទាល់ខ្លួន';
   const lblAll = document.getElementById('expenses-all-pill-label');
   if (lblAll) lblAll.textContent = isEn ? 'All' : 'ទាំងអស់';
   let filtered = d.expenses || [];
@@ -20380,7 +20380,7 @@ function openExpensesModal(mode = false, fromDrawer = false) {
     expensesFilterState.calMonth = now.getMonth() + 1;
   } else if (mode === true || mode === 'month') {
     expensesFilterState.mode = 'month';
-    expensesFilterState.selectedMonth = appState.selectedMonthKey || currentIsoMonth;
+    expensesFilterState.selectedMonth = fromDrawer ? currentIsoMonth : (appState.selectedMonthKey || currentIsoMonth);
     const parts = expensesFilterState.selectedMonth.split('-');
     expensesFilterState.calYear = parseInt(parts[0], 10);
     expensesFilterState.calMonth = parseInt(parts[1], 10);
@@ -24137,7 +24137,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.28';
+const CURRENT_APP_VERSION = '70.29';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -28580,12 +28580,12 @@ function renderProfileDrawerContent() {
           </div>
         </div>
 
-        <!-- 4. របាយការណ៍ Pages (Daily Report Modal) -->
+        <!-- 4. របាយការណ៍ Pages (Pages Report Modal) -->
         <div onclick="closeProfileDrawer(); openDailyReportModal(true);" 
              class="ios-glass-card rounded-2xl p-2.5 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-sky-500/40">
           <div class="flex items-center justify-between mb-1.5">
             <div class="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-500/30 flex items-center justify-center">
-              <i data-lucide="layout-grid" class="w-4 h-4"></i>
+              <i data-lucide="flag" class="w-4 h-4"></i>
             </div>
             <span class="drawer-soft-pill-sky px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-bold font-mono text-[9.5px] leading-tight shrink-0">
               ${pagesPillText}
@@ -28593,12 +28593,12 @@ function renderProfileDrawerContent() {
           </div>
           <div>
             <h3 class="font-bold text-xs text-white leading-tight">${isEn ? 'Pages Report' : 'របាយការណ៍ Pages'}</h3>
-            <p class="text-[9.5px] text-slate-400 mt-0.5 card-subtitle">${isEn ? 'Daily sales & chat report' : 'របាយការណ៍ប្រចាំថ្ងៃ • Pages'}</p>
+            <p class="text-[9.5px] text-slate-400 mt-0.5 card-subtitle">${isEn ? 'Pages Report • Tab Report' : 'របាយការណ៍ Pages • Tab Report'}</p>
           </div>
         </div>
 
-        <!-- 5. ចំណាយផ្ទាល់ខ្លួន (Personal Expenses Modal) -->
-        <div onclick="closeProfileDrawer(); openExpensesModal(false, true);" 
+        <!-- 5. ចំណាយផ្ទាល់ខ្លួន (Personal Expenses Modal — Opens Current Month) -->
+        <div onclick="closeProfileDrawer(); openExpensesModal('month', true);" 
              class="ios-glass-card rounded-2xl p-2.5 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-rose-500/40">
           <div class="flex items-center justify-between mb-1.5">
             <div class="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/30 flex items-center justify-center">
@@ -28609,7 +28609,7 @@ function renderProfileDrawerContent() {
             </span>
           </div>
           <div>
-            <h3 class="font-bold text-xs text-white leading-tight">${isEn ? 'Personal Expenses' : 'ចំណាយផ្ទាល់ខ្លួន'}</h3>
+            <h3 class="font-bold text-xs text-white leading-tight">${isEn ? 'Expenses' : 'ចំណាយផ្ទាល់ខ្លួន'}</h3>
             <p class="text-[9.5px] text-slate-400 mt-0.5 card-subtitle">${isEn ? `${currentMonthLabel} • ${monthExpCount} ${enUnit(monthExpCount, 'item', 'items')}` : `ខែ ${currentMonthLabel} • ${monthExpCount} មុខ`}</p>
           </div>
         </div>
@@ -34336,7 +34336,7 @@ function renderDailyReportModal() {
   if (pagesReportState.currentTab === 'view') {
     if (headerTitle) headerTitle.textContent = isEn ? 'Pages Report' : 'របាយការណ៍ Pages';
     if (headerSubtitle) headerSubtitle.textContent = isEn ? 'Real-time sync from Tab Report' : 'ស្រង់ទិន្នន័យជាក់ស្តែងតាមផេក និងសមាជិក';
-    syncHeaderIcon('layout-grid');
+    syncHeaderIcon('flag');
     if (refreshBtn) refreshBtn.classList.remove('hidden');
     if (resetBtn) resetBtn.classList.add('hidden');
     container.innerHTML = renderPagesReportViewContent();
