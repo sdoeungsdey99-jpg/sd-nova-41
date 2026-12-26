@@ -4561,7 +4561,7 @@ window.handleCustomDateInputChange = handleCustomDateInputChange;
 function cancelCustomDateFilter(event) {
   if (event) event.stopPropagation();
   closeAllFilterDropdowns();
-  if (appState.periodFilter !== 'custom') return;
+  if (appState.periodFilter !== 'custom' && appState.periodFilter !== 'all') return;
   customRangeCalState.draftStart = '';
   customRangeCalState.draftEnd = '';
   appState.customStartDate = null;
@@ -8956,13 +8956,15 @@ function getDashboardViewHTML() {
   `;
 
   let activeBoostAmt = 0;
-  if (appState.periodFilter === 'year') {
+  if (appState.periodFilter === 'all') {
+    activeBoostAmt = typeof getAllTimeTotalBoost === 'function' ? getAllTimeTotalBoost() : monthlyBoostAmt;
+  } else if (appState.periodFilter === 'year') {
     activeBoostAmt = typeof getYearlyTotalBoost === 'function' ? getYearlyTotalBoost(targetYear) : Object.values(d.boostByMonth || {}).reduce((sum, v) => sum + (v || 0), 0);
   } else {
     activeBoostAmt = monthlyBoostAmt;
   }
 
-  const canToggleProfit = (appState.periodFilter === 'month' || appState.periodFilter === 'year');
+  const canToggleProfit = (appState.periodFilter === 'month' || appState.periodFilter === 'year' || appState.periodFilter === 'all');
   const isNetProfit = canToggleProfit && appState.profitNetBoostMode;
   const displayedProfit = isNetProfit ? (totalGrossProfit - activeBoostAmt) : totalGrossProfit;
   const profitTitle = isNetProfit ? (isEn ? 'Net Result:' : 'លទ្ធផលសម្រេច:') : (isEn ? 'Gross Profit:' : 'ចំណេញដុល:');
@@ -18511,6 +18513,19 @@ function getYearlyTotalBoost(year) {
   return total;
 }
 
+function getAllTimeTotalBoost() {
+  const d = (typeof DataService !== 'undefined' && DataService.data) ? DataService.data : {};
+  const years = new Set([String((new Date()).getFullYear()), '2026']);
+  (d.personalSales || []).forEach(s => { if (s && s.isoDate && s.isoDate.length >= 4) years.add(s.isoDate.slice(0, 4)); });
+  (d.expenses || []).forEach(e => { if (e && e.isoDate && e.isoDate.length >= 4) years.add(e.isoDate.slice(0, 4)); });
+  Object.keys(d.adsPaymentsByMonth || {}).forEach(k => { if (k && k.length >= 4) years.add(k.slice(0, 4)); });
+  Object.keys(d.dailyExpensesBoostByMonth || {}).forEach(k => { if (k && k.length >= 4) years.add(k.slice(0, 4)); });
+  Object.keys(getCustomBoosts() || {}).forEach(k => { if (k && k.length >= 4) years.add(k.slice(0, 4)); });
+  let total = 0;
+  years.forEach(yr => { total += getYearlyTotalBoost(yr); });
+  return total;
+}
+
 // Single Tap vs Double Tap Handler for Box 4 on Dashboard Card
 function handleBoostBoxClick(e) {
   if (e) {
@@ -20601,7 +20616,15 @@ function applyExpensesFilterAndRender() {
   const expTitleEl = document.getElementById('expenses-modal-title');
   if (expTitleEl) expTitleEl.textContent = isEn ? 'Expenses' : 'ចំណាយផ្ទាល់ខ្លួន';
   const lblAll = document.getElementById('expenses-all-pill-label');
-  if (lblAll) lblAll.textContent = isEn ? 'Custom' : 'ជ្រើសរើស';
+  const wrapAll = document.getElementById('expenses-filter-wrap-all');
+  if (lblAll) {
+    lblAll.textContent = isEn ? 'Custom' : 'ជ្រើសរើស';
+    lblAll.classList.remove('font-mono', 'text-[11px]', 'tracking-tight');
+  }
+  if (wrapAll) {
+    wrapAll.classList.remove('flex-[1.2]');
+    wrapAll.classList.add('flex-1');
+  }
   let filtered = d.expenses || [];
   let periodLabel = isEn ? 'All' : 'ទាំងអស់';
 
@@ -20639,7 +20662,14 @@ function applyExpensesFilterAndRender() {
     if (lblDay) lblDay.textContent = isEn ? 'Day' : 'ថ្ងៃទី';
     if (lblMonth) lblMonth.textContent = isEn ? 'Month' : 'ខែ';
     if (lblYear) lblYear.textContent = isEn ? 'Year' : 'ឆ្នាំ';
-    if (lblAll) lblAll.textContent = formatCompactRangePillLabel(cs, ce);
+    if (lblAll) {
+      lblAll.textContent = formatCompactRangePillLabel(cs, ce);
+      lblAll.classList.add('font-mono', 'text-[11px]', 'tracking-tight');
+    }
+    if (wrapAll) {
+      wrapAll.classList.remove('flex-1');
+      wrapAll.classList.add('flex-[1.2]');
+    }
     periodLabel = `${displayDDMMYYYY(cs)} ➔ ${displayDDMMYYYY(ce)}`;
   } else {
     // Mode is 'all'
@@ -24480,7 +24510,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.30';
+const CURRENT_APP_VERSION = '70.31';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
