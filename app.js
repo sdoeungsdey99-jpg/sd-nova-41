@@ -16352,7 +16352,7 @@ function renderPersonalSalesModalBody() {
         <!-- Row 1: Left: Phone (in front) + Customer Name (Silent Tap-to-Copy) | Right: Total Amount -->
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 min-w-0">
-            ${formattedPhone ? `<span class="font-mono font-bold text-white text-xs shrink-0 whitespace-nowrap">📞 ${formattedPhone}</span><span class="text-slate-500 text-xs shrink-0">•</span>` : ''}
+            ${formattedPhone ? `<span onclick="event.stopPropagation(); copyCustomerNameSilent('${encodeURIComponent(formattedPhone)}', this)" class="font-mono font-bold text-white text-xs shrink-0 whitespace-nowrap cursor-pointer active:opacity-70 transition-colors" title="${escapeHtml(formattedPhone)}">📞 ${formattedPhone}</span><span class="text-slate-500 text-xs shrink-0">•</span>` : ''}
             <span onclick="event.stopPropagation(); copyCustomerNameSilent('${encodeURIComponent(item.customer || '')}', this)" class="font-bold text-xs text-white truncate min-w-0 cursor-pointer active:opacity-70 transition-colors" title="${escapeHtml(item.customer || '')}">${escapeHtml(custName)}</span>
             ${item.note && item.note.includes('[SG Pro]') ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-purple-500/25 text-purple-300 font-bold border border-purple-500/40 shrink-0">SG Pro</span>' : ''}
           </div>
@@ -24137,7 +24137,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.27';
+const CURRENT_APP_VERSION = '70.28';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -28470,22 +28470,41 @@ function renderProfileDrawerContent() {
   if (!container) return;
 
   const todayIso = (typeof getLocalIsoDate === 'function') ? getLocalIsoDate(new Date()) : new Date().toISOString().slice(0, 10);
+  const currentYm = todayIso.slice(0, 7);
+  const [curY, curM] = currentYm.split('-');
+  const currentMonthLabel = `${curM}/${curY}`;
   const todayTrackOrders = (d && Array.isArray(d.bostarTrackSales))
     ? d.bostarTrackSales.filter(o => o && o.isoDate === todayIso)
     : [];
   const todayGroupBoxes = todayTrackOrders.reduce((sum, o) => sum + (Number(o.totalBoxQty ?? o.boxes) || 0), 0);
   const todayGroupOrders = todayTrackOrders.length;
+
+  // Today Pages Report summary for Profile Drawer card
+  const allDailyReports = (d && Array.isArray(d.dailyReportEntries)) ? d.dailyReportEntries : [];
+  const todayPageReports = allDailyReports.filter(e => e && e.isoDate === todayIso);
+  const todayPagesBoxes = todayPageReports.reduce((sum, e) => sum + (Number(e.totalBoxes) || 0), 0);
+  const pagesPillText = todayPagesBoxes > 0
+    ? `${todayPagesBoxes} ${isEn ? enUnit(todayPagesBoxes, 'Box', 'Boxes') : 'ប្រអប់'}`
+    : (isEn ? 'Live' : 'ប្រចាំថ្ងៃ');
+
+  // Current Month Personal Expenses summary for Profile Drawer card
+  const monthExpenses = (d && Array.isArray(d.expenses))
+    ? d.expenses.filter(e => e && String(e.isoDate || '').startsWith(currentYm))
+    : [];
+  const monthExpTotal = monthExpenses.reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+  const monthExpCount = monthExpenses.length;
+
   const activeDrawerExecRole = (typeof getExecActiveRole === 'function') ? getExecActiveRole() : (sessionStorage.getItem('sd_exec_role') || 'manager');
   const drawerSegBtnClass = (roleKey) => (activeDrawerExecRole === roleKey)
     ? 'drawer-exec-seg-active py-1.5 px-2 rounded-[9px] bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-bold text-[11px] flex items-center justify-center gap-1 shadow-sm active:scale-95 transition'
     : 'drawer-exec-seg-inactive py-1.5 px-2 rounded-[9px] text-slate-300 hover:text-white font-semibold text-[11px] flex items-center justify-center gap-1 active:scale-95 transition';
 
   container.innerHTML = `
-    <!-- ZONE 1: GRID SHORTCUTS (រចនាសម្ព័ន្ធក្រុម + វត្តមាន + ឯកសារ និងមេរៀន) -->
+    <!-- ZONE 1: GRID SHORTCUTS (រចនាសម្ព័ន្ធក្រុម + 2x2: វត្តមាន | ឯកសារ និងមេរៀន | របាយការណ៍ Pages | ចំណាយផ្ទាល់ខ្លួន) -->
     <div>
       <div class="flex items-center justify-between px-1 mb-2">
         <span class="text-xs font-bold text-slate-300">${isEn ? 'Shortcuts' : 'មុខងារចម្បង'}</span>
-        <span class="text-[10px] text-slate-400 font-mono">3 ${isEn ? 'Items' : 'មុខងារ'}</span>
+        <span class="text-[10px] text-slate-400 font-mono">5 ${isEn ? 'Items' : 'មុខងារ'}</span>
       </div>
 
       <div class="grid grid-cols-2 gap-2.5">
@@ -28558,6 +28577,40 @@ function renderProfileDrawerContent() {
           <div>
             <h3 class="font-bold text-xs text-white leading-tight">${isEn ? 'Documents' : 'ឯកសារ និងមេរៀន'}</h3>
             <p class="text-[9.5px] text-slate-400 mt-0.5 card-subtitle">${isEn ? 'CEO · Gynecology · English' : 'មេរៀន CEO · រោគស្ត្រី · អង់គ្លេស'}</p>
+          </div>
+        </div>
+
+        <!-- 4. របាយការណ៍ Pages (Daily Report Modal) -->
+        <div onclick="closeProfileDrawer(); openDailyReportModal(true);" 
+             class="ios-glass-card rounded-2xl p-2.5 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-sky-500/40">
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 border border-sky-500/30 flex items-center justify-center">
+              <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            </div>
+            <span class="drawer-soft-pill-sky px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-bold font-mono text-[9.5px] leading-tight shrink-0">
+              ${pagesPillText}
+            </span>
+          </div>
+          <div>
+            <h3 class="font-bold text-xs text-white leading-tight">${isEn ? 'Pages Report' : 'របាយការណ៍ Pages'}</h3>
+            <p class="text-[9.5px] text-slate-400 mt-0.5 card-subtitle">${isEn ? 'Daily sales & chat report' : 'របាយការណ៍ប្រចាំថ្ងៃ • Pages'}</p>
+          </div>
+        </div>
+
+        <!-- 5. ចំណាយផ្ទាល់ខ្លួន (Personal Expenses Modal) -->
+        <div onclick="closeProfileDrawer(); openExpensesModal(false, true);" 
+             class="ios-glass-card rounded-2xl p-2.5 border border-white/10 cursor-pointer active:scale-95 transition flex flex-col justify-between hover:border-rose-500/40">
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="w-8 h-8 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/30 flex items-center justify-center">
+              <i data-lucide="receipt" class="w-4 h-4"></i>
+            </div>
+            <span class="drawer-soft-pill-rose px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-bold font-mono text-[9.5px] leading-tight shrink-0">
+              ${formatUSD(monthExpTotal)}
+            </span>
+          </div>
+          <div>
+            <h3 class="font-bold text-xs text-white leading-tight">${isEn ? 'Personal Expenses' : 'ចំណាយផ្ទាល់ខ្លួន'}</h3>
+            <p class="text-[9.5px] text-slate-400 mt-0.5 card-subtitle">${isEn ? `${currentMonthLabel} • ${monthExpCount} ${enUnit(monthExpCount, 'item', 'items')}` : `ខែ ${currentMonthLabel} • ${monthExpCount} មុខ`}</p>
           </div>
         </div>
       </div>
