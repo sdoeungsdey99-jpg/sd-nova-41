@@ -4296,24 +4296,46 @@ function selectCustomRangeDay(isoDate, event) {
 }
 window.selectCustomRangeDay = selectCustomRangeDay;
 
-function renderCustomRangeCalendar() {
-  const menu = document.getElementById('custom-dropdown-menu');
-  if (!menu) return;
+function formatCompactDDMMYY(iso) {
+  if (!iso || typeof iso !== 'string') return '';
+  const p = iso.split('-');
+  if (p.length !== 3) return iso;
+  return `${p[2]}/${p[1]}/${p[0].slice(-2)}`;
+}
 
+function formatCompactRangePillLabel(startIso, endIso) {
+  if (!startIso) return '';
+  const s = startIso.split('-');
+  const e = (endIso || startIso).split('-');
+  if (startIso === (endIso || startIso)) return `${s[2]}/${s[1]}`;
+  if (s[0] === e[0] && s[1] === e[1]) return `${s[2]}–${e[2]}/${s[1]}`;
+  return `${s[2]}/${s[1]}–${e[2]}/${e[1]}`;
+}
+
+function buildCustomRangeCalendarPopoverHTML({
+  calYear,
+  calMonth,
+  draftStart,
+  draftEnd,
+  step,
+  isCustomActive,
+  isAllActive,
+  onStepStart,
+  onStepEnd,
+  onSelectAll,
+  onPrevMonth,
+  onNextMonth,
+  onSelectDay,
+  onCancel,
+  onApply
+}) {
   const isEn = appState.language === 'en';
-  const isCustomActive = appState.periodFilter === 'custom';
   const calMonths = getCalMonthNames();
-  const y = customRangeCalState.calYear;
-  const m = customRangeCalState.calMonth;
-  const monthTitle = `${calMonths[m - 1]} ${y}`;
-
+  const monthTitle = `${calMonths[calMonth - 1]} ${calYear}`;
   const realTodayIso = getLocalIsoDate(new Date());
-  const sIso = customRangeCalState.draftStart;
-  const eIso = customRangeCalState.draftEnd;
-  const step = customRangeCalState.step;
 
-  const firstDayOfWeek = new Date(y, m - 1, 1).getDay();
-  const daysInMonth = new Date(y, m, 0).getDate();
+  const firstDayOfWeek = new Date(calYear, calMonth - 1, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth, 0).getDate();
 
   let daysGridHtml = '';
   for (let i = 0; i < firstDayOfWeek; i++) {
@@ -4322,12 +4344,12 @@ function renderCustomRangeCalendar() {
 
   for (let day = 1; day <= daysInMonth; day++) {
     const dayStr = String(day).padStart(2, '0');
-    const monthStr = String(m).padStart(2, '0');
-    const thisIso = `${y}-${monthStr}-${dayStr}`;
+    const monthStr = String(calMonth).padStart(2, '0');
+    const thisIso = `${calYear}-${monthStr}-${dayStr}`;
 
-    const isStart = sIso && thisIso === sIso;
-    const isEnd = eIso && thisIso === eIso;
-    const isInRange = sIso && eIso && thisIso > sIso && thisIso < eIso;
+    const isStart = draftStart && thisIso === draftStart;
+    const isEnd = draftEnd && thisIso === draftEnd;
+    const isInRange = draftStart && draftEnd && thisIso > draftStart && thisIso < draftEnd;
     const isToday = thisIso === realTodayIso;
 
     let cellClasses = 'h-8 flex items-center justify-center text-xs font-semibold cursor-pointer active:scale-95 transition ';
@@ -4342,40 +4364,46 @@ function renderCustomRangeCalendar() {
     }
 
     daysGridHtml += `
-      <button type="button" onclick="selectCustomRangeDay('${thisIso}', event)"
+      <button type="button" onclick="${onSelectDay}('${thisIso}', event)"
               class="${cellClasses}" ${(isStart || isEnd) ? 'style="color: #FFFFFF !important;"' : ''}>
         ${day}
       </button>
     `;
   }
 
-  const startDisp = sIso ? formatShortDDMMYYYY(sIso) : (isEn ? 'Select...' : 'រើសថ្ងៃ...');
-  const endDisp = eIso ? formatShortDDMMYYYY(eIso) : (isEn ? 'Pick end...' : 'រើសថ្ងៃបញ្ចប់...');
+  const startDisp = draftStart ? formatCompactDDMMYY(draftStart) : (isEn ? 'Pick...' : 'រើសថ្ងៃ...');
+  const endDisp = draftEnd ? formatCompactDDMMYY(draftEnd) : (isEn ? 'End...' : 'ថ្ងៃបញ្ចប់...');
 
-  menu.innerHTML = `
-    <!-- Range Endpoint Chips (Tap either box to adjust Start or End) -->
-    <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 pb-2 border-b border-white/10">
-      <button type="button" onclick="setCustomRangeStep('start', event)"
-              class="custom-range-chip px-2 py-1.5 rounded-xl text-left transition border ${step === 'start' ? 'custom-range-chip-active bg-orange-500/15 border-orange-500/60' : 'bg-white/5 border-white/10'}">
-        <span class="block text-[9.5px] font-semibold leading-tight ${step === 'start' ? 'text-orange-400' : 'text-slate-400'}">${isEn ? 'From' : 'ចាប់ពីថ្ងៃទី'}</span>
-        <span class="block text-[11px] font-bold font-mono text-white leading-tight mt-0.5 truncate">${startDisp}</span>
+  return `
+    <!-- Single Compact Top Row: [From] -> [To] [All] (0px extra height) -->
+    <div class="grid grid-cols-[1fr_auto_1fr_auto] items-stretch gap-1 pb-2 border-b border-white/10">
+      <button type="button" onclick="${onStepStart}"
+              class="custom-range-chip px-1.5 py-1.5 rounded-xl text-left transition border min-w-0 ${!isAllActive && step === 'start' ? 'custom-range-chip-active bg-orange-500/15 border-orange-500/60' : 'bg-white/5 border-white/10'}">
+        <span class="block text-[9px] font-semibold leading-tight truncate ${!isAllActive && step === 'start' ? 'text-orange-400' : 'text-slate-400'}">${isEn ? 'From' : 'ចាប់ពី'}</span>
+        <span class="block text-[10.5px] font-bold font-mono text-white leading-tight mt-0.5 truncate">${startDisp}</span>
       </button>
-      <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-orange-400 shrink-0"></i>
-      <button type="button" onclick="setCustomRangeStep('end', event)"
-              class="custom-range-chip px-2 py-1.5 rounded-xl text-left transition border ${step === 'end' ? 'custom-range-chip-active bg-orange-500/15 border-orange-500/60' : 'bg-white/5 border-white/10'}">
-        <span class="block text-[9.5px] font-semibold leading-tight ${step === 'end' ? 'text-orange-400' : 'text-slate-400'}">${isEn ? 'To' : 'ដល់ថ្ងៃទី'}</span>
-        <span class="block text-[11px] font-bold font-mono ${eIso ? 'text-white' : 'text-orange-300'} leading-tight mt-0.5 truncate">${endDisp}</span>
+      <div class="flex items-center justify-center shrink-0">
+        <i data-lucide="arrow-right" class="w-3 h-3 text-orange-400"></i>
+      </div>
+      <button type="button" onclick="${onStepEnd}"
+              class="custom-range-chip px-1.5 py-1.5 rounded-xl text-left transition border min-w-0 ${!isAllActive && step === 'end' ? 'custom-range-chip-active bg-orange-500/15 border-orange-500/60' : 'bg-white/5 border-white/10'}">
+        <span class="block text-[9px] font-semibold leading-tight truncate ${!isAllActive && step === 'end' ? 'text-orange-400' : 'text-slate-400'}">${isEn ? 'To' : 'ដល់ថ្ងៃ'}</span>
+        <span class="block text-[10.5px] font-bold font-mono ${draftEnd ? 'text-white' : 'text-orange-300'} leading-tight mt-0.5 truncate">${endDisp}</span>
+      </button>
+      <button type="button" onclick="${onSelectAll}"
+              class="custom-range-all-btn px-2 py-1.5 rounded-xl text-[10.5px] font-bold whitespace-nowrap transition active:scale-95 flex items-center justify-center shrink-0 border ${isAllActive ? 'accent-solid-btn border-transparent text-white shadow-sm' : 'custom-range-chip bg-white/5 border-white/10 text-slate-200 hover:border-orange-500/40'}">
+        ${isEn ? 'All' : 'ទាំងអស់'}
       </button>
     </div>
 
-    <!-- Month Navigation Header (Matches Day Calendar 100%) -->
+    <!-- Month Navigation Header -->
     <div class="flex items-center justify-between pb-2 border-b border-white/10">
-      <button type="button" onclick="navigateCustomCalendarMonth(-1, event)"
+      <button type="button" onclick="${onPrevMonth}"
               class="w-7 h-7 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 hover:text-white transition active:scale-90">
         <i data-lucide="chevron-left" class="w-4 h-4"></i>
       </button>
       <span class="text-xs font-bold text-white tracking-wide font-sans">${monthTitle}</span>
-      <button type="button" onclick="navigateCustomCalendarMonth(1, event)"
+      <button type="button" onclick="${onNextMonth}"
               class="w-7 h-7 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-300 hover:text-white transition active:scale-90">
         <i data-lucide="chevron-right" class="w-4 h-4"></i>
       </button>
@@ -4393,16 +4421,48 @@ function renderCustomRangeCalendar() {
 
     <!-- Bottom Action Buttons -->
     <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/10">
-      <button id="custom-date-cancel-btn" type="button" onclick="cancelCustomDateFilter(event)"
+      <button type="button" onclick="${onCancel}"
               class="h-8 rounded-xl bg-white/5 hover:bg-white/15 active:scale-95 text-slate-300 hover:text-white text-xs font-bold transition">
-        ${isCustomActive ? (isEn ? 'Reset' : 'កំណត់ដើម') : (isEn ? 'Cancel' : 'បោះបង់')}
+        ${(isCustomActive || isAllActive) ? (isEn ? 'Reset' : 'កំណត់ដើម') : (isEn ? 'Cancel' : 'បោះបង់')}
       </button>
-      <button id="custom-date-submit-btn" type="button" onclick="applyCustomRangeFilter(event)"
+      <button type="button" onclick="${onApply}"
               class="h-8 rounded-xl accent-solid-btn text-white font-bold text-xs transition active:scale-95 shadow-md">
         ${isEn ? 'Apply' : 'យល់ព្រម'}
       </button>
     </div>
   `;
+}
+
+function selectHomeAllPeriod(event) {
+  if (event) event.stopPropagation();
+  appState.periodFilter = 'all';
+  closeAllFilterDropdowns();
+  if (navigator.vibrate) try { navigator.vibrate(10); } catch (_) {}
+  renderCurrentView();
+}
+window.selectHomeAllPeriod = selectHomeAllPeriod;
+
+function renderCustomRangeCalendar() {
+  const menu = document.getElementById('custom-dropdown-menu');
+  if (!menu) return;
+
+  menu.innerHTML = buildCustomRangeCalendarPopoverHTML({
+    calYear: customRangeCalState.calYear,
+    calMonth: customRangeCalState.calMonth,
+    draftStart: customRangeCalState.draftStart,
+    draftEnd: customRangeCalState.draftEnd,
+    step: customRangeCalState.step,
+    isCustomActive: appState.periodFilter === 'custom',
+    isAllActive: appState.periodFilter === 'all',
+    onStepStart: "setCustomRangeStep('start', event)",
+    onStepEnd: "setCustomRangeStep('end', event)",
+    onSelectAll: "selectHomeAllPeriod(event)",
+    onPrevMonth: "navigateCustomCalendarMonth(-1, event)",
+    onNextMonth: "navigateCustomCalendarMonth(1, event)",
+    onSelectDay: "selectCustomRangeDay",
+    onCancel: "cancelCustomDateFilter(event)",
+    onApply: "applyCustomRangeFilter(event)"
+  });
 
   if (window.lucide) window.lucide.createIcons();
 }
@@ -5840,9 +5900,12 @@ function syncExecHierarchyWithHomeFilter(force = false) {
     const targetYear = appState.selectedYear ? String(appState.selectedYear) : currentIsoYear;
     execHierarchyFilterState.selectedYear = targetYear;
     execHierarchyFilterState.calYear = parseInt(targetYear, 10);
+  } else if (appState.periodFilter === 'all') {
+    execHierarchyFilterState.mode = 'all';
   } else if (appState.periodFilter === 'custom' && appState.customStartDate) {
-    execHierarchyFilterState.mode = 'day';
-    execHierarchyFilterState.selectedDate = appState.customStartDate;
+    execHierarchyFilterState.mode = 'custom';
+    execHierarchyFilterState.customStartDate = appState.customStartDate;
+    execHierarchyFilterState.customEndDate = appState.customEndDate || appState.customStartDate;
     const parts = appState.customStartDate.split('-');
     execHierarchyFilterState.calYear = parseInt(parts[0], 10);
     execHierarchyFilterState.calMonth = parseInt(parts[1], 10);
@@ -5864,6 +5927,10 @@ function closeAllExecDropdowns(except = null) {
   if (except !== 'year') {
     const y = document.getElementById('exec-year-dropdown-menu');
     if (y) y.classList.add('hidden');
+  }
+  if (except !== 'custom') {
+    const c = document.getElementById('exec-custom-dropdown-menu');
+    if (c) c.classList.add('hidden');
   }
   if (!except && backdrop) {
     backdrop.classList.add('hidden');
@@ -6129,6 +6196,135 @@ function selectExecYear(y, event) {
   renderExecutiveHierarchyModalContent();
   if (window.lucide) window.lucide.createIcons();
 }
+
+const execCustomRangeState = {
+  calYear: (new Date()).getFullYear(),
+  calMonth: (new Date()).getMonth() + 1,
+  draftStart: '',
+  draftEnd: '',
+  step: 'start'
+};
+
+function toggleExecCustomDropdown(event) {
+  if (event) event.stopPropagation();
+  const menu = document.getElementById('exec-custom-dropdown-menu');
+  const backdrop = document.getElementById('exec-dropdown-backdrop');
+  if (!menu) return;
+  const isHidden = menu.classList.contains('hidden');
+  closeAllExecDropdowns('custom');
+  if (isHidden) {
+    const todayIso = getLocalIsoDate(new Date());
+    const initStart = execHierarchyFilterState.customStartDate || todayIso;
+    const initEnd = execHierarchyFilterState.customEndDate || initStart;
+    execCustomRangeState.draftStart = initStart;
+    execCustomRangeState.draftEnd = initEnd;
+    execCustomRangeState.step = 'start';
+    const p = initStart.split('-');
+    execCustomRangeState.calYear = parseInt(p[0], 10) || (new Date()).getFullYear();
+    execCustomRangeState.calMonth = parseInt(p[1], 10) || ((new Date()).getMonth() + 1);
+    renderExecCustomCalendar();
+    menu.classList.remove('hidden');
+    if (backdrop) backdrop.classList.remove('hidden');
+  } else {
+    menu.classList.add('hidden');
+    if (backdrop) backdrop.classList.add('hidden');
+  }
+}
+window.toggleExecCustomDropdown = toggleExecCustomDropdown;
+
+function renderExecCustomCalendar() {
+  const menu = document.getElementById('exec-custom-dropdown-menu');
+  if (!menu) return;
+  menu.innerHTML = buildCustomRangeCalendarPopoverHTML({
+    calYear: execCustomRangeState.calYear,
+    calMonth: execCustomRangeState.calMonth,
+    draftStart: execCustomRangeState.draftStart,
+    draftEnd: execCustomRangeState.draftEnd,
+    step: execCustomRangeState.step,
+    isCustomActive: execHierarchyFilterState.mode === 'custom',
+    isAllActive: execHierarchyFilterState.mode === 'all',
+    onStepStart: "setExecCustomStep('start', event)",
+    onStepEnd: "setExecCustomStep('end', event)",
+    onSelectAll: "setExecPeriodFilter('all', null, event)",
+    onPrevMonth: "navigateExecCustomMonth(-1, event)",
+    onNextMonth: "navigateExecCustomMonth(1, event)",
+    onSelectDay: "selectExecCustomDay",
+    onCancel: "cancelExecCustomFilter(event)",
+    onApply: "applyExecCustomFilter(event)"
+  });
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function setExecCustomStep(step, event) {
+  if (event) event.stopPropagation();
+  execCustomRangeState.step = step;
+  const target = step === 'end' ? execCustomRangeState.draftEnd : execCustomRangeState.draftStart;
+  if (target) {
+    const p = target.split('-');
+    execCustomRangeState.calYear = parseInt(p[0], 10);
+    execCustomRangeState.calMonth = parseInt(p[1], 10);
+  }
+  renderExecCustomCalendar();
+}
+window.setExecCustomStep = setExecCustomStep;
+
+function navigateExecCustomMonth(delta, event) {
+  if (event) event.stopPropagation();
+  execCustomRangeState.calMonth += delta;
+  if (execCustomRangeState.calMonth < 1) { execCustomRangeState.calMonth = 12; execCustomRangeState.calYear--; }
+  else if (execCustomRangeState.calMonth > 12) { execCustomRangeState.calMonth = 1; execCustomRangeState.calYear++; }
+  renderExecCustomCalendar();
+}
+window.navigateExecCustomMonth = navigateExecCustomMonth;
+
+function selectExecCustomDay(isoDate, event) {
+  if (event) event.stopPropagation();
+  if (execCustomRangeState.step === 'start' || !execCustomRangeState.draftStart) {
+    execCustomRangeState.draftStart = isoDate;
+    execCustomRangeState.draftEnd = '';
+    execCustomRangeState.step = 'end';
+  } else {
+    if (isoDate < execCustomRangeState.draftStart) {
+      execCustomRangeState.draftEnd = execCustomRangeState.draftStart;
+      execCustomRangeState.draftStart = isoDate;
+    } else {
+      execCustomRangeState.draftEnd = isoDate;
+    }
+    execCustomRangeState.step = 'start';
+  }
+  renderExecCustomCalendar();
+}
+window.selectExecCustomDay = selectExecCustomDay;
+
+function cancelExecCustomFilter(event) {
+  if (event) event.stopPropagation();
+  closeAllExecDropdowns();
+  if (execHierarchyFilterState.mode === 'custom' || execHierarchyFilterState.mode === 'all') {
+    execHierarchyFilterState.mode = 'month';
+    execHierarchyFilterState.selectedMonth = getLocalIsoDate(new Date()).slice(0, 7);
+    renderExecutiveHierarchyDateFilterBar();
+    renderExecutiveRoleSwitcherHtml('modal');
+    renderExecutiveHierarchyModalContent();
+    if (window.lucide) window.lucide.createIcons();
+  }
+}
+window.cancelExecCustomFilter = cancelExecCustomFilter;
+
+function applyExecCustomFilter(event) {
+  if (event) event.stopPropagation();
+  const s = execCustomRangeState.draftStart || getLocalIsoDate(new Date());
+  const e = execCustomRangeState.draftEnd || s;
+  execHierarchyFilterState.userInteracted = true;
+  execHierarchyFilterState.mode = 'custom';
+  execHierarchyFilterState.customStartDate = s <= e ? s : e;
+  execHierarchyFilterState.customEndDate = s <= e ? e : s;
+  closeAllExecDropdowns();
+  renderExecutiveHierarchyDateFilterBar();
+  renderExecutiveRoleSwitcherHtml('modal');
+  renderExecutiveHierarchyModalContent();
+  if (window.lucide) window.lucide.createIcons();
+}
+window.applyExecCustomFilter = applyExecCustomFilter;
 
 function setExecPeriodFilter(mode, val, event) {
   if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
@@ -6635,12 +6831,18 @@ function renderExecutiveHierarchyDateFilterBar() {
         </div>
       </div>
 
-      <!-- 4. All Period Pill -->
-      <button onclick="setExecPeriodFilter('all', null, event)" id="exec-filter-btn-all" 
-              class="flex-1 py-1.5 px-1.5 rounded-xl text-xs font-semibold text-center transition dock-btn flex items-center justify-center gap-1 whitespace-nowrap ${mode === 'all' ? activeBtnClasses : inactiveBtnClasses}">
-        <span class="truncate">${isEn ? 'All' : 'ទាំងអស់'}</span>
-        <i data-lucide="layers" class="w-3 h-3 opacity-80 shrink-0"></i>
-      </button>
+      <!-- 4. Custom & All Period Pill (ជ្រើសរើស ⌄) -->
+      <div class="relative ${mode === 'custom' ? 'flex-[1.2]' : 'flex-1'} min-w-0">
+        <button onclick="toggleExecCustomDropdown(event)" id="exec-filter-btn-all" 
+                class="w-full py-1.5 px-1.5 rounded-xl text-xs font-semibold text-center transition dock-btn flex items-center justify-center gap-1 whitespace-nowrap ${(mode === 'all' || mode === 'custom') ? activeBtnClasses : inactiveBtnClasses}">
+          <span class="truncate ${mode === 'custom' ? 'font-mono text-[11px] tracking-tight' : ''}">${mode === 'all' ? (isEn ? 'All' : 'ទាំងអស់') : (mode === 'custom' && execHierarchyFilterState.customStartDate ? formatCompactRangePillLabel(execHierarchyFilterState.customStartDate, execHierarchyFilterState.customEndDate) : (isEn ? 'Custom' : 'ជ្រើសរើស'))}</span>
+          <i data-lucide="chevron-down" class="w-3 h-3 opacity-80 shrink-0"></i>
+        </button>
+
+        <div id="exec-custom-dropdown-menu" onclick="event.stopPropagation()"
+             class="custom-range-popover-menu hidden absolute top-full right-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-2xl p-3.5 z-50 flex flex-col gap-2.5 font-sans animate-fade-in">
+        </div>
+      </div>
     </div>
   `;
 
@@ -6738,6 +6940,10 @@ function getExecFilteredStats(d) {
   } else if (mode === 'year') {
     const targetYear = execHierarchyFilterState.selectedYear || currentIsoYear;
     filtered = allOrders.filter(o => o.isoDate && o.isoDate.startsWith(targetYear));
+  } else if (mode === 'custom' && execHierarchyFilterState.customStartDate) {
+    const cs = execHierarchyFilterState.customStartDate;
+    const ce = execHierarchyFilterState.customEndDate || cs;
+    filtered = allOrders.filter(o => o.isoDate && o.isoDate >= cs && o.isoDate <= ce);
   } else if (mode === 'all') {
     filtered = allOrders; // Full 1-Year All-Time view across all BostarTrack orders (17,408 boxes)
   }
@@ -7892,7 +8098,7 @@ function renderExecutiveHierarchyModalContent() {
 
   const btLen = (d && Array.isArray(d.bostarTrackSales)) ? d.bostarTrackSales.length : 0;
   const memLen = (d && d.teamHierarchy && Array.isArray(d.teamHierarchy.members)) ? d.teamHierarchy.members.length : 0;
-  const cacheSig = `${execHierarchyFilterState.mode}|${execHierarchyFilterState.selectedDate}|${execHierarchyFilterState.selectedMonth}|${execHierarchyFilterState.selectedYear}|${btLen}|${memLen}`;
+  const cacheSig = `${execHierarchyFilterState.mode}|${execHierarchyFilterState.selectedDate}|${execHierarchyFilterState.selectedMonth}|${execHierarchyFilterState.selectedYear}|${execHierarchyFilterState.customStartDate || ''}|${execHierarchyFilterState.customEndDate || ''}|${btLen}|${memLen}`;
 
   let parsed = null;
   let prevParsed = null;
@@ -8510,17 +8716,13 @@ function getStickyFilterBarHTML() {
     yearLabel = isEn ? yr : `ឆ្នាំ ${yr}`;
   }
 
+  const isAllActive = appState.periodFilter === 'all';
+  const isFourthActive = isCustomActive || isAllActive;
   let customLabel = isEn ? 'Custom' : 'ជ្រើសរើស';
-  if (isCustomActive && appState.customStartDate) {
-    const s = appState.customStartDate.split('-');
-    const e = (appState.customEndDate || appState.customStartDate).split('-');
-    if (appState.customStartDate === (appState.customEndDate || appState.customStartDate)) {
-      customLabel = `${s[2]}/${s[1]}`;
-    } else if (s[0] === e[0] && s[1] === e[1]) {
-      customLabel = `${s[2]}–${e[2]}/${s[1]}`;
-    } else {
-      customLabel = `${s[2]}/${s[1]}–${e[2]}/${e[1]}`;
-    }
+  if (isAllActive) {
+    customLabel = isEn ? 'All' : 'ទាំងអស់';
+  } else if (isCustomActive && appState.customStartDate) {
+    customLabel = formatCompactRangePillLabel(appState.customStartDate, appState.customEndDate);
   }
 
   return `
@@ -8576,17 +8778,17 @@ function getStickyFilterBarHTML() {
           </div>
         </div>
 
-        <!-- 4. Custom Range Popover Pill (ជ្រើសរើស ⌄) -> Khmer Interactive Range Calendar -->
+        <!-- 4. Custom Range & All Popover Pill (ជ្រើសរើស ⌄) -> Khmer Interactive Range Calendar -->
         <div class="relative ${isCustomActive ? 'flex-[1.2]' : 'flex-1'} min-w-0">
           <button onclick="toggleCustomDateDropdown(event)" id="filter-btn-custom" 
-                  class="w-full py-1.5 px-1.5 rounded-xl text-xs font-semibold text-center transition dock-btn ${isCustomActive ? 'accent-solid-btn shadow-md' : 'text-slate-400 hover:text-white'} flex items-center justify-center gap-1 whitespace-nowrap">
+                  class="w-full py-1.5 px-1.5 rounded-xl text-xs font-semibold text-center transition dock-btn ${isFourthActive ? 'accent-solid-btn shadow-md' : 'text-slate-400 hover:text-white'} flex items-center justify-center gap-1 whitespace-nowrap">
             <span id="custom-pill-label" class="truncate ${isCustomActive ? 'font-mono text-[11px] tracking-tight' : ''}">${customLabel}</span>
             <i data-lucide="chevron-down" class="w-3 h-3 opacity-80 shrink-0"></i>
           </button>
 
           <!-- Interactive Khmer Range Calendar Popover -->
           <div id="custom-dropdown-menu" 
-               class="hidden absolute top-full right-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-2xl p-3.5 z-50 flex flex-col gap-2.5 font-sans animate-fade-in">
+               class="custom-range-popover-menu hidden absolute top-full right-0 mt-2 w-72 max-w-[calc(100vw-1.5rem)] bg-[#0C1425]/98 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-2xl p-3.5 z-50 flex flex-col gap-2.5 font-sans animate-fade-in">
             <!-- Rendered dynamically by renderCustomRangeCalendar() -->
           </div>
         </div>
@@ -8667,7 +8869,9 @@ function getDashboardViewHTML() {
     filteredExpenses = d.expenses.filter(e => e.isoDate && e.isoDate >= appState.customStartDate && e.isoDate <= appState.customEndDate);
     activePeriodDisplay = `${displayDDMMYYYY(appState.customStartDate)} ➔ ${displayDDMMYYYY(appState.customEndDate)}`;
   } else {
-    activePeriodDisplay = 'All Period';
+    filteredSales = d.personalSales;
+    filteredExpenses = d.expenses;
+    activePeriodDisplay = isEn ? 'All Time' : 'ទាំងអស់';
   }
 
   // Monthly Expense & Budget ($450/mo target) Calculation based on selected period
@@ -8724,6 +8928,8 @@ function getDashboardViewHTML() {
     dynamicExpenseTitle = isEn
       ? `Expenses (${cs[2]}/${cs[1]}–${ce[2]}/${ce[1]})`
       : `ការចំណាយ (${displayDDMMYYYY(appState.customStartDate)} - ${displayDDMMYYYY(appState.customEndDate)})`;
+  } else if (appState.periodFilter === 'all') {
+    dynamicExpenseTitle = isEn ? 'All Expenses' : 'ការចំណាយទាំងអស់';
   }
 
   // Strict sorting from latest to earliest (Day 31 ➔ 01, Month 12 ➔ 01, latest row first)
@@ -19965,10 +20171,136 @@ function closeAllExpensesDropdowns(except = null) {
     const y = document.getElementById('expenses-year-dropdown-menu');
     if (y) y.classList.add('hidden');
   }
+  if (except !== 'custom') {
+    const c = document.getElementById('expenses-custom-dropdown-menu');
+    if (c) c.classList.add('hidden');
+  }
   if (!except && backdrop) {
     backdrop.classList.add('hidden');
   }
 }
+
+const expensesCustomRangeState = {
+  calYear: (new Date()).getFullYear(),
+  calMonth: (new Date()).getMonth() + 1,
+  draftStart: '',
+  draftEnd: '',
+  step: 'start'
+};
+
+function toggleExpensesCustomDropdown(event) {
+  if (event) event.stopPropagation();
+  const menu = document.getElementById('expenses-custom-dropdown-menu');
+  const backdrop = document.getElementById('expenses-dropdown-backdrop');
+  if (!menu) return;
+  const isHidden = menu.classList.contains('hidden');
+  closeAllExpensesDropdowns('custom');
+  if (isHidden) {
+    const todayIso = getLocalIsoDate(new Date());
+    const initStart = expensesFilterState.customStartDate || todayIso;
+    const initEnd = expensesFilterState.customEndDate || initStart;
+    expensesCustomRangeState.draftStart = initStart;
+    expensesCustomRangeState.draftEnd = initEnd;
+    expensesCustomRangeState.step = 'start';
+    const p = initStart.split('-');
+    expensesCustomRangeState.calYear = parseInt(p[0], 10) || (new Date()).getFullYear();
+    expensesCustomRangeState.calMonth = parseInt(p[1], 10) || ((new Date()).getMonth() + 1);
+    renderExpensesCustomCalendar();
+    menu.classList.remove('hidden');
+    if (backdrop) backdrop.classList.remove('hidden');
+  } else {
+    menu.classList.add('hidden');
+    if (backdrop) backdrop.classList.add('hidden');
+  }
+}
+window.toggleExpensesCustomDropdown = toggleExpensesCustomDropdown;
+
+function renderExpensesCustomCalendar() {
+  const menu = document.getElementById('expenses-custom-dropdown-menu');
+  if (!menu) return;
+  menu.innerHTML = buildCustomRangeCalendarPopoverHTML({
+    calYear: expensesCustomRangeState.calYear,
+    calMonth: expensesCustomRangeState.calMonth,
+    draftStart: expensesCustomRangeState.draftStart,
+    draftEnd: expensesCustomRangeState.draftEnd,
+    step: expensesCustomRangeState.step,
+    isCustomActive: expensesFilterState.mode === 'custom',
+    isAllActive: expensesFilterState.mode === 'all',
+    onStepStart: "setExpensesCustomStep('start', event)",
+    onStepEnd: "setExpensesCustomStep('end', event)",
+    onSelectAll: "setExpensesPeriodFilter('all', null, event)",
+    onPrevMonth: "navigateExpensesCustomMonth(-1, event)",
+    onNextMonth: "navigateExpensesCustomMonth(1, event)",
+    onSelectDay: "selectExpensesCustomDay",
+    onCancel: "cancelExpensesCustomFilter(event)",
+    onApply: "applyExpensesCustomFilter(event)"
+  });
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function setExpensesCustomStep(step, event) {
+  if (event) event.stopPropagation();
+  expensesCustomRangeState.step = step;
+  const target = step === 'end' ? expensesCustomRangeState.draftEnd : expensesCustomRangeState.draftStart;
+  if (target) {
+    const p = target.split('-');
+    expensesCustomRangeState.calYear = parseInt(p[0], 10);
+    expensesCustomRangeState.calMonth = parseInt(p[1], 10);
+  }
+  renderExpensesCustomCalendar();
+}
+window.setExpensesCustomStep = setExpensesCustomStep;
+
+function navigateExpensesCustomMonth(delta, event) {
+  if (event) event.stopPropagation();
+  expensesCustomRangeState.calMonth += delta;
+  if (expensesCustomRangeState.calMonth < 1) { expensesCustomRangeState.calMonth = 12; expensesCustomRangeState.calYear--; }
+  else if (expensesCustomRangeState.calMonth > 12) { expensesCustomRangeState.calMonth = 1; expensesCustomRangeState.calYear++; }
+  renderExpensesCustomCalendar();
+}
+window.navigateExpensesCustomMonth = navigateExpensesCustomMonth;
+
+function selectExpensesCustomDay(isoDate, event) {
+  if (event) event.stopPropagation();
+  if (expensesCustomRangeState.step === 'start' || !expensesCustomRangeState.draftStart) {
+    expensesCustomRangeState.draftStart = isoDate;
+    expensesCustomRangeState.draftEnd = '';
+    expensesCustomRangeState.step = 'end';
+  } else {
+    if (isoDate < expensesCustomRangeState.draftStart) {
+      expensesCustomRangeState.draftEnd = expensesCustomRangeState.draftStart;
+      expensesCustomRangeState.draftStart = isoDate;
+    } else {
+      expensesCustomRangeState.draftEnd = isoDate;
+    }
+    expensesCustomRangeState.step = 'start';
+  }
+  renderExpensesCustomCalendar();
+}
+window.selectExpensesCustomDay = selectExpensesCustomDay;
+
+function cancelExpensesCustomFilter(event) {
+  if (event) event.stopPropagation();
+  closeAllExpensesDropdowns();
+  if (expensesFilterState.mode === 'custom' || expensesFilterState.mode === 'all') {
+    expensesFilterState.mode = 'month';
+    expensesFilterState.selectedMonth = getLocalIsoDate(new Date()).slice(0, 7);
+    applyExpensesFilterAndRender();
+  }
+}
+window.cancelExpensesCustomFilter = cancelExpensesCustomFilter;
+
+function applyExpensesCustomFilter(event) {
+  if (event) event.stopPropagation();
+  const s = expensesCustomRangeState.draftStart || getLocalIsoDate(new Date());
+  const e = expensesCustomRangeState.draftEnd || s;
+  expensesFilterState.mode = 'custom';
+  expensesFilterState.customStartDate = s <= e ? s : e;
+  expensesFilterState.customEndDate = s <= e ? e : s;
+  closeAllExpensesDropdowns();
+  applyExpensesFilterAndRender();
+}
+window.applyExpensesCustomFilter = applyExpensesCustomFilter;
 
 function toggleExpensesDayDropdown(event) {
   if (event) event.stopPropagation();
@@ -20269,7 +20601,7 @@ function applyExpensesFilterAndRender() {
   const expTitleEl = document.getElementById('expenses-modal-title');
   if (expTitleEl) expTitleEl.textContent = isEn ? 'Expenses' : 'ចំណាយផ្ទាល់ខ្លួន';
   const lblAll = document.getElementById('expenses-all-pill-label');
-  if (lblAll) lblAll.textContent = isEn ? 'All' : 'ទាំងអស់';
+  if (lblAll) lblAll.textContent = isEn ? 'Custom' : 'ជ្រើសរើស';
   let filtered = d.expenses || [];
   let periodLabel = isEn ? 'All' : 'ទាំងអស់';
 
@@ -20299,12 +20631,23 @@ function applyExpensesFilterAndRender() {
     if (lblMonth) lblMonth.textContent = isEn ? 'Month' : 'ខែ';
     if (lblYear) lblYear.textContent = isEn ? String(targetYear) : `ឆ្នាំ ${targetYear}`;
     periodLabel = isEn ? `Year ${targetYear}` : `ឆ្នាំ ${targetYear}`;
+  } else if (expensesFilterState.mode === 'custom' && expensesFilterState.customStartDate) {
+    setPillActive(btnAll);
+    const cs = expensesFilterState.customStartDate;
+    const ce = expensesFilterState.customEndDate || cs;
+    filtered = (d.expenses || []).filter(e => e.isoDate && e.isoDate >= cs && e.isoDate <= ce);
+    if (lblDay) lblDay.textContent = isEn ? 'Day' : 'ថ្ងៃទី';
+    if (lblMonth) lblMonth.textContent = isEn ? 'Month' : 'ខែ';
+    if (lblYear) lblYear.textContent = isEn ? 'Year' : 'ឆ្នាំ';
+    if (lblAll) lblAll.textContent = formatCompactRangePillLabel(cs, ce);
+    periodLabel = `${displayDDMMYYYY(cs)} ➔ ${displayDDMMYYYY(ce)}`;
   } else {
     // Mode is 'all'
     setPillActive(btnAll);
     if (lblDay) lblDay.textContent = isEn ? 'Day' : 'ថ្ងៃទី';
     if (lblMonth) lblMonth.textContent = isEn ? 'Month' : 'ខែ';
     if (lblYear) lblYear.textContent = isEn ? 'Year' : 'ឆ្នាំ';
+    if (lblAll) lblAll.textContent = isEn ? 'All' : 'ទាំងអស់';
     periodLabel = isEn ? 'All' : 'ទាំងអស់';
   }
 
@@ -24137,7 +24480,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.29';
+const CURRENT_APP_VERSION = '70.30';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
