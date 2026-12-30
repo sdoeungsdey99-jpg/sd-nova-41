@@ -413,32 +413,55 @@
       <div class="view-wrap">
       <div class="erp-section-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
         <div>
-          <h2 style="font-size:1.25rem; font-weight:800;">${isPersonalOnly ? 'ថ្លៃដើមត្រូវទូទាត់' : 'គ្រប់គ្រងស្តុក & ទូទាត់'}</h2>
-          <p style="font-size:0.8rem; opacity:0.75;">ថ្លៃដើមតាមវគ្គ · BostarApps</p>
+          <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+            <h2 style="font-size:1.25rem; font-weight:800;">${isPersonalOnly ? 'ថ្លៃដើមត្រូវទូទាត់' : 'គ្រប់គ្រងស្តុក & ទូទាត់'}</h2>
+            <span class="badge orange mono" style="font-size:0.76rem; padding:4px 10px;">
+              <i data-lucide="calendar" style="width:13px;height:13px;"></i> ${periodLabel}
+            </span>
+          </div>
+          <p style="font-size:0.8rem; opacity:0.75; margin-top:2px;">ថ្លៃដើមតាមវគ្គ · BostarApps</p>
         </div>
-        <div style="display:flex; gap:0.5rem; align-items:center;">
-          <button class="erp-btn" onclick="Stock2027Desktop.refreshData()" title="ទាញទិន្នន័យថ្មី"><i data-lucide="refresh-cw"></i> ទាញថ្មី</button>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
+          ${isPersonalOnly ? '' : `
+            <select class="erp-input" ${lockLeaderSelect ? 'disabled style="opacity:0.75; cursor:not-allowed;"' : ''} onchange="Stock2027Desktop.setLeader(this.value)">
+              ${leaders.map(l => `<option value="${l}" ${l === s27.selectedLeader ? 'selected' : ''}>${l}</option>`).join('')}
+            </select>
+            <button class="erp-btn" style="color:var(--emerald-text); border-color:var(--emerald-border); background:var(--emerald-soft); font-weight:700;" onclick="Stock2027Desktop.openVerifyModal()" title="ពិនិត្យកុម្ម៉ង់ក្នុង BostarApps"><i data-lucide="search-check"></i> ពិនិត្យ</button>
+            <button class="erp-btn erp-btn-primary" onclick="Stock2027Desktop.openInvoice(null)"><i data-lucide="file-text"></i> វិក្កយបត្រ PDF</button>
+          `}
         </div>
       </div>
 
-      <div class="erp-card" style="padding:1rem; display:flex; flex-wrap:wrap; gap:0.75rem; align-items:center; justify-content:space-between;">
-        ${isPersonalOnly ? '' : `<div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
-          <select class="erp-input" ${lockLeaderSelect ? 'disabled style="opacity:0.75; cursor:not-allowed;"' : ''} onchange="Stock2027Desktop.setLeader(this.value)">
-            ${leaders.map(l => `<option value="${l}" ${l === s27.selectedLeader ? 'selected' : ''}>${l}</option>`).join('')}
-          </select>
-          <button class="erp-btn" style="color:#059669; border-color:rgba(16,185,129,0.4); background:rgba(16,185,129,0.1); font-weight:700;" onclick="Stock2027Desktop.openVerifyModal()" title="ពិនិត្យកុម្ម៉ង់ក្នុង BostarApps"><i data-lucide="search-check"></i> ពិនិត្យ</button>
-          <button class="erp-btn erp-btn-primary" onclick="Stock2027Desktop.openInvoice(null)"><i data-lucide="file-text"></i> វិក្កយបត្រ PDF</button>
-        </div>`}
-        <div style="display:flex; flex-wrap:wrap; gap:0.5rem; align-items:center;">
-          <button class="erp-btn ${s27.mode === 'daily' ? 'erp-btn-primary' : ''}" onclick="Stock2027Desktop.setMode('daily')">ប្រចាំថ្ងៃ</button>
-          <button class="erp-btn ${s27.mode === 'cycle' ? 'erp-btn-primary' : ''}" onclick="Stock2027Desktop.setMode('cycle')">វគ្គ ៤ ថ្ងៃ</button>
-          <button class="erp-btn ${s27.mode === 'monthly' ? 'erp-btn-primary' : ''}" onclick="Stock2027Desktop.setMode('monthly')">ប្រចាំខែ</button>
+      <!-- Zone 2: Liquid Glass Date Bar (Mode Capsule + Natural Order តូច → ធំ + ‹ › Steppers) -->
+      <div class="erp-card" style="padding:0.8rem 1rem; display:flex; flex-wrap:wrap; gap:0.85rem; align-items:center; justify-content:space-between;">
+        <div class="tab-bar" role="tablist" aria-label="របៀបមើលកាលបរិច្ឆេទ">
+          <button type="button" class="tab-btn ${s27.mode === 'daily' ? 'active' : ''}" onclick="Stock2027Desktop.setMode('daily')">
+            <i data-lucide="calendar-days"></i> ប្រចាំថ្ងៃ
+          </button>
+          <button type="button" class="tab-btn ${s27.mode === 'cycle' ? 'active' : ''}" onclick="Stock2027Desktop.setMode('cycle')">
+            <i data-lucide="repeat"></i> វគ្គ ៤ ថ្ងៃ
+          </button>
+          <button type="button" class="tab-btn ${s27.mode === 'monthly' ? 'active' : ''}" onclick="Stock2027Desktop.setMode('monthly')">
+            <i data-lucide="calendar-range"></i> ប្រចាំខែ
+          </button>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:0.45rem; align-items:center;">
+          <button type="button" class="erp-btn" style="width:36px; padding:0;" onclick="Stock2027Desktop.stepPeriod(-1)" title="រយៈពេលមុន">
+            <i data-lucide="chevron-left"></i>
+          </button>
           ${s27.mode === 'daily'
-            ? `<input type="date" class="erp-input" style="width:140px;" value="${s27.dateIso}" onchange="Stock2027Desktop.setDate(this.value)">`
-            : `<select class="erp-input" style="width:84px; text-align:center;" onchange="Stock2027Desktop.setYear(this.value)"><option value="2026" ${s27.year===2026?'selected':''}>2026</option><option value="2027" ${s27.year===2027?'selected':''}>2027</option></select>
-               <select class="erp-input" style="width:92px;" onchange="Stock2027Desktop.setMonth(this.value)">${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${s27.month===i+1?'selected':''}>ខែ ${String(i+1).padStart(2,'0')}</option>`).join('')}</select>
-               ${s27.mode === 'cycle' ? `<select class="erp-input" style="width:124px;" onchange="Stock2027Desktop.setCycle(this.value)">${[1,2,3,4,5,6,7,8].map(c=>{ const b = window.BostarCore ? window.BostarCore.get4DayCycleBoundsMethod1(s27.year, s27.month, c) : null; const rng = b ? ` (${String(b.startDay).padStart(2,'0')}-${String(b.endDay).padStart(2,'0')})` : ''; return `<option value="${c}" ${s27.cycle===c?'selected':''}>វគ្គ ${c}${rng}</option>`; }).join('')}</select>` : ''}`
+            ? `<input type="date" class="erp-input mono" style="width:148px;" value="${s27.dateIso}" onchange="Stock2027Desktop.setDate(this.value)">`
+            : `${s27.mode === 'cycle' ? `<select class="erp-input" style="width:136px;" onchange="Stock2027Desktop.setCycle(this.value)">${[1,2,3,4,5,6,7,8].map(c=>{ const b = window.BostarCore ? window.BostarCore.get4DayCycleBoundsMethod1(s27.year, s27.month, c) : null; const rng = b ? ` (${String(b.startDay).padStart(2,'0')}-${String(b.endDay).padStart(2,'0')})` : ''; return `<option value="${c}" ${s27.cycle===c?'selected':''}>វគ្គ ${c}${rng}</option>`; }).join('')}</select>` : ''}
+               <select class="erp-input" style="width:98px;" onchange="Stock2027Desktop.setMonth(this.value)">${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${s27.month===i+1?'selected':''}>ខែ ${String(i+1).padStart(2,'0')}</option>`).join('')}</select>
+               <select class="erp-input mono" style="width:86px; text-align:center;" onchange="Stock2027Desktop.setYear(this.value)"><option value="2026" ${s27.year===2026?'selected':''}>2026</option><option value="2027" ${s27.year===2027?'selected':''}>2027</option></select>`
           }
+          <button type="button" class="erp-btn" style="width:36px; padding:0;" onclick="Stock2027Desktop.stepPeriod(1)" title="រយៈពេលបន្ទាប់">
+            <i data-lucide="chevron-right"></i>
+          </button>
+          <button type="button" class="erp-btn" style="font-size:0.76rem; padding:0 11px;" onclick="Stock2027Desktop.jumpToday()" title="ត្រឡប់មកថ្ងៃនេះ">
+            ថ្ងៃនេះ
+          </button>
         </div>
       </div>
 
@@ -507,6 +530,40 @@
     setYear: (v) => { s27.year = Number(v); renderCurrentView(); },
     setMonth: (v) => { s27.month = Number(v); renderCurrentView(); },
     setCycle: (v) => { s27.cycle = Number(v); renderCurrentView(); },
+    stepPeriod: (delta) => {
+      if (s27.mode === 'daily') {
+        const d = new Date(`${s27.dateIso}T00:00:00`);
+        if (!isNaN(d.getTime())) {
+          d.setDate(d.getDate() + delta);
+          s27.dateIso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          s27.year = d.getFullYear();
+          s27.month = d.getMonth() + 1;
+          s27.cycle = Math.min(8, Math.ceil(d.getDate() / 4));
+        }
+      } else if (s27.mode === 'cycle') {
+        let c = s27.cycle + delta;
+        let m = s27.month;
+        let y = s27.year;
+        if (c < 1) { c = 8; m -= 1; if (m < 1) { m = 12; y = Math.max(2026, y - 1); } }
+        else if (c > 8) { c = 1; m += 1; if (m > 12) { m = 1; y = Math.min(2027, y + 1); } }
+        s27.cycle = c; s27.month = m; s27.year = y;
+      } else {
+        let m = s27.month + delta;
+        let y = s27.year;
+        if (m < 1) { m = 12; y = Math.max(2026, y - 1); }
+        else if (m > 12) { m = 1; y = Math.min(2027, y + 1); }
+        s27.month = m; s27.year = y;
+      }
+      renderCurrentView();
+    },
+    jumpToday: () => {
+      const now = new Date();
+      s27.year = now.getFullYear();
+      s27.month = now.getMonth() + 1;
+      s27.cycle = Math.min(8, Math.ceil(now.getDate() / 4));
+      s27.dateIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      renderCurrentView();
+    },
     toggleMember: (m) => { if (s27.expandedMembers.has(m)) s27.expandedMembers.delete(m); else s27.expandedMembers.add(m); renderCurrentView(); },
     configureSheet: () => {
       const cur = getSheetId();

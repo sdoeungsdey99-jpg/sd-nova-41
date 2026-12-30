@@ -12,7 +12,7 @@
   </script>
   <link rel="icon" type="image/x-icon" href="assets/favicon.ico">
   <link rel="stylesheet" href="css/fonts.css">
-  <link rel="stylesheet" href="css/main.css?v=70.28">
+  <link rel="stylesheet" href="css/main.css?v=70.34">
 
   <!-- Early Theme Initialization (Zero Flash, Shared with SD Dashboard sd_theme: dark | light | auto) -->
   <script>
@@ -126,15 +126,6 @@
     </nav>
 
     <div class="sidebar-footer">
-      <!-- Night Mode Toggle Switch (Synced with sd_theme) -->
-      <button type="button" id="sidebar-theme-row" class="sidebar-theme-row" onclick="toggleTheme()" data-tooltip-km="ប្តូរផ្ទៃងងឹត / ភ្លឺ" data-tooltip-en="Toggle Night Mode">
-        <span class="sidebar-theme-left">
-          <i id="sidebar-theme-icon" data-lucide="moon"></i>
-          <span id="sidebar-theme-label" class="sidebar-theme-label">ផ្ទៃងងឹត</span>
-        </span>
-        <span class="glass-switch" aria-hidden="true"><span class="glass-switch-knob"></span></span>
-      </button>
-
       <button type="button" class="erp-btn sidebar-mobile-btn" onclick="try{sessionStorage.setItem('sd_prefer_mobile','1');}catch(_){} window.location.href='../?view=mobile';" data-tooltip-km="ទម្រង់ទូរស័ព្ទ (Mobile)" data-tooltip-en="Mobile Mode" title="ប្តូរទៅទម្រង់ទូរស័ព្ទ (Mobile)">
         <i data-lucide="smartphone"></i>
         <span id="sidebar-mobile-label">ទម្រង់ទូរស័ព្ទ (Mobile)</span>
@@ -149,6 +140,7 @@
           <span id="sidebar-user-name" class="user-name">សមាជិក Bostar</span>
           <span id="sidebar-user-role" class="user-role">BostarGroup</span>
         </div>
+        <i data-lucide="pencil" class="user-edit-hint" aria-hidden="true"></i>
       </div>
     </div>
   </aside>
@@ -175,6 +167,11 @@
         <button class="header-btn" id="btn-lang-toggle" onclick="toggleLanguage()" title="ប្តូរភាសា">
           <span id="lang-flag">🇰🇭</span>
           <span id="lang-code">KH</span>
+        </button>
+
+        <button type="button" id="header-theme-toggle" class="header-btn header-theme-toggle" onclick="toggleTheme()" title="ប្តូរផ្ទៃងងឹត / ភ្លឺ">
+          <i id="header-theme-icon" data-lucide="moon"></i>
+          <span id="header-theme-label">ផ្ទៃងងឹត</span>
         </button>
       </div>
     </header>
@@ -325,7 +322,7 @@
 <script src="../shared/bostarCore.js?v=68.91"></script>
 <script src="../shared/gynecologyBook.js?v=68.69"></script>
 <script src="js/views/customers.js?v=68.38"></script>
-<script src="js/views/stock2027.js?v=70.23"></script>
+<script src="js/views/stock2027.js?v=70.35"></script>
 <script src="js/views/hierarchy.js?v=69.94"></script>
 <script src="js/views/desktopActions.js?v=70.08"></script>
 <script src="js/views/expenses.js?v=68.38"></script>
@@ -333,9 +330,9 @@
 <script src="js/views/attendance.js?v=68.38"></script>
 <script src="js/views/learning.js?v=68.71"></script>
 <script src="js/views/honors.js?v=68.57"></script>
-<script src="js/views/settings.js?v=70.06"></script>
+<script src="js/views/settings.js?v=70.32"></script>
 <script src="js/unifiedPickers.js?v=68.86"></script>
-<script src="js/app.js?v=70.27"></script>
+<script src="js/app.js?v=70.35"></script>
 
 </body>
 </html>

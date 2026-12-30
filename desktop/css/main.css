@@ -274,6 +274,7 @@ html.light-mode #sidebar {
 #sidebar.collapsed .brand-text,
 #sidebar.collapsed .nav-label,
 #sidebar.collapsed .user-info,
+#sidebar.collapsed .user-edit-hint,
 #sidebar.collapsed .sidebar-search-label,
 #sidebar.collapsed .sidebar-search-kbd,
 #sidebar.collapsed .sidebar-theme-label,
@@ -696,6 +697,15 @@ html.light-mode .sidebar-theme-row:hover {
   background: rgba(15, 23, 42, 0.07);
 }
 
+.header-theme-toggle {
+  gap: 7px;
+  padding: 0 13px;
+}
+
+.header-theme-toggle svg {
+  color: var(--gold);
+}
+
 .sidebar-theme-left {
   display: flex;
   align-items: center;
@@ -835,9 +845,24 @@ html.light-mode .sidebar-rail-tooltip {
 }
 
 .user-info {
+  flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
+}
+
+.user-edit-hint {
+  width: 14px;
+  height: 14px;
+  color: var(--text-muted);
+  opacity: 0.65;
+  flex-shrink: 0;
+  transition: opacity 0.18s ease, color 0.18s ease;
+}
+
+.user-profile-badge:hover .user-edit-hint {
+  opacity: 1;
+  color: var(--orange-text);
 }
 
 .user-name {

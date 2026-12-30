@@ -356,15 +356,15 @@ function applyTheme() {
   const isEn = AppState.language === 'en';
   document.documentElement.classList.toggle('light-mode', isLight);
 
-  const sbIcon = document.getElementById('sidebar-theme-icon');
-  if (sbIcon) {
-    sbIcon.setAttribute('data-lucide', isLight ? 'sun' : 'moon');
+  const hdrIcon = document.getElementById('header-theme-icon');
+  if (hdrIcon) {
+    hdrIcon.setAttribute('data-lucide', isLight ? 'sun' : 'moon');
   }
-  const sbLabel = document.getElementById('sidebar-theme-label');
-  if (sbLabel) {
-    sbLabel.textContent = isLight
-      ? (isEn ? 'Light mode' : 'ផ្ទៃភ្លឺ')
-      : (isEn ? 'Night mode' : 'ផ្ទៃងងឹត');
+  const hdrLabel = document.getElementById('header-theme-label');
+  if (hdrLabel) {
+    hdrLabel.textContent = isLight
+      ? (isEn ? 'Light' : 'ផ្ទៃភ្លឺ')
+      : (isEn ? 'Dark' : 'ផ្ទៃងងឹត');
   }
   initLucide();
 }
@@ -440,7 +440,7 @@ window.applyDesktopLanguageUI = function () {
   setTxt('hdr-btn-expense', isEn ? 'Expense' : 'ចំណាយ');
   setTxt('sidebar-search-label', isEn ? 'Search pages...' : 'ស្វែងរកទំព័រ...');
   const isLightNow = isResolvedLightMode();
-  setTxt('sidebar-theme-label', isLightNow ? (isEn ? 'Light mode' : 'ផ្ទៃភ្លឺ') : (isEn ? 'Night mode' : 'ផ្ទៃងងឹត'));
+  setTxt('header-theme-label', isLightNow ? (isEn ? 'Light' : 'ផ្ទៃភ្លឺ') : (isEn ? 'Dark' : 'ផ្ទៃងងឹត'));
   setTxt('sidebar-mobile-label', isEn ? 'Mobile Mode' : 'ទម្រង់ទូរស័ព្ទ (Mobile)');
   const flag = document.getElementById('lang-flag');
   const code = document.getElementById('lang-code');
@@ -796,6 +796,9 @@ function updateSyncIndicator(ds) {
 
 window.triggerGlobalSync = async function () {
   await DataService.fetchData(false, true);
+  if (AppState.currentView === 'stock2027' && window.Stock2027Desktop && typeof Stock2027Desktop.refreshData === 'function') {
+    Stock2027Desktop.refreshData();
+  }
   if (!DataService.error) {
     ERP.showToast('បានទាញទិន្នន័យថ្មីពី Google Sheet រួចរាល់ ✓', 'success');
   } else {
