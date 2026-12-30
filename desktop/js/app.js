@@ -65,6 +65,8 @@ window.syncDesktopSidebarByRole = function () {
 
   if (AppState.currentView === 'hierarchy' && !isLeaderPlus) {
     window.switchView('dashboard');
+  } else if (typeof window.updateSidebarLiquidPill === 'function') {
+    requestAnimationFrame(() => window.updateSidebarLiquidPill(false));
   }
 };
 
@@ -73,6 +75,191 @@ function initLucide() {
     try { window.lucide.createIcons(); } catch (_) {}
   }
 }
+
+// ============================================================================
+// GLASSY SIDEBAR — ELASTIC LIQUID PILL & COLLAPSED RAIL TOOLTIPS
+// ============================================================================
+let _pillStretchTimer = null;
+let _lastPillY = null;
+
+window.updateSidebarLiquidPill = function (animate = true) {
+  const nav = document.getElementById('sidebar-nav');
+  const pill = document.getElementById('sidebar-liquid-pill');
+  if (!nav || !pill) return;
+  const activeBtn = nav.querySelector('.nav-item.active');
+  if (!activeBtn || activeBtn.offsetParent === null) {
+    pill.style.opacity = '0';
+    return;
+  }
+
+  const targetX = activeBtn.offsetLeft;
+  const targetY = activeBtn.offsetTop;
+  const targetW = activeBtn.offsetWidth;
+  const targetH = activeBtn.offsetHeight;
+
+  if (!animate || _lastPillY === null) {
+    pill.style.transition = 'none';
+    pill.style.width = `${targetW}px`;
+    pill.style.height = `${targetH}px`;
+    pill.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) scale(1, 1)`;
+    pill.style.opacity = '1';
+    void pill.offsetWidth;
+    pill.style.transition = '';
+    _lastPillY = targetY;
+    return;
+  }
+
+  const dist = Math.abs(targetY - _lastPillY);
+  const stretchY = dist > 20 ? Math.min(1.26, 1.08 + dist / 420) : 1.04;
+  const stretchX = dist > 20 ? 0.96 : 0.99;
+
+  if (_pillStretchTimer) clearTimeout(_pillStretchTimer);
+  pill.classList.add('is-stretching');
+  pill.style.width = `${targetW}px`;
+  pill.style.height = `${targetH}px`;
+  pill.style.opacity = '1';
+  pill.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) scale(${stretchX}, ${stretchY})`;
+
+  _pillStretchTimer = setTimeout(() => {
+    pill.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) scale(1, 1)`;
+    pill.classList.remove('is-stretching');
+  }, 150);
+
+  _lastPillY = targetY;
+};
+
+function initGlassySidebar() {
+  const sb = document.getElementById('sidebar');
+  const tooltip = document.getElementById('sidebar-rail-tooltip');
+  if (!sb) return;
+
+  // Restore saved collapsed preference
+  try {
+    if (localStorage.getItem('sd_desktop_sidebar_collapsed') === '1') {
+      sb.classList.add('collapsed');
+    }
+  } catch (_) {}
+
+  // Floating glass tooltip on hover when collapsed (or on edge toggle)
+  if (tooltip) {
+    const showTip = (el) => {
+      const isEdge = el.id === 'sidebar-edge-toggle';
+      if (!isEdge && !sb.classList.contains('collapsed')) return;
+      const isEn = AppState.language === 'en';
+      let text = '';
+      if (isEdge) {
+        const isCol = sb.classList.contains('collapsed');
+        text = isEn ? (isCol ? 'Expand' : 'Collapse') : (isCol ? 'ពន្លា' : 'បង្រួម');
+      } else {
+        const lbl = el.querySelector('.nav-label');
+        text = (lbl && lbl.textContent.trim()) ||
+          el.getAttribute(isEn ? 'data-tooltip-en' : 'data-tooltip-km') ||
+          el.getAttribute('title') || '';
+      }
+      if (!text) return;
+      const rect = el.getBoundingClientRect();
+      tooltip.textContent = text;
+      tooltip.style.left = `${Math.round(rect.right + 12)}px`;
+      tooltip.style.top = `${Math.round(rect.top + rect.height / 2)}px`;
+      tooltip.classList.add('visible');
+    };
+
+    const hideTip = () => {
+      tooltip.classList.remove('visible');
+    };
+
+    sb.querySelectorAll('.nav-item, .sidebar-search-btn, .sidebar-theme-row, .sidebar-mobile-btn, .user-profile-badge, #sidebar-edge-toggle').forEach(el => {
+      el.addEventListener('mouseenter', () => showTip(el));
+      el.addEventListener('mouseleave', hideTip);
+      el.addEventListener('click', hideTip);
+    });
+
+    const nav = document.getElementById('sidebar-nav');
+    if (nav) nav.addEventListener('scroll', hideTip, { passive: true });
+  }
+
+  window.addEventListener('resize', () => {
+    window.updateSidebarLiquidPill(false);
+    window.syncAllLiquidCapsules(false);
+  });
+}
+
+// ============================================================================
+// LIQUID GLASS SEGMENTED CAPSULE PILL ENGINE (Video #2: Filter Bar & All Tabs)
+// ============================================================================
+const _liquidCapsuleCache = new Map();
+
+window.syncAllLiquidCapsules = function (animate = true) {
+  const viewKey = (window.AppState && AppState.currentView) || 'root';
+  const bars = document.querySelectorAll('#global-filter-bar .filter-pills, #main-content .tab-bar');
+
+  bars.forEach((bar, idx) => {
+    const isFilter = bar.classList.contains('filter-pills');
+    const activeBtn = bar.querySelector(isFilter ? '.filter-pill.active' : '.tab-btn.active');
+    let pill = bar.querySelector(':scope > .liquid-capsule-pill');
+    if (!pill) {
+      pill = document.createElement('div');
+      pill.className = 'liquid-capsule-pill';
+      pill.setAttribute('aria-hidden', 'true');
+      bar.insertBefore(pill, bar.firstChild);
+    }
+    bar.classList.add('has-liquid-pill');
+
+    if (!activeBtn || activeBtn.offsetParent === null) {
+      pill.style.opacity = '0';
+      return;
+    }
+
+    const barRect = bar.getBoundingClientRect();
+    const btnRect = activeBtn.getBoundingClientRect();
+    const borderL = parseFloat(getComputedStyle(bar).borderLeftWidth) || 0;
+    const borderT = parseFloat(getComputedStyle(bar).borderTopWidth) || 0;
+    const targetX = btnRect.left - barRect.left - borderL;
+    const targetY = btnRect.top - barRect.top - borderT;
+    const targetW = btnRect.width;
+    const targetH = btnRect.height;
+
+    const cacheKey = isFilter ? '__global_filter_pills__' : `${viewKey}:tabbar:${idx}`;
+    const prev = _liquidCapsuleCache.get(cacheKey);
+    const moved = prev && (Math.abs(prev.x - targetX) > 2 || Math.abs(prev.w - targetW) > 2);
+
+    if (animate && moved) {
+      // Start at previous coordinates (works seamlessly even after innerHTML re-render!)
+      pill.style.transition = 'none';
+      pill.style.width = `${prev.w}px`;
+      pill.style.height = `${prev.h}px`;
+      pill.style.transform = `translate3d(${prev.x}px, ${prev.y}px, 0) scale(1, 1)`;
+      pill.style.opacity = '1';
+      void pill.offsetWidth;
+      pill.style.transition = '';
+
+      // Mid-flight refractive liquid glass lens stretch
+      const dist = Math.abs(targetX - prev.x);
+      const sx = Math.min(1.16, 1.05 + dist / 650);
+      const sy = 1.08;
+      if (pill._glideTimer) clearTimeout(pill._glideTimer);
+      pill.classList.add('is-gliding');
+      pill.style.width = `${targetW}px`;
+      pill.style.height = `${targetH}px`;
+      pill.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) scale(${sx}, ${sy})`;
+
+      pill._glideTimer = setTimeout(() => {
+        pill.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) scale(1, 1)`;
+        pill.classList.remove('is-gliding');
+      }, 170);
+    } else {
+      pill.style.transition = 'none';
+      pill.style.width = `${targetW}px`;
+      pill.style.height = `${targetH}px`;
+      pill.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) scale(1, 1)`;
+      pill.style.opacity = '1';
+      void pill.offsetWidth;
+      pill.style.transition = '';
+    }
+
+    _liquidCapsuleCache.set(cacheKey, { x: targetX, y: targetY, w: targetW, h: targetH });
+  });
+};
 
 // ============================================================================
 // NAVIGATION & RENDERING
@@ -84,6 +271,7 @@ window.switchView = function (viewName) {
   document.querySelectorAll('#sidebar-nav .nav-item').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.view === viewName);
   });
+  requestAnimationFrame(() => window.updateSidebarLiquidPill(true));
 
   const titleEl = document.getElementById('top-view-title');
   if (titleEl) {
@@ -117,25 +305,68 @@ window.renderCurrentView = function () {
   }
   updateFilterBarUI();
   initLucide();
+  requestAnimationFrame(() => window.syncAllLiquidCapsules(true));
 };
 
+let _sidebarResizeTimer = null;
 window.toggleSidebar = function () {
   const sb = document.getElementById('sidebar');
-  if (sb) sb.classList.toggle('collapsed');
+  if (!sb) return;
+  const pill = document.getElementById('sidebar-liquid-pill');
+  const tip = document.getElementById('sidebar-rail-tooltip');
+  if (tip) tip.classList.remove('visible');
+
+  // Pause heavy main-content re-renders while sidebar smoothly morphs width
+  document.body.classList.add('sidebar-resizing');
+  if (pill) pill.style.opacity = '0';
+
+  const collapsed = sb.classList.toggle('collapsed');
+  try { localStorage.setItem('sd_desktop_sidebar_collapsed', collapsed ? '1' : '0'); } catch (_) {}
+
+  const finishResize = () => {
+    document.body.classList.remove('sidebar-resizing');
+    window.updateSidebarLiquidPill(false);
+    window.syncAllLiquidCapsules(false);
+  };
+
+  if (_sidebarResizeTimer) clearTimeout(_sidebarResizeTimer);
+  const onEnd = (e) => {
+    if (e.target !== sb || e.propertyName !== 'width') return;
+    sb.removeEventListener('transitionend', onEnd);
+    if (_sidebarResizeTimer) clearTimeout(_sidebarResizeTimer);
+    finishResize();
+  };
+  sb.addEventListener('transitionend', onEnd);
+  _sidebarResizeTimer = setTimeout(() => {
+    sb.removeEventListener('transitionend', onEnd);
+    finishResize();
+  }, 300);
 };
 
 // ============================================================================
-// THEME & LANGUAGE
+// THEME & LANGUAGE (Clean Dark / Light Separation)
 // ============================================================================
-function applyTheme() {
-  const isLight = (AppState.theme === 'light') ||
+function isResolvedLightMode() {
+  return (AppState.theme === 'light') ||
     (AppState.theme === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+}
+
+function applyTheme() {
+  const isLight = isResolvedLightMode();
+  const isEn = AppState.language === 'en';
   document.documentElement.classList.toggle('light-mode', isLight);
-  const icon = document.getElementById('theme-icon');
-  if (icon) {
-    icon.setAttribute('data-lucide', isLight ? 'moon' : 'sun');
-    initLucide();
+
+  const sbIcon = document.getElementById('sidebar-theme-icon');
+  if (sbIcon) {
+    sbIcon.setAttribute('data-lucide', isLight ? 'sun' : 'moon');
   }
+  const sbLabel = document.getElementById('sidebar-theme-label');
+  if (sbLabel) {
+    sbLabel.textContent = isLight
+      ? (isEn ? 'Light mode' : 'ផ្ទៃភ្លឺ')
+      : (isEn ? 'Night mode' : 'ផ្ទៃងងឹត');
+  }
+  initLucide();
 }
 
 if (window.matchMedia) {
@@ -147,14 +378,14 @@ if (window.matchMedia) {
 }
 
 window.toggleTheme = function () {
-  const order = ['dark', 'light', 'auto'];
-  const idx = order.indexOf(AppState.theme);
-  AppState.theme = order[(idx + 1) % order.length];
+  const nextTheme = isResolvedLightMode() ? 'dark' : 'light';
+  AppState.theme = nextTheme;
   try { localStorage.setItem('sd_theme', AppState.theme); } catch (_) {}
   applyTheme();
   renderCurrentView();
-  const labels = { dark: 'Dark Mode', light: 'Light Mode', auto: 'Auto (តាមប្រព័ន្ធ)' };
-  if (window.ERP && ERP.showToast) ERP.showToast(`Theme: ${labels[AppState.theme]}`, 'info');
+  if (window.ERP && ERP.showToast) {
+    ERP.showToast(nextTheme === 'dark' ? 'បានប្តូរទៅ Dark Mode (ផ្ទៃងងឹត)' : 'បានប្តូរទៅ Light Mode (ផ្ទៃភ្លឺ)', 'info');
+  }
 };
 
 window.syncDesktopProfileBadge = function () {
@@ -207,7 +438,9 @@ window.applyDesktopLanguageUI = function () {
   const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
   setTxt('hdr-btn-order', isEn ? 'Order' : 'កុម្ម៉ង់');
   setTxt('hdr-btn-expense', isEn ? 'Expense' : 'ចំណាយ');
-  setTxt('hdr-btn-search', isEn ? 'Search...' : 'ស្វែងរក...');
+  setTxt('sidebar-search-label', isEn ? 'Search pages...' : 'ស្វែងរកទំព័រ...');
+  const isLightNow = isResolvedLightMode();
+  setTxt('sidebar-theme-label', isLightNow ? (isEn ? 'Light mode' : 'ផ្ទៃភ្លឺ') : (isEn ? 'Night mode' : 'ផ្ទៃងងឹត'));
   setTxt('sidebar-mobile-label', isEn ? 'Mobile Mode' : 'ទម្រង់ទូរស័ព្ទ (Mobile)');
   const flag = document.getElementById('lang-flag');
   const code = document.getElementById('lang-code');
@@ -827,6 +1060,7 @@ window.addEventListener('keydown', (e) => {
 
 document.addEventListener('DOMContentLoaded', () => {
   applyTheme();
+  initGlassySidebar();
   if (typeof window.syncDesktopProfileBadge === 'function') window.syncDesktopProfileBadge();
   if (typeof window.syncDesktopSidebarByRole === 'function') window.syncDesktopSidebarByRole();
   if (typeof window.applyDesktopLanguageUI === 'function') window.applyDesktopLanguageUI();
