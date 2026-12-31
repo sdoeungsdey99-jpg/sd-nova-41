@@ -24511,7 +24511,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.35';
+const CURRENT_APP_VERSION = '70.36';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -35875,10 +35875,73 @@ function setOrderCurrency(curr) {
   onPriceRawInput(false);
 }
 
+let isOrderPriceManuallyEdited = false;
+let lastOrderDeliveryWasThai = false;
+
+// Smart Auto-Pricing Table (derived from Master Data real orders — always editable by member)
+const SMART_ORDER_PRICING = {
+  thai: {
+    std: { 1: 1800, 2: 3000, 3: 4500, 4: 5700, 5: 6400 },
+    emmi: { 1: 1500, 2: 2500, 3: 3600, 4: 4600, 5: 5500 }
+  },
+  kh: {
+    std: { 1: 45, 2: 80, 3: 120, 4: 150, 5: 180 },
+    emmi: { 1: 35, 2: 60, 3: 90, 4: 120, 5: 150 }
+  }
+};
+
+function computeSmartTierPrice(qty, table, extraPerBox) {
+  if (!qty || qty <= 0) return 0;
+  if (table[qty] !== undefined) return table[qty];
+  return (table[5] || 0) + ((qty - 5) * extraPerBox);
+}
+
+function getSmartOrderSellingPrice(isThai, currency) {
+  const stdBoxes = (currentOrderProducts.yl || 0) + (currentOrderProducts.ylp || 0) +
+                   (currentOrderProducts.kn || 0) + (currentOrderProducts.pdo || 0) +
+                   (currentOrderProducts.sgp || 0);
+  const emmiBoxes = (currentOrderProducts.emmi || 0);
+  if (stdBoxes + emmiBoxes <= 0) return 0;
+
+  if (isThai) {
+    const stdBaht = computeSmartTierPrice(stdBoxes, SMART_ORDER_PRICING.thai.std, 1200);
+    const emmiBaht = computeSmartTierPrice(emmiBoxes, SMART_ORDER_PRICING.thai.emmi, 1100);
+    return stdBaht + emmiBaht;
+  }
+
+  const stdUsd = computeSmartTierPrice(stdBoxes, SMART_ORDER_PRICING.kh.std, 35);
+  const emmiUsd = computeSmartTierPrice(emmiBoxes, SMART_ORDER_PRICING.kh.emmi, 30);
+  const totalUsd = stdUsd + emmiUsd;
+  return (currency === 'KHR') ? (totalUsd * 4000) : totalUsd;
+}
+
+function applySmartOrderPrice(force = false) {
+  const priceRawInput = document.getElementById('order-field-price-raw');
+  if (!priceRawInput) return;
+  if (!force && isOrderPriceManuallyEdited) return;
+
+  const isThai = isCurrentOrderThaiDelivery();
+  const smartPrice = getSmartOrderSellingPrice(isThai, currentOrderCurrency);
+
+  if (smartPrice > 0) {
+    priceRawInput.value = String(smartPrice);
+    isOrderPriceManuallyEdited = false;
+    onPriceRawInput(false);
+  } else if (!isOrderPriceManuallyEdited) {
+    priceRawInput.value = '';
+    onPriceRawInput(false);
+  }
+}
+window.applySmartOrderPrice = applySmartOrderPrice;
+
 function onPriceRawInput(isTyping = false) {
   const priceRawInput = document.getElementById('order-field-price-raw');
   const totalUsdInput = document.getElementById('order-field-total-usd');
   const raw = cleanNumber(priceRawInput?.value);
+
+  if (isTyping) {
+    isOrderPriceManuallyEdited = true;
+  }
 
   if (!raw || raw <= 0) {
     if (totalUsdInput) totalUsdInput.value = '';
@@ -37032,6 +37095,7 @@ function openNewOrderModal(mode = 'dock') {
   // Reset products: 0 by default (គ្មានទិន្នន័យស្រាប់ឡើយ)
   currentOrderProducts = { yl: 0, ylp: 0, kn: 0, pdo: 0, emmi: 0, sgp: 0 };
   currentOrderBonusProducts = { kn: 0, pdo: 0, yl: 0, ylp: 0, sgp: 0 };
+  isOrderPriceManuallyEdited = false;
   if (typeof setThaiMedicineType === 'function') setThaiMedicineType('ថ្នាំធម្មតា');
   hasCopiedOrderTelegram = false;
   hasSlidSubmittedDockOrder = false;
@@ -37067,7 +37131,8 @@ function openNewOrderModal(mode = 'dock') {
   // Initialize swipe gestures on product cards
   setTimeout(initProductSwipeGestures, 50);
 
-  if (typeof updateDeliveryShippingDefault === 'function') updateDeliveryShippingDefault();
+  isOrderPriceManuallyEdited = true;
+  if (typeof updateDeliveryShippingDefault === 'function') updateDeliveryShippingDefault(true);
   const calPopup = document.getElementById('expense-mini-calendar-popup');
   if (calPopup) calPopup.classList.add('hidden');
   document.removeEventListener('pointerdown', closeExpenseMiniCalendarOnClickOutside, { capture: true });
@@ -37794,6 +37859,7 @@ function clearOrderInput() {
 
   currentOrderProducts = { yl: 0, ylp: 0, kn: 0, pdo: 0, emmi: 0, sgp: 0 };
   currentOrderBonusProducts = { kn: 0, pdo: 0, yl: 0, ylp: 0, sgp: 0 };
+  isOrderPriceManuallyEdited = false;
   if (typeof setThaiMedicineType === 'function') setThaiMedicineType('ថ្នាំធម្មតា');
   hasCopiedOrderTelegram = false;
   hasSlidSubmittedDockOrder = false;
@@ -37939,7 +38005,8 @@ function setOrderType(type) {
       idInput.placeholder = (currentOrderEntryMode === 'dock') ? '#B001' : '#';
       idInput.readOnly = (currentOrderEntryMode === 'dock');
     }
-    if (typeof updateDeliveryShippingDefault === 'function') updateDeliveryShippingDefault();
+    isOrderPriceManuallyEdited = true;
+  if (typeof updateDeliveryShippingDefault === 'function') updateDeliveryShippingDefault(true);
   }
 
   if (currentOrderEntryMode === 'dock' && capsuleBtn) {
@@ -37962,6 +38029,7 @@ function adjustProductQty(prod, delta) {
       showToastNotification('ℹ️ Form ក្រុមហ៊ុនកំណត់ត្រឹម ៥ ប្រអប់/មុខ (សូមសាកសួរព័ត៌មានពី អ្នកគ្រូ ណាត)');
     }
     updateProductQtyDisplay();
+    applySmartOrderPrice(true);
     updateAutoOrderNote();
     calculateOrderFinancials();
     checkOrderSubmitValidation();
@@ -38515,7 +38583,8 @@ function parsePastedOrderText(silent = false) {
     }
   }
 
-  if (typeof updateDeliveryShippingDefault === 'function') updateDeliveryShippingDefault();
+  isOrderPriceManuallyEdited = true;
+  if (typeof updateDeliveryShippingDefault === 'function') updateDeliveryShippingDefault(true);
 
   const currentDeliv = document.getElementById('order-field-delivery')?.value || '';
   if (sellerNo && currentDeliv !== 'VET (COD)') {
@@ -40088,14 +40157,17 @@ function clearOrderSellerPhone() {
 window.syncOrderSellerPhoneUI = syncOrderSellerPhoneUI;
 window.clearOrderSellerPhone = clearOrderSellerPhone;
 
-function updateDeliveryShippingDefault() {
+function updateDeliveryShippingDefault(skipAutoPrice = false) {
   const sel = document.getElementById('order-field-delivery');
   const shipInput = document.getElementById('order-field-ship');
   const sellerPhoneInput = document.getElementById('order-field-seller-phone');
   if (!sel || !shipInput) return;
   const val = sel.value || '';
+  const isThai = val.toLowerCase().includes('thai') || val.includes('ថៃ');
+  const countryChanged = (isThai !== lastOrderDeliveryWasThai);
+  lastOrderDeliveryWasThai = isThai;
 
-  if (val.includes('Thai')) {
+  if (isThai) {
     shipInput.value = '5.50';
     setOrderCurrency('THB');
     if (sellerPhoneInput) {
@@ -40105,23 +40177,26 @@ function updateDeliveryShippingDefault() {
   } else {
     if (val === 'VET (COD)') {
       shipInput.value = '3.00';
-      setOrderCurrency('USD');
+      setOrderCurrency(currentOrderCurrency === 'KHR' ? 'KHR' : 'USD');
     } else if (val === 'J&T (COD)') {
       shipInput.value = '3.00';
-      setOrderCurrency('USD');
+      setOrderCurrency(currentOrderCurrency === 'KHR' ? 'KHR' : 'USD');
     } else if (val === 'VET Express') {
       shipInput.value = '2.50';
-      setOrderCurrency('USD');
+      setOrderCurrency(currentOrderCurrency === 'KHR' ? 'KHR' : 'USD');
     } else if (val === 'J&T Cambodia') {
       shipInput.value = '2.50';
-      setOrderCurrency('USD');
+      setOrderCurrency(currentOrderCurrency === 'KHR' ? 'KHR' : 'USD');
     } else if (val === 'Motor ក្រុមហ៊ុន') {
       shipInput.value = '2.00';
-      setOrderCurrency('USD');
+      setOrderCurrency(currentOrderCurrency === 'KHR' ? 'KHR' : 'USD');
     }
     if (sellerPhoneInput && !sellerPhoneInput.value) {
       sellerPhoneInput.placeholder = '0** *** ***';
     }
+  }
+  if (!skipAutoPrice && typeof applySmartOrderPrice === 'function') {
+    applySmartOrderPrice(countryChanged);
   }
   if (typeof syncOrderSellerPhoneUI === 'function') syncOrderSellerPhoneUI();
   calculateOrderFinancials();
