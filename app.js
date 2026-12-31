@@ -24511,7 +24511,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.32';
+const CURRENT_APP_VERSION = '70.33';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -37980,7 +37980,7 @@ function updateBonusCardState() {
     if (grid) grid.classList.add('hidden');
     const needed = 4 - (eligible % 4);
     if (hintText) {
-      hintText.innerText = `ទិញគ្រប់ ៤ ប្រអប់នៃផលិតផលចូលរួម ថែមបាន ១ ប្រអប់ (ខ្វះ ${needed} ប្រអប់ទៀត)`;
+      hintText.innerText = `ទិញ\u200Bគ្រប់ ៤ ប្រអប់នៃផលិតផលចូលរួម ថែមបាន ១ ប្រអប់ (ខ្វះ ${needed} ប្រអប់ទៀត)`;
     }
     if (badge) {
       badge.className = 'px-2 py-0.5 rounded-lg bg-white/5 text-slate-400 border border-white/10 font-bold font-mono text-[10px] transition-all';
@@ -38206,7 +38206,7 @@ function parsePastedOrderText(silent = false) {
   const orderId = extract(/(?:Order Row|Order ID|Order|ID)[:\s]*([#\w\d-]+)/i);
   const dateRaw = extract(/(?:កាលបរិច្ឆេទ\(Date\)|Date|កាលបរិច្ឆេទ)[:\s]*([^\n\r]+)/i);
   const seller = extract(/(?:ឈ្មោះអ្នកលក់|Seller(?:'s)? Name)[:\s]*([^\n\r]+)/i);
-  const sellerNo = extract(/(?:លេខអ្នកលក់\(Seller No\)|Seller No|លេខអ្នកលក់)[:\s]*([^\n\r]+)/i);
+  const sellerNo = extract(/(?:លេខ(?:ទូរសព្ទ|ទូរស័ព្ទ)?អ្នកលក់\s*\([^)]*\)|Seller(?:'s)?\s*(?:Phone|No)|លេខ(?:ទូរសព្ទ|ទូរស័ព្ទ)?អ្នកលក់)[:\s]*([^\n\r]+)/i);
 
   // Extract bonus lines first (Company Bonus Question 6)
   const bKnQty = extract(/(?:ប្រអប់ថែម|Bonus).*?\[(?:Kidney Pro|KN)\].*?[:\s]+(\d+)/i);
@@ -38285,6 +38285,10 @@ function parsePastedOrderText(silent = false) {
       sField.value = seller;
       onSellerNameChange(seller);
     }
+  }
+  if (sellerNo) {
+    const spField = document.getElementById('order-field-seller-phone');
+    if (spField) spField.value = formatKhmerPhone(sellerNo);
   }
   if (receiverNo) {
     const rField = document.getElementById('order-field-phone');
