@@ -3766,7 +3766,7 @@ function toggleUnifiedSelectDropdown(selectId, btnId, ev) {
 }
 window.toggleUnifiedSelectDropdown = toggleUnifiedSelectDropdown;
 
-let _unifiedDateState = { inputId: null, btnId: null, y: 2026, m: 12 };
+let _unifiedDateState = { inputId: null, btnId: null, y: new Date().getFullYear(), m: new Date().getMonth() + 1 };
 
 function getCalMonthNames(shortEn = false) {
   if (appState.language === 'en') {
@@ -24511,7 +24511,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.36';
+const CURRENT_APP_VERSION = '70.37';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -27516,7 +27516,7 @@ function renderHRDocumentContent() {
             <p class="text-[10px]">នាយកដ្ឋានធនធានមនុស្ស & ប្រតិបត្តិការ (HR)</p>
           </div>
           <div class="text-right font-mono text-[10.5px]">
-            <p>លេខ៖ BST-HR-${memberId.replace(/[^0-9]/g, '') || '001'}/2026</p>
+            <p>លេខ៖ BST-HR-${memberId.replace(/[^0-9]/g, '') || '001'}/${new Date().getFullYear()}</p>
             <p>កាលបរិច្ឆេទ៖ ${dateStr}</p>
           </div>
         </div>
@@ -35558,7 +35558,7 @@ function cleanNumber(val) {
   return isNaN(num) ? 0 : num;
 }
 
-let miniCalYear = 2026;
+let miniCalYear = new Date().getFullYear();
 let miniCalMonth = 9; // 0-indexed (9 = October)
 let miniCalSelectedDay = 15;
 
@@ -39242,7 +39242,7 @@ window.isAccountingTelegramAutoShare = isAccountingTelegramAutoShare;
 // Quick Expense Modal Logic (In-App Entry) & Mini Calendar
 // ==========================================
 let currentExpenseCurrency = 'USD';
-let expenseMiniCalYear = 2026;
+let expenseMiniCalYear = new Date().getFullYear();
 let expenseMiniCalMonth = 9; // Oct (0-indexed)
 let expenseMiniCalSelectedDay = 16;
 
@@ -43738,7 +43738,7 @@ function populateStock2027Controls(forceDefaultOwnLeader = false) {
   const cycleSel = document.getElementById('stock-2027-cycle-select');
   if (cycleSel) {
     cycleSel.value = String(stock2027State.cycle);
-    const lastDay = new Date(Number(stock2027State.year || 2026), Number(stock2027State.month || 12), 0).getDate();
+    const lastDay = new Date(Number(stock2027State.year || new Date().getFullYear()), Number(stock2027State.month || (new Date().getMonth() + 1)), 0).getDate();
     const c8Opt = cycleSel.querySelector('option[value="8"]');
     if (c8Opt) {
       if (lastDay <= 28) c8Opt.classList.add('hidden');
@@ -43908,7 +43908,7 @@ function onStock2027FilterChange() {
 }
 
 function onStock2027MonthChange() {
-  const y = Number(document.getElementById('stock-2027-year-select')?.value || 2026);
+  const y = Number(document.getElementById('stock-2027-year-select')?.value || new Date().getFullYear());
   const m = Number(document.getElementById('stock-2027-month-select')?.value || 12);
   const lastDay = new Date(y, m, 0).getDate();
   const c8Opt = document.querySelector('#stock-2027-cycle-select option[value="8"]');
@@ -43964,7 +43964,7 @@ function renderStock2027Dashboard() {
   const listEl = document.getElementById('stock-2027-member-list');
   if (!listEl) return;
 
-  const year = Number(document.getElementById('stock-2027-year-select')?.value || 2026);
+  const year = Number(document.getElementById('stock-2027-year-select')?.value || new Date().getFullYear());
   const month = Number(document.getElementById('stock-2027-month-select')?.value || 12);
   const cycleIdx = Number(document.getElementById('stock-2027-cycle-select')?.value || 1);
   const dateIso = document.getElementById('stock-2027-date-input')?.value || stock2027State.dateIso;
@@ -44345,7 +44345,7 @@ const stock2027VerifyState = {
 };
 
 function syncStock2027VerifyCycle8Option() {
-  const y = Number(document.getElementById('stock-2027-vyear-select')?.value || stock2027VerifyState.year || 2026);
+  const y = Number(document.getElementById('stock-2027-vyear-select')?.value || stock2027VerifyState.year || new Date().getFullYear());
   const m = Number(document.getElementById('stock-2027-vmonth-select')?.value || stock2027VerifyState.month || 12);
   const lastDay = new Date(y, m, 0).getDate();
   const c8Opt = document.querySelector('#stock-2027-vcycle-select option[value="8"]');
