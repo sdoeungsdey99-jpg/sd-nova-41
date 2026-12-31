@@ -24511,7 +24511,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.34';
+const CURRENT_APP_VERSION = '70.35';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -35837,22 +35837,13 @@ function setThaiMedicineType(type) {
 
   const btnNormal = document.getElementById('btn-thai-med-normal');
   const btnOld = document.getElementById('btn-thai-med-old');
-  const hint = document.getElementById('order-thai-medicine-hint');
 
-  const activeNormal = 'h-9 px-2.5 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 bg-orange-500/20 border-orange-500 text-orange-400 shadow-sm active:scale-[0.98]';
-  const activeOld = 'h-9 px-2.5 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 bg-sky-500/20 border-sky-500 text-sky-400 shadow-sm active:scale-[0.98]';
-  const inactiveCls = 'h-9 px-2.5 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 bg-white/5 border-white/10 text-slate-400 hover:text-white shadow-sm active:scale-[0.98]';
+  const activeNormal = 'px-2 py-0.5 rounded-md text-[10px] font-bold transition bg-orange-500/25 text-orange-300 border border-orange-500/50 active:scale-95 whitespace-nowrap';
+  const activeOld = 'px-2 py-0.5 rounded-md text-[10px] font-bold transition bg-sky-500/25 text-sky-300 border border-sky-500/50 active:scale-95 whitespace-nowrap';
+  const inactiveCls = 'px-2 py-0.5 rounded-md text-[10px] font-bold transition text-slate-400 hover:text-white border border-transparent active:scale-95 whitespace-nowrap';
 
   if (btnNormal) btnNormal.className = (currentThaiMedicineType === 'ថ្នាំធម្មតា') ? activeNormal : inactiveCls;
   if (btnOld) btnOld.className = (currentThaiMedicineType === 'ថ្នាំចាស់') ? activeOld : inactiveCls;
-  if (hint) {
-    hint.textContent = (currentThaiMedicineType === 'ថ្នាំចាស់')
-      ? 'ថ្លៃដើម $0.00 (អីវ៉ាន់ត្រឡប់)'
-      : 'ស្តុកធម្មតា ($24/ប្រអប់)';
-    hint.className = (currentThaiMedicineType === 'ថ្នាំចាស់')
-      ? 'text-[9.5px] text-sky-400 font-semibold'
-      : 'text-[9.5px] text-slate-400';
-  }
 
   if (typeof updateAutoOrderNote === 'function') updateAutoOrderNote();
   if (typeof calculateOrderFinancials === 'function') calculateOrderFinancials();
@@ -36269,6 +36260,10 @@ function generateBilingualTelegramOrderText(recordOrForm = null, leaderOverride 
     `▪️ ថ្នាក់ដឹកនាំ(Team): ${managerCode || 'Bech_Nora'}`,
     `▪️ ឈ្មោះអ្នកលក់: ${seller}`
   );
+
+  if (sellerPhone && !isThaiDeliveryTg) {
+    lines.push(`▪️ លេខអ្នកលក់(Seller No): ${sellerPhone}`);
+  }
 
   prodLines.forEach(pl => lines.push(pl));
   lines.push(`▪️ តម្លៃ(Price): ${priceDisplay}`);
@@ -37496,7 +37491,7 @@ function initOrderSubmitSlider() {
 
     // 🛡️ IN DEMO MODE: Auto-populate if empty so user can always test the slider smoothly!
     const isDemo = checkIsDemoMode();
-    if (isDemo && (totalBoxes === 0 || phone.length < 8)) {
+    if (isDemo && (totalBoxes === 0 || phone.length < 8 || (!isThai && sellerPhone.length < 8))) {
       if (totalBoxes === 0) {
         currentOrderProducts.kn = 1;
         totalBoxes = 1;
@@ -37509,6 +37504,11 @@ function initOrderSubmitSlider() {
       }
       const custInput = document.getElementById('order-field-customer');
       if (custInput && !custInput.value) custInput.value = 'សុខ សំណាង (Demo)';
+      const sellerPhoneInput = document.getElementById('order-field-seller-phone');
+      if (sellerPhoneInput && !isThai && sellerPhone.length < 8) {
+        sellerPhoneInput.value = '012 888 999';
+        sellerPhone = '012888999';
+      }
       calculateOrderFinancials();
       checkOrderSubmitValidation();
     }
@@ -37516,6 +37516,14 @@ function initOrderSubmitSlider() {
     if (totalBoxes === 0 || phone.length < 8) {
       if (navigator.vibrate) try { navigator.vibrate([20, 40, 20]); } catch (_) {}
       showToastNotification('សូមបញ្ចូលលេខទូរសព្ទអតិថិជន និងចំនួនប្រអប់ទំនិញជាមុនសិន!');
+      slider.classList.add('animate-shake');
+      setTimeout(() => slider.classList.remove('animate-shake'), 400);
+      return false;
+    }
+
+    if (!isThai && sellerPhone.length < 8) {
+      if (navigator.vibrate) try { navigator.vibrate([20, 40, 20]); } catch (_) {}
+      showToastNotification('⚠️ សូមបញ្ចូលលេខទូរសព្ទអ្នកលក់ជាមុនសិន ដើម្បីដឹកជញ្ជូននៅកម្ពុជា!');
       slider.classList.add('animate-shake');
       setTimeout(() => slider.classList.remove('animate-shake'), 400);
       return false;
@@ -37627,7 +37635,7 @@ function checkOrderSubmitValidation() {
   const deliv = (document.getElementById('order-field-delivery')?.value || '').trim();
   const isThai = deliv.toLowerCase().includes('thai') || currentOrderCurrency === 'THB';
 
-  const isSellerPhoneValid = true; // VST 2027 Form no longer requires seller phone
+  const isSellerPhoneValid = isThai || (sellerPhone.length >= 8);
   const isLocationValid = location.length > 0;
   const isReady = (totalBoxes > 0 && phone.length >= 8 && isSellerPhoneValid && isLocationValid);
   const btn = document.getElementById('btn-submit-order');
@@ -37951,7 +37959,7 @@ function adjustProductQty(prod, delta) {
     const nextQty = Math.max(0, (currentOrderProducts[prod] || 0) + delta);
     currentOrderProducts[prod] = nextQty;
     if (delta > 0 && nextQty > 5 && typeof showToastNotification === 'function') {
-      showToastNotification('⚠️ ក្រុមហ៊ុនកំណត់ត្រឹម ៥ ប្រអប់ក្នុង ១ មុខទំនិញ (សូមបំបែកជា ២ កុម្ម៉ង់ បើបញ្ជូនចូល Form ក្រុមហ៊ុន)');
+      showToastNotification('ℹ️ Form ក្រុមហ៊ុនកំណត់ត្រឹម ៥ ប្រអប់/មុខ (សូមសាកសួរព័ត៌មានពី អ្នកគ្រូ ណាត)');
     }
     updateProductQtyDisplay();
     updateAutoOrderNote();
