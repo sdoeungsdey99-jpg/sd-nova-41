@@ -16732,7 +16732,7 @@ function getPayablesCycleStockData(cycleNum, monthKey) {
     if (o.isoDate < range.startIso || o.isoDate > range.endIso) return false;
 
     const isRwd = o.isReward || (o.note && o.note.includes('រង្វាន់'));
-    const isRet = o.isReturn || (o.note && o.note.includes('ត្រឡប់'));
+    const isRet = o.isReturn || (o.note && (o.note.includes('ត្រឡប់') || o.note.includes('ថ្នាំចាស់')));
     if (isRwd || isRet) return false;
 
     return true;
@@ -24511,7 +24511,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.33';
+const CURRENT_APP_VERSION = '70.34';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -34136,7 +34136,7 @@ function computePagesReportMetrics() {
   const buyFollowB = entries.reduce((sum, e) => sum + (e.buyFollowB || 0), 0);
 
   const isoParts = (targetIso || '').split('-');
-  const yyyy = isoParts[0] || '2026';
+  const yyyy = isoParts[0] || String(new Date().getFullYear());
   const mm = isoParts[1] || '11';
   const dd = isoParts[2] || '08';
   const targetDate = new Date(parseInt(yyyy, 10), parseInt(mm, 10) - 1, parseInt(dd, 10));
@@ -35222,7 +35222,31 @@ function getSafeWebhookSheetId(candidateId = null, allowBostarTrack = false) {
   return raw;
 }
 
-const COMPANY_GOOGLE_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSd_hP30dqB-F5gCV44AuxcftgmoDjo5zzkN-NSMiK-1rDEqPQ/formResponse';
+const COMPANY_GOOGLE_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdrg4KpDe8kVJnP0E9mOjdJwzAwprgtRcZD9C6mxLXJ_xQXKw/formResponse';
+
+// VST 2027 Form Seller Name Mapping (Silent Form-only mapping — preserves App & Sheet member names 100%)
+const VST2027_FORM_SELLER_ALIASES = {
+  'ហ៊ួរ យ៉ារិទ្ធ': 'ហួរ យ៉ារិទ្ធ',
+  'ម៉ិច ច័ន្ទសុជាតា': 'មុិច ច័ន្ទសុជាតា'
+};
+
+const VST2027_FORM_MISSING_SELLERS = new Set([
+  'ហែម ចន្ធី',
+  'ប៊ិច ឧត្តម',
+  'ស្រឿន លាងហាក់',
+  'អែម រ៉ានុត',
+  'ស្រឿន ហ៊ុនថា'
+]);
+
+function mapSellerNameToVst2027FormOption(rawName) {
+  const cleaned = String(rawName || '')
+    .replace(/^(លោកស្រី|អ្នកគ្រូ|លោកគ្រូ|កញ្ញា|លោក|បង)\s*/u, '')
+    .trim();
+  if (!cleaned) return '(អ្នកលក់ថ្មី) Bech Nora';
+  if (VST2027_FORM_SELLER_ALIASES[cleaned]) return VST2027_FORM_SELLER_ALIASES[cleaned];
+  if (VST2027_FORM_MISSING_SELLERS.has(cleaned)) return '(អ្នកលក់ថ្មី) Bech Nora';
+  return cleaned;
+}
 
 function onSellerNameChange(val) {
   const latinBadge = document.getElementById('order-seller-latin-disp');
@@ -35368,33 +35392,10 @@ function isPureEmmiOrder(orderData) {
  * to 'Bech_Nora_Emmi' when the order is pure Emmi, and restores the previous leader otherwise.
  */
 function syncTeamFieldForEmmi() {
+  // VST 2027 Form uses unified 'Bech Nora' team for all products (including Emmi)
   const teamInput = document.getElementById('order-field-team');
-  if (!teamInput) return;
-  const pureEmmi = isPureEmmiOrder({
-    qtyEmmi: currentOrderProducts.emmi || 0,
-    qtyYL: currentOrderProducts.yl || 0,
-    qtyYLP: currentOrderProducts.ylp || 0,
-    qtyKN: currentOrderProducts.kn || 0,
-    qtyPDO: currentOrderProducts.pdo || 0,
-    qtySGP: currentOrderProducts.sgp || 0,
-    bonusKN: currentOrderBonusProducts?.kn || 0,
-    bonusPDO: currentOrderBonusProducts?.pdo || 0,
-    bonusYL: currentOrderBonusProducts?.yl || 0,
-    bonusYLP: currentOrderBonusProducts?.ylp || 0,
-    bonusSGP: currentOrderBonusProducts?.sgp || 0
-  });
-  const curVal = (teamInput.value || '').trim();
-  if (pureEmmi) {
-    if (curVal && curVal !== 'Bech_Nora_Emmi') {
-      window.__preEmmiTeamValue = curVal;
-    }
-    teamInput.value = 'Bech_Nora_Emmi';
-  } else if (curVal === 'Bech_Nora_Emmi') {
-    const sellerVal = (document.getElementById('order-field-seller')?.value || '').trim();
-    const fallbackTeam = window.__preEmmiTeamValue ||
-      (currentOrderEntryMode === 'telegram' && typeof getManagerLatinCode === 'function' ? getManagerLatinCode(sellerVal, 'Bech_Nora') : 'Bech_Nora') ||
-      'Bech_Nora';
-    teamInput.value = fallbackTeam;
+  if (teamInput && (teamInput.value || '').trim() === 'Bech_Nora_Emmi') {
+    teamInput.value = window.__preEmmiTeamValue || 'Bech_Nora';
     window.__preEmmiTeamValue = null;
   }
 }
@@ -35402,9 +35403,13 @@ function syncTeamFieldForEmmi() {
 async function submitToCompanyGoogleForm(orderData) {
   try {
     const params = new URLSearchParams();
-    
-    // 1. Date: Year, Month, Day
-    let y = '2026', m = '10', d = '19';
+    params.append('fvv', '1');
+
+    // 1. Date: Year, Month, Day (entry.588604852)
+    const nowDate = new Date();
+    let y = String(nowDate.getFullYear());
+    let m = String(nowDate.getMonth() + 1);
+    let d = String(nowDate.getDate());
     if (orderData.isoDate && /^\d{4}-\d{2}-\d{2}$/.test(orderData.isoDate)) {
       const parts = orderData.isoDate.split('-');
       y = parts[0];
@@ -35415,69 +35420,57 @@ async function submitToCompanyGoogleForm(orderData) {
       d = String(parseInt(parts[0], 10));
       m = String(parseInt(parts[1], 10));
       y = parts[2];
-    } else {
-      const now = new Date();
-      y = String(now.getFullYear());
-      m = String(now.getMonth() + 1);
-      d = String(now.getDate());
     }
-    params.append('entry.1581364351_year', y);
-    params.append('entry.1581364351_month', m);
-    params.append('entry.1581364351_day', d);
+    params.append('entry.588604852_year', y);
+    params.append('entry.588604852_month', m);
+    params.append('entry.588604852_day', d);
 
-    // 2. Team: Bech_Nora_Emmi when pure Emmi order, otherwise Bech_Nora
-    const companyFormTeam = isPureEmmiOrder(orderData) ? 'Bech_Nora_Emmi' : 'Bech_Nora';
-    params.append('entry.2053044994', companyFormTeam);
+    // 2. Team Leader (entry.295978591): Exact VST 2027 dropdown value 'Bech Nora'
+    params.append('entry.295978591', 'Bech Nora');
 
-    // 3. Seller Name (Khmer)
-    params.append('entry.193760049', orderData.seller || '');
+    // 3. Seller Name Khmer (entry.831619814): Silent Form Name Mapping
+    params.append('entry.831619814', mapSellerNameToVst2027FormOption(orderData.seller));
 
-    // 4. Seller Phone / No
-    params.append('entry.1250998064', orderData.sellerPhone || '');
+    // 4. Seller's Name English (entry.638963646): English regex ^[A-Za-z][A-Za-z .'-]+$
+    const rawLatin = orderData.sellerLatin || (typeof getSellerLatinName === 'function' ? getSellerLatinName(orderData.seller) : '');
+    const cleanLatin = String(rawLatin || '').replace(/[^A-Za-z .'-]/g, '').replace(/\s+/g, ' ').trim();
+    params.append('entry.638963646', /^[A-Za-z][A-Za-z .'-]+$/.test(cleanLatin) ? cleanLatin : 'Bech Nora');
 
-    // 5. Products (quantity 1 to 10)
-    if (orderData.qtyYLP > 0) params.append('entry.404230430', String(orderData.qtyYLP));
-    if (orderData.qtyYL > 0) params.append('entry.2028258738', String(orderData.qtyYL));
-    if (orderData.qtyKN > 0) params.append('entry.1166279805', String(orderData.qtyKN));
-    if (orderData.qtyPDO > 0) params.append('entry.1229436075', String(orderData.qtyPDO));
-    if (orderData.qtyEmmi > 0) params.append('entry.1958386252', String(orderData.qtyEmmi));
-    if (orderData.qtySGP > 0) params.append('entry.629009419', String(orderData.qtySGP));
+    // 5. Products Grid (VST 2027 accepts '1'..'5' per product; use rawProducts so ថ្នាំចាស់ still sends real qty)
+    const rp = orderData.rawProducts || {};
+    const clampFormQty = (n) => {
+      const v = Number(n) || 0;
+      if (v <= 0) return 0;
+      return Math.min(5, Math.round(v));
+    };
+    const qEmmi = clampFormQty(rp.emmi !== undefined ? rp.emmi : orderData.qtyEmmi);
+    const qKN = clampFormQty(rp.kn !== undefined ? rp.kn : orderData.qtyKN);
+    const qPDO = clampFormQty(rp.pdo !== undefined ? rp.pdo : orderData.qtyPDO);
+    const qYL = clampFormQty(rp.yl !== undefined ? rp.yl : orderData.qtyYL);
+    const qYLP = clampFormQty(rp.ylp !== undefined ? rp.ylp : orderData.qtyYLP);
+    const qSGP = clampFormQty(rp.sgp !== undefined ? rp.sgp : orderData.qtySGP);
 
-    // 6. Bonus Products (Question 6: 1 to 5)
-    const bKN = orderData.bonusKN || currentOrderBonusProducts?.kn || 0;
-    const bPDO = orderData.bonusPDO || currentOrderBonusProducts?.pdo || 0;
-    const bYL = orderData.bonusYL || currentOrderBonusProducts?.yl || 0;
-    const bYLP = orderData.bonusYLP || currentOrderBonusProducts?.ylp || 0;
-    const bSGP = orderData.bonusSGP || currentOrderBonusProducts?.sgp || 0;
-    if (bKN > 0) params.append('entry.1353799287', String(bKN));
-    if (bPDO > 0) params.append('entry.2029441742', String(bPDO));
-    if (bYL > 0) params.append('entry.1815013043', String(bYL));
-    if (bYLP > 0) params.append('entry.1526819650', String(bYLP));
-    if (bSGP > 0) params.append('entry.1318429125', String(bSGP));
+    if (qEmmi > 0) params.append('entry.1455175413', String(qEmmi));
+    if (qKN > 0) params.append('entry.764530041', String(qKN));
+    if (qPDO > 0) params.append('entry.844622946', String(qPDO));
+    if (qYL > 0) params.append('entry.1358668783', String(qYL));
+    if (qYLP > 0) params.append('entry.1393062089', String(qYLP));
+    if (qSGP > 0) params.append('entry.1319131288', String(qSGP));
 
-    // 7. Price (clean number string: គោរពតម្លៃអ្នកលក់ មិនលុបតម្លៃចោលឡើយ)
-    let companyFormPrice = '';
-    const isThai = (orderData.deliveryMethod && (orderData.deliveryMethod.toLowerCase().includes('thai') || orderData.deliveryMethod.includes('ថៃ'))) || (orderData.currency === 'THB') || Boolean(orderData.thaiBaht);
-    if (isThai) {
-      companyFormPrice = orderData.thaiBaht || orderData.price || orderData.priceRaw || '';
-    } else {
-      companyFormPrice = (orderData.totalAmount !== undefined && orderData.totalAmount !== null && orderData.totalAmount !== '')
-        ? String(orderData.totalAmount)
-        : (orderData.price || orderData.priceRaw || '');
-    }
-    params.append('entry.615821671', String(companyFormPrice));
+    // 6. Receiver Phone (entry.1912376975)
+    params.append('entry.1912376975', String(orderData.phone || '').trim());
 
-    // 8. Receiver No (Phone)
-    params.append('entry.1618786820', orderData.phone || '');
+    // 7. Recipient Name (entry.1629787088)
+    params.append('entry.1629787088', String(orderData.customer || '').trim());
 
-    // 9. Customer (Recipient Name)
-    params.append('entry.485783433', orderData.customer || '');
-
-    // 10. Address (Required field with fallback dash to prevent 400 rejection)
+    // 8. Address (entry.1585538135)
     const locClean = (orderData.location || '').trim();
-    params.append('entry.1844490282', locClean || '-');
+    params.append('entry.1585538135', locClean || '-');
 
-    // 11. Delivery (exact enum value)
+    // 9. Note (entry.607971371)
+    params.append('entry.607971371', String(orderData.note || '').trim());
+
+    // 10. Delivery Method (entry.1997426589) -> exact 7 VST 2027 options
     let delivVal = 'VET(COD)';
     const dStr = (orderData.deliveryMethod || '').toLowerCase();
     if (dStr.includes('thai') || dStr.includes('ថៃ')) {
@@ -35493,14 +35486,31 @@ async function submitToCompanyGoogleForm(orderData) {
     } else if (dStr.includes('vet')) {
       delivVal = 'VET';
     }
-    params.append('entry.77621526', delivVal);
+    params.append('entry.1997426589', delivVal);
 
-    // 12. Note
-    params.append('entry.1529022117', orderData.note || '');
-
-    // 13. Seller's Latin Name
-    const latinName = orderData.sellerLatin || getSellerLatinName(orderData.seller);
-    params.append('entry.1608045144', latinName);
+    // 11. Multi-Page Branching (Page 1 = Thailand, Page 2 = Cambodia)
+    const isThaiBranch = (delivVal === 'Thai ✅COD' || delivVal === 'Thai ❌COD');
+    if (isThaiBranch) {
+      params.append('pageHistory', '0,1');
+      const bahtPrice = Math.round(cleanNumber(orderData.thaiBaht || orderData.price || orderData.priceRaw) || 0);
+      params.append('entry.596530186', bahtPrice > 0 ? String(bahtPrice) : '');
+      const medType = (orderData.thaiMedicineType === 'ថ្នាំចាស់' || orderData.isReturn) ? 'ថ្នាំចាស់' : 'ថ្នាំធម្មតា';
+      params.append('entry.568374901', medType);
+    } else {
+      params.append('pageHistory', '0,2');
+      const isKhr = (orderData.currency === 'KHR');
+      let khPrice = '';
+      if (isKhr) {
+        const rawVal = cleanNumber(orderData.priceRaw) || 0;
+        const fullRiel = (rawVal === 18 || rawVal === 36) ? (rawVal * 10000) : (rawVal > 0 && rawVal < 1000 ? rawVal * 10000 : rawVal);
+        khPrice = fullRiel > 0 ? String(Math.round(fullRiel)) : '';
+      } else {
+        const usdVal = cleanNumber(orderData.totalAmount) || cleanNumber(orderData.priceRaw) || 0;
+        khPrice = usdVal > 0 ? String(Number(usdVal.toFixed(2))) : '';
+      }
+      params.append('entry.1527814457', khPrice);
+      params.append('entry.2126676787', isKhr ? '៛ រៀល' : '$ ដុល្លារ');
+    }
 
     // Submit to Company Google Form
     await fetch(COMPANY_GOOGLE_FORM_URL, {
@@ -35517,6 +35527,8 @@ async function submitToCompanyGoogleForm(orderData) {
     return false;
   }
 }
+
+let currentThaiMedicineType = 'ថ្នាំធម្មតា';
 
 let currentOrderMode = 'paste';
 let currentOrderType = 'standard';
@@ -35786,8 +35798,77 @@ function openOrderDatePicker() {
   toggleOrderMiniCalendar();
 }
 
+function isCurrentOrderThaiDelivery() {
+  const deliv = (document.getElementById('order-field-delivery')?.value || '').trim().toLowerCase();
+  return deliv.includes('thai') || deliv.includes('ថៃ');
+}
+
+function syncOrderCurrencyLock() {
+  const isThai = isCurrentOrderThaiDelivery();
+  const btnKhr = document.getElementById('curr-btn-khr');
+  const btnThb = document.getElementById('curr-btn-thb');
+  const btnUsd = document.getElementById('curr-btn-usd');
+
+  const setBtnDisabled = (btn, disabled) => {
+    if (!btn) return;
+    btn.disabled = disabled;
+    if (disabled) {
+      btn.classList.add('opacity-25', 'pointer-events-none');
+    } else {
+      btn.classList.remove('opacity-25', 'pointer-events-none');
+    }
+  };
+
+  if (isThai) {
+    setBtnDisabled(btnKhr, true);
+    setBtnDisabled(btnUsd, true);
+    setBtnDisabled(btnThb, false);
+  } else {
+    setBtnDisabled(btnKhr, false);
+    setBtnDisabled(btnUsd, false);
+    setBtnDisabled(btnThb, true);
+  }
+}
+
+function setThaiMedicineType(type) {
+  currentThaiMedicineType = (type === 'ថ្នាំចាស់') ? 'ថ្នាំចាស់' : 'ថ្នាំធម្មតា';
+  const hiddenInput = document.getElementById('order-field-thai-medicine');
+  if (hiddenInput) hiddenInput.value = currentThaiMedicineType;
+
+  const btnNormal = document.getElementById('btn-thai-med-normal');
+  const btnOld = document.getElementById('btn-thai-med-old');
+  const hint = document.getElementById('order-thai-medicine-hint');
+
+  const activeNormal = 'h-9 px-2.5 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 bg-orange-500/20 border-orange-500 text-orange-400 shadow-sm active:scale-[0.98]';
+  const activeOld = 'h-9 px-2.5 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 bg-sky-500/20 border-sky-500 text-sky-400 shadow-sm active:scale-[0.98]';
+  const inactiveCls = 'h-9 px-2.5 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 bg-white/5 border-white/10 text-slate-400 hover:text-white shadow-sm active:scale-[0.98]';
+
+  if (btnNormal) btnNormal.className = (currentThaiMedicineType === 'ថ្នាំធម្មតា') ? activeNormal : inactiveCls;
+  if (btnOld) btnOld.className = (currentThaiMedicineType === 'ថ្នាំចាស់') ? activeOld : inactiveCls;
+  if (hint) {
+    hint.textContent = (currentThaiMedicineType === 'ថ្នាំចាស់')
+      ? 'ថ្លៃដើម $0.00 (អីវ៉ាន់ត្រឡប់)'
+      : 'ស្តុកធម្មតា ($24/ប្រអប់)';
+    hint.className = (currentThaiMedicineType === 'ថ្នាំចាស់')
+      ? 'text-[9.5px] text-sky-400 font-semibold'
+      : 'text-[9.5px] text-slate-400';
+  }
+
+  if (typeof updateAutoOrderNote === 'function') updateAutoOrderNote();
+  if (typeof calculateOrderFinancials === 'function') calculateOrderFinancials();
+  if (typeof checkOrderSubmitValidation === 'function') checkOrderSubmitValidation();
+}
+window.setThaiMedicineType = setThaiMedicineType;
+
 function setOrderCurrency(curr) {
-  currentOrderCurrency = curr || 'USD';
+  const isThai = isCurrentOrderThaiDelivery();
+  let safeCurr = curr || 'USD';
+  if (isThai) {
+    safeCurr = 'THB';
+  } else if (safeCurr === 'THB') {
+    safeCurr = 'USD';
+  }
+  currentOrderCurrency = safeCurr;
   const btnKhr = document.getElementById('curr-btn-khr');
   const btnThb = document.getElementById('curr-btn-thb');
   const btnUsd = document.getElementById('curr-btn-usd');
@@ -35799,6 +35880,7 @@ function setOrderCurrency(curr) {
   if (btnThb) btnThb.className = (currentOrderCurrency === 'THB' ? activeCls : inactiveCls);
   if (btnUsd) btnUsd.className = (currentOrderCurrency === 'USD' ? activeCls : inactiveCls);
 
+  syncOrderCurrencyLock();
   onPriceRawInput(false);
 }
 
@@ -35813,8 +35895,9 @@ function onPriceRawInput(isTyping = false) {
     return;
   }
 
-  // ពេលវាយបញ្ចូល Auto-Switch ឆ្លាតវៃតាមទំហំលេខ៖
-  if (isTyping) {
+  // ពេលវាយបញ្ចូល Auto-Switch ឆ្លាតវៃតាមទំហំលេខ (គោរពការចាក់សោរូបិយប័ណ្ណតាមប្រទេស)៖
+  const isThai = isCurrentOrderThaiDelivery();
+  if (isTyping && !isThai) {
     if (raw >= 10000 && currentOrderCurrency !== 'KHR') {
       // លេខពេញរៀល ដូចជា 180000, 360000, 600000 ➔ ប្តូរទៅ ៛ (KHR)
       setOrderCurrency('KHR');
@@ -35822,10 +35905,6 @@ function onPriceRawInput(isTyping = false) {
     } else if ((raw === 18 || raw === 36) && currentOrderCurrency !== 'KHR') {
       // លេខកាត់រៀល 18 (180,000៛) ឬ 36 (360,000៛) ➔ ប្តូរទៅ ៛ (KHR)
       setOrderCurrency('KHR');
-      return;
-    } else if (raw >= 1000 && raw < 10000 && currentOrderCurrency !== 'THB') {
-      // លេខបាតថៃ 3000, 3400, 6400, 7500... ➔ ប្តូរទៅ ฿ (THB)
-      setOrderCurrency('THB');
       return;
     } else if (raw > 0 && raw < 1000 && raw !== 18 && raw !== 36 && currentOrderCurrency === 'KHR') {
       // បើវាយលេខដុល្លារដូចជា 50, 90, 135, 150 ក្នុងពេលកំពុងជាប់ ៛ ➔ Auto-Switch ទៅ $ (USD) ភ្លាម!
@@ -36167,22 +36246,29 @@ function generateBilingualTelegramOrderText(recordOrForm = null, leaderOverride 
   const totalBonusBoxes = bKN + bPDO + bYL + bYLP + bSGP + (bKN === 0 && bPDO === 0 && bYL === 0 && bYLP === 0 && bSGP === 0 && free > 0 ? free : 0);
   const totalBoxesAll = saleBoxes + totalBonusBoxes;
 
+  const isThaiDeliveryTg = cleanDelivery.toLowerCase().includes('thai') || cleanDelivery.includes('ថៃ');
+  const thaiMedTypeTg = (recordOrForm && recordOrForm.thaiMedicineType)
+    ? recordOrForm.thaiMedicineType
+    : (typeof currentThaiMedicineType !== 'undefined' ? currentThaiMedicineType : 'ថ្នាំធម្មតា');
+
   const lines = [
     '🔔 មានការកុម្មង់ទំនិញថ្មីចូល 🔔',
     '',
     `🆔 Order Row: ${orderRowText}`,
-    `📦 ចំនួនទិញ (Sale): ${saleBoxes} ប្រអប់`,
-    `🎁 ប្រអប់ថែម (Bonus): ${totalBonusBoxes} ប្រអប់`,
+    `📦 ចំនួនទិញ (Sale): ${saleBoxes} ប្រអប់`
+  ];
+
+  if (totalBonusBoxes > 0) {
+    lines.push(`🎁 ប្រអប់ថែម (Bonus): ${totalBonusBoxes} ប្រអប់`);
+  }
+
+  lines.push(
     `🚚 សរុប(Total): ${totalBoxesAll} ប្រអប់`,
     '',
     `▪️ កាលបរិច្ឆេទ(Date): ${formattedDate}`,
     `▪️ ថ្នាក់ដឹកនាំ(Team): ${managerCode || 'Bech_Nora'}`,
     `▪️ ឈ្មោះអ្នកលក់: ${seller}`
-  ];
-
-  if (sellerPhone && !cleanDelivery.toLowerCase().includes('thai')) {
-    lines.push(`▪️ លេខអ្នកលក់(Seller No): ${sellerPhone}`);
-  }
+  );
 
   prodLines.forEach(pl => lines.push(pl));
   lines.push(`▪️ តម្លៃ(Price): ${priceDisplay}`);
@@ -36194,6 +36280,10 @@ function generateBilingualTelegramOrderText(recordOrForm = null, leaderOverride 
 
   lines.push(`▪️ អាសយដ្ឋាន(Address): ${location || 'ភ្នំពេញ'}`);
   lines.push(`▪️ ដឹកជញ្ជូនតាម(Delivery): ${cleanDelivery}`);
+
+  if (isThaiDeliveryTg) {
+    lines.push(`▪️ ប្រភេទថ្នាំ: ${thaiMedTypeTg || 'ថ្នាំធម្មតា'}`);
+  }
 
   if (note && note.trim()) {
     lines.push(`▪️ ចំណាំ(Note): ${note.trim()}`);
@@ -36947,6 +37037,7 @@ function openNewOrderModal(mode = 'dock') {
   // Reset products: 0 by default (គ្មានទិន្នន័យស្រាប់ឡើយ)
   currentOrderProducts = { yl: 0, ylp: 0, kn: 0, pdo: 0, emmi: 0, sgp: 0 };
   currentOrderBonusProducts = { kn: 0, pdo: 0, yl: 0, ylp: 0, sgp: 0 };
+  if (typeof setThaiMedicineType === 'function') setThaiMedicineType('ថ្នាំធម្មតា');
   hasCopiedOrderTelegram = false;
   hasSlidSubmittedDockOrder = false;
   lastSubmittedDockOrderRecord = null;
@@ -37405,7 +37496,7 @@ function initOrderSubmitSlider() {
 
     // 🛡️ IN DEMO MODE: Auto-populate if empty so user can always test the slider smoothly!
     const isDemo = checkIsDemoMode();
-    if (isDemo && (totalBoxes === 0 || phone.length < 8 || (!isThai && sellerPhone.length < 8))) {
+    if (isDemo && (totalBoxes === 0 || phone.length < 8)) {
       if (totalBoxes === 0) {
         currentOrderProducts.kn = 1;
         totalBoxes = 1;
@@ -37418,11 +37509,6 @@ function initOrderSubmitSlider() {
       }
       const custInput = document.getElementById('order-field-customer');
       if (custInput && !custInput.value) custInput.value = 'សុខ សំណាង (Demo)';
-      const sellerPhoneInput = document.getElementById('order-field-seller-phone');
-      if (sellerPhoneInput && !isThai && sellerPhone.length < 8) {
-        sellerPhoneInput.value = '012 888 999';
-        sellerPhone = '012888999';
-      }
       calculateOrderFinancials();
       checkOrderSubmitValidation();
     }
@@ -37430,14 +37516,6 @@ function initOrderSubmitSlider() {
     if (totalBoxes === 0 || phone.length < 8) {
       if (navigator.vibrate) try { navigator.vibrate([20, 40, 20]); } catch (_) {}
       showToastNotification('សូមបញ្ចូលលេខទូរសព្ទអតិថិជន និងចំនួនប្រអប់ទំនិញជាមុនសិន!');
-      slider.classList.add('animate-shake');
-      setTimeout(() => slider.classList.remove('animate-shake'), 400);
-      return false;
-    }
-
-    if (!isThai && sellerPhone.length < 8) {
-      if (navigator.vibrate) try { navigator.vibrate([20, 40, 20]); } catch (_) {}
-      showToastNotification('⚠️ សូមបញ្ចូលលេខទូរសព្ទអ្នកលក់ជាមុនសិន ដើម្បីដឹកជញ្ជូននៅកម្ពុជា!');
       slider.classList.add('animate-shake');
       setTimeout(() => slider.classList.remove('animate-shake'), 400);
       return false;
@@ -37549,7 +37627,7 @@ function checkOrderSubmitValidation() {
   const deliv = (document.getElementById('order-field-delivery')?.value || '').trim();
   const isThai = deliv.toLowerCase().includes('thai') || currentOrderCurrency === 'THB';
 
-  const isSellerPhoneValid = isThai || (sellerPhone.length >= 8);
+  const isSellerPhoneValid = true; // VST 2027 Form no longer requires seller phone
   const isLocationValid = location.length > 0;
   const isReady = (totalBoxes > 0 && phone.length >= 8 && isSellerPhoneValid && isLocationValid);
   const btn = document.getElementById('btn-submit-order');
@@ -37708,6 +37786,7 @@ function clearOrderInput() {
 
   currentOrderProducts = { yl: 0, ylp: 0, kn: 0, pdo: 0, emmi: 0, sgp: 0 };
   currentOrderBonusProducts = { kn: 0, pdo: 0, yl: 0, ylp: 0, sgp: 0 };
+  if (typeof setThaiMedicineType === 'function') setThaiMedicineType('ថ្នាំធម្មតា');
   hasCopiedOrderTelegram = false;
   hasSlidSubmittedDockOrder = false;
   lastSubmittedDockOrderRecord = null;
@@ -37760,10 +37839,16 @@ function updateAutoOrderNote() {
   const cleanedVal = currentVal
     .replace(/^លក់រង្វាន់\s*(\(\d+\s*ប្រអប់\))?\s*[-:\s]?\s*/i, '')
     .replace(/^លក់អីវ៉ាន់ត្រឡប់\s*(\(\d+\s*ប្រអប់\))?\s*[-:\s]?\s*/i, '')
+    .replace(/^ថ្នាំចាស់\s*(\(\d+\s*ប្រអប់\))?\s*[-:\s]?\s*/i, '')
     .trim();
+
+  const isThaiOldMed = isCurrentOrderThaiDelivery() && currentThaiMedicineType === 'ថ្នាំចាស់';
 
   if (currentOrderType === 'reward') {
     const prefix = totalBoxes > 0 ? `លក់រង្វាន់ (${totalBoxes} ប្រអប់)` : 'លក់រង្វាន់';
+    noteInput.value = cleanedVal ? `${prefix} - ${cleanedVal}` : prefix;
+  } else if (isThaiOldMed) {
+    const prefix = totalBoxes > 0 ? `ថ្នាំចាស់ (${totalBoxes} ប្រអប់)` : 'ថ្នាំចាស់';
     noteInput.value = cleanedVal ? `${prefix} - ${cleanedVal}` : prefix;
   } else if (currentOrderType === 'return') {
     const prefix = totalBoxes > 0 ? `លក់អីវ៉ាន់ត្រឡប់ (${totalBoxes} ប្រអប់)` : 'លក់អីវ៉ាន់ត្រឡប់';
@@ -37863,7 +37948,11 @@ function setOrderType(type) {
 
 function adjustProductQty(prod, delta) {
   if (currentOrderProducts[prod] !== undefined) {
-    currentOrderProducts[prod] = Math.max(0, (currentOrderProducts[prod] || 0) + delta);
+    const nextQty = Math.max(0, (currentOrderProducts[prod] || 0) + delta);
+    currentOrderProducts[prod] = nextQty;
+    if (delta > 0 && nextQty > 5 && typeof showToastNotification === 'function') {
+      showToastNotification('⚠️ ក្រុមហ៊ុនកំណត់ត្រឹម ៥ ប្រអប់ក្នុង ១ មុខទំនិញ (សូមបំបែកជា ២ កុម្ម៉ង់ បើបញ្ជូនចូល Form ក្រុមហ៊ុន)');
+    }
     updateProductQtyDisplay();
     updateAutoOrderNote();
     calculateOrderFinancials();
@@ -38078,11 +38167,12 @@ function calculateOrderFinancials() {
   const totalUsd = cleanNumber(totalUsdInput?.value) || 0;
   const shipFee = cleanNumber(shipInput?.value) || 0;
 
+  const isThaiOldMed = isCurrentOrderThaiDelivery() && currentThaiMedicineType === 'ថ្នាំចាស់';
   let stockCost = 0;
   if (currentOrderType === 'reward') {
     stockCost = totalBoxes * 5.00; // $5 / ឯកតា តាមលក្ខខណ្ឌលក់រង្វាន់
-  } else if (currentOrderType === 'return') {
-    stockCost = 0.00; // ថ្លៃដើម $0 ព្រោះបានទូទាត់រួច
+  } else if (currentOrderType === 'return' || isThaiOldMed) {
+    stockCost = 0.00; // ថ្លៃដើម $0 ព្រោះបានទូទាត់រួច (ត្រឡប់ / ថ្នាំចាស់)
   } else {
     // ស្តុកក្រុមហ៊ុនធម្មតា: Emmi $19, ផ្សេងទៀត $24
     stockCost = (stdBoxes * 24.00) + (emmiBoxes * 19.00);
@@ -38096,6 +38186,8 @@ function calculateOrderFinancials() {
   if (stockDisp) {
     if (currentOrderType === 'reward') {
       stockDisp.innerText = `$${stockCost.toFixed(2)} ($5/កំប៉ុង)`;
+    } else if (isThaiOldMed) {
+      stockDisp.innerText = `$0.00 (ថ្នាំចាស់)`;
     } else if (currentOrderType === 'return') {
       stockDisp.innerText = `$0.00 (ត្រឡប់)`;
     } else {
@@ -38650,11 +38742,13 @@ async function submitNewOrder() {
   // គណនាថ្លៃដើមតាមប្រភេទការលក់៖
   // - ស្តុកក្រុមហ៊ុន: stdBoxes * $24 + emmiBoxes * $19
   // - លក់រង្វាន់ = totalBoxes * $5
-  // - លក់អីវ៉ាន់ត្រឡប់ = $0.00
+  // - លក់អីវ៉ាន់ត្រឡប់ ឬ ថ្នាំចាស់ (ថៃ) = $0.00
+  const isThaiOldMedSubmit = isThaiOrder && (currentThaiMedicineType === 'ថ្នាំចាស់');
+  const effectiveIsReturn = isReturn || isThaiOldMedSubmit;
   let stockCost = 0;
   if (isReward) {
     stockCost = totalBoxes * 5.00;
-  } else if (isReturn) {
+  } else if (effectiveIsReturn) {
     stockCost = 0.00;
   } else {
     stockCost = (stdBoxes * 24.00) + (emmiBoxes * 19.00);
@@ -38662,7 +38756,7 @@ async function submitNewOrder() {
   const profit = Math.max(0, totalUsd - stockCost - shipFee);
 
   const rawNote = getVal('order-field-note');
-  const autoPrefix = isReward ? `លក់រង្វាន់ (${totalBoxes} ប្រអប់)` : (isReturn ? `លក់អីវ៉ាន់ត្រឡប់ (${totalBoxes} ប្រអប់)` : '');
+  const autoPrefix = isReward ? `លក់រង្វាន់ (${totalBoxes} ប្រអប់)` : (isThaiOldMedSubmit ? `ថ្នាំចាស់ (${totalBoxes} ប្រអប់)` : (isReturn ? `លក់អីវ៉ាន់ត្រឡប់ (${totalBoxes} ប្រអប់)` : ''));
   const note = rawNote || autoPrefix;
 
   const totalBonusQty = (currentOrderBonusProducts.kn || 0) + (currentOrderBonusProducts.pdo || 0) + 
@@ -38698,17 +38792,26 @@ async function submitNewOrder() {
     team: (currentOrderEntryMode === 'dock') ? ((typeof getManagerLatinCode === 'function' ? getManagerLatinCode(seller, team) : team) || team) : team,
     location: location,
     phone: phone,
-    orderType: currentOrderType, // 'standard', 'reward', 'return'
+    orderType: effectiveIsReturn ? 'return' : currentOrderType, // 'standard', 'reward', 'return'
+    thaiMedicineType: isThaiOrder ? (currentThaiMedicineType || 'ថ្នាំធម្មតា') : '',
+    rawProducts: {
+      yl: currentOrderProducts.yl || 0,
+      ylp: currentOrderProducts.ylp || 0,
+      kn: currentOrderProducts.kn || 0,
+      pdo: currentOrderProducts.pdo || 0,
+      emmi: currentOrderProducts.emmi || 0,
+      sgp: currentOrderProducts.sgp || 0
+    },
     rewardQty: isReward ? totalBoxes : 0,
     isReward: isReward,
-    isReturn: isReturn,
-    qtyYL: (isReward || isReturn) ? 0 : (currentOrderProducts.yl || 0),
-    qtyYLP: (isReward || isReturn) ? 0 : (currentOrderProducts.ylp || 0),
-    qtyKN: (isReward || isReturn) ? 0 : (currentOrderProducts.kn || 0),
-    qtyPDO: (isReward || isReturn) ? 0 : (currentOrderProducts.pdo || 0),
-    qtyEmmi: (isReward || isReturn) ? 0 : (currentOrderProducts.emmi || 0),
-    qtySGP: (isReward || isReturn) ? 0 : (currentOrderProducts.sgp || 0),
-    freeQty: (isReward || isReturn) ? 0 : (totalBonusQty > 0 ? totalBonusQty : (currentOrderProducts.free || 0)),
+    isReturn: effectiveIsReturn,
+    qtyYL: (isReward || effectiveIsReturn) ? 0 : (currentOrderProducts.yl || 0),
+    qtyYLP: (isReward || effectiveIsReturn) ? 0 : (currentOrderProducts.ylp || 0),
+    qtyKN: (isReward || effectiveIsReturn) ? 0 : (currentOrderProducts.kn || 0),
+    qtyPDO: (isReward || effectiveIsReturn) ? 0 : (currentOrderProducts.pdo || 0),
+    qtyEmmi: (isReward || effectiveIsReturn) ? 0 : (currentOrderProducts.emmi || 0),
+    qtySGP: (isReward || effectiveIsReturn) ? 0 : (currentOrderProducts.sgp || 0),
+    freeQty: (isReward || effectiveIsReturn) ? 0 : (totalBonusQty > 0 ? totalBonusQty : (currentOrderProducts.free || 0)),
     bonusKN: currentOrderBonusProducts.kn || 0,
     bonusPDO: currentOrderBonusProducts.pdo || 0,
     bonusYL: currentOrderBonusProducts.yl || 0,
@@ -38983,7 +39086,7 @@ async function handleOriginalFormClick(event) {
     event.stopPropagation();
   }
 
-  const companyFormUrl = 'https://docs.google.com/forms/d/e/1FAIpQLSd_hP30dqB-F5gCV44AuxcftgmoDjo5zzkN-NSMiK-1rDEqPQ/viewform?usp=header';
+  const companyFormUrl = 'https://docs.google.com/forms/d/e/1FAIpQLSdrg4KpDe8kVJnP0E9mOjdJwzAwprgtRcZD9C6mxLXJ_xQXKw/viewform';
 
   // Check if member has entered order details in the form
   const totalBoxes = (currentOrderProducts.yl || 0) + (currentOrderProducts.ylp || 0) + 
@@ -40144,6 +40247,16 @@ function syncOrderCarrierUI() {
   if (thaiCodNoteEl) {
     thaiCodNoteEl.classList.toggle('hidden', val !== 'Thai ✅COD');
   }
+
+  const isThaiCarrier = val.toLowerCase().includes('thai') || val.includes('ថៃ');
+  const thaiMedRow = document.getElementById('order-thai-medicine-row');
+  if (thaiMedRow) {
+    thaiMedRow.classList.toggle('hidden', !isThaiCarrier);
+  }
+  if (!isThaiCarrier && typeof currentThaiMedicineType !== 'undefined' && currentThaiMedicineType !== 'ថ្នាំធម្មតា') {
+    if (typeof setThaiMedicineType === 'function') setThaiMedicineType('ថ្នាំធម្មតា');
+  }
+  if (typeof syncOrderCurrencyLock === 'function') syncOrderCurrencyLock();
 
   const map = {
     'VET (COD)': 'order-deliv-check-vet-cod',
@@ -43114,14 +43227,17 @@ const STOCK_2027_DEFAULT_SHEET_ID = '1yTLq_EepGZfxv_lR8cmTeWWVULgP6ADUkB6uZX2eNA
 const STOCK_2027_COST_PER_BOX = 24;
 const STOCK_2027_EMMI_COST = 19;
 
+const _stock2027InitNow = new Date();
+const _stock2027InitIso = `${_stock2027InitNow.getFullYear()}-${String(_stock2027InitNow.getMonth() + 1).padStart(2, '0')}-${String(_stock2027InitNow.getDate()).padStart(2, '0')}`;
+
 const stock2027State = {
   mode: 'cycle',        // 'daily' | 'cycle' | 'monthly'
   scope: 'leader',      // 'leader' (direct members) | 'manager' (all subordinate members)
   selectedLeader: '',
-  year: 2026,
-  month: 12,
+  year: _stock2027InitNow.getFullYear(),
+  month: _stock2027InitNow.getMonth() + 1,
   cycle: 1,
-  dateIso: '2026-12-04',
+  dateIso: _stock2027InitIso,
   expandedMembers: new Set(),
   showAllDaily: false,
   team27Payments: [],   // Parsed rows from personal Google Sheet "Team 27"

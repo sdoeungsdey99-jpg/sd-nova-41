@@ -123,7 +123,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="bostar-icon-512.png">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="shortcut icon" href="bostar-touch-icon-180.png">
-  <link rel="manifest" href="manifest.json?v=70.33">
+  <link rel="manifest" href="manifest.json?v=70.34">
   <meta name="screen-orientation" content="portrait">
   <meta name="x5-orientation" content="portrait">
 
@@ -138,7 +138,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=70.33">
+  <link rel="stylesheet" href="styles.tailwind.css?v=70.34">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -9581,11 +9581,11 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/5">
+          <div class="grid grid-cols-1 gap-2 pt-2 border-t border-white/5">
             <div>
               <div class="flex items-center justify-between mb-1">
                 <label id="order-label-seller" class="text-[11px] text-slate-400 font-semibold truncate">ឈ្មោះអ្នកលក់:</label>
-                <span id="order-seller-latin-disp" class="text-[9px] text-orange-400 font-mono font-medium truncate max-w-[85px]">Chheng Rasung</span>
+                <span id="order-seller-latin-disp" class="text-[10px] text-orange-400 font-mono font-medium truncate max-w-[160px]">Chheng Rasung</span>
               </div>
               <input type="text" id="order-field-seller" list="bostar-sellers-list" oninput="onSellerNameChange(this.value)" placeholder="ជ្រើសរើស / វាយបញ្ចូល..." class="w-full h-9 bg-black/40 border border-white/10 rounded-xl px-2.5 text-white focus:outline-none focus:border-orange-500 text-xs">
               <datalist id="bostar-sellers-list">
@@ -9627,10 +9627,10 @@
                 <option value="ម៉ន សីហាក់">Morn Seyhak</option>
               </datalist>
             </div>
-            <div>
+            <div id="order-seller-phone-wrapper" class="hidden">
               <div class="flex items-center justify-between mb-1">
                 <label id="order-label-seller-phone" class="block text-[11px] text-slate-400 font-semibold truncate">
-                  <span id="order-label-seller-phone-text">លេខអ្នកលក់:</span> <span id="order-seller-phone-required-badge" class="text-orange-400 text-[10px] font-bold">* (ទាមទារ)</span>
+                  <span id="order-label-seller-phone-text">លេខអ្នកលក់:</span> <span id="order-seller-phone-required-badge" class="text-slate-400 text-[10px] font-normal">(មិនទាមទារ)</span>
                 </label>
               </div>
               <div class="relative flex items-center">
@@ -9772,8 +9772,8 @@
           </div>
         </div>
 
-        <!-- Bonus Products Card (Settings / Profile Drawer Surface Standard) -->
-        <div id="order-bonus-card" class="settings-list-card p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 shadow-lg space-y-2 text-xs transition-all duration-300 font-kantumruy">
+        <!-- Bonus Products Card (Hidden for VST 2027 Form — promotion ended 31/12/2026) -->
+        <div id="order-bonus-card" class="hidden settings-list-card p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 shadow-lg space-y-2 text-xs transition-all duration-300 font-kantumruy">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-bold text-white flex items-center gap-1.5">
               <i data-lucide="gift" class="w-3.5 h-3.5 text-amber-400"></i>
@@ -9980,6 +9980,30 @@
                     <span id="order-status-check-paid" class="text-orange-400 font-bold text-xs hidden">✓</span>
                   </button>
                 </div>
+              </div>
+            </div>
+
+            <!-- Row 1.5 (Thailand Only): ប្រភេទថ្នាំ (ថ្នាំធម្មតា / ថ្នាំចាស់) -->
+            <div id="order-thai-medicine-row" class="hidden col-span-2 pt-0.5">
+              <div class="flex items-center justify-between mb-1">
+                <label id="order-label-thai-medicine" class="text-[10px] text-slate-400 font-semibold flex items-center gap-1">
+                  <span>ប្រភេទថ្នាំ (ថៃ):</span>
+                  <span class="text-orange-400 font-bold">*</span>
+                </label>
+                <span id="order-thai-medicine-hint" class="text-[9.5px] text-slate-400">ស្តុកធម្មតា ($24/ប្រអប់)</span>
+              </div>
+              <input type="hidden" id="order-field-thai-medicine" value="ថ្នាំធម្មតា">
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="btn-thai-med-normal" onclick="setThaiMedicineType('ថ្នាំធម្មតា')"
+                        class="h-9 px-2.5 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 bg-orange-500/20 border-orange-500 text-orange-400 shadow-sm active:scale-[0.98]">
+                  <span class="w-2 h-2 rounded-full bg-orange-400 shrink-0"></span>
+                  <span>ថ្នាំធម្មតា</span>
+                </button>
+                <button type="button" id="btn-thai-med-old" onclick="setThaiMedicineType('ថ្នាំចាស់')"
+                        class="h-9 px-2.5 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 bg-white/5 border-white/10 text-slate-400 hover:text-white shadow-sm active:scale-[0.98]">
+                  <span class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
+                  <span>ថ្នាំចាស់</span>
+                </button>
               </div>
             </div>
 
@@ -11254,7 +11278,7 @@
 
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="dataService.js?v=70.33"></script>
-  <script src="app.min.js?v=70.33"></script>
+  <script src="dataService.js?v=70.34"></script>
+  <script src="app.min.js?v=70.34"></script>
 </body>
 </html>
