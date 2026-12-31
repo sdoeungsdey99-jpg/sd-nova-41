@@ -24511,7 +24511,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.37';
+const CURRENT_APP_VERSION = '70.38';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -35224,28 +35224,63 @@ function getSafeWebhookSheetId(candidateId = null, allowBostarTrack = false) {
 
 const COMPANY_GOOGLE_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdrg4KpDe8kVJnP0E9mOjdJwzAwprgtRcZD9C6mxLXJ_xQXKw/formResponse';
 
-// VST 2027 Form Seller Name Mapping (Silent Form-only mapping — preserves App & Sheet member names 100%)
+// VST 2027 Form Seller Name Mapping (Silent Form-only whitelist — preserves App & Sheet member names 100%)
 const VST2027_FORM_SELLER_ALIASES = {
   'ហ៊ួរ យ៉ារិទ្ធ': 'ហួរ យ៉ារិទ្ធ',
-  'ម៉ិច ច័ន្ទសុជាតា': 'មុិច ច័ន្ទសុជាតា'
+  'ម៉ិច ច័ន្ទសុជាតា': 'មុិច ច័ន្ទសុជាតា',
+  'ស្តី ស្តើង': 'ស្ដី ស្ដើង',
+  'ស៊ីម វត្តី': 'សុីម វត្តី',
+  'ជុំ ចាន់រិទ្ធ': 'ជុំ ចាន់ រិទ្ធ'
 };
 
-const VST2027_FORM_MISSING_SELLERS = new Set([
-  'ហែម ចន្ធី',
-  'ប៊ិច ឧត្តម',
-  'ស្រឿន លាងហាក់',
-  'អែម រ៉ានុត',
-  'ស្រឿន ហ៊ុនថា'
+const VST2027_FORM_VALID_SELLERS = new Set([
+  '(អ្នកលក់ថ្មី) Bech Nora', '(អ្នកលក់ថ្មី) Chhorn Dara', '(អ្នកលក់ថ្មី) Chhoun Vireak',
+  '(អ្នកលក់ថ្មី) Hong Heng Oeurn', '(អ្នកលក់ថ្មី) Long Vuthy', '(អ្នកលក់ថ្មី) Meng Samoeuk',
+  '(អ្នកលក់ថ្មី) Nhem Somrith', '(អ្នកលក់ថ្មី) Sarun Chhayhor', '(អ្នកលក់ថ្មី) Sovannary',
+  '(អ្នកលក់ថ្មី) Teng Toeun', '(អ្នកលក់ថ្មី) Vann Sitha', '(អ្នកលក់ថ្មី) Vann Theary',
+  '(អ្នកលក់ថ្មី) Vann Thida', '(អ្នកលក់ថ្មី) Vireak & Moeuk', 'CEO',
+  'កន សុធារ៉ា', 'ខឹម ស្រីលាប', 'ខែច តូរីតា', 'គិន សុធី', 'គីម ឡាង', 'គឿន រក្សា',
+  'ឃឿន ខេម៉ា', 'ឃឿន ស្រីនិ', 'ងី សុខណា', 'ងឿន គន្ធា', 'ងេន សុខា', 'ចាន់ ស្រីនាង',
+  'ចាន់ ស្រីពៅ', 'ឆាំ ភឿន', 'ឆេង ចិន្តា', 'ឆេង រ៉ាស៊ុង', 'ឆេង សម្ផស្ស', 'ឆេង សុធី',
+  'ជន់ ច័ន្ទវិច្ឆិកា', 'ជា វឌ្ឍនា', 'ជា ស្រីណាត់', 'ជាន ស្រីនិច', 'ជុន ថាវី', 'ជុំ ចាន់ រិទ្ធ',
+  'ជៃ កាន', 'ឈន តារា', 'ឈាន ឆវី', 'ឈួន រតនា', 'ឈួន រស្មី', 'ឈួន វីរះ', 'ញែក សុគន្ធ',
+  'ដារីយ៉ា', 'ដៀម ស្រីមុំ', 'ណាក់ ចំរើន', 'តេង តុង', 'តេង តឿន', 'ថា លីហ៊ាង', 'ទន ស្រីនិច',
+  'ទូច ស្រីណែត', 'ធឿ សាវន', 'ធឿ សាវឿត', 'ធឿវ៉ាន់ធិន', 'នន់ ចាន់នោ', 'នន់ ស្រីវីន', 'និន ណែត',
+  'នួន ស្រីពៅ', 'ប៉េស សៀង', 'ប៉ែន សុធាវណ្ណ', 'ប៉ែន សុធាវត្តី', 'ប៊ិច នោរ៉ា', 'ប៊ិច ស្រីមុំ',
+  'ប៊ុន ស្រីភាព', 'ប្រាក់ ស្រីភា', 'ប្រាក់ម៉ៅ', 'ផង់ ម៉ារី', 'ផាត់ ណាវី', 'ផាន សោភា', 'ពុធ ធារ៉ា',
+  'ពោជ ស្រីនាត', 'ភឿន កញ្ញា', 'មាស ស្រីភា', 'មុិច ច័ន្ទសុជាតា', 'មុំចាន់នី', 'ម៉ន សីហាក់',
+  'ម៉ាន់ សុគន្ធលីហ្សា', 'ម៉ាន់អាន', 'ម៉េត សុខឃី', 'យឹម និតា', 'យឹម សីហា', 'លន ធិ',
+  'លាស ស្រីពៅ', 'វន ស្រីនិច', 'វួច ផាន់នី', 'វ៉ាន់ ធារិទ្ធ', 'វ៉ាន់ ធីតា', 'វ៉ាន់់ ធារី',
+  'សយ កុសល', 'សាត គន្ធា', 'សាត សាន់', 'សាន ស្រីណុច', 'សាប់ លក្ខិណា', 'សារិ ច័ន្ទរា',
+  'សឹម សិត', 'សុខ ចរិយា', 'សុខ ឆាយ', 'សុង ស្រីណយ', 'សុង ស្រីឡែន', 'សុភា សៀវភិញ',
+  'សុមុន្នី ស្រីណុច', 'សុវណ្ណរី', 'សុស ស្រីពេជ្រ', 'សុីម វត្តី', 'សូត្រ ម៉ាស់យ៉ា', 'សេង ភីរុន',
+  'ស៊ីឌី', 'ស្ដី ស្ដើង', 'ស្រី ឡាត់', 'ស្រីដា', 'ហុង ហេងអឿន', 'ហួរ យ៉ារិទ្ធ', 'ឡុង វុទ្ធី',
+  'អយ ស្រីនី', 'អិត សុវណ្ណ', 'អៀម សុភី', 'អ៊ុក ចាន់រចនា', 'អ៊ុំ អ៊ីឡាង'
 ]);
 
 function mapSellerNameToVst2027FormOption(rawName) {
   const cleaned = String(rawName || '')
     .replace(/^(លោកស្រី|អ្នកគ្រូ|លោកគ្រូ|កញ្ញា|លោក|បង)\s*/u, '')
+    .replace(/\s+/g, ' ')
     .trim();
   if (!cleaned) return '(អ្នកលក់ថ្មី) Bech Nora';
-  if (VST2027_FORM_SELLER_ALIASES[cleaned]) return VST2027_FORM_SELLER_ALIASES[cleaned];
-  if (VST2027_FORM_MISSING_SELLERS.has(cleaned)) return '(អ្នកលក់ថ្មី) Bech Nora';
-  return cleaned;
+  const mapped = VST2027_FORM_SELLER_ALIASES[cleaned] || cleaned;
+  if (VST2027_FORM_VALID_SELLERS.has(mapped)) return mapped;
+  return '(អ្នកលក់ថ្មី) Bech Nora';
+}
+
+function sanitizePhoneForVst2027Form(rawPhone) {
+  const str = typeof convertKhmerDigitsToLatin === 'function'
+    ? convertKhmerDigitsToLatin(String(rawPhone || ''))
+    : String(rawPhone || '');
+  const segments = str.split(/[\/,;|\\\n]+/).map(s => s.trim()).filter(Boolean);
+  const firstSeg = segments[0] || str;
+  const hasPlus = /^\s*\+/.test(firstSeg);
+  let digits = firstSeg.replace(/\D/g, '');
+  if (digits.length > 12) digits = digits.slice(0, 12);
+  const primary = digits ? `${hasPlus ? '+' : ''}${digits}` : str.trim();
+  const extraPhones = segments.slice(1).map(s => s.replace(/[^\d+\s-]/g, '').trim()).filter(Boolean);
+  return { primary, extraNote: extraPhones.length > 0 ? `លេខទី២: ${extraPhones.join(', ')}` : '' };
 }
 
 function onSellerNameChange(val) {
@@ -35457,8 +35492,9 @@ async function submitToCompanyGoogleForm(orderData) {
     if (qYLP > 0) params.append('entry.1393062089', String(qYLP));
     if (qSGP > 0) params.append('entry.1319131288', String(qSGP));
 
-    // 6. Receiver Phone (entry.1912376975)
-    params.append('entry.1912376975', String(orderData.phone || '').trim());
+    // 6. Receiver Phone (entry.1912376975) — strictly matches VST 2027 regex ^\s*[+]?([0-9][ -]?){8,12}\s*$
+    const phoneSanitized = sanitizePhoneForVst2027Form(orderData.phone);
+    params.append('entry.1912376975', phoneSanitized.primary);
 
     // 7. Recipient Name (entry.1629787088)
     params.append('entry.1629787088', String(orderData.customer || '').trim());
@@ -35467,8 +35503,12 @@ async function submitToCompanyGoogleForm(orderData) {
     const locClean = (orderData.location || '').trim();
     params.append('entry.1585538135', locClean || '-');
 
-    // 9. Note (entry.607971371)
-    params.append('entry.607971371', String(orderData.note || '').trim());
+    // 9. Note (entry.607971371) — append 2nd phone if user entered multiple numbers
+    const baseNote = String(orderData.note || '').trim();
+    const formNote = phoneSanitized.extraNote
+      ? (baseNote ? `${baseNote} | ${phoneSanitized.extraNote}` : phoneSanitized.extraNote)
+      : baseNote;
+    params.append('entry.607971371', formNote);
 
     // 10. Delivery Method (entry.1997426589) -> exact 7 VST 2027 options
     let delivVal = 'VET(COD)';
@@ -35851,7 +35891,8 @@ function setThaiMedicineType(type) {
 }
 window.setThaiMedicineType = setThaiMedicineType;
 
-function setOrderCurrency(curr) {
+function setOrderCurrency(curr, skipConvert = false) {
+  const prevCurr = currentOrderCurrency;
   const isThai = isCurrentOrderThaiDelivery();
   let safeCurr = curr || 'USD';
   if (isThai) {
@@ -35870,6 +35911,20 @@ function setOrderCurrency(curr) {
   if (btnKhr) btnKhr.className = (currentOrderCurrency === 'KHR' ? activeCls : inactiveCls);
   if (btnThb) btnThb.className = (currentOrderCurrency === 'THB' ? activeCls : inactiveCls);
   if (btnUsd) btnUsd.className = (currentOrderCurrency === 'USD' ? activeCls : inactiveCls);
+
+  // Auto-convert Cambodia USD <-> KHR when user clicks currency pill so $45 becomes 180000៛ (not 450,000៛!)
+  if (!skipConvert && !isThai && prevCurr !== safeCurr) {
+    const priceRawInput = document.getElementById('order-field-price-raw');
+    const rawVal = cleanNumber(priceRawInput?.value);
+    if (priceRawInput && rawVal > 0) {
+      if (prevCurr === 'USD' && safeCurr === 'KHR' && rawVal < 1000) {
+        priceRawInput.value = String(Math.round(rawVal * 4000));
+      } else if (prevCurr === 'KHR' && safeCurr === 'USD') {
+        const fullRiel = (rawVal === 18 || rawVal === 36 || rawVal < 1000) ? (rawVal * 10000) : rawVal;
+        priceRawInput.value = String(Number((fullRiel / 4000).toFixed(2)));
+      }
+    }
+  }
 
   syncOrderCurrencyLock();
   onPriceRawInput(false);
@@ -35954,15 +36009,15 @@ function onPriceRawInput(isTyping = false) {
   if (isTyping && !isThai) {
     if (raw >= 10000 && currentOrderCurrency !== 'KHR') {
       // លេខពេញរៀល ដូចជា 180000, 360000, 600000 ➔ ប្តូរទៅ ៛ (KHR)
-      setOrderCurrency('KHR');
+      setOrderCurrency('KHR', true);
       return;
     } else if ((raw === 18 || raw === 36) && currentOrderCurrency !== 'KHR') {
       // លេខកាត់រៀល 18 (180,000៛) ឬ 36 (360,000៛) ➔ ប្តូរទៅ ៛ (KHR)
-      setOrderCurrency('KHR');
+      setOrderCurrency('KHR', true);
       return;
     } else if (raw > 0 && raw < 1000 && raw !== 18 && raw !== 36 && currentOrderCurrency === 'KHR') {
       // បើវាយលេខដុល្លារដូចជា 50, 90, 135, 150 ក្នុងពេលកំពុងជាប់ ៛ ➔ Auto-Switch ទៅ $ (USD) ភ្លាម!
-      setOrderCurrency('USD');
+      setOrderCurrency('USD', true);
       return;
     }
   }
@@ -36209,12 +36264,13 @@ function generateBilingualTelegramOrderText(recordOrForm = null, leaderOverride 
     totalUsd = recordOrForm.totalAmount || 0;
     note = recordOrForm.note || '';
     team = recordOrForm.team || '';
-    yl = recordOrForm.qtyYL || 0;
-    ylp = recordOrForm.qtyYLP || 0;
-    kn = recordOrForm.qtyKN || 0;
-    pdo = recordOrForm.qtyPDO || 0;
-    emmi = recordOrForm.qtyEmmi || 0;
-    sgp = recordOrForm.qtySGP || 0;
+    const rpTg = recordOrForm.rawProducts || {};
+    yl = rpTg.yl !== undefined ? rpTg.yl : (recordOrForm.qtyYL || 0);
+    ylp = rpTg.ylp !== undefined ? rpTg.ylp : (recordOrForm.qtyYLP || 0);
+    kn = rpTg.kn !== undefined ? rpTg.kn : (recordOrForm.qtyKN || 0);
+    pdo = rpTg.pdo !== undefined ? rpTg.pdo : (recordOrForm.qtyPDO || 0);
+    emmi = rpTg.emmi !== undefined ? rpTg.emmi : (recordOrForm.qtyEmmi || 0);
+    sgp = rpTg.sgp !== undefined ? rpTg.sgp : (recordOrForm.qtySGP || 0);
     free = recordOrForm.freeQty || 0;
     isReward = !!recordOrForm.isReward;
     isReturn = !!recordOrForm.isReturn;
@@ -37556,11 +37612,16 @@ function initOrderSubmitSlider() {
 
     // 🛡️ IN DEMO MODE: Auto-populate if empty so user can always test the slider smoothly!
     const isDemo = checkIsDemoMode();
-    if (isDemo && (totalBoxes === 0 || phone.length < 8 || (!isThai && sellerPhone.length < 8))) {
+    let priceRawCheck = cleanNumber(document.getElementById('order-field-price-raw')?.value) || 0;
+    if (isDemo && (totalBoxes === 0 || phone.length < 8 || (!isThai && sellerPhone.length < 8) || priceRawCheck <= 0)) {
       if (totalBoxes === 0) {
         currentOrderProducts.kn = 1;
         totalBoxes = 1;
         updateProductQtyDisplay();
+      }
+      if (priceRawCheck <= 0 && typeof applySmartOrderPrice === 'function') {
+        applySmartOrderPrice(true);
+        priceRawCheck = cleanNumber(document.getElementById('order-field-price-raw')?.value) || 45;
       }
       const phoneInput = document.getElementById('order-field-phone');
       if (phoneInput && phone.length < 8) {
@@ -37581,6 +37642,14 @@ function initOrderSubmitSlider() {
     if (totalBoxes === 0 || phone.length < 8) {
       if (navigator.vibrate) try { navigator.vibrate([20, 40, 20]); } catch (_) {}
       showToastNotification('សូមបញ្ចូលលេខទូរសព្ទអតិថិជន និងចំនួនប្រអប់ទំនិញជាមុនសិន!');
+      slider.classList.add('animate-shake');
+      setTimeout(() => slider.classList.remove('animate-shake'), 400);
+      return false;
+    }
+
+    if (priceRawCheck <= 0) {
+      if (navigator.vibrate) try { navigator.vibrate([20, 40, 20]); } catch (_) {}
+      showToastNotification('⚠️ សូមបញ្ចូលតម្លៃលក់ជាមុនសិន!');
       slider.classList.add('animate-shake');
       setTimeout(() => slider.classList.remove('animate-shake'), 400);
       return false;
@@ -37702,7 +37771,9 @@ function checkOrderSubmitValidation() {
 
   const isSellerPhoneValid = isThai || (sellerPhone.length >= 8);
   const isLocationValid = location.length > 0;
-  const isReady = (totalBoxes > 0 && phone.length >= 8 && isSellerPhoneValid && isLocationValid);
+  const priceRawVal = cleanNumber(document.getElementById('order-field-price-raw')?.value) || 0;
+  const isPriceValid = priceRawVal > 0;
+  const isReady = (totalBoxes > 0 && phone.length >= 8 && isSellerPhoneValid && isLocationValid && isPriceValid);
   const btn = document.getElementById('btn-submit-order');
   const slider = document.getElementById('order-submit-slider');
   const hint = document.getElementById('order-slider-hint');
@@ -38500,6 +38571,34 @@ function parsePastedOrderText(silent = false) {
     toggleExtraOrderProducts(true);
   }
 
+  if (delivery) {
+    const sel = document.getElementById('order-field-delivery');
+    if (sel) {
+      const dLower = delivery.toLowerCase();
+      if (dLower.includes('vet') && dLower.includes('cod')) {
+        sel.value = 'VET (COD)';
+      } else if (dLower.includes('j&t') && dLower.includes('cod')) {
+        sel.value = 'J&T (COD)';
+      } else if (dLower.includes('thai') || dLower.includes('ថៃ')) {
+        sel.value = (dLower.includes('❌') || dLower.includes('no') || dLower.includes('មិន')) ? 'Thai ❌COD' : 'Thai ✅COD';
+      } else if (dLower.includes('vet')) {
+        sel.value = 'VET Express';
+      } else if (dLower.includes('j&t') || dLower.includes('jt')) {
+        sel.value = 'J&T Cambodia';
+      } else if (dLower.includes('motor') || dLower.includes('ម៉ូតូ') || dLower.includes('moto')) {
+        sel.value = 'Motor ក្រុមហ៊ុន';
+      }
+    }
+  }
+
+  // Detect Thai medicine type (ថ្នាំចាស់ / ថ្នាំធម្មតា) from pasted Telegram text
+  const pastedMedType = extract(/(?:ប្រភេទថ្នាំ)[:\s]*([^\n\r]+)/i);
+  if (pastedMedType && pastedMedType.includes('ថ្នាំចាស់')) {
+    if (typeof setThaiMedicineType === 'function') setThaiMedicineType('ថ្នាំចាស់');
+  } else if (typeof setThaiMedicineType === 'function') {
+    setThaiMedicineType('ថ្នាំធម្មតា');
+  }
+
   if (priceLineRaw) {
     const cleanLine = priceLineRaw.trim();
     let detectedCurrency = null;
@@ -38557,29 +38656,9 @@ function parsePastedOrderText(silent = false) {
         }
       }
 
-      setOrderCurrency(finalCurrency);
+      setOrderCurrency(finalCurrency, true);
       if (priceInput) priceInput.value = finalPriceRaw;
       if (totalInput) totalInput.value = finalTotalUsd.toFixed(2);
-    }
-  }
-
-  if (delivery) {
-    const sel = document.getElementById('order-field-delivery');
-    if (sel) {
-      const dLower = delivery.toLowerCase();
-      if (dLower.includes('vet') && dLower.includes('cod')) {
-        sel.value = 'VET (COD)';
-      } else if (dLower.includes('j&t') && dLower.includes('cod')) {
-        sel.value = 'J&T (COD)';
-      } else if (dLower.includes('thai') || dLower.includes('ថៃ')) {
-        sel.value = (dLower.includes('❌') || dLower.includes('no') || dLower.includes('មិន')) ? 'Thai ❌COD' : 'Thai ✅COD';
-      } else if (dLower.includes('vet')) {
-        sel.value = 'VET Express';
-      } else if (dLower.includes('j&t') || dLower.includes('jt')) {
-        sel.value = 'J&T Cambodia';
-      } else if (dLower.includes('motor') || dLower.includes('ម៉ូតូ') || dLower.includes('moto')) {
-        sel.value = 'Motor ក្រុមហ៊ុន';
-      }
     }
   }
 
@@ -38666,9 +38745,9 @@ async function submitNewOrder() {
   const customer = getVal('order-field-customer');
   const delivery = getVal('order-field-delivery') || 'VET (COD)';
   const codStatus = getVal('order-field-cod-status') || 'បានដាក់ការកុម្ម៉ង់';
-  const totalUsd = cleanNumber(getVal('order-field-total-usd')) || 90.00;
-  const shipFee = cleanNumber(getVal('order-field-ship')) || 3.00;
-  const priceRaw = cleanNumber(getVal('order-field-price-raw')) || 360000;
+  const totalUsd = cleanNumber(getVal('order-field-total-usd')) || 0;
+  const shipFee = cleanNumber(getVal('order-field-ship')) || 0;
+  const priceRaw = cleanNumber(getVal('order-field-price-raw')) || 0;
   const team = getVal('order-field-team') || 'Bech_Nora';
 
   // ចងចាំឈ្មោះអ្នកលក់ និងថ្នាក់ដឹកនាំក្នុង LocalStorage សម្រាប់លើកក្រោយ
