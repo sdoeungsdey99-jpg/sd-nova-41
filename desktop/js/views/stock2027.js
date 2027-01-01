@@ -527,8 +527,18 @@
     setMode: (v) => { s27.mode = v; renderCurrentView(); },
     setDate: (v) => { s27.dateIso = v; renderCurrentView(); },
     refreshData: () => { ensureDataLoaded(true); },
-    setYear: (v) => { s27.year = Number(v); renderCurrentView(); },
-    setMonth: (v) => { s27.month = Number(v); renderCurrentView(); },
+    setYear: (v) => {
+      s27.year = Number(v);
+      const maxCyc = s27.year >= 2027 ? (new Date(s27.year, s27.month, 0).getDate() <= 28 ? 7 : 8) : 6;
+      if (s27.cycle > maxCyc) s27.cycle = maxCyc;
+      renderCurrentView();
+    },
+    setMonth: (v) => {
+      s27.month = Number(v);
+      const maxCyc = s27.year >= 2027 ? (new Date(s27.year, s27.month, 0).getDate() <= 28 ? 7 : 8) : 6;
+      if (s27.cycle > maxCyc) s27.cycle = maxCyc;
+      renderCurrentView();
+    },
     setCycle: (v) => { s27.cycle = Number(v); renderCurrentView(); },
     stepPeriod: (delta) => {
       if (s27.mode === 'daily') {
