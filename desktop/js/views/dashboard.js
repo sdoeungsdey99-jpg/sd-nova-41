@@ -12,7 +12,22 @@ window.Views.dashboard = function () {
   const net = bank.netCashPosition || {};
   const accounts = bank.accounts || [];
   const payables = bank.payables || [];
-  const pendingCod = data.pendingCodReceivables || [];
+  // Single Source of Truth: Pull Pending COD 100% from Personal Sales (never mix Bank tab)
+  const validPendingStatuses = ['បានដាក់ការកុម្ម៉ង់', 'បានដាក់ការកុម្មង់', 'បានរៀបចំ', 'ដល់អតិថិជន 1st', 'ដល់អតិថិជន 2nd', 'ដល់អតិថិជន 3rd', 'មិនទាន់ទូទាត់'];
+  const pendingCod = (data.personalSales || [])
+    .filter(o => {
+      const st = String(o.codStatus || '').trim();
+      if (!st || st.includes('បានទូទាត់') || st.includes('Canceled') || st.includes('ហ្វ្រី') || st.toLowerCase().includes('free')) return false;
+      return validPendingStatuses.some(v => st.includes(v));
+    })
+    .map(o => ({
+      date: o.date || '',
+      customer: o.customer || 'អតិថិជន',
+      carrier: o.deliveryMethod || 'COD',
+      qtyBoxes: `${o.totalBoxQty || 1} ប្រអប់`,
+      amount: Number(o.totalAmount) || 0,
+      status: o.codStatus || ''
+    }));
   const teamLeaders = data.teamLeaders || [];
 
   const totalBoxes = sales.reduce((sum, s) => sum + (s.totalBoxQty || 0), 0);
@@ -26,7 +41,8 @@ window.Views.dashboard = function () {
     ? window.BostarCore.getCurrentCycleDefaults()
     : (() => {
         const now = new Date();
-        return { year: now.getFullYear(), month: now.getMonth() + 1, cycle: Math.min(8, Math.floor((now.getDate() - 1) / 4) + 1) };
+        const y = now.getFullYear();
+        return { year: y, month: now.getMonth() + 1, cycle: y >= 2027 ? Math.min(8, Math.floor((now.getDate() - 1) / 4) + 1) : Math.min(6, Math.floor((now.getDate() - 1) / 5) + 1) };
       })();
   const cycleBounds = (window.BostarCore && typeof window.BostarCore.get4DayCycleBoundsMethod1 === 'function')
     ? window.BostarCore.get4DayCycleBoundsMethod1(cycleDef.year, cycleDef.month, cycleDef.cycle)
@@ -105,7 +121,7 @@ window.Views.dashboard = function () {
     if (Number(iso.slice(0, 4)) !== cycleDef.year || Number(iso.slice(5, 7)) !== cycleDef.month) return sum;
     const od = Number(iso.slice(8, 10));
     if (od < cycleBounds.startDay || od > cycleBounds.endDay) return sum;
-    if (o.isReward || o.isReturn) return sum;
+    if (o.isReward || o.isReturn || (o.note && (o.note.includes('រង្វាន់') || o.note.includes('ត្រឡប់') || o.note.includes('ថ្នាំចាស់')))) return sum;
     if (masterSales) {
       const sellerClean = cleanDashName(o.seller);
       if (!sellerClean) return sum;
@@ -134,13 +150,16 @@ window.Views.dashboard = function () {
     const hasAdsTab = Object.keys(adsMap).length > 0;
     const legacyBoost = data.boostByMonth || {};
     if (AppState.periodFilter === 'month' && AppState.selectedMonthKey) {
-      const mNum = parseInt(String(AppState.selectedMonthKey).split('-')[1], 10);
-      activeBoostForPeriod = hasAdsTab ? (Number(adsMap[AppState.selectedMonthKey]) || 0) : (Number(legacyBoost[mNum]) || 0);
+      const [yStr, mStr] = String(AppState.selectedMonthKey).split('-');
+      const mNum = parseInt(mStr, 10);
+      activeBoostForPeriod = hasAdsTab
+        ? (Number(adsMap[AppState.selectedMonthKey]) || 0)
+        : (yStr === '2026' ? (Number(legacyBoost[mNum]) || 0) : 0);
     } else if (AppState.periodFilter === 'year' && AppState.selectedYear) {
       const yrPrefix = `${AppState.selectedYear}-`;
       activeBoostForPeriod = hasAdsTab
         ? Object.keys(adsMap).filter(k => k.startsWith(yrPrefix)).reduce((s, k) => s + (Number(adsMap[k]) || 0), 0)
-        : Object.values(legacyBoost).reduce((s, v) => s + (Number(v) || 0), 0);
+        : (String(AppState.selectedYear) === '2026' ? Object.values(legacyBoost).reduce((s, v) => s + (Number(v) || 0), 0) : 0);
     }
   }
   const displayedProfit = isNetResultMode ? (totalProfit - activeBoostForPeriod) : totalProfit;
@@ -325,7 +344,7 @@ window.Views.dashboard = function () {
             </div>
             <div style="display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px solid var(--border-subtle);">
               <span style="color:var(--text-secondary);">លុយ COD រង់ចាំទូទាត់</span>
-              <strong class="mono" style="color:var(--blue-text);">+ ${ERP.fmtUSD(net.pendingCodReceivables || 0)}</strong>
+              <strong class="mono" style="color:var(--blue-text);">+ ${ERP.fmtUSD(codTotalAmt)}</strong>
             </div>
             <div style="display:flex;justify-content:space-between;font-size:13px;padding:8px 0;border-bottom:1px solid var(--border-subtle);">
               <span style="color:var(--text-secondary);">សរុបទ្រព្យសកម្មរាវ</span>

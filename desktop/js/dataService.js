@@ -630,7 +630,8 @@ window.DataService = {
         const r = bankRows[i];
         if (!r || r.length < 2) continue;
         const rowStr = r.join(' ');
-        if (rowStr.includes('Accounts Receivable') || rowStr.includes('Pending COD') || rowStr.includes('ក្រុមហ៊ុនដឹកជញ្ជូន')) {
+        // Only enter COD table section on actual COD table headers (NOT Net Cash Summary 'Accounts Receivable' above Bank accounts)
+        if (rowStr.includes('កាលបរិច្ឆេទ') || rowStr.includes('ក្រុមហ៊ុនដឹកជញ្ជូន') || (rowStr.includes('Pending COD') && !rowStr.includes('សរុប') && !rowStr.includes('Total Cash'))) {
           inCodSection = true;
         }
         const noInt = parseInt(String(r[0] || '').trim(), 10);

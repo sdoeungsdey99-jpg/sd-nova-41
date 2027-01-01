@@ -968,9 +968,11 @@ window.DataService = {
           }
         }
 
+        const rawPriceText = String(getCell(isNewColumnLayout ? 14 : 12) || '').trim();
         const rewardQty = cleanNumber(getCell(isNewColumnLayout ? 23 : 21)); // Reward QTY
         const isReward = rewardQty > 0 || note.includes('លក់រង្វាន់');
-        const isReturn = note.includes('លក់អីវ៉ាន់ត្រឡប់') || (note.includes('ត្រឡប់') && cleanNumber(getCell(isNewColumnLayout ? 19 : 17)) === 0 && profit > 0);
+        const isOldMedicine = note.includes('ថ្នាំចាស់');
+        const isReturn = isOldMedicine || note.includes('លក់អីវ៉ាន់ត្រឡប់') || (note.includes('ត្រឡប់') && cleanNumber(getCell(isNewColumnLayout ? 19 : 17)) === 0 && profit > 0);
 
         // Dynamic Record ID detection: checks Col 25, 23, 22, 21 or fallback
         let recordId = '';
@@ -1002,6 +1004,8 @@ window.DataService = {
         const prodParts = [];
         if (isReward) {
           prodParts.push(totalBoxQty > 0 ? `លក់រង្វាន់ (${totalBoxQty})` : `លក់រង្វាន់`);
+        } else if (isOldMedicine) {
+          prodParts.push(totalBoxQty > 0 ? `ថ្នាំចាស់ (${totalBoxQty})` : `ថ្នាំចាស់`);
         } else if (isReturn) {
           prodParts.push(totalBoxQty > 0 ? `លក់អីវ៉ាន់ត្រឡប់ (${totalBoxQty})` : `លក់អីវ៉ាន់ត្រឡប់`);
         } else {
@@ -1033,12 +1037,23 @@ window.DataService = {
         let currencyType = 'USD';
         const price = rawPrice;
         let totalAmount = rawTotalAmount;
+        const hasThbSymbol = /[฿]|baht|បាត|\bthb\b/i.test(rawPriceText);
+        const hasKhrSymbol = /[៛]|រៀល|riel|\bkhr\b/i.test(rawPriceText);
+        const hasUsdSymbol = /[\$]|usd/i.test(rawPriceText);
 
-        if (isExplicitThailand) {
-          if (price >= 500 && price <= 100000) {
+        if (hasThbSymbol || (isExplicitThailand && !hasUsdSymbol && !hasKhrSymbol)) {
+          if (price >= 300 && price <= 100000) {
             thaiBaht = price;
             currencyType = 'THB';
+            if (totalAmount === 0) totalAmount = (price * 0.97) / 35.6;
           }
+        } else if (hasKhrSymbol) {
+          riel = (price > 0 && price < 1000) ? (price * 10000) : price;
+          currencyType = 'KHR';
+          if (totalAmount === 0 && riel > 0) totalAmount = riel / 4000;
+        } else if (hasUsdSymbol) {
+          currencyType = 'USD';
+          if (totalAmount === 0 && price > 0) totalAmount = price;
         } else {
           thaiBaht = 0;
           if (price >= 100000) {
@@ -1055,9 +1070,10 @@ window.DataService = {
             totalAmount = riel / 4000;
           } else {
             currencyType = 'USD';
-            if (totalAmount > 500) {
-              totalAmount = (totalBoxQty > 0 ? totalBoxQty * 45 : (price >= 40 ? price : 90));
-            } else if (totalAmount === 0 && price >= 40) {
+            if (totalAmount >= 10000) {
+              // Guard against Riel value accidentally stored in USD column
+              totalAmount = totalAmount / 4000;
+            } else if (totalAmount === 0 && price > 0) {
               totalAmount = price;
             }
           }
@@ -1165,7 +1181,7 @@ window.DataService = {
             const rawDate = String(r[0] || '').trim();
             const rawAmt = String(r[1] || '').trim();
             if (!rawDate || !rawAmt) continue;
-            if (!/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(rawDate) && !/^\d{4}-\d{2}-\d{2}$/.test(rawDate)) continue;
+            if (!/^\d{1,2}\/\d{1,2}\/\d{4}(?:\s+.*)?$/.test(rawDate) && !/^\d{4}-\d{2}-\d{2}(?:\s+.*)?$/.test(rawDate)) continue;
             if (!/^-?\$?\s*[\d,]+(\.\d+)?$/.test(rawAmt)) continue;
             const ddmmyyyy = formatToDDMMYYYY(rawDate);
             const isoDate = ddmmyyyyToIso(ddmmyyyy);
@@ -1266,7 +1282,8 @@ window.DataService = {
         if (!r || r.length < 2) continue;
 
         const rowStr = r.join(' ');
-        if (rowStr.includes('Accounts Receivable') || rowStr.includes('Pending COD') || rowStr.includes('កាលបរិច្ឆេទ') || rowStr.includes('ក្រុមហ៊ុនដឹកជញ្ជូន')) {
+        // Only enter COD table section on actual COD table headers (NOT Net Cash Summary 'Accounts Receivable' above Bank accounts)
+        if (rowStr.includes('កាលបរិច្ឆេទ') || rowStr.includes('ក្រុមហ៊ុនដឹកជញ្ជូន') || (rowStr.includes('Pending COD') && !rowStr.includes('សរុប') && !rowStr.includes('Total Cash'))) {
           inCodSection = true;
         }
 

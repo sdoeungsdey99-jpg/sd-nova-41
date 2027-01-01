@@ -33,6 +33,7 @@ function getDesktopBoostForMonth(yearStr, mNum) {
   if (hasAdsTab) {
     return Number(adsMap[ym]) || 0;
   }
+  if (String(yearStr) !== '2026') return 0;
   const legacy = data.boostByMonth || {};
   return Number(legacy[mNum]) || 0;
 }

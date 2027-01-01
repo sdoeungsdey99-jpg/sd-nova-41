@@ -337,7 +337,7 @@ window.openPromoPdfModal = function () {
     `
       <div style="display:flex;flex-direction:column;gap:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-          <span style="font-size:12.5px;color:var(--text-secondary);">ក្រុមហ៊ុន វណ្ណ ស៊ីថា ត្រេឌីង • អនុវត្ត ០១ វិច្ឆិកា ដល់ ៣១ ធ្នូ ២០២៦</span>
+          <span style="font-size:12.5px;color:var(--text-secondary);">ក្រុមហ៊ុន វណ្ណ ស៊ីថា ត្រេឌីង • <strong style="color:var(--rose-text);">⛔ បានបញ្ចប់ ៣១/១២/២០២៦ (ឯកសារយោង)</strong></span>
           <a href="assets/vst-promo-announcement-nov2026.pdf" target="_blank" download="VST_Promotion_Announcement_Nov2026.pdf" class="header-btn primary">
             <i data-lucide="download"></i> ទាញយក PDF
           </a>

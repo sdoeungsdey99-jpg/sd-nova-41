@@ -7190,7 +7190,7 @@ function getMemberBostarTrackSetsAndDaily(memberName, d, monthOverride = null) {
   });
   
   const parts = targetMonth.split('-');
-  const yearNum = parseInt(parts[0], 10) || 2026;
+  const yearNum = parseInt(parts[0], 10) || new Date().getFullYear();
   const monthNum = parseInt(parts[1], 10) || 8;
   const daysInMonth = new Date(yearNum, monthNum, 0).getDate();
   const monthAbbrs = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -8649,30 +8649,8 @@ function getLivePendingCodTotal() {
       status: o.codStatus || ''
     }));
 
-  // 2. Bank items
-  const bankItems = (d.pendingCodReceivables || [])
-    .filter(item => {
-      const st = String(item.status || '').trim();
-      if (isSettled(st)) return false;
-      if (!st && cleanNumber(item.amount) <= 0) return false;
-      return validPendingStatuses.some(v => st.includes(v)) || st.includes('រង់ចាំទូទាត់');
-    })
-    .map(item => ({
-      date: item.date || '',
-      amount: cleanNumber(item.amount),
-      status: item.status || ''
-    }));
-
-  // 3. Combine both: prioritize salesItems
-  const combined = [...salesItems];
-  bankItems.forEach(bItem => {
-    const match = combined.find(s => s.date === bItem.date && Math.abs(s.amount - bItem.amount) < 0.01);
-    if (!match) {
-      combined.push(bItem);
-    }
-  });
-
-  return combined.reduce((sum, it) => sum + (it.amount || 0), 0);
+  // Single Source of Truth: Pull Pending COD 100% from Personal Sales only (never mix Bank tab)
+  return salesItems.reduce((sum, it) => sum + (it.amount || 0), 0);
 }
 
 function getStickyFilterBarHTML() {
@@ -8895,12 +8873,14 @@ function getDashboardViewHTML() {
   const selectedMonthNum = targetMonthKey.split('-')[1] || '10';
   const selectedMonthInt = parseInt(selectedMonthNum, 10) || 10;
   
-  // Pick live dynamic team leaders for the selected month (targets + boxes sold + sets)
-  const currentTeamLeaders = (d.teamLeadersByMonth && d.teamLeadersByMonth[selectedMonthInt]) || d.teamLeaders;
+  // Pick live dynamic team leaders for the selected month (legacy Team Sales tab is 2026 only)
+  const targetYearStr = targetMonthKey.split('-')[0] || String((new Date()).getFullYear());
+  const currentTeamLeaders = (targetYearStr === '2026' && d.teamLeadersByMonth && d.teamLeadersByMonth[selectedMonthInt])
+    ? d.teamLeadersByMonth[selectedMonthInt]
+    : (targetYearStr === '2026' ? d.teamLeaders : []);
   const monthlyExpensesList = d.expenses.filter(e => e.isoDate && e.isoDate.startsWith(targetMonthKey));
   const monthlyTotalExpenseAmt = monthlyExpensesList.reduce((sum, e) => sum + (e.amount || 0), 0);
-  const targetYearStr = targetMonthKey.split('-')[0] || String((new Date()).getFullYear());
-  const monthlyBoostAmt = typeof getBoostForMonth === 'function' ? getBoostForMonth(targetYearStr, selectedMonthInt) : ((d.boostByMonth && d.boostByMonth[selectedMonthInt]) || 0);
+  const monthlyBoostAmt = typeof getBoostForMonth === 'function' ? getBoostForMonth(targetYearStr, selectedMonthInt) : ((targetYearStr === '2026' && d.boostByMonth && d.boostByMonth[selectedMonthInt]) || 0);
   const monthlyBudgetGoal = parseFloat(localStorage.getItem('sd_monthly_budget')) || 450.0;
   const remainingBudget = monthlyBudgetGoal - monthlyTotalExpenseAmt;
 
@@ -8971,7 +8951,7 @@ function getDashboardViewHTML() {
 
   const netCash = (d.bank && d.bank.netCashPosition) || {};
   const livePendingCod = typeof getLivePendingCodTotal === 'function' ? getLivePendingCodTotal() : (netCash.pendingCodReceivables || 0);
-  const displayedPendingCod = livePendingCod > 0 ? livePendingCod : (netCash.pendingCodReceivables || 0);
+  const displayedPendingCod = Array.isArray(d.personalSales) ? livePendingCod : (netCash.pendingCodReceivables || 0);
 
   const cardPerformance = `
     <!-- UNIFIED SALES & EXPENSES PERFORMANCE CARD -->
@@ -14226,9 +14206,9 @@ function renderPromotionAnnouncementBannerHTML() {
           <p class="text-[11px] text-slate-300 font-medium mt-1">
             សេចក្តីជូនដំណឹងផ្លូវការ • អនុវត្តពី ០១ វិច្ឆិកា ដល់ ៣១ ធ្នូ ២០២៦
           </p>
-          <div class="mt-2.5 flex items-center justify-center gap-1.5 overflow-hidden">
-            <span class="px-3 py-1 rounded-full bg-orange-500/20 text-orange-300 font-bold text-[9.5px] sm:text-[10px] border border-orange-500/40 whitespace-nowrap shadow-sm">
-              BUY 4 GET 1 FREE • BONUS $50 - $100
+          <div class="mt-2.5 flex items-center justify-center gap-1.5 flex-wrap overflow-hidden">
+            <span class="px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 font-bold text-[10px] border border-rose-500/40 whitespace-nowrap shadow-sm">
+              ⛔ បានបញ្ចប់ថ្ងៃទី ៣១/១២/២០២៦ (ទុកជាឯកសារយោង)
             </span>
           </div>
         </div>
@@ -17123,7 +17103,7 @@ function clearAllTickedCodOrders() {
   }
 }
 
-function isActivePendingThaiCodOrder(o, respectPeriodFilter = true) {
+function isActivePendingThaiCodOrder(o, respectPeriodFilter = false) {
   if (!o) return false;
   const st = String(o.codStatus || '').trim();
   if (!st || st.includes('បានទូទាត់') || st.includes('Canceled') || st.includes('ហ្វ្រី') || st.toLowerCase().includes('free')) {
@@ -17178,18 +17158,6 @@ function pruneStaleTickedCodOrders() {
       if (k) validActiveKeys.add(String(k));
     }
   });
-  (d.pendingCodReceivables || []).forEach(item => {
-    if (!isSettled(item.status)) {
-      const k = getCodOrderUniqueKey({
-        no: item.no || '',
-        orderId: item.no || '',
-        date: item.date || '',
-        customer: item.customer || 'អតិថិជន COD',
-        amount: cleanNumber(item.amount)
-      });
-      if (k) validActiveKeys.add(String(k));
-    }
-  });
   if (Array.isArray(activeCodSummaryItems)) {
     activeCodSummaryItems.forEach(it => {
       const k = getCodOrderUniqueKey(it);
@@ -17214,7 +17182,7 @@ function updateTickedCodBadgeCount() {
   const d = (typeof DataService !== 'undefined') ? DataService.data : null;
   let activeThaiTickedCount = 0;
   if (d && Array.isArray(d.personalSales)) {
-    activeThaiTickedCount = d.personalSales.filter(o => isActivePendingThaiCodOrder(o, true) && isCodOrderTicked(getCodOrderUniqueKey(o))).length;
+    activeThaiTickedCount = d.personalSales.filter(o => isActivePendingThaiCodOrder(o, false) && isCodOrderTicked(getCodOrderUniqueKey(o))).length;
   }
   badge.textContent = activeThaiTickedCount;
 }
@@ -17535,46 +17503,16 @@ function renderCodSummary() {
     return s.includes('បានទូទាត់') || s.includes('Canceled') || s.includes('ហ្វ្រី') || s.toLowerCase().includes('free');
   };
 
-  // 1. Bank sheet rows (pendingCodReceivables) excluding settled
-  // Also smart look up customer, seller, phone, and box count from personalSales if omitted
-  const bankItems = (d.pendingCodReceivables || [])
-    .filter(item => !isSettled(item.status))
-    .map(item => {
-      // Find matching order in personalSales to recover customer, phone, seller, etc.
-      const match = (d.personalSales || []).find(s => {
-        const dateMatch = s.date === item.date || (s.isoDate && item.date && formatToDDMMYYYY(item.date) === s.date);
-        const amtMatch = Math.abs(cleanNumber(s.totalAmount) - cleanNumber(item.amount)) < 0.05;
-        return dateMatch && amtMatch;
-      });
-
-      return {
-        no: item.no || (match ? (match.orderId || match.id || '') : ''),
-        recordId: match ? (match.recordId || '') : '',
-        orderId: item.no || (match ? (match.orderId || match.id || '') : ''),
-        rowIndex: match ? match.rowIndex : -1,
-        date: item.date || '',
-        customer: (match && match.customer) ? match.customer : (item.customer || 'អតិថិជន COD'),
-        seller: (match && match.seller) ? match.seller : (item.carrier || 'អ្នកលក់'),
-        phone: match ? (match.phone || '') : '',
-        qtyBoxes: (match && match.totalBoxQty) ? `${match.totalBoxQty} ប្រអប់` : (item.qtyBoxes || '—'),
-        status: item.status || (match ? match.codStatus : 'រង់ចាំទូទាត់'),
-        amount: cleanNumber(item.amount),
-        source: 'bank'
-      };
-    });
-
-  // 2. Pull in orders from Personal Sales (Column Q), specifically active pending COD statuses
-  // Active uncollected receivables must stay visible across month boundaries until settled
+  // Single Source of Truth: Pull active pending COD orders 100% from Personal Sales (Column S/Q)
+  // Active uncollected receivables stay visible across month/year boundaries until settled
   const validPendingStatuses = typeof VALID_PENDING_COD_STATUSES !== 'undefined' ? VALID_PENDING_COD_STATUSES : [
     'បានដាក់ការកុម្ម៉ង់', 'បានដាក់ការកុម្មង់', 'បានរៀបចំ', 'ដល់អតិថិជន 1st', 'ដល់អតិថិជន 2nd', 'ដល់អតិថិជន 3rd', 'មិនទាន់ទូទាត់'
   ];
 
-  const salesItems = (d.personalSales || [])
+  const combined = (d.personalSales || [])
     .filter(o => {
       const st = String(o.codStatus || '').trim();
-      // Must not be settled
       if (isSettled(st)) return false;
-      // Must have valid status or amount
       if (!st && cleanNumber(o.totalAmount) <= 0) return false;
       const isPending = validPendingStatuses.some(v => st.includes(v));
       if (!isPending) return false;
@@ -17594,19 +17532,6 @@ function renderCodSummary() {
       amount: cleanNumber(o.totalAmount),
       source: 'sales'
     }));
-
-  // 3. Combine both: Prioritize salesItems so every customer has real name, phone, seller, and box count!
-  const combined = [...salesItems];
-  bankItems.forEach(bItem => {
-    const match = combined.find(s => {
-      return (s.date === bItem.date && Math.abs(s.amount - bItem.amount) < 0.05) ||
-             (bItem.phone && s.phone && bItem.phone === s.phone) ||
-             (bItem.customer && bItem.customer !== 'អតិថិជន COD' && s.customer.toLowerCase().includes(bItem.customer.toLowerCase()));
-    });
-    if (!match) {
-      combined.push(bItem);
-    }
-  });
 
   // Sort descending by date (from 31 down to 01)
   const parseD = (dStr) => {
@@ -17752,9 +17677,9 @@ function getFilteredThaiCodOrders() {
                           appState.selectedMonthKey : 
                           getLocalIsoDate(new Date()).slice(0, 7);
 
-  // Filter Thai COD orders (always enforce active pending + Thai check before phase/tick filter)
+  // Filter Thai COD orders across all months/years until settled (matching Tab 1)
   let orders = d.personalSales.filter(o => {
-    if (!isActivePendingThaiCodOrder(o, true)) return false;
+    if (!isActivePendingThaiCodOrder(o, false)) return false;
 
     const st = String(o.codStatus || '').trim();
 
@@ -18325,7 +18250,7 @@ function openBankModal() {
 
   const netCash = (d.bank && d.bank.netCashPosition) || {};
   const livePendingCod = typeof getLivePendingCodTotal === 'function' ? getLivePendingCodTotal() : (netCash.pendingCodReceivables || 0);
-  const displayedPendingCod = livePendingCod > 0 ? livePendingCod : (netCash.pendingCodReceivables || 0);
+  const displayedPendingCod = Array.isArray(d.personalSales) ? livePendingCod : (netCash.pendingCodReceivables || 0);
   if (footer) {
     footer.innerHTML = `
       <div class="flex items-center gap-2">
@@ -24363,7 +24288,7 @@ function getModalShareText(modalType) {
     const accounts = (d.bank && d.bank.accounts) || [];
     const netCash = (d.bank && d.bank.netCashPosition) || {};
   const livePendingCod = typeof getLivePendingCodTotal === 'function' ? getLivePendingCodTotal() : (netCash.pendingCodReceivables || 0);
-  const displayedPendingCod = livePendingCod > 0 ? livePendingCod : (netCash.pendingCodReceivables || 0);
+  const displayedPendingCod = Array.isArray(d.personalSales) ? livePendingCod : (netCash.pendingCodReceivables || 0);
     let txt = `🏦 ${isKm ? 'ឈ្មោះគណនី / ធនាគារ និងសមតុល្យ' : 'Bank Accounts & Cash Balance'} (${dateStr})\n`;
     txt += `------------------------------------\n`;
     txt += `${isKm ? 'ចំនួនគណនី' : 'Total Accounts'}: ${accounts.length}\n`;
@@ -24511,7 +24436,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.43';
+const CURRENT_APP_VERSION = '70.44';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -38498,7 +38423,7 @@ function parsePastedOrderText(silent = false) {
   const receiverNo = extract(/(?:លេខអ្នកទទួល\(Receiver No\)|Receiver No|លេខអ្នកទទួល)[:\s]*([^\n\r]+)/i);
   const address = extract(/(?:អាសយដ្ឋាន\(Address\)|Address|អាសយដ្ឋាន|Location)[^\S\r\n]*:[^\S\r\n]*([^\r\n]+)/i);
   const delivery = extract(/(?:ដឹកជញ្ជូនតាម\(Delivery\)|Delivery|ដឹកជញ្ជូនតាម)[:\s]*([^\n\r]+)/i);
-  const teamRaw = extract(/(?:ថ្នាក់ដឹកនាំ|Team Leader|Team)[:\s]*([^\n\r]+)/i);
+  const teamRaw = extract(/(?:ថ្នាក់ដឹកនាំ\s*(?:\([^)]*\))?|Team Leader|Team)[:\s]*([^\n\r]+)/i);
 
   if (orderId) {
     const idField = document.getElementById('order-field-id');
@@ -40916,7 +40841,7 @@ window.closeManagerLedgerYearDropdown = closeManagerLedgerYearDropdown;
 
 function selectManagerLedgerYear(y, event) {
   if (event && event.stopPropagation) event.stopPropagation();
-  activeManagerLedgerYear = parseInt(y, 10) || 2026;
+  activeManagerLedgerYear = parseInt(y, 10) || new Date().getFullYear();
   expandedManagerLedgerMonth = null;
   closeManagerLedgerYearDropdown();
   renderManagerLedgerModal();
@@ -45027,7 +44952,7 @@ function getDashboardCurrentCycleStockCost() {
       : (() => {
           const now = new Date();
           const y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
-          return { year: y, month: m, cycle: Math.min(8, Math.floor((d - 1) / 4) + 1) };
+          return { year: y, month: m, cycle: y >= 2027 ? Math.min(8, Math.floor((d - 1) / 4) + 1) : Math.min(6, Math.floor((d - 1) / 5) + 1) };
         })();
     const bounds = get4DayCycleBoundsMethod1(def.year, def.month, def.cycle);
     const isMgrOrAbove = (typeof isManagerOrAboveUser === 'function') ? isManagerOrAboveUser() : false;
@@ -45055,7 +44980,7 @@ function getDashboardCurrentCycleStockCost() {
         if (Number(iso.slice(0, 4)) !== def.year || Number(iso.slice(5, 7)) !== def.month) return sum;
         const od = Number(iso.slice(8, 10));
         if (od < bounds.startDay || od > bounds.endDay) return sum;
-        if (o.isReward || o.isReturn || (o.note && (o.note.includes('រង្វាន់') || o.note.includes('ត្រឡប់')))) return sum;
+        if (o.isReward || o.isReturn || (o.note && (o.note.includes('រង្វាន់') || o.note.includes('ត្រឡប់') || o.note.includes('ថ្នាំចាស់')))) return sum;
         return sum + calculateStock2027OrderCost(o);
       }, 0);
     }

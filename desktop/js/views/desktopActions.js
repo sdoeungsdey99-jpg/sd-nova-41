@@ -8,9 +8,41 @@
 (function () {
   const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwqkRTMiXXrPGzJM1v6s1q3R69iBabUZ6XRWNqfpme7lrQoop-lbZrNXkHuXewpV0eD/exec';
   const BOSTAR_TRACK_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbzGLHc2-bPoKyfjo2jb2Rv2MymxXG7uqvDtgGiv2fQ6FD5Hqz4AbIAUTHrFwGLFqWT-/exec';
-  const COMPANY_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSd_hP30dqB-F5gCV44AuxcftgmoDjo5zzkN-NSMiK-1rDEqPQ/formResponse';
-  const KHR_RATE = 4100;
-  const THB_RATE = 35;
+  const COMPANY_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdrg4KpDe8kVJnP0E9mOjdJwzAwprgtRcZD9C6mxLXJ_xQXKw/formResponse';
+  const KHR_RATE = 4000;
+  const THB_RATE = 35.6;
+
+  function sanitizeDesktopPhone(raw) {
+    const kh = { '០':'0','១':'1','២':'2','៣':'3','៤':'4','៥':'5','៦':'6','៧':'7','៨':'8','៩':'9' };
+    const norm = String(raw || '').replace(/[០-៩]/g, c => kh[c] || c);
+    const parts = norm.split(/[\/|,;\n]+/).map(s => s.trim()).filter(Boolean);
+    const fmtOne = (p) => {
+      let d = p.replace(/\D/g, '');
+      if (!d) return '';
+      if (d.startsWith('855')) d = '0' + d.slice(3);
+      if (!d.startsWith('0') && d.length >= 8) d = '0' + d;
+      if (d.length > 12) d = d.slice(0, 10);
+      if (d.length <= 3) return d;
+      if (d.length <= 6) return `${d.slice(0, 3)} ${d.slice(3)}`;
+      if (d.length <= 9) return `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}`;
+      return `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6, 10)}`;
+    };
+    const primary = fmtOne(parts[0] || norm);
+    const extras = parts.slice(1).map(fmtOne).filter(Boolean);
+    return { primary, extraNote: extras.length ? `លេខបន្ថែម: ${extras.join(', ')}` : '' };
+  }
+
+  function mapDesktopDeliveryToVst2027(val) {
+    const s = String(val || '').toLowerCase();
+    if (s.includes('thai') || s.includes('ថៃ')) {
+      return (s.includes('❌') || s.includes('no') || s.includes('មិន')) ? 'Thai ❌COD' : 'Thai ✅COD';
+    }
+    if (s.includes('vet') && s.includes('cod')) return 'VET(COD)';
+    if (s.includes('j&t') && s.includes('cod')) return 'J&T(COD)';
+    if (s.includes('vet')) return 'VET Express';
+    if (s.includes('j&t') || s.includes('jt')) return 'J&T Cambodia';
+    return 'Moto';
+  }
 
   const LEADERS = [
     'Bech_Nora', 'Bech_Nora_Emmi', 'Sdey_Sdoeung', 'Hou_Yarith', 'Hem_Chanthy',
@@ -38,7 +70,7 @@
   ];
 
   const DELIVERY_OPTIONS = [
-    'VET (COD)', 'J&T (COD)', 'Grab / ដឹកផ្ទាល់', 'Thai COD', 'ផ្ញើតាមឡាន', 'មកយកផ្ទាល់'
+    'VET (COD)', 'J&T (COD)', 'VET Express', 'J&T Cambodia', 'Motor ក្រុមហ៊ុន', 'Thai ✅COD', 'Thai ❌COD'
   ];
 
   const state = {
@@ -190,7 +222,10 @@
     const n = id => Number(document.getElementById(id)?.value) || 0;
     const rawRev = n('do-total');
     const currency = v('do-currency') || 'USD';
-    const revenueUsd = currency === 'THB' ? (rawRev / THB_RATE) : (currency === 'KHR' ? (rawRev / KHR_RATE) : rawRev);
+    const revenueUsd = currency === 'THB' ? ((rawRev * 0.97) / THB_RATE) : (currency === 'KHR' ? (rawRev / KHR_RATE) : rawRev);
+    const delivery = v('do-delivery') || 'VET (COD)';
+    const isThai = delivery.toLowerCase().includes('thai') || delivery.includes('ថៃ');
+    const thaiMedType = isThai ? (v('do-thai-med-type') || 'ថ្នាំធម្មតា') : '';
     return {
       date: v('do-date'),
       orderId: v('do-orderid') || `#${Date.now().toString().slice(-4)}`,
@@ -200,11 +235,13 @@
       customer: v('do-customer'),
       phone: v('do-phone'),
       location: v('do-location') || 'ភ្នំពេញ',
-      delivery: v('do-delivery') || 'VET (COD)',
-      codStatus: v('do-cod-status') || 'Paid',
+      delivery,
+      isThai,
+      thaiMedType,
+      codStatus: v('do-cod-status') || 'បានដាក់ការកុម្ម៉ង់',
       yl: n('do-yl'), ylp: n('do-ylp'), kn: n('do-kn'), pdo: n('do-pdo'), emmi: n('do-emmi'), sgp: n('do-sgp'),
-      free: n('do-free'),
-      freeProduct: v('do-free-product') || 'YL',
+      free: 0,
+      freeProduct: 'YL',
       currency,
       rawRev,
       revenueUsd,
@@ -227,30 +264,17 @@
     }
 
     const saleBoxes = d.yl + d.ylp + d.kn + d.pdo + d.emmi + d.sgp;
-    const maxBonus = Math.floor(saleBoxes / 4);
-    const freeInput = document.getElementById('do-free');
-    const bonusHint = document.getElementById('do-bonus-hint');
-    if (freeInput && Number(freeInput.value) > maxBonus && maxBonus >= 0) {
-      // Soft cap warning only; allow manual override if needed
-    }
-    if (bonusHint) {
-      if (maxBonus > 0) {
-        bonusHint.textContent = `សិទ្ធិថែមស្វ័យប្រវត្តិ (ទិញ ៤ ថែម ១)៖ អតិបរមា ${maxBonus} ប្រអប់`;
-        bonusHint.style.color = 'var(--emerald-text, #10b981)';
-      } else {
-        const need = 4 - (saleBoxes % 4);
-        bonusHint.textContent = `ទិញគ្រប់ ៤ ប្រអប់ ថែមបាន ១ ប្រអប់ (ខ្វះ ${need} ប្រអប់ទៀត)`;
-        bonusHint.style.color = 'var(--text-muted)';
-      }
-    }
+    const medWrap = document.getElementById('do-thai-med-wrap');
+    if (medWrap) medWrap.style.display = d.isThai ? 'block' : 'none';
 
-    const totalBoxes = saleBoxes + d.free;
-    const stockCost = ((d.yl + d.ylp + d.kn + d.pdo + d.sgp) * 24) + (d.emmi * 19);
+    const isOldMed = d.isThai && d.thaiMedType === 'ថ្នាំចាស់';
+    const totalBoxes = saleBoxes;
+    const stockCost = isOldMed ? 0 : (((d.yl + d.ylp + d.kn + d.pdo + d.sgp) * 24) + (d.emmi * 19));
     const profit = d.revenueUsd - stockCost - d.shipFee;
 
     const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
-    setTxt('do-sum-boxes', `${totalBoxes} ប្រអប់ (${saleBoxes} លក់${d.free > 0 ? ` + ${d.free} Free` : ''})`);
-    setTxt('do-sum-stock', `$${stockCost.toFixed(2)}`);
+    setTxt('do-sum-boxes', `${totalBoxes} ប្រអប់`);
+    setTxt('do-sum-stock', isOldMed ? '$0.00 (ថ្នាំចាស់)' : `$${stockCost.toFixed(2)}`);
     setTxt('do-sum-rev', d.currency === 'USD' ? `$${d.revenueUsd.toFixed(2)}` : `$${d.revenueUsd.toFixed(2)} (${d.rawRev.toLocaleString()} ${d.currency})`);
     const profEl = document.getElementById('do-sum-profit');
     if (profEl) {
@@ -337,24 +361,19 @@
             </button>` : ''}
           </div>
 
-          <!-- Products Stepper Grid (Mobile Parity: − 0 +) -->
+          <!-- Products Stepper Grid (VST 2027 — No Bonus Promo) -->
           <div style="padding:12px; border-radius:14px; background:var(--bg-surface-2); border:1px solid var(--border-subtle);">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
-              <span style="font-size:12px; font-weight:800; color:var(--text-primary);">📦 ជ្រើសរើសផលិតផល (Emmi $19 · ផ្សេងៗ $24)</span>
-              <span id="do-bonus-hint" style="font-size:11.5px; font-weight:700; color:var(--text-muted);">ទិញគ្រប់ ៤ ប្រអប់ ថែមបាន ១ ប្រអប់</span>
+              <span style="font-size:12px; font-weight:800; color:var(--text-primary);">📦 ជ្រើសរើសផលិតផល VST 2027 (Emmi $19 · ផ្សេងៗ $24)</span>
+              <span style="font-size:11px; font-weight:700; color:var(--text-muted);">អតិបរមា 10 ប្រអប់ / មុខទំនិញ</span>
             </div>
-            <div style="display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px;">
+            <div style="display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px;">
               ${stepCard('do-yl', 'YL')}
               ${stepCard('do-ylp', 'YL+')}
               ${stepCard('do-kn', 'KN')}
               ${stepCard('do-pdo', 'PDO')}
               ${stepCard('do-sgp', 'SG Pro')}
               ${stepCard('do-emmi', 'Emmi ($19)', '#ec4899')}
-              ${stepCard('do-free', 'Free ថែម', 'var(--emerald-text)')}
-              <div style="padding:8px 8px;border-radius:12px;background:var(--bg-surface);border:1px solid var(--border-subtle);display:flex;flex-direction:column;justify-content:center;gap:4px;">
-                <span style="font-size:10.5px;font-weight:700;color:var(--emerald-text);text-align:center;">ប្រអប់ថែម</span>
-                <select id="do-free-product" class="erp-input" style="width:100%;height:26px;padding:0 6px;font-size:11.5px;"><option value="YL">YL</option><option value="YL+">YL+</option><option value="KN">KN</option><option value="PDO">PDO</option><option value="Emmi">Emmi</option></select>
-              </div>
             </div>
           </div>
 
@@ -366,8 +385,9 @@
             <div><label style="font-size:11.5px; color:var(--text-muted); display:block; margin-bottom:3px;">អ្នកលក់ (Seller)</label><input id="do-seller" list="desktop-sellers-datalist" class="erp-input" style="width:100%;" value="${ERP.escapeHtml(sellerDefault)}"></div>
             <div><label style="font-size:11.5px; color:var(--text-muted); display:block; margin-bottom:3px;">លេខអ្នកលក់</label><input id="do-seller-phone" class="erp-input mono" style="width:100%;" value="${ERP.escapeHtml(prof.phone || '')}" placeholder="0** *** ***"></div>
             <div><label style="font-size:11.5px; color:var(--text-muted); display:block; margin-bottom:3px;">ថ្នាក់ដឹកនាំ (Team)</label><select id="do-team" class="erp-input" style="width:100%;">${LEADERS.map(l => `<option value="${l}">${l}</option>`).join('')}</select></div>
-            <div><label style="font-size:11.5px; color:var(--text-muted); display:block; margin-bottom:3px;">ដឹកជញ្ជូនតាម</label><select id="do-delivery" class="erp-input" style="width:100%;">${DELIVERY_OPTIONS.map(o => `<option value="${o}">${o}</option>`).join('')}</select></div>
-            <div><label style="font-size:11.5px; color:var(--text-muted); display:block; margin-bottom:3px;">ស្ថានភាព COD</label><select id="do-cod-status" class="erp-input" style="width:100%;"><option value="Paid">ទូទាត់រួច</option><option value="Pending COD">រង់ចាំលុយ COD</option></select></div>
+            <div><label style="font-size:11.5px; color:var(--text-muted); display:block; margin-bottom:3px;">ដឹកជញ្ជូនតាម</label><select id="do-delivery" onchange="DesktopActions.onQtyChange()" class="erp-input" style="width:100%;">${DELIVERY_OPTIONS.map(o => `<option value="${o}">${o}</option>`).join('')}</select></div>
+            <div id="do-thai-med-wrap" style="display:none;"><label style="font-size:11.5px; color:var(--orange-text); display:block; margin-bottom:3px; font-weight:700;">ប្រភេទថ្នាំ (ថៃ)</label><select id="do-thai-med-type" onchange="DesktopActions.onQtyChange()" class="erp-input" style="width:100%;"><option value="ថ្នាំធម្មតា">ថ្នាំធម្មតា</option><option value="ថ្នាំចាស់">ថ្នាំចាស់ ($0 ថ្លៃដើម)</option></select></div>
+            <div><label style="font-size:11.5px; color:var(--text-muted); display:block; margin-bottom:3px;">ស្ថានភាព COD</label><select id="do-cod-status" class="erp-input" style="width:100%;"><option value="បានដាក់ការកុម្ម៉ង់">បានដាក់ការកុម្ម៉ង់</option><option value="បានទូទាត់">បានទូទាត់</option><option value="មិនទាន់ទូទាត់">មិនទាន់ទូទាត់</option></select></div>
             <div><label style="font-size:11.5px; color:var(--text-muted); display:block; margin-bottom:3px;">លេខកូដកុម្ម៉ង់</label><input id="do-orderid" class="erp-input mono" style="width:100%;" placeholder="#B501"></div>
           </div>
 
@@ -478,13 +498,15 @@
         return;
       }
       const team = isPureEmmi(d) ? 'Bech_Nora_Emmi' : d.team;
-      const stockCost = ((d.yl + d.ylp + d.kn + d.pdo + d.sgp) * 24) + (d.emmi * 19);
+      const isOldMed = d.isThai && d.thaiMedType === 'ថ្នាំចាស់';
+      const stockCost = isOldMed ? 0 : (((d.yl + d.ylp + d.kn + d.pdo + d.sgp) * 24) + (d.emmi * 19));
       const profit = d.revenueUsd - stockCost - d.shipFee;
       const url = state.assistantActive ? BOSTAR_TRACK_WEBHOOK_URL : getScriptUrl();
+      const phoneSan = sanitizeDesktopPhone(d.phone);
+      const sellerPhoneSan = sanitizeDesktopPhone(d.sellerPhone);
       const finalNote = [
         state.assistantActive ? '[Apps Assistant]' : '',
-        d.free > 0 ? `[Free ${d.freeProduct}:${d.free}]` : '',
-        d.currency !== 'USD' ? `[${d.rawRev} ${d.currency}]` : '',
+        isOldMed ? `ថ្នាំចាស់ (${saleBoxes} ប្រអប់)` : '',
         d.note
       ].filter(Boolean).join(' ');
       const safeSheetId = getSafeWebhookSheetId();
@@ -499,21 +521,57 @@
           body: JSON.stringify({
             action: 'addPersonalSale',
             sheetId: safeSheetId,
-            orderDate: d.date, seller: d.seller, sellerPhone: d.sellerPhone, orderId: d.orderId,
-            customer: d.customer || 'អតិថិជនទូទៅ', phone: d.phone, location: d.location,
-            qtyYL: d.yl, qtyYLP: d.ylp, qtyKN: d.kn, qtyPDO: d.pdo, qtyEmmi: d.emmi, qtySG: d.sgp, freeQty: d.free,
-            price: d.revenueUsd, totalAmount: d.revenueUsd, shipFee: d.shipFee, delivery: d.delivery,
+            orderDate: d.date, seller: d.seller, sellerPhone: sellerPhoneSan.primary, orderId: d.orderId,
+            customer: d.customer || 'អតិថិជនទូទៅ', phone: phoneSan.primary, location: d.location,
+            qtyYL: isOldMed ? 0 : d.yl, qtyYLP: isOldMed ? 0 : d.ylp, qtyKN: isOldMed ? 0 : d.kn,
+            qtyPDO: isOldMed ? 0 : d.pdo, qtyEmmi: isOldMed ? 0 : d.emmi, qtySG: isOldMed ? 0 : d.sgp, freeQty: 0,
+            price: d.currency === 'USD' ? `${d.rawRev}$` : (d.currency === 'KHR' ? `${d.rawRev} ៛` : `${d.rawRev} ฿`),
+            totalAmount: d.revenueUsd, shipFee: d.shipFee, delivery: d.delivery,
             codStatus: d.codStatus, stock: stockCost, profit,
             note: finalNote, team
           })
         });
         if (d.syncCompany) {
+          // VST 2027 Google Form (20/20 verified fields)
           const fd = new URLSearchParams();
-          fd.append('entry.2053044994', team);
-          fd.append('entry.911457463', d.seller);
-          fd.append('entry.1277009493', d.phone);
-          fd.append('entry.1103563413', d.location);
-          fd.append('entry.1292243958', String(d.revenueUsd.toFixed(2)));
+          const dp = String(d.date || '').split(/[\/-]/);
+          const now = new Date();
+          const dy = dp.length === 3 ? (dp[0].length === 4 ? dp[2] : dp[0]) : String(now.getDate());
+          const mo = dp.length === 3 ? dp[1] : String(now.getMonth() + 1);
+          const yr = dp.length === 3 ? (dp[0].length === 4 ? dp[0] : dp[2]) : String(now.getFullYear());
+          fd.append('entry.588604852_year', yr);
+          fd.append('entry.588604852_month', String(parseInt(mo, 10) || (now.getMonth() + 1)));
+          fd.append('entry.588604852_day', String(parseInt(dy, 10) || now.getDate()));
+          fd.append('entry.295978591', 'Bech Nora');
+          fd.append('entry.831619814', d.seller || '(អ្នកលក់ថ្មី) Bech Nora');
+          const cleanLatin = String(getProfileObj().latinName || 'Bech Nora').replace(/[^A-Za-z .'-]/g, '').replace(/\s+/g, ' ').trim();
+          fd.append('entry.638963646', /^[A-Za-z][A-Za-z .'-]+$/.test(cleanLatin) ? cleanLatin : 'Bech Nora');
+          const spDigits = (sellerPhoneSan.primary || '').replace(/\D/g, '');
+          fd.append('entry.2017049727', (spDigits.length >= 8 && spDigits.length <= 12) ? sellerPhoneSan.primary : '000 000 0000');
+          const clamp = v => v > 0 ? String(Math.min(10, Math.round(v))) : '';
+          if (d.emmi > 0) fd.append('entry.1455175413', clamp(d.emmi));
+          if (d.kn > 0) fd.append('entry.764530041', clamp(d.kn));
+          if (d.pdo > 0) fd.append('entry.844622946', clamp(d.pdo));
+          if (d.yl > 0) fd.append('entry.1358668783', clamp(d.yl));
+          if (d.ylp > 0) fd.append('entry.1393062089', clamp(d.ylp));
+          if (d.sgp > 0) fd.append('entry.1319131288', clamp(d.sgp));
+          fd.append('entry.1912376975', phoneSan.primary || '000 000 0000');
+          fd.append('entry.1629787088', d.customer || '');
+          fd.append('entry.1585538135', d.location || '-');
+          const formNote = phoneSan.extraNote ? (d.note ? `${d.note} | ${phoneSan.extraNote}` : phoneSan.extraNote) : d.note;
+          fd.append('entry.607971371', formNote || '');
+          fd.append('entry.1997426589', mapDesktopDeliveryToVst2027(d.delivery));
+          if (d.isThai) {
+            const bahtVal = d.currency === 'THB' ? Math.round(d.rawRev) : Math.round(d.revenueUsd * THB_RATE);
+            fd.append('entry.596530186', String(Math.max(300, Math.min(100000, bahtVal || 1500))));
+            fd.append('entry.568374901', isOldMed ? 'ថ្នាំចាស់' : 'ថ្នាំធម្មតា');
+            fd.append('pageHistory', '0,1');
+          } else {
+            const khPrice = d.currency === 'KHR' ? Math.round(d.rawRev) : Number((d.rawRev || d.revenueUsd || 1).toFixed(2));
+            fd.append('entry.1527814457', String(Math.max(1, khPrice)));
+            fd.append('entry.2126676787', d.currency === 'KHR' ? '៛ រៀល' : '$ ដុល្លារ');
+            fd.append('pageHistory', '0,2');
+          }
           await fetch(COMPANY_FORM_URL, { method: 'POST', mode: 'no-cors', body: fd });
         }
         state.orderSubmitted = true;
@@ -748,11 +806,18 @@
       if (typeof renderCurrentView === 'function') renderCurrentView();
     },
     openThaiCodModal: () => {
-      const list = (DataService.data && Array.isArray(DataService.data.pendingCodReceivables)) ? DataService.data.pendingCodReceivables : [];
-      showModal(`តារាង Thai COD & Pending (${list.length})`, list.length === 0 ? '<p>មិនមានប្រាក់ COD រង់ចាំទេ</p>' : `
+      const validSt = ['បានដាក់ការកុម្ម៉ង់', 'បានដាក់ការកុម្មង់', 'បានរៀបចំ', 'ដល់អតិថិជន 1st', 'ដល់អតិថិជន 2nd', 'ដល់អតិថិជន 3rd', 'មិនទាន់ទូទាត់'];
+      const list = (DataService.data && Array.isArray(DataService.data.personalSales))
+        ? DataService.data.personalSales.filter(o => {
+            const st = String(o.codStatus || '').trim();
+            if (!st || st.includes('បានទូទាត់') || st.includes('Canceled') || st.includes('ហ្វ្រី') || st.toLowerCase().includes('free')) return false;
+            return validSt.some(v => st.includes(v));
+          })
+        : [];
+      showModal(`តារាង COD មិនទាន់ទូទាត់ (${list.length})`, list.length === 0 ? '<p>មិនមានប្រាក់ COD រង់ចាំទេ ✓</p>' : `
         <table style="width:100%; border-collapse:collapse; font-size:0.85rem;">
-          <thead><tr style="border-bottom:1px solid var(--border-strong); text-align:left;"><th style="padding:6px;">ក្រុមហ៊ុន</th><th style="padding:6px;">អតិថិជន</th><th style="padding:6px; text-align:right;">ទឹកប្រាក់ ($)</th></tr></thead>
-          <tbody>${list.map(x => `<tr style="border-bottom:1px solid var(--border-subtle);"><td style="padding:6px;">${x.carrier || 'COD'}</td><td style="padding:6px;">${x.customer || ''}</td><td style="padding:6px; text-align:right; font-weight:700;">$${Number(x.amount || 0).toFixed(2)}</td></tr>`).join('')}</tbody>
+          <thead><tr style="border-bottom:1px solid var(--border-strong); text-align:left;"><th style="padding:6px;">ថ្ងៃខែ</th><th style="padding:6px;">អតិថិជន</th><th style="padding:6px;">ដឹកតាម</th><th style="padding:6px; text-align:right;">ទឹកប្រាក់ ($)</th></tr></thead>
+          <tbody>${list.map(x => `<tr style="border-bottom:1px solid var(--border-subtle);"><td style="padding:6px;" class="mono">${x.date || ''}</td><td style="padding:6px;">${x.customer || ''}</td><td style="padding:6px;">${x.deliveryMethod || 'COD'}</td><td style="padding:6px; text-align:right; font-weight:700;">$${Number(x.totalAmount || 0).toFixed(2)}</td></tr>`).join('')}</tbody>
         </table>`);
     },
     openBankDetailModal: () => {
