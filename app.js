@@ -24511,7 +24511,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.42';
+const CURRENT_APP_VERSION = '70.43';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -35277,6 +35277,13 @@ function sanitizePhoneForVst2027Form(rawPhone) {
   const firstSeg = segments[0] || str;
   const hasPlus = /^\s*\+/.test(firstSeg);
   let digits = firstSeg.replace(/\D/g, '');
+  if (!hasPlus) {
+    if (digits.startsWith('855') && digits.length >= 11 && digits.length <= 12) {
+      digits = '0' + digits.slice(3);
+    } else if (digits.length >= 8 && digits.length <= 9 && !digits.startsWith('0')) {
+      digits = '0' + digits;
+    }
+  }
   if (digits.length > 12) digits = digits.slice(0, 12);
   let formatted = digits;
   if (digits.length >= 8 && digits.length <= 10) {
