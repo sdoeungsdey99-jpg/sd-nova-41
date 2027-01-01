@@ -24511,7 +24511,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.38';
+const CURRENT_APP_VERSION = '70.39';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -35471,12 +35471,20 @@ async function submitToCompanyGoogleForm(orderData) {
     const cleanLatin = String(rawLatin || '').replace(/[^A-Za-z .'-]/g, '').replace(/\s+/g, ' ').trim();
     params.append('entry.638963646', /^[A-Za-z][A-Za-z .'-]+$/.test(cleanLatin) ? cleanLatin : 'Bech Nora');
 
-    // 5. Products Grid (VST 2027 accepts '1'..'5' per product; use rawProducts so ថ្នាំចាស់ still sends real qty)
+    // 4B. Seller Phone (entry.2017049727, *REQ on Page 0): real phone for Cambodia, silent '000 000 0000' for Thailand when empty
+    const sellerPhoneSanitized = sanitizePhoneForVst2027Form(orderData.sellerPhone);
+    const sellerPhoneDigits = (sellerPhoneSanitized.primary || '').replace(/\D/g, '');
+    const formSellerPhone = (sellerPhoneDigits.length >= 8 && sellerPhoneDigits.length <= 12)
+      ? sellerPhoneSanitized.primary
+      : '000 000 0000';
+    params.append('entry.2017049727', formSellerPhone);
+
+    // 5. Products Grid (VST 2027 accepts '1'..'10' per product; use rawProducts so ថ្នាំចាស់ still sends real qty)
     const rp = orderData.rawProducts || {};
     const clampFormQty = (n) => {
       const v = Number(n) || 0;
       if (v <= 0) return 0;
-      return Math.min(5, Math.round(v));
+      return Math.min(10, Math.round(v));
     };
     const qEmmi = clampFormQty(rp.emmi !== undefined ? rp.emmi : orderData.qtyEmmi);
     const qKN = clampFormQty(rp.kn !== undefined ? rp.kn : orderData.qtyKN);
@@ -38096,8 +38104,8 @@ function adjustProductQty(prod, delta) {
   if (currentOrderProducts[prod] !== undefined) {
     const nextQty = Math.max(0, (currentOrderProducts[prod] || 0) + delta);
     currentOrderProducts[prod] = nextQty;
-    if (delta > 0 && nextQty > 5 && typeof showToastNotification === 'function') {
-      showToastNotification('ℹ️ Form ក្រុមហ៊ុនកំណត់ត្រឹម ៥ ប្រអប់/មុខ (សូមសាកសួរព័ត៌មានពី អ្នកគ្រូ ណាត)');
+    if (delta > 0 && nextQty > 10 && typeof showToastNotification === 'function') {
+      showToastNotification('ℹ️ Form ក្រុមហ៊ុនកំណត់ត្រឹម ១០ ប្រអប់/មុខ (សូមសាកសួរព័ត៌មានពី អ្នកគ្រូ ណាត)');
     }
     updateProductQtyDisplay();
     applySmartOrderPrice(true);
