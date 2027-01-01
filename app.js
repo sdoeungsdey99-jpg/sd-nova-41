@@ -24511,7 +24511,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.40';
+const CURRENT_APP_VERSION = '70.41';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -36350,13 +36350,6 @@ function generateBilingualTelegramOrderText(recordOrForm = null, leaderOverride 
     prodLines.push(`🎁 ប្រអប់ថែម (Bonus) [Free]: ${free}`);
   }
 
-  let priceDisplay = '0';
-  if (priceRaw > 0) {
-    priceDisplay = `${priceRaw}`;
-  } else if (totalUsd > 0) {
-    priceDisplay = `${totalUsd}`;
-  }
-
   const formattedPhone = phone ? (typeof formatKhmerPhone === 'function' ? formatKhmerPhone(phone) : phone) : '';
   const cleanDelivery = delivery || 'VET (COD)';
 
@@ -36365,6 +36358,24 @@ function generateBilingualTelegramOrderText(recordOrForm = null, leaderOverride 
   const totalBoxesAll = saleBoxes + totalBonusBoxes;
 
   const isThaiDeliveryTg = cleanDelivery.toLowerCase().includes('thai') || cleanDelivery.includes('ថៃ');
+  const orderCurrencyTg = (recordOrForm && recordOrForm.currency)
+    ? recordOrForm.currency
+    : (typeof currentOrderCurrency !== 'undefined' ? currentOrderCurrency : (isThaiDeliveryTg ? 'THB' : 'USD'));
+  const rawPriceNumTg = Number(priceRaw) || Number(recordOrForm && recordOrForm.priceRaw) || 0;
+  let priceDisplay = '0';
+  if (isThaiDeliveryTg || orderCurrencyTg === 'THB') {
+    const bahtVal = Math.round(rawPriceNumTg || Number(recordOrForm && recordOrForm.thaiBaht) || 0);
+    priceDisplay = bahtVal > 0 ? `${bahtVal} ฿` : '0 ฿';
+  } else if (orderCurrencyTg === 'KHR') {
+    const khrVal = (rawPriceNumTg === 18 || rawPriceNumTg === 36 || (rawPriceNumTg > 0 && rawPriceNumTg < 1000))
+      ? Math.round(rawPriceNumTg * 10000)
+      : Math.round(rawPriceNumTg || (totalUsd * 4000));
+    priceDisplay = khrVal > 0 ? `${khrVal} ៛` : '0 ៛';
+  } else {
+    const usdVal = Number(totalUsd) || rawPriceNumTg || 0;
+    priceDisplay = usdVal > 0 ? `${Number(usdVal.toFixed(2))}$` : '0$';
+  }
+
   const thaiMedTypeTg = (recordOrForm && recordOrForm.thaiMedicineType)
     ? recordOrForm.thaiMedicineType
     : (typeof currentThaiMedicineType !== 'undefined' ? currentThaiMedicineType : 'ថ្នាំធម្មតា');
@@ -36403,8 +36414,8 @@ function generateBilingualTelegramOrderText(recordOrForm = null, leaderOverride 
   lines.push(`▪️ អាសយដ្ឋាន(Address): ${location || 'ភ្នំពេញ'}`);
   lines.push(`▪️ ដឹកជញ្ជូនតាម(Delivery): ${cleanDelivery}`);
 
-  if (isThaiDeliveryTg) {
-    lines.push(`▪️ ប្រភេទថ្នាំ: ${thaiMedTypeTg || 'ថ្នាំធម្មតា'}`);
+  if (isThaiDeliveryTg && thaiMedTypeTg === 'ថ្នាំចាស់') {
+    lines.push(`▪️ ប្រភេទថ្នាំ: ថ្នាំចាស់`);
   }
 
   if (note && note.trim()) {
