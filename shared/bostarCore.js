@@ -51,15 +51,32 @@
     return ((qYL + qYLP + qKN + qPDO + qSG) * COST_STANDARD) + (qEmmi * COST_EMMI);
   }
 
+  function is4DayCycleYear(year) {
+    return (Number(year) || new Date().getFullYear()) >= 2027;
+  }
+
   function get4DayCycleBoundsMethod1(year, month, cycleIdx) {
-    const lastDay = new Date(year, month, 0).getDate();
-    const startDay = cycleIdx <= 7 ? (cycleIdx - 1) * 4 + 1 : 29;
-    const endDay = cycleIdx <= 7 ? Math.min(cycleIdx * 4, lastDay) : lastDay;
-    const mm = String(month).padStart(2, '0');
+    const y = Number(year) || new Date().getFullYear();
+    const m = Number(month) || 1;
+    const lastDay = new Date(y, m, 0).getDate();
+    const mm = String(m).padStart(2, '0');
+    if (is4DayCycleYear(y)) {
+      const safeIdx = Math.max(1, Math.min(8, Number(cycleIdx) || 1));
+      const startDay = safeIdx <= 7 ? (safeIdx - 1) * 4 + 1 : 29;
+      const endDay = safeIdx <= 7 ? Math.min(safeIdx * 4, lastDay) : lastDay;
+      return {
+        startDay,
+        endDay,
+        label: `${String(startDay).padStart(2, '0')}-${String(endDay).padStart(2, '0')}/${mm}/${y} (វគ្គ ${safeIdx})`
+      };
+    }
+    const safeIdx = Math.max(1, Math.min(6, Number(cycleIdx) || 1));
+    const startDay = safeIdx <= 5 ? (safeIdx - 1) * 5 + 1 : 26;
+    const endDay = safeIdx <= 5 ? Math.min(safeIdx * 5, lastDay) : lastDay;
     return {
       startDay,
       endDay,
-      label: `${String(startDay).padStart(2, '0')}-${String(endDay).padStart(2, '0')}/${mm}/${year} (វគ្គ ${cycleIdx})`
+      label: `${String(startDay).padStart(2, '0')}-${String(endDay).padStart(2, '0')}/${mm}/${y} (វគ្គ ${safeIdx})`
     };
   }
 
@@ -67,7 +84,9 @@
     const year = now.getFullYear();
     const month = now.getMonth() + 1;
     const day = now.getDate();
-    const cycle = day <= 28 ? Math.ceil(day / 4) : 8;
+    const cycle = is4DayCycleYear(year)
+      ? (day <= 28 ? Math.ceil(day / 4) : 8)
+      : (day <= 25 ? Math.ceil(day / 5) : 6);
     const dateIso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     return { year, month, cycle, dateIso };
   }
@@ -117,7 +136,9 @@
       }
     }
     if (!y || !m || !d || m < 1 || m > 12 || d < 1 || d > 31) return null;
-    const cyc = d <= 28 ? Math.ceil(d / 4) : 8;
+    const cyc = is4DayCycleYear(y)
+      ? (d <= 28 ? Math.ceil(d / 4) : 8)
+      : (d <= 25 ? Math.ceil(d / 5) : 6);
     const b = get4DayCycleBoundsMethod1(y, m, cyc);
     const pad2 = n => String(n).padStart(2, '0');
     const isoDate = `${y}-${pad2(m)}-${pad2(d)}`;

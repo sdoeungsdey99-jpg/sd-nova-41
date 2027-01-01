@@ -24511,7 +24511,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.39';
+const CURRENT_APP_VERSION = '70.40';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -43583,21 +43583,55 @@ async function fetchTeam27PaymentsFromSheet() {
 }
 
 function get4DayCycleBoundsMethod1(year, month, cycleIdx) {
-  const lastDay = new Date(year, month, 0).getDate();
-  let startDay = 1, endDay = 4;
-  if (cycleIdx <= 7) {
-    startDay = (cycleIdx - 1) * 4 + 1;
-    endDay = Math.min(cycleIdx * 4, lastDay);
-  } else {
-    startDay = 29;
-    endDay = lastDay;
+  if (window.BostarCore && typeof window.BostarCore.get4DayCycleBoundsMethod1 === 'function') {
+    return window.BostarCore.get4DayCycleBoundsMethod1(year, month, cycleIdx);
   }
-  const mm = String(month).padStart(2, '0');
+  const y = Number(year) || new Date().getFullYear();
+  const m = Number(month) || 1;
+  const lastDay = new Date(y, m, 0).getDate();
+  const mm = String(m).padStart(2, '0');
+  if (y >= 2027) {
+    const safeIdx = Math.max(1, Math.min(8, Number(cycleIdx) || 1));
+    const startDay = safeIdx <= 7 ? (safeIdx - 1) * 4 + 1 : 29;
+    const endDay = safeIdx <= 7 ? Math.min(safeIdx * 4, lastDay) : lastDay;
+    return {
+      startDay,
+      endDay,
+      label: `${String(startDay).padStart(2, '0')}-${String(endDay).padStart(2, '0')}/${mm}/${y} (វគ្គ ${safeIdx})`
+    };
+  }
+  const safeIdx = Math.max(1, Math.min(6, Number(cycleIdx) || 1));
+  const startDay = safeIdx <= 5 ? (safeIdx - 1) * 5 + 1 : 26;
+  const endDay = safeIdx <= 5 ? Math.min(safeIdx * 5, lastDay) : lastDay;
   return {
     startDay,
     endDay,
-    label: `${String(startDay).padStart(2, '0')}-${String(endDay).padStart(2, '0')}/${mm}/${year} (វគ្គ ${cycleIdx})`
+    label: `${String(startDay).padStart(2, '0')}-${String(endDay).padStart(2, '0')}/${mm}/${y} (វគ្គ ${safeIdx})`
   };
+}
+
+function syncStock2027CycleOptionsForSelect(selectId, modeBtnId, year, month) {
+  const y = Number(year) || new Date().getFullYear();
+  const m = Number(month) || (new Date().getMonth() + 1);
+  const is4Day = y >= 2027;
+  const lastDay = new Date(y, m, 0).getDate();
+  const maxCyc = is4Day ? (lastDay <= 28 ? 7 : 8) : 6;
+
+  const modeBtn = document.getElementById(modeBtnId);
+  if (modeBtn) modeBtn.textContent = is4Day ? 'វគ្គ ៤ ថ្ងៃ' : 'វគ្គ ៥ ថ្ងៃ';
+
+  const sel = document.getElementById(selectId);
+  if (!sel) return maxCyc;
+  const prevVal = Math.max(1, Math.min(maxCyc, Number(sel.value) || 1));
+  let optsHtml = '';
+  for (let c = 1; c <= maxCyc; c++) {
+    const b = get4DayCycleBoundsMethod1(y, m, c);
+    const rng = `${String(b.startDay).padStart(2, '0')}-${String(b.endDay).padStart(2, '0')}`;
+    optsHtml += `<option value="${c}"${c === prevVal ? ' selected' : ''}>វគ្គ ${c} (${rng})</option>`;
+  }
+  sel.innerHTML = optsHtml;
+  sel.value = String(prevVal);
+  return maxCyc;
 }
 
 function cleanKhmerTitlePrefix(name) {
@@ -43824,16 +43858,9 @@ function populateStock2027Controls(forceDefaultOwnLeader = false) {
   if (monthSel) monthSel.value = String(stock2027State.month);
   const cycleSel = document.getElementById('stock-2027-cycle-select');
   if (cycleSel) {
+    const maxCyc = syncStock2027CycleOptionsForSelect('stock-2027-cycle-select', 'stock-2027-mode-cycle', stock2027State.year, stock2027State.month);
+    stock2027State.cycle = Math.max(1, Math.min(maxCyc, Number(stock2027State.cycle) || 1));
     cycleSel.value = String(stock2027State.cycle);
-    const lastDay = new Date(Number(stock2027State.year || new Date().getFullYear()), Number(stock2027State.month || (new Date().getMonth() + 1)), 0).getDate();
-    const c8Opt = cycleSel.querySelector('option[value="8"]');
-    if (c8Opt) {
-      if (lastDay <= 28) c8Opt.classList.add('hidden');
-      else {
-        c8Opt.classList.remove('hidden');
-        c8Opt.textContent = `វគ្គ 8 (29-${lastDay})`;
-      }
-    }
   }
   if (typeof syncStock2027DropdownLabels === 'function') syncStock2027DropdownLabels();
 }
@@ -43996,16 +44023,9 @@ function onStock2027FilterChange() {
 
 function onStock2027MonthChange() {
   const y = Number(document.getElementById('stock-2027-year-select')?.value || new Date().getFullYear());
-  const m = Number(document.getElementById('stock-2027-month-select')?.value || 12);
-  const lastDay = new Date(y, m, 0).getDate();
-  const c8Opt = document.querySelector('#stock-2027-cycle-select option[value="8"]');
-  if (c8Opt) {
-    if (lastDay <= 28) c8Opt.classList.add('hidden');
-    else {
-      c8Opt.classList.remove('hidden');
-      c8Opt.textContent = `វគ្គ 8 (29-${lastDay})`;
-    }
-  }
+  const m = Number(document.getElementById('stock-2027-month-select')?.value || (new Date().getMonth() + 1));
+  const maxCyc = syncStock2027CycleOptionsForSelect('stock-2027-cycle-select', 'stock-2027-mode-cycle', y, m);
+  if (stock2027State.cycle > maxCyc) stock2027State.cycle = maxCyc;
   syncStock2027DropdownLabels();
   renderStock2027Dashboard();
 }
@@ -44433,19 +44453,9 @@ const stock2027VerifyState = {
 
 function syncStock2027VerifyCycle8Option() {
   const y = Number(document.getElementById('stock-2027-vyear-select')?.value || stock2027VerifyState.year || new Date().getFullYear());
-  const m = Number(document.getElementById('stock-2027-vmonth-select')?.value || stock2027VerifyState.month || 12);
-  const lastDay = new Date(y, m, 0).getDate();
-  const c8Opt = document.querySelector('#stock-2027-vcycle-select option[value="8"]');
-  if (c8Opt) {
-    if (lastDay <= 28) {
-      c8Opt.classList.add('hidden');
-      const sel = document.getElementById('stock-2027-vcycle-select');
-      if (sel && sel.value === '8') sel.value = '7';
-    } else {
-      c8Opt.classList.remove('hidden');
-      c8Opt.textContent = `វគ្គ 8 (29-${lastDay})`;
-    }
-  }
+  const m = Number(document.getElementById('stock-2027-vmonth-select')?.value || stock2027VerifyState.month || (new Date().getMonth() + 1));
+  const maxCyc = syncStock2027CycleOptionsForSelect('stock-2027-vcycle-select', 'stock-2027-vmode-cycle', y, m);
+  if (stock2027VerifyState.cycle > maxCyc) stock2027VerifyState.cycle = maxCyc;
 }
 
 function getStock2027VerifyManagerMembers() {
