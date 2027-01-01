@@ -24436,7 +24436,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.44';
+const CURRENT_APP_VERSION = '70.45';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -28502,7 +28502,8 @@ let BOSTAR_TEAM_SELLERS = [
   { no: 41, km: 'ប៊ិច ឧត្តម', en: 'Bech Udom', leader: 'លោក ប៊ិច ឧត្តម' },
   { no: 42, km: 'ស្រឿន លាងហាក់', en: 'Sroeun Leanghak', leader: 'លោក ស្រឿន លាងហាក់' },
   { no: 43, km: 'ម៉ិច ច័ន្ទសុជាតា', en: 'Mech Chansocheata', leader: 'លោក ប៊ិច នោរ៉ា' },
-  { no: 44, km: 'ពុធ ធារ៉ា', en: 'Puth Theara', leader: 'លោក ប៊ិច នោរ៉ា' }
+  { no: 44, km: 'ពុធ ធារ៉ា', en: 'Puth Theara', leader: 'លោក ប៊ិច នោរ៉ា' },
+  { no: 45, km: 'នឿន ស៊ីវលី', en: 'Neoun Sivley', leader: 'និន ណែត' }
 ];
 
 function populateBostarSellersDatalist() {
@@ -28551,11 +28552,25 @@ function findBostarSeller(query) {
   ) || null;
 }
 
+function sanitizeLatinSellerName(raw) {
+  if (!raw) return '';
+  let s = String(raw)
+    .replace(/[øØ]/g, m => (m === 'Ø' ? 'O' : 'o'))
+    .replace(/[łŁ]/g, m => (m === 'Ł' ? 'L' : 'l'))
+    .replace(/[đĐ]/g, m => (m === 'Đ' ? 'D' : 'd'));
+  try { s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (_) {}
+  s = s.replace(/[^A-Za-z .'-]/g, '').replace(/\s+/g, ' ').trim();
+  return /^[A-Za-z][A-Za-z .'-]+$/.test(s) ? s : '';
+}
+
 function getSellerLatinName(kmName) {
   if (!kmName) return '';
   const trimmed = kmName.toString().trim();
   const found = findBostarSeller(trimmed);
-  return found ? found.en : trimmed;
+  if (found && found.en) {
+    return sanitizeLatinSellerName(found.en) || '';
+  }
+  return sanitizeLatinSellerName(trimmed) || '';
 }
 
 function isCurrentUserSeller(seller) {
@@ -35402,11 +35417,14 @@ async function submitToCompanyGoogleForm(orderData) {
     params.append('entry.295978591', 'Bech Nora');
 
     // 3. Seller Name Khmer (entry.831619814): Silent Form Name Mapping
-    params.append('entry.831619814', mapSellerNameToVst2027FormOption(orderData.seller));
+    const mappedSellerOption = mapSellerNameToVst2027FormOption(orderData.seller);
+    params.append('entry.831619814', mappedSellerOption);
 
-    // 4. Seller's Name English (entry.638963646): English regex ^[A-Za-z][A-Za-z .'-]+$
+    // 4. Seller's Name English (entry.638963646): Fancy Latin normalizer -> strict A-Z regex ^[A-Za-z][A-Za-z .'-]+$
     const rawLatin = orderData.sellerLatin || (typeof getSellerLatinName === 'function' ? getSellerLatinName(orderData.seller) : '');
-    const cleanLatin = String(rawLatin || '').replace(/[^A-Za-z .'-]/g, '').replace(/\s+/g, ' ').trim();
+    const cleanLatin = typeof sanitizeLatinSellerName === 'function'
+      ? sanitizeLatinSellerName(rawLatin)
+      : String(rawLatin || '').replace(/[^A-Za-z .'-]/g, '').replace(/\s+/g, ' ').trim();
     params.append('entry.638963646', /^[A-Za-z][A-Za-z .'-]+$/.test(cleanLatin) ? cleanLatin : 'Bech Nora');
 
     // 4B. Seller Phone (entry.2017049727, *REQ on Page 0): real phone for Cambodia, silent '000 000 0000' for Thailand when empty
@@ -35449,12 +35467,16 @@ async function submitToCompanyGoogleForm(orderData) {
     const locClean = (orderData.location || '').trim();
     params.append('entry.1585538135', locClean || '-');
 
-    // 9. Note (entry.607971371) — append 2nd phone if user entered multiple numbers
+    // 9. Note (entry.607971371) — auto-attach new seller's real Khmer name if mapped to (អ្នកលក់ថ្មី) Bech Nora + 2nd phone
     const baseNote = String(orderData.note || '').trim();
-    const formNote = phoneSanitized.extraNote
-      ? (baseNote ? `${baseNote} | ${phoneSanitized.extraNote}` : phoneSanitized.extraNote)
-      : baseNote;
-    params.append('entry.607971371', formNote);
+    const noteParts = [];
+    const cleanSellerKm = String(orderData.seller || '').trim();
+    if (mappedSellerOption === '(អ្នកលក់ថ្មី) Bech Nora' && cleanSellerKm && !baseNote.includes(cleanSellerKm)) {
+      noteParts.push(`អ្នកលក់ថ្មី: ${cleanSellerKm}`);
+    }
+    if (baseNote) noteParts.push(baseNote);
+    if (phoneSanitized.extraNote) noteParts.push(phoneSanitized.extraNote);
+    params.append('entry.607971371', noteParts.join(' | '));
 
     // 10. Delivery Method (entry.1997426589) -> exact 7 VST 2027 options
     let delivVal = 'VET(COD)';
@@ -36107,7 +36129,7 @@ function getManagerLatinCode(sellerName, fallbackTeam = 'Bech_Nora') {
 
   // 3. Bech_Udom
   const bechUdomMembers = [
-    'ប៊ិច ឧត្តម', 'និន ណែត', 'ប៊ិច ស្រីមុំ', 'មុំចាន់នី', 'សុស ស្រីពេជ្រ', 'ស្រី ឡាត់'
+    'ប៊ិច ឧត្តម', 'និន ណែត', 'ប៊ិច ស្រីមុំ', 'មុំចាន់នី', 'សុស ស្រីពេជ្រ', 'ស្រី ឡាត់', 'នឿន ស៊ីវលី', 'នឿន សុីវលី'
   ];
   if (bechUdomMembers.some(m => (typeof normalizeSellerName === 'function' ? normalizeSellerName(m) : m) === norm)) return 'Bech_Udom';
 
@@ -36360,9 +36382,10 @@ function generateBilingualTelegramOrderText(recordOrForm = null, leaderOverride 
     lines.push(`▪️ ចំណាំ(Note): ${note.trim()}`);
   }
 
-  if (sellerLatin) {
-    lines.push(`▪️ Seller's Name: ${sellerLatin}`);
-  }
+  const safeSellerLatin = (typeof sanitizeLatinSellerName === 'function')
+    ? sanitizeLatinSellerName(sellerLatin)
+    : (/^[A-Za-z][A-Za-z .'-]+$/.test(String(sellerLatin || '').trim()) ? String(sellerLatin).trim() : '');
+  lines.push(`▪️ Seller's Name: ${safeSellerLatin || 'Bech Nora'}`);
 
   return lines.join('\n');
 }
