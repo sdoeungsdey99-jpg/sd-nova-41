@@ -24452,7 +24452,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.47';
+const CURRENT_APP_VERSION = '70.48';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -39498,13 +39498,13 @@ function onExpenseDateTextInput(val) {
 }
 
 const EXPENSE_SHEET_CATEGORIES = [
-  { key: 'ហូបចុក & ប្រចាំថ្ងៃ', color: '#10B981' },
-  { key: 'កម្សាន្ត & ចំណង់', color: '#F59E0B' },
-  { key: 'ចំណាយថេរ', color: '#F43F5E' },
-  { key: 'សុខភាព & ថែទាំ', color: '#EC4899' },
-  { key: 'សង្គ្រោះបន្ទាន់ & ធម៌ទាន', color: '#14B8A6' },
-  { key: 'វិនិយោគ & អភិវឌ្ឍន៍', color: '#06B6D4' },
-  { key: 'ផ្សេងៗ', color: '#6366F1' }
+  { key: 'ហូបចុក & ប្រចាំថ្ងៃ', en: 'Food & Daily', color: '#10B981' },
+  { key: 'កម្សាន្ត & ចំណង់', en: 'Lifestyle & Wants', color: '#F59E0B' },
+  { key: 'ចំណាយថេរ', en: 'Fixed Bills', color: '#F43F5E' },
+  { key: 'សុខភាព & ថែទាំ', en: 'Health & Care', color: '#EC4899' },
+  { key: 'សង្គ្រោះបន្ទាន់ & ធម៌ទាន', en: 'Charity & Aid', color: '#14B8A6' },
+  { key: 'វិនិយោគ & អភិវឌ្ឍន៍', en: 'Investment', color: '#06B6D4' },
+  { key: 'ផ្សេងៗ', en: 'Others', color: '#6366F1' }
 ];
 let openExpenseCatMenuIdx = -1;
 
@@ -39635,8 +39635,8 @@ function renderExpenseItemRows(highlightIdx = -1) {
 
     return `
       <div class="expense-item-row flex items-center gap-1.5 group rounded-xl transition ${isHighlight ? 'expense-row-flash' : ''}" data-idx="${idx}">
-        <!-- Description input (flex-1) with minimalist [ ● ⌄ ] color-dot category dropdown on right -->
-        <div class="flex-1 relative">
+        <!-- Description input (flex-1, +40px wider) with minimalist [ ● ⌄ ] color-dot category dropdown on right -->
+        <div class="flex-1 min-w-0 relative">
           <input type="text" 
                  value="${safeDesc}" 
                  placeholder="${appState.language === 'en' ? 'e.g. Coffee, Lunch, Fuel...' : 'ឧ. កាហ្វេ, បាយ, សាំង...'}" 
@@ -39650,21 +39650,22 @@ function renderExpenseItemRows(highlightIdx = -1) {
             <span class="expense-cat-dot w-2.5 h-2.5 rounded-full shrink-0" style="background:${dotCol}; box-shadow:0 0 0 2px ${dotCol}33;"></span>
             <svg id="expense-cat-chev-${idx}" class="expense-cat-chev w-2.5 h-2.5 text-slate-400 transition-transform duration-150 ${isMenuOpen ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="m6 9 6 6 6-6"/></svg>
           </button>
-          <div id="expense-cat-popover-${idx}" class="expense-cat-popover ${isMenuOpen ? '' : 'hidden'} sd-unified-popover absolute right-0 top-full mt-1.5 w-52 p-1.5 rounded-2xl bg-[#0F1B2E]/98 border border-white/15 shadow-2xl backdrop-blur-xl z-[80]">
+          <div id="expense-cat-popover-${idx}" class="expense-cat-popover ${isMenuOpen ? '' : 'hidden'} sd-unified-popover absolute left-0 top-full mt-1.5 w-56 p-1.5 rounded-2xl bg-[#0F1B2E]/98 border border-white/15 shadow-2xl backdrop-blur-xl z-[80]">
             ${EXPENSE_SHEET_CATEGORIES.map(c => {
               const sel = (c.key === curCat);
-              return `<button type="button" onclick="selectExpenseRowCategory(event, ${idx}, '${c.key}')" class="w-full px-2.5 py-2 rounded-xl text-left text-[11.5px] flex items-center justify-between gap-2 transition ${sel ? 'bg-rose-500/20 text-rose-300 font-bold' : 'text-slate-200 hover:bg-white/10 font-medium'}"><span class="flex items-center gap-2 min-w-0"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${c.color};"></span><span class="truncate">${c.key}</span></span>${sel ? '<span class="text-rose-400 font-bold shrink-0">✓</span>' : ''}</button>`;
+              const dispLabel = (appState.language === 'en') ? c.en : c.key;
+              return `<button type="button" onclick="selectExpenseRowCategory(event, ${idx}, '${c.key}')" class="w-full px-2.5 py-2 rounded-xl text-left text-[11.5px] flex items-center justify-between gap-2 transition ${sel ? 'bg-rose-500/20 text-rose-300 font-bold' : 'text-slate-200 hover:bg-white/10 font-medium'}"><span class="flex items-center gap-2 min-w-0"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="display:inline-block;background:${c.color};"></span><span class="truncate">${dispLabel}</span></span>${sel ? '<span class="text-rose-400 font-bold shrink-0">✓</span>' : ''}</button>`;
             }).join('')}
           </div>
           <input type="hidden" class="expense-row-cat-input" value="${safeCat}">
         </div>
 
-        <!-- Amount input with clickable currency switcher symbol (w-32 sm:w-36) -->
-        <div class="relative w-32 sm:w-36 shrink-0">
+        <!-- Amount input with clickable currency switcher symbol (compact w-24 sm:w-28 so description gets +40px) -->
+        <div class="relative w-24 sm:w-28 shrink-0">
           <button type="button" 
                   onclick="toggleRowCurrency(${idx})" 
                   title="ចុចដើម្បីប្តូរ ($ ឬ ៛)"
-                  class="expense-curr-inline-btn absolute left-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 hover:text-white active:scale-90 font-bold font-mono text-xs transition flex items-center justify-center shadow-sm">
+                  class="expense-curr-inline-btn absolute left-1 top-1/2 -translate-y-1/2 w-6 h-6 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 hover:text-white active:scale-90 font-bold font-mono text-xs transition flex items-center justify-center shadow-sm">
             ${sym}
           </button>
           <input type="number" 
@@ -39676,15 +39677,15 @@ function renderExpenseItemRows(highlightIdx = -1) {
                  onfocus="showExpenseQuickAmount(${idx}); if (typeof ensureExpenseInputAboveKeyboard === 'function') ensureExpenseInputAboveKeyboard(this);"
                  onclick="showExpenseQuickAmount(${idx})"
                  oninput="onExpenseItemRowChange(${idx}, 'amount', this.value)"
-                 class="expense-row-amt-input w-full h-9 bg-black/40 border border-white/10 rounded-xl pl-8 pr-2 text-white font-mono font-bold text-xs sm:text-sm focus:outline-none focus:border-rose-500 transition [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
+                 class="expense-row-amt-input w-full h-9 bg-black/40 border border-white/10 rounded-xl pl-8 pr-1.5 text-white font-mono font-bold text-xs sm:text-sm focus:outline-none focus:border-rose-500 transition [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
         </div>
 
-        <!-- Delete / Clear Button (X) -->
+        <!-- Delete / Clear Button (compact w-7) -->
         <button type="button" 
                 onclick="removeExpenseItemRow(${idx})" 
-                class="w-9 h-9 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-white/10 hover:border-rose-500/30 flex items-center justify-center shrink-0 active:scale-95 transition" 
+                class="w-7 h-9 rounded-xl bg-white/5 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-white/10 hover:border-rose-500/30 flex items-center justify-center shrink-0 active:scale-95 transition" 
                 title="${expenseItems.length > 1 ? 'លុបមុខនេះ' : 'សម្អាតទិន្នន័យ'}">
-          <i data-lucide="x" class="w-4 h-4"></i>
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
         </button>
       </div>
     `;
