@@ -24455,7 +24455,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.53';
+const CURRENT_APP_VERSION = '70.54';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -39982,14 +39982,7 @@ function renderExpensePresetsGrid() {
           ? `<button type="button" onclick="event.stopPropagation(); deleteCustomExpensePreset(${idx})" title="លុប" class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-[9px] font-black flex items-center justify-center shadow active:scale-90">✕</button>`
           : `<span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full" style="background:${col};"></span>`}
         <span class="exp-preset-name font-semibold text-slate-200 truncate pr-2">${p.icon ? p.icon + ' ' : ''}${disp}</span>
-        <div class="flex items-center justify-between gap-1">
-          <span class="exp-preset-price text-[10px] text-amber-400 font-mono font-bold">$${priceNum.toFixed(2)}</span>
-          ${isExpensePresetEditMode ? `
-            <span class="inline-flex items-center gap-0.5 shrink-0">
-              <button type="button" onclick="event.stopPropagation(); moveCustomExpensePreset(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-4 h-4 rounded bg-white/10 hover:bg-white/20 disabled:opacity-25 text-[9px] text-slate-200 flex items-center justify-center active:scale-90" title="ទៅឆ្វេង">◀</button>
-              <button type="button" onclick="event.stopPropagation(); moveCustomExpensePreset(${idx}, 1)" ${idx === list.length - 1 ? 'disabled' : ''} class="w-4 h-4 rounded bg-white/10 hover:bg-white/20 disabled:opacity-25 text-[9px] text-slate-200 flex items-center justify-center active:scale-90" title="ទៅស្តាំ">▶</button>
-            </span>` : ''}
-        </div>
+        <span class="exp-preset-price text-[10px] text-amber-400 font-mono font-bold">$${priceNum.toFixed(2)}</span>
       </div>`;
   }).join('') + `
     <button type="button" onclick="toggleExpensePresetAddDrawer(true)"
