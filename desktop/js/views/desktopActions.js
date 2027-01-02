@@ -304,12 +304,21 @@
   function updateExpenseLivePreview() {
     const amt = Number(document.getElementById('de-amount')?.value) || 0;
     const curr = document.getElementById('de-currency')?.value || 'USD';
+    const desc = (document.getElementById('de-desc')?.value || '').trim();
     const usd = curr === 'KHR' ? (amt / KHR_RATE) : amt;
     const prevEl = document.getElementById('de-usd-preview');
     if (prevEl) {
       prevEl.textContent = curr === 'KHR'
         ? `≈ $${usd.toFixed(2)} USD (អត្រា 4,100 ៛/$)`
         : `$${usd.toFixed(2)} USD`;
+    }
+    const submitBtn = document.getElementById('de-submit-btn');
+    if (submitBtn) {
+      const canSave = desc.length > 0 && amt > 0;
+      submitBtn.disabled = !canSave;
+      submitBtn.style.opacity = canSave ? '1' : '0.4';
+      submitBtn.style.cursor = canSave ? 'pointer' : 'not-allowed';
+      submitBtn.style.pointerEvents = canSave ? 'auto' : 'none';
     }
   }
 
@@ -649,9 +658,9 @@
           <div>
             <label style="font-size:11.5px; color:var(--text-muted); display:block; margin-bottom:4px;">បរិយាយចំណាយ & ប្រភេទ</label>
             <div style="position:relative;">
-              <input id="de-desc" class="erp-input" oninput="DesktopActions.onExpenseDescInput(this.value)" style="width:100%; padding-right:52px;" placeholder="ឧ. កាហ្វេ, បាយថ្ងៃត្រង់, ជូនអ្នកផ្ទះ, សាំង...">
+              <input id="de-desc" class="erp-input" oninput="DesktopActions.onExpenseDescInput(this.value)" style="width:100%; padding-right:12px;" placeholder="ឧ. កាហ្វេ, បាយថ្ងៃត្រង់, ជូនអ្នកផ្ទះ, សាំង...">
               <button type="button" id="de-cat-dot-btn" onclick="DesktopActions.toggleExpenseCatMenu(event)" title="ផ្សេងៗ"
-                      style="position:absolute; right:5px; top:50%; transform:translateY(-50%); height:24px; padding:0 7px; border-radius:8px; border:1px solid var(--border-subtle); background:var(--bg-surface-2); display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
+                      style="position:absolute; right:5px; top:50%; transform:translateY(-50%); height:24px; padding:0 7px; border-radius:8px; border:1px solid var(--border-subtle); background:var(--bg-surface-2); display:none; align-items:center; gap:4px; cursor:pointer;">
                 <span id="de-cat-dot" style="width:8px; height:8px; border-radius:999px; background:#6366F1; box-shadow:0 0 0 1.5px #6366F133; display:inline-block;"></span>
                 <svg style="width:11px; height:11px; opacity:0.65;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m6 9 6 6 6-6"/></svg>
               </button>
@@ -676,7 +685,7 @@
 
           <div style="display:flex; justify-content:flex-end; gap:8px; padding-top:4px;">
             <button type="button" class="erp-btn" onclick="DesktopActions.closeModal()">បិទ</button>
-            <button type="button" class="erp-btn erp-btn-primary" onclick="DesktopActions.submitExpense()" style="border-radius:999px;padding:8px 18px;font-weight:800;"><i data-lucide="check"></i> រក្សាទុកចំណាយ</button>
+            <button type="button" id="de-submit-btn" disabled class="erp-btn erp-btn-primary" onclick="DesktopActions.submitExpense()" style="border-radius:999px;padding:8px 18px;font-weight:800;opacity:0.4;cursor:not-allowed;pointer-events:none;"><i data-lucide="check"></i> រក្សាទុកចំណាយ</button>
           </div>
         </div>`);
     },
@@ -703,20 +712,41 @@
       if (!q) return;
       const desc = document.getElementById('de-desc');
       const acc = document.getElementById('de-account');
-      if (desc) desc.value = q.label;
+      const btn = document.getElementById('de-cat-dot-btn');
+      if (desc) {
+        desc.value = q.label;
+        desc.style.paddingRight = '52px';
+      }
+      if (btn) btn.style.display = 'inline-flex';
       if (acc) acc.value = q.acc;
       DesktopActions.pickExpenseCategory(null, q.cat);
+      updateExpenseLivePreview();
     },
     onExpenseDescInput: (val) => {
-      if (document.getElementById('de-category-manual')?.value === '1') return;
-      const cat = detectDesktopExpenseCategory(val);
+      const hasDesc = Boolean((val || '').trim());
+      const descEl = document.getElementById('de-desc');
       const inp = document.getElementById('de-category');
+      const man = document.getElementById('de-category-manual');
       const dot = document.getElementById('de-cat-dot');
       const btn = document.getElementById('de-cat-dot-btn');
-      const col = getDesktopExpenseCatColor(cat);
-      if (inp) inp.value = cat;
-      if (dot) { dot.style.background = col; dot.style.boxShadow = `0 0 0 2px ${col}33`; }
-      if (btn) btn.title = cat;
+      const pop = document.getElementById('de-cat-popover');
+      if (descEl) descEl.style.paddingRight = hasDesc ? '52px' : '12px';
+      if (btn) btn.style.display = hasDesc ? 'inline-flex' : 'none';
+      if (!hasDesc) {
+        if (man) man.value = '0';
+        if (inp) inp.value = 'ផ្សេងៗ';
+        if (pop) pop.classList.add('hidden');
+        updateExpenseLivePreview();
+        return;
+      }
+      if (man?.value !== '1') {
+        const cat = detectDesktopExpenseCategory(val);
+        const col = getDesktopExpenseCatColor(cat);
+        if (inp) inp.value = cat;
+        if (dot) { dot.style.background = col; dot.style.boxShadow = `0 0 0 1.5px ${col}33`; }
+        if (btn) btn.title = cat;
+      }
+      updateExpenseLivePreview();
     },
     toggleExpenseCatMenu: (e) => {
       if (e) e.stopPropagation();

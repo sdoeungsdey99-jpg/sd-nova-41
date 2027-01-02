@@ -24456,7 +24456,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.55';
+const CURRENT_APP_VERSION = '70.56';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -39635,22 +39635,23 @@ function renderExpenseItemRows(highlightIdx = -1) {
     const curCat = item.category || 'ផ្សេងៗ';
     const safeCat = typeof escapeHtml === 'function' ? escapeHtml(curCat) : curCat;
     const dotCol = getExpenseCategoryDotColor(curCat);
-    const isMenuOpen = (openExpenseCatMenuIdx === idx);
+    const hasDesc = Boolean((item.desc || '').trim());
+    const isMenuOpen = (openExpenseCatMenuIdx === idx && hasDesc);
 
     return `
       <div class="expense-item-row flex items-center gap-1.5 group rounded-xl transition ${isHighlight ? 'expense-row-flash' : ''}" data-idx="${idx}">
-        <!-- Description input (flex-1, +40px wider) with minimalist [ ● ⌄ ] color-dot category dropdown on right -->
+        <!-- Description input (flex-1, +40px wider) with minimalist [ ● ⌄ ] color-dot category dropdown on right (shown only when desc is non-empty) -->
         <div class="flex-1 min-w-0 relative">
           <input type="text" 
                  value="${safeDesc}" 
                  placeholder="${appState.language === 'en' ? 'e.g. Coffee, Lunch, Fuel...' : 'ឧ. កាហ្វេ, បាយ, សាំង...'}" 
                  onfocus="activeExpenseRowFocusIdx = ${idx}; updateActiveCurrencyButtons(); if (typeof ensureExpenseInputAboveKeyboard === 'function') ensureExpenseInputAboveKeyboard(this);"
                  oninput="onExpenseItemRowChange(${idx}, 'desc', this.value)"
-                 class="expense-row-desc-input w-full h-9 bg-black/40 border border-white/10 rounded-xl pl-2.5 pr-11 text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 font-medium text-xs transition">
+                 class="expense-row-desc-input w-full h-9 bg-black/40 border border-white/10 rounded-xl pl-2.5 ${hasDesc ? 'pr-11' : 'pr-2.5'} text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 font-medium text-xs transition">
           <button type="button"
                   onclick="toggleExpenseRowCatMenu(event, ${idx})"
                   title="${safeCat}"
-                  class="expense-cat-dot-btn absolute right-1.5 top-1/2 -translate-y-1/2 h-6 px-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center gap-1 active:scale-90 transition">
+                  class="expense-cat-dot-btn ${hasDesc ? '' : 'hidden'} absolute right-1.5 top-1/2 -translate-y-1/2 h-6 px-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center gap-1 active:scale-90 transition">
             <span class="expense-cat-dot w-2 h-2 rounded-full shrink-0" style="background:${dotCol}; box-shadow:0 0 0 1.5px ${dotCol}33;"></span>
             <svg id="expense-cat-chev-${idx}" class="expense-cat-chev w-2.5 h-2.5 text-slate-400 transition-transform duration-150 ${isMenuOpen ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="m6 9 6 6 6-6"/></svg>
           </button>
@@ -39766,22 +39767,42 @@ function onExpenseItemRowChange(idx, field, value) {
 
   if (field === 'desc') {
     expenseItems[idx].desc = value;
-    if (!expenseItems[idx].manualCat) {
+    const hasDesc = Boolean((value || '').trim());
+    if (!hasDesc) {
+      expenseItems[idx].manualCat = false;
+      expenseItems[idx].category = 'ផ្សេងៗ';
+      if (openExpenseCatMenuIdx === idx) openExpenseCatMenuIdx = -1;
+    } else if (!expenseItems[idx].manualCat) {
       expenseItems[idx].category = detectExpenseCategory(value);
     }
     const rowEl = document.querySelector(`.expense-item-row[data-idx="${idx}"]`);
     if (rowEl) {
+      const descInp = rowEl.querySelector('.expense-row-desc-input');
+      if (descInp) {
+        descInp.classList.toggle('pr-11', hasDesc);
+        descInp.classList.toggle('pr-2.5', !hasDesc);
+      }
       const catInp = rowEl.querySelector('.expense-row-cat-input');
       if (catInp) catInp.value = expenseItems[idx].category;
       const dotEl = rowEl.querySelector('.expense-cat-dot');
       const dotBtn = rowEl.querySelector('.expense-cat-dot-btn');
+      const popEl = rowEl.querySelector('.expense-cat-popover');
+      const chevEl = rowEl.querySelector('.expense-cat-chev');
       const dotCol = getExpenseCategoryDotColor(expenseItems[idx].category);
       if (dotEl) {
         dotEl.style.background = dotCol;
-        dotEl.style.boxShadow = `0 0 0 2px ${dotCol}33`;
+        dotEl.style.boxShadow = `0 0 0 1.5px ${dotCol}33`;
       }
-      if (dotBtn) dotBtn.title = expenseItems[idx].category;
+      if (dotBtn) {
+        dotBtn.title = expenseItems[idx].category;
+        dotBtn.classList.toggle('hidden', !hasDesc);
+      }
+      if (!hasDesc) {
+        if (popEl) popEl.classList.add('hidden');
+        if (chevEl) chevEl.classList.remove('rotate-180');
+      }
     }
+    updateExpenseSubmitButtonState();
   } else if (field === 'amount') {
     const rawVal = parseFloat(value || '0');
     // If user enters 10000+ while in USD, auto-switch THIS ROW only to KHR
@@ -39886,6 +39907,25 @@ function updateExpenseTotalDisplay() {
 
   const hintEl = document.getElementById('expense-khr-convert-hint');
   if (hintEl) hintEl.classList.add('hidden');
+
+  updateExpenseSubmitButtonState();
+}
+
+function updateExpenseSubmitButtonState() {
+  const btn = document.getElementById('btn-submit-expense');
+  if (!btn || btn.dataset.submitting === '1') return;
+  const hasValidRow = Array.isArray(expenseItems) && expenseItems.some(item => {
+    const d = (item.desc || '').trim();
+    const a = parseFloat(item.amount || '0');
+    return d.length > 0 && !isNaN(a) && a > 0;
+  });
+  btn.disabled = !hasValidRow;
+  btn.classList.toggle('opacity-40', !hasValidRow);
+  btn.classList.toggle('cursor-not-allowed', !hasValidRow);
+  btn.classList.toggle('pointer-events-none', !hasValidRow);
+  btn.classList.toggle('shadow-none', !hasValidRow);
+  btn.classList.toggle('shadow-lg', hasValidRow);
+  btn.classList.toggle('shadow-rose-500/25', hasValidRow);
 }
 
 function setExpenseCurrency(curr) {
