@@ -424,6 +424,10 @@ function applyAppFont(fontClass) {
   const others = allFonts.filter(c => c !== target && document.body.classList.contains(c));
   if (others.length) document.body.classList.remove(...others);
   if (!document.body.classList.contains(target)) document.body.classList.add(target);
+  if (typeof fitHomeExpenseCardTo3Rows === 'function') {
+    requestAnimationFrame(fitHomeExpenseCardTo3Rows);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(fitHomeExpenseCardTo3Rows));
+  }
 }
 
 function setAppFont(fontClass) {
@@ -439,6 +443,7 @@ function applyAppTextSize(size) {
     .filter(c => c !== target && document.documentElement.classList.contains(c));
   if (others.length) document.documentElement.classList.remove(...others);
   if (!document.documentElement.classList.contains(target)) document.documentElement.classList.add(target);
+  if (typeof fitHomeExpenseCardTo3Rows === 'function') requestAnimationFrame(fitHomeExpenseCardTo3Rows);
 }
 
 function setAppTextSize(size) {
@@ -520,6 +525,10 @@ function applyThemeAccent(accent) {
     .filter(c => c !== target && document.body.classList.contains(c));
   if (others.length) document.body.classList.remove(...others);
   if (!document.body.classList.contains(target)) document.body.classList.add(target);
+  if (typeof fitHomeExpenseCardTo3Rows === 'function') {
+    requestAnimationFrame(fitHomeExpenseCardTo3Rows);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(fitHomeExpenseCardTo3Rows));
+  }
 }
 
 function setThemeAccent(accent) {
@@ -4692,6 +4701,14 @@ function renderCurrentView() {
     switch (appState.currentView) {
       case 'dashboard':
         container.innerHTML = getDashboardViewHTML();
+        requestAnimationFrame(() => {
+          if (typeof fitHomeExpenseCardTo3Rows === 'function') fitHomeExpenseCardTo3Rows();
+        });
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(() => requestAnimationFrame(() => {
+            if (typeof fitHomeExpenseCardTo3Rows === 'function') fitHomeExpenseCardTo3Rows();
+          }));
+        }
         break;
       case 'analytics':
         container.innerHTML = getAnalyticsViewHTML();
@@ -9130,13 +9147,13 @@ function getDashboardViewHTML() {
         </button>
       </div>
 
-      <!-- Expenses List (Exact 3 full visible rows max-h-[186px], scrollable inside when 4+ items so card height stays fixed) -->
-      <div class="space-y-1.5 max-h-[186px] overflow-y-auto no-scrollbar">
+      <!-- Expenses List (Auto-fits exact 3 full visible rows for ANY font & text size XS-XL, scrollable inside when 4+ items) -->
+      <div id="home-expense-card-list" class="space-y-1.5 max-h-[192px] overflow-y-auto no-scrollbar">
         ${sortedFilteredExpenses.slice(0, 15).map((e, idx) => {
           const dotColor = typeof getExpenseCategoryDotColor === 'function' ? getExpenseCategoryDotColor(e.category) : '#6366F1';
           const catDisp = e.category ? (typeof formatExpenseCategoryLabel === 'function' ? formatExpenseCategoryLabel(e.category, isEn) : e.category) : '';
           return `
-          <div class="p-2.5 rounded-2xl bg-black/25 border border-white/5 flex items-center justify-between text-xs transition select-none">
+          <div class="home-expense-row p-2.5 rounded-2xl bg-black/25 border border-white/5 flex items-center justify-between text-xs transition select-none">
             <div class="flex items-center gap-2.5 min-w-0 pr-2">
               <span class="w-5 h-5 rounded-lg bg-white/5 text-slate-400 font-mono text-[10px] font-bold flex items-center justify-center shrink-0">
                 ${idx + 1}
@@ -24456,7 +24473,24 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.57';
+const CURRENT_APP_VERSION = '70.58';
+
+function fitHomeExpenseCardTo3Rows() {
+  const list = document.getElementById('home-expense-card-list');
+  if (!list) return;
+  const rows = list.querySelectorAll('.home-expense-row');
+  if (rows.length <= 3) {
+    list.style.maxHeight = '';
+    return;
+  }
+  const r0 = rows[0].getBoundingClientRect();
+  const r2 = rows[2].getBoundingClientRect();
+  const exactHeight = Math.ceil(r2.bottom - r0.top);
+  if (exactHeight > 60) {
+    list.style.maxHeight = `${exactHeight}px`;
+  }
+}
+window.fitHomeExpenseCardTo3Rows = fitHomeExpenseCardTo3Rows;
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
