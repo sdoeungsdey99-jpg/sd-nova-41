@@ -8633,9 +8633,15 @@ function getLivePendingCodTotal() {
                           appState.selectedMonthKey : 
                           getLocalIsoDate(new Date()).slice(0, 7);
 
-  // 1. Sales items matching the 6 pending statuses (all active uncollected receivables, not cut off by month shift)
+  const isPrepaidThai = (deliv) => {
+    const s = String(deliv || '').toLowerCase();
+    return (s.includes('thai') || s.includes('ថៃ')) && (s.includes('❌') || s.includes('no cod') || s.includes('មិន'));
+  };
+
+  // 1. Sales items matching the 6 pending statuses (all active uncollected receivables, excluding prepaid Thai ❌COD)
   const salesItems = (d.personalSales || [])
     .filter(o => {
+      if (isPrepaidThai(o.deliveryMethod)) return false;
       const st = String(o.codStatus || '').trim();
       if (isSettled(st)) return false;
       if (!st && cleanNumber(o.totalAmount) <= 0) return false;
@@ -12365,6 +12371,11 @@ function dismissCustomerFollowUp(encodedKey, milestone) {
 function copyCustomerPhoneWithFeedback(btn, phone) {
   if (!phone || phone === '—') return;
   fallbackCopyText(phone);
+  if (navigator.vibrate) try { navigator.vibrate(10); } catch (_) {}
+  const isEn = appState.language === 'en';
+  if (typeof showToastNotification === 'function') {
+    showToastNotification(isEn ? 'Phone copied ✓' : 'បានចម្លងលេខ ✓');
+  }
   if (!btn) return;
 
   const originalHTML = btn.innerHTML;
@@ -12394,7 +12405,7 @@ function copyCustomerNameSilent(encodedName, el) {
   }
   const isEn = appState.language === 'en';
   if (typeof showToastNotification === 'function') {
-    showToastNotification(isEn ? `✓ Copied: ${name}` : `✓ បានចម្លង: ${name}`);
+    showToastNotification(isEn ? 'Name copied ✓' : 'បានចម្លងឈ្មោះ ✓');
   }
 }
 window.copyCustomerNameSilent = copyCustomerNameSilent;
@@ -17125,6 +17136,7 @@ function isActivePendingThaiCodOrder(o, respectPeriodFilter = false) {
     }
   }
   const deliv = String(o.deliveryMethod || '').toLowerCase();
+  if (deliv.includes('❌') || deliv.includes('no cod') || deliv.includes('មិន')) return false;
   const loc = String(o.location || '');
   const baht = cleanNumber(o.thaiBaht);
   return deliv.includes('thai') || loc.includes('ថៃ') || baht > 0;
@@ -17152,6 +17164,8 @@ function pruneStaleTickedCodOrders() {
 
   const validActiveKeys = new Set();
   d.personalSales.forEach(o => {
+    const delivL = String(o.deliveryMethod || '').toLowerCase();
+    if ((delivL.includes('thai') || delivL.includes('ថៃ')) && (delivL.includes('❌') || delivL.includes('no cod') || delivL.includes('មិន'))) return;
     const st = String(o.codStatus || '').trim();
     if (st && !isSettled(st) && validPendingStatuses.some(v => st.includes(v))) {
       const k = getCodOrderUniqueKey(o);
@@ -17511,6 +17525,8 @@ function renderCodSummary() {
 
   const combined = (d.personalSales || [])
     .filter(o => {
+      const delivL = String(o.deliveryMethod || '').toLowerCase();
+      if ((delivL.includes('thai') || delivL.includes('ថៃ')) && (delivL.includes('❌') || delivL.includes('no cod') || delivL.includes('មិន'))) return false;
       const st = String(o.codStatus || '').trim();
       if (isSettled(st)) return false;
       if (!st && cleanNumber(o.totalAmount) <= 0) return false;
@@ -24396,9 +24412,9 @@ function showToastNotification(msg) {
 
   const toast = document.createElement('div');
   toast.id = 'app-active-toast';
-  toast.className = 'fixed left-1/2 -translate-x-1/2 px-4 py-2 bg-slate-900/95 border border-emerald-500/60 text-emerald-400 font-bold text-xs rounded-full shadow-2xl backdrop-blur-xl z-[9999] flex items-center gap-2 shadow-emerald-500/20 animate-fade-in pointer-events-none select-none transition-all duration-300';
+  toast.className = 'fixed left-1/2 -translate-x-1/2 max-w-[calc(100vw-2rem)] px-4 py-2 bg-slate-900/95 border border-emerald-500/60 text-emerald-400 font-bold text-xs rounded-full shadow-2xl backdrop-blur-xl z-[9999] flex items-center gap-2 shadow-emerald-500/20 animate-fade-in pointer-events-none select-none transition-all duration-300';
   toast.style.top = 'calc(max(env(safe-area-inset-top, 0px), 14px) + 3.75rem + 10px)';
-  toast.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span><span>${msg}</span>`;
+  toast.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0"></span><span class="truncate">${msg}</span>`;
   document.body.appendChild(toast);
   setTimeout(() => {
     toast.classList.add('opacity-0', '-translate-y-2');
@@ -24436,7 +24452,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.45';
+const CURRENT_APP_VERSION = '70.46';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -35180,13 +35196,13 @@ const VST2027_FORM_VALID_SELLERS = new Set([
   '(អ្នកលក់ថ្មី) Teng Toeun', '(អ្នកលក់ថ្មី) Vann Sitha', '(អ្នកលក់ថ្មី) Vann Theary',
   '(អ្នកលក់ថ្មី) Vann Thida', '(អ្នកលក់ថ្មី) Vireak & Moeuk', 'CEO',
   'កន សុធារ៉ា', 'ខឹម ស្រីលាប', 'ខែច តូរីតា', 'គិន សុធី', 'គីម ឡាង', 'គឿន រក្សា',
-  'ឃឿន ខេម៉ា', 'ឃឿន ស្រីនិ', 'ងី សុខណា', 'ងឿន គន្ធា', 'ងេន សុខា', 'ចាន់ ស្រីនាង',
+  'ឃឿន ខេម៉ា', 'ឃឿន ម៉ានោ', 'ឃឿន ស្រីនិ', 'ងី សុខណា', 'ងឿន គន្ធា', 'ងេន សុខា', 'ចាន់ ស្រីនាង',
   'ចាន់ ស្រីពៅ', 'ឆាំ ភឿន', 'ឆេង ចិន្តា', 'ឆេង រ៉ាស៊ុង', 'ឆេង សម្ផស្ស', 'ឆេង សុធី',
   'ជន់ ច័ន្ទវិច្ឆិកា', 'ជា វឌ្ឍនា', 'ជា ស្រីណាត់', 'ជាន ស្រីនិច', 'ជុន ថាវី', 'ជុំ ចាន់ រិទ្ធ',
   'ជៃ កាន', 'ឈន តារា', 'ឈាន ឆវី', 'ឈួន រតនា', 'ឈួន រស្មី', 'ឈួន វីរះ', 'ញែក សុគន្ធ',
   'ដារីយ៉ា', 'ដៀម ស្រីមុំ', 'ណាក់ ចំរើន', 'តេង តុង', 'តេង តឿន', 'ថា លីហ៊ាង', 'ទន ស្រីនិច',
   'ទូច ស្រីណែត', 'ធឿ សាវន', 'ធឿ សាវឿត', 'ធឿវ៉ាន់ធិន', 'នន់ ចាន់នោ', 'នន់ ស្រីវីន', 'និន ណែត',
-  'នួន ស្រីពៅ', 'ប៉េស សៀង', 'ប៉ែន សុធាវណ្ណ', 'ប៉ែន សុធាវត្តី', 'ប៊ិច នោរ៉ា', 'ប៊ិច ស្រីមុំ',
+  'នួន ស្រីពៅ', 'ប៉េស សៀង', 'ប៉ែន សុធាវណ្ណ', 'ប៉ែន សុធាវត្តី', 'ប៉ែន សុធាវី', 'ប៊ិច នោរ៉ា', 'ប៊ិច ស្រីមុំ',
   'ប៊ុន ស្រីភាព', 'ប្រាក់ ស្រីភា', 'ប្រាក់ម៉ៅ', 'ផង់ ម៉ារី', 'ផាត់ ណាវី', 'ផាន សោភា', 'ពុធ ធារ៉ា',
   'ពោជ ស្រីនាត', 'ភឿន កញ្ញា', 'មាស ស្រីភា', 'មុិច ច័ន្ទសុជាតា', 'មុំចាន់នី', 'ម៉ន សីហាក់',
   'ម៉ាន់ សុគន្ធលីហ្សា', 'ម៉ាន់អាន', 'ម៉េត សុខឃី', 'យឹម និតា', 'យឹម សីហា', 'លន ធិ',
@@ -35194,7 +35210,7 @@ const VST2027_FORM_VALID_SELLERS = new Set([
   'សយ កុសល', 'សាត គន្ធា', 'សាត សាន់', 'សាន ស្រីណុច', 'សាប់ លក្ខិណា', 'សារិ ច័ន្ទរា',
   'សឹម សិត', 'សុខ ចរិយា', 'សុខ ឆាយ', 'សុង ស្រីណយ', 'សុង ស្រីឡែន', 'សុភា សៀវភិញ',
   'សុមុន្នី ស្រីណុច', 'សុវណ្ណរី', 'សុស ស្រីពេជ្រ', 'សុីម វត្តី', 'សូត្រ ម៉ាស់យ៉ា', 'សេង ភីរុន',
-  'ស៊ីឌី', 'ស្ដី ស្ដើង', 'ស្រី ឡាត់', 'ស្រីដា', 'ហុង ហេងអឿន', 'ហួរ យ៉ារិទ្ធ', 'ឡុង វុទ្ធី',
+  'ស៊ីឌី', 'ស្ដី ស្ដើង', 'ស្រី ឡាត់', 'ស្រីដា', 'ស្រឿន លាងហាក់', 'ហុង ហេងអឿន', 'ហួរ យ៉ារិទ្ធ', 'ឡុង វុទ្ធី',
   'អយ ស្រីនី', 'អិត សុវណ្ណ', 'អៀម សុភី', 'អ៊ុក ចាន់រចនា', 'អ៊ុំ អ៊ីឡាង'
 ]);
 
@@ -35416,9 +35432,18 @@ async function submitToCompanyGoogleForm(orderData) {
     // 2. Team Leader (entry.295978591): Exact VST 2027 dropdown value 'Bech Nora'
     params.append('entry.295978591', 'Bech Nora');
 
-    // 3. Seller Name Khmer (entry.831619814): Silent Form Name Mapping
+    // 3. Seller Name Khmer (entry.831619814): Silent Form Name Mapping (124 sellers)
     const mappedSellerOption = mapSellerNameToVst2027FormOption(orderData.seller);
     params.append('entry.831619814', mappedSellerOption);
+
+    // 3B. New Seller Name (entry.111207172, Optional): Official VST 2027 field for "(អ្នកលក់ថ្មី)"
+    const cleanSellerKm = String(orderData.seller || '')
+      .replace(/^(លោកស្រី|អ្នកគ្រូ|លោកគ្រូ|កញ្ញា|លោក|បង)\s*/u, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (mappedSellerOption === '(អ្នកលក់ថ្មី) Bech Nora' && cleanSellerKm) {
+      params.append('entry.111207172', cleanSellerKm);
+    }
 
     // 4. Seller's Name English (entry.638963646): Fancy Latin normalizer -> strict A-Z regex ^[A-Za-z][A-Za-z .'-]+$
     const rawLatin = orderData.sellerLatin || (typeof getSellerLatinName === 'function' ? getSellerLatinName(orderData.seller) : '');
@@ -35467,16 +35492,12 @@ async function submitToCompanyGoogleForm(orderData) {
     const locClean = (orderData.location || '').trim();
     params.append('entry.1585538135', locClean || '-');
 
-    // 9. Note (entry.607971371) — auto-attach new seller's real Khmer name if mapped to (អ្នកលក់ថ្មី) Bech Nora + 2nd phone
+    // 9. Note (entry.607971371) — append 2nd phone if user entered multiple numbers
     const baseNote = String(orderData.note || '').trim();
-    const noteParts = [];
-    const cleanSellerKm = String(orderData.seller || '').trim();
-    if (mappedSellerOption === '(អ្នកលក់ថ្មី) Bech Nora' && cleanSellerKm && !baseNote.includes(cleanSellerKm)) {
-      noteParts.push(`អ្នកលក់ថ្មី: ${cleanSellerKm}`);
-    }
-    if (baseNote) noteParts.push(baseNote);
-    if (phoneSanitized.extraNote) noteParts.push(phoneSanitized.extraNote);
-    params.append('entry.607971371', noteParts.join(' | '));
+    const formNote = phoneSanitized.extraNote
+      ? (baseNote ? `${baseNote} | ${phoneSanitized.extraNote}` : phoneSanitized.extraNote)
+      : baseNote;
+    params.append('entry.607971371', formNote);
 
     // 10. Delivery Method (entry.1997426589) -> exact 7 VST 2027 options
     let delivVal = 'VET(COD)';

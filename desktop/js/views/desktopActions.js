@@ -38,9 +38,9 @@
       return (s.includes('❌') || s.includes('no') || s.includes('មិន')) ? 'Thai ❌COD' : 'Thai ✅COD';
     }
     if (s.includes('vet') && s.includes('cod')) return 'VET(COD)';
-    if (s.includes('j&t') && s.includes('cod')) return 'J&T(COD)';
-    if (s.includes('vet')) return 'VET Express';
-    if (s.includes('j&t') || s.includes('jt')) return 'J&T Cambodia';
+    if (s.includes('j&t') && s.includes('cod')) return 'J&T (COD)';
+    if (s.includes('vet')) return 'VET';
+    if (s.includes('j&t') || s.includes('jt')) return 'J&T';
     return 'Moto';
   }
 
@@ -543,7 +543,14 @@
           fd.append('entry.588604852_month', String(parseInt(mo, 10) || (now.getMonth() + 1)));
           fd.append('entry.588604852_day', String(parseInt(dy, 10) || now.getDate()));
           fd.append('entry.295978591', 'Bech Nora');
-          fd.append('entry.831619814', d.seller || '(អ្នកលក់ថ្មី) Bech Nora');
+          const cleanDesktopSeller = String(d.seller || '').replace(/^(លោកស្រី|អ្នកគ្រូ|លោកគ្រូ|កញ្ញា|លោក|បង)\s*/u, '').replace(/\s+/g, ' ').trim();
+          const mappedDesktopSeller = (typeof window.mapSellerNameToVst2027FormOption === 'function')
+            ? window.mapSellerNameToVst2027FormOption(cleanDesktopSeller)
+            : '(អ្នកលក់ថ្មី) Bech Nora';
+          fd.append('entry.831619814', mappedDesktopSeller);
+          if (mappedDesktopSeller === '(អ្នកលក់ថ្មី) Bech Nora' && cleanDesktopSeller) {
+            fd.append('entry.111207172', cleanDesktopSeller);
+          }
           const cleanLatin = String(getProfileObj().latinName || 'Bech Nora').replace(/[^A-Za-z .'-]/g, '').replace(/\s+/g, ' ').trim();
           fd.append('entry.638963646', /^[A-Za-z][A-Za-z .'-]+$/.test(cleanLatin) ? cleanLatin : 'Bech Nora');
           const spDigits = (sellerPhoneSan.primary || '').replace(/\D/g, '');
@@ -809,6 +816,8 @@
       const validSt = ['បានដាក់ការកុម្ម៉ង់', 'បានដាក់ការកុម្មង់', 'បានរៀបចំ', 'ដល់អតិថិជន 1st', 'ដល់អតិថិជន 2nd', 'ដល់អតិថិជន 3rd', 'មិនទាន់ទូទាត់'];
       const list = (DataService.data && Array.isArray(DataService.data.personalSales))
         ? DataService.data.personalSales.filter(o => {
+            const delivL = String(o.deliveryMethod || '').toLowerCase();
+            if ((delivL.includes('thai') || delivL.includes('ថៃ')) && (delivL.includes('❌') || delivL.includes('no cod') || delivL.includes('មិន'))) return false;
             const st = String(o.codStatus || '').trim();
             if (!st || st.includes('បានទូទាត់') || st.includes('Canceled') || st.includes('ហ្វ្រី') || st.toLowerCase().includes('free')) return false;
             return validSt.some(v => st.includes(v));

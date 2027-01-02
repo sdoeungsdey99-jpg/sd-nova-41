@@ -16,6 +16,8 @@ window.Views.dashboard = function () {
   const validPendingStatuses = ['បានដាក់ការកុម្ម៉ង់', 'បានដាក់ការកុម្មង់', 'បានរៀបចំ', 'ដល់អតិថិជន 1st', 'ដល់អតិថិជន 2nd', 'ដល់អតិថិជន 3rd', 'មិនទាន់ទូទាត់'];
   const pendingCod = (data.personalSales || [])
     .filter(o => {
+      const delivL = String(o.deliveryMethod || '').toLowerCase();
+      if ((delivL.includes('thai') || delivL.includes('ថៃ')) && (delivL.includes('❌') || delivL.includes('no cod') || delivL.includes('មិន'))) return false;
       const st = String(o.codStatus || '').trim();
       if (!st || st.includes('បានទូទាត់') || st.includes('Canceled') || st.includes('ហ្វ្រី') || st.toLowerCase().includes('free')) return false;
       return validPendingStatuses.some(v => st.includes(v));
