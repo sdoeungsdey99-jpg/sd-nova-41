@@ -123,7 +123,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="bostar-icon-512.png">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="shortcut icon" href="bostar-touch-icon-180.png">
-  <link rel="manifest" href="manifest.json?v=70.51">
+  <link rel="manifest" href="manifest.json?v=70.52">
   <meta name="screen-orientation" content="portrait">
   <meta name="x5-orientation" content="portrait">
 
@@ -138,7 +138,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=70.51">
+  <link rel="stylesheet" href="styles.tailwind.css?v=70.52">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -1834,6 +1834,65 @@
     }
     .light-theme .expense-curr-inline-btn {
       background-color: #FFF1F2 !important;
+      border-color: #FDA4AF !important;
+      color: #E11D48 !important;
+    }
+    .light-theme .expense-cat-dot-btn {
+      background-color: #FFFFFF !important;
+      border-color: #CBD5E1 !important;
+      color: #475569 !important;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06) !important;
+    }
+    .light-theme .expense-cat-popover {
+      background-color: rgba(255, 255, 255, 0.98) !important;
+      border-color: #CBD5E1 !important;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16) !important;
+    }
+    .light-theme .expense-cat-popover button {
+      color: #0F172A !important;
+    }
+    .light-theme .expense-cat-popover button:hover {
+      background-color: #F1F5F9 !important;
+    }
+    .light-theme .expense-cat-popover button.exp-cat-selected {
+      background-color: #FFF1F2 !important;
+      color: #E11D48 !important;
+    }
+    .light-theme .expense-preset-tile {
+      background-color: #F8FAFC !important;
+      border-color: #E2E8F0 !important;
+    }
+    .light-theme .expense-preset-tile:hover {
+      background-color: #F1F5F9 !important;
+      border-color: #CBD5E1 !important;
+    }
+    .light-theme .expense-preset-tile .exp-preset-name {
+      color: #0F172A !important;
+    }
+    .light-theme .expense-preset-tile .exp-preset-price {
+      color: #D97706 !important;
+    }
+    .light-theme .expense-preset-add {
+      background-color: #FFF1F2 !important;
+      border-color: #FDA4AF !important;
+      color: #E11D48 !important;
+    }
+    .light-theme #expense-preset-add-drawer {
+      background-color: #FFF1F2 !important;
+      border-color: #FECDD3 !important;
+    }
+    .light-theme #expense-preset-add-drawer input {
+      background-color: #FFFFFF !important;
+      border-color: #CBD5E1 !important;
+      color: #0F172A !important;
+    }
+    .light-theme #btn-toggle-expense-preset-edit {
+      background-color: #F1F5F9 !important;
+      border-color: #CBD5E1 !important;
+      color: #334155 !important;
+    }
+    .light-theme #btn-toggle-expense-preset-edit.preset-edit-active {
+      background-color: #FFE4E6 !important;
       border-color: #FDA4AF !important;
       color: #E11D48 !important;
     }
@@ -10215,61 +10274,38 @@
       <!-- Scrollable Modal Body -->
       <div class="p-3 modal-scroll-safe-bottom overflow-y-auto flex-1 no-scrollbar space-y-2.5" id="new-expense-modal-body" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;">
 
-        <!-- Quick Presets Carousel/Chips (Settings / Profile Drawer Compact Card UI) -->
+        <!-- Quick Presets (8 Real Top Presets + 9th Custom "+ បន្ថែម" + ⚙️ Edit) -->
         <div class="settings-list-card p-3 rounded-2xl bg-[#0F1B2E] border border-white/10 shadow-lg space-y-2">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <span id="expense-presets-label" class="text-[11px] font-bold text-slate-300 flex items-center gap-1.5">
               <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
               <span>ចំណាយញឹកញាប់៖</span>
             </span>
-            <span id="expense-presets-hint" class="text-[10px] text-slate-400">ចុច ១ដើម្បីបំពេញ</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="btn-reset-expense-presets" onclick="resetExpensePresetsToDefault()" class="hidden px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 hover:text-white transition">↺ ដើម</button>
+              <button type="button" id="btn-toggle-expense-preset-edit" onclick="toggleExpensePresetEditMode()" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/5 hover:bg-white/10 border border-white/15 text-slate-300 transition active:scale-95">⚙️ កែ</button>
+            </div>
           </div>
-          <div class="grid grid-cols-3 gap-1.5 text-xs">
-            <button type="button" onclick="applyExpensePreset('កាហ្វេ', 'កម្សាន្ត & ចំណង់', 1.25)" class="relative py-1.5 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left active:scale-95 transition flex flex-col gap-0.5">
-              <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full" style="background:#F59E0B;"></span>
-              <span id="exp-preset-coffee" class="font-semibold text-slate-200 truncate pr-2">☕ កាហ្វេ</span>
-              <span class="text-[10px] text-amber-400 font-mono font-bold">$1.25</span>
-            </button>
-            <button type="button" onclick="applyExpensePreset('បាយព្រឹក', 'ហូបចុក & ប្រចាំថ្ងៃ', 1.25)" class="relative py-1.5 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left active:scale-95 transition flex flex-col gap-0.5">
-              <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full" style="background:#10B981;"></span>
-              <span id="exp-preset-breakfast" class="font-semibold text-slate-200 truncate pr-2">🍚 បាយព្រឹក</span>
-              <span class="text-[10px] text-amber-400 font-mono font-bold">$1.25</span>
-            </button>
-            <button type="button" onclick="applyExpensePreset('បាយថ្ងៃត្រង់', 'ហូបចុក & ប្រចាំថ្ងៃ', 1.50)" class="relative py-1.5 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left active:scale-95 transition flex flex-col gap-0.5">
-              <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full" style="background:#10B981;"></span>
-              <span id="exp-preset-lunch" class="font-semibold text-slate-200 truncate pr-2">🍛 ថ្ងៃត្រង់</span>
-              <span class="text-[10px] text-amber-400 font-mono font-bold">$1.50</span>
-            </button>
-            <button type="button" onclick="applyExpensePreset('បាយល្ងាច', 'ហូបចុក & ប្រចាំថ្ងៃ', 1.50)" class="relative py-1.5 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left active:scale-95 transition flex flex-col gap-0.5">
-              <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full" style="background:#10B981;"></span>
-              <span id="exp-preset-dinner" class="font-semibold text-slate-200 truncate pr-2">🍲 បាយល្ងាច</span>
-              <span class="text-[10px] text-amber-400 font-mono font-bold">$1.50</span>
-            </button>
-            <button type="button" onclick="applyExpensePreset('ចាក់សាំង', 'ផ្សេងៗ', 2.50)" class="relative py-1.5 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left active:scale-95 transition flex flex-col gap-0.5">
-              <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full" style="background:#6366F1;"></span>
-              <span id="exp-preset-fuel" class="font-semibold text-slate-200 truncate pr-2">⛽ ចាក់សាំង</span>
-              <span class="text-[10px] text-amber-400 font-mono font-bold">$2.50</span>
-            </button>
-            <button type="button" onclick="applyExpensePreset('ថ្លៃកង់បី / PassApp', 'ផ្សេងៗ', 1.50)" class="relative py-1.5 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left active:scale-95 transition flex flex-col gap-0.5">
-              <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full" style="background:#6366F1;"></span>
-              <span id="exp-preset-tuktuk" class="font-semibold text-slate-200 truncate pr-2">🛺 កង់បី</span>
-              <span class="text-[10px] text-amber-400 font-mono font-bold">$1.50</span>
-            </button>
-            <button type="button" onclick="applyExpensePreset('ទឹកសុទ្ធ / ភេសជ្ជៈ', 'ហូបចុក & ប្រចាំថ្ងៃ', 0.75)" class="relative py-1.5 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left active:scale-95 transition flex flex-col gap-0.5">
-              <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full" style="background:#10B981;"></span>
-              <span id="exp-preset-water" class="font-semibold text-slate-200 truncate pr-2">🥤 ទឹកសុទ្ធ</span>
-              <span class="text-[10px] text-amber-400 font-mono font-bold">$0.75</span>
-            </button>
-            <button type="button" onclick="applyExpensePreset('កាតទូរស័ព្ទ / Net', 'ចំណាយថេរ', 2.00)" class="relative py-1.5 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left active:scale-95 transition flex flex-col gap-0.5">
-              <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full" style="background:#F43F5E;"></span>
-              <span id="exp-preset-net" class="font-semibold text-slate-200 truncate pr-2">📶 កាតទូរស័ព្ទ</span>
-              <span class="text-[10px] text-amber-400 font-mono font-bold">$2.00</span>
-            </button>
-            <button type="button" onclick="applyExpensePreset('នំចំណី / អាហារសម្រន់', 'កម្សាន្ត & ចំណង់', 1.00)" class="relative py-1.5 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left active:scale-95 transition flex flex-col gap-0.5">
-              <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full" style="background:#F59E0B;"></span>
-              <span id="exp-preset-snack" class="font-semibold text-slate-200 truncate pr-2">🍰 នំចំណី</span>
-              <span class="text-[10px] text-amber-400 font-mono font-bold">$1.00</span>
-            </button>
+          <div id="expense-presets-grid" class="grid grid-cols-3 gap-1.5 text-xs">
+            <!-- Populated dynamically by renderExpensePresetsGrid() -->
+          </div>
+          <!-- Inline Add Custom Preset Drawer -->
+          <div id="expense-preset-add-drawer" class="hidden p-2.5 rounded-xl bg-black/35 border border-rose-500/30 space-y-2 animate-fade-in">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-rose-400">➕ បន្ថែមចំណាយញឹកញាប់ផ្ទាល់ខ្លួន</span>
+              <span id="expense-new-preset-cat-label" class="text-[10px] text-slate-400 truncate max-w-[130px]">ផ្សេងៗ</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input type="text" id="expense-new-preset-name" placeholder="ឧ. ជូនអ្នកផ្ទះ, សាំង..." class="flex-1 h-8 bg-black/45 border border-white/15 rounded-lg px-2.5 text-white placeholder-slate-500 text-xs focus:outline-none focus:border-rose-500">
+              <input type="number" id="expense-new-preset-price" inputmode="decimal" step="0.25" min="0" placeholder="$0.00" class="w-20 h-8 bg-black/45 border border-white/15 rounded-lg px-2 text-white placeholder-slate-500 font-mono font-bold text-xs focus:outline-none focus:border-rose-500">
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <div id="expense-new-preset-dots" class="flex items-center gap-1.5 flex-wrap"></div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="toggleExpensePresetAddDrawer(false)" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-slate-300 font-semibold">បោះបង់</button>
+                <button type="button" onclick="saveCustomExpensePreset()" class="px-3 py-1 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-[11px] font-bold active:scale-95 transition">✓ រក្សាទុក</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -11277,7 +11313,7 @@
 
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="dataService.js?v=70.51"></script>
-  <script src="app.min.js?v=70.51"></script>
+  <script src="dataService.js?v=70.52"></script>
+  <script src="app.min.js?v=70.52"></script>
 </body>
 </html>
