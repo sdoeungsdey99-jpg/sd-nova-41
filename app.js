@@ -24456,7 +24456,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.56';
+const CURRENT_APP_VERSION = '70.57';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -35873,9 +35873,9 @@ function setThaiMedicineType(type) {
   const btnNormal = document.getElementById('btn-thai-med-normal');
   const btnOld = document.getElementById('btn-thai-med-old');
 
-  const activeNormal = 'px-2 py-0.5 rounded-md text-[10px] font-bold transition bg-orange-500/25 text-orange-300 border border-orange-500/50 active:scale-95 whitespace-nowrap';
-  const activeOld = 'px-2 py-0.5 rounded-md text-[10px] font-bold transition bg-sky-500/25 text-sky-300 border border-sky-500/50 active:scale-95 whitespace-nowrap';
-  const inactiveCls = 'px-2 py-0.5 rounded-md text-[10px] font-bold transition text-slate-400 hover:text-white border border-transparent active:scale-95 whitespace-nowrap';
+  const activeNormal = 'thai-med-active-normal px-2 py-0.5 rounded-md text-[10px] font-bold transition bg-orange-500/25 text-orange-300 border border-orange-500/50 active:scale-95 whitespace-nowrap';
+  const activeOld = 'thai-med-active-old px-2 py-0.5 rounded-md text-[10px] font-bold transition bg-sky-500/25 text-sky-300 border border-sky-500/50 active:scale-95 whitespace-nowrap';
+  const inactiveCls = 'thai-med-inactive px-2 py-0.5 rounded-md text-[10px] font-bold transition text-slate-400 hover:text-white border border-transparent active:scale-95 whitespace-nowrap';
 
   if (btnNormal) btnNormal.className = (currentThaiMedicineType === 'ថ្នាំធម្មតា') ? activeNormal : inactiveCls;
   if (btnOld) btnOld.className = (currentThaiMedicineType === 'ថ្នាំចាស់') ? activeOld : inactiveCls;

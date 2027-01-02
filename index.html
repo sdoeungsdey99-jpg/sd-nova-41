@@ -123,7 +123,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="bostar-icon-512.png">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="shortcut icon" href="bostar-touch-icon-180.png">
-  <link rel="manifest" href="manifest.json?v=70.56">
+  <link rel="manifest" href="manifest.json?v=70.57">
   <meta name="screen-orientation" content="portrait">
   <meta name="x5-orientation" content="portrait">
 
@@ -138,7 +138,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=70.56">
+  <link rel="stylesheet" href="styles.tailwind.css?v=70.57">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -1906,6 +1906,33 @@
       background-color: #FFE4E6 !important;
       border-color: #FDA4AF !important;
       color: #E11D48 !important;
+    }
+    .light-theme #order-thai-medicine-row {
+      background-color: #F1F5F9 !important;
+      border-color: #CBD5E1 !important;
+    }
+    .light-theme #btn-thai-med-normal.thai-med-active-normal {
+      background-color: #FFF7ED !important;
+      border-color: #F97316 !important;
+      color: #C2410C !important;
+      box-shadow: 0 1px 2px rgba(249, 115, 22, 0.14) !important;
+    }
+    .light-theme #btn-thai-med-old.thai-med-active-old {
+      background-color: #F0F9FF !important;
+      border-color: #0284C7 !important;
+      color: #0369A1 !important;
+      box-shadow: 0 1px 2px rgba(2, 132, 199, 0.14) !important;
+    }
+    .light-theme #btn-thai-med-normal.thai-med-inactive,
+    .light-theme #btn-thai-med-old.thai-med-inactive {
+      background-color: transparent !important;
+      border-color: transparent !important;
+      color: #64748B !important;
+    }
+    .light-theme #btn-thai-med-normal.thai-med-inactive:hover,
+    .light-theme #btn-thai-med-old.thai-med-inactive:hover {
+      color: #0F172A !important;
+      background-color: rgba(15, 23, 42, 0.05) !important;
     }
     .light-theme #app-update-modal,
     .light-theme #app-wide-security-modal,
@@ -9930,11 +9957,11 @@
             <div id="order-thai-medicine-row" class="hidden shrink-0 flex items-center bg-black/45 border border-white/10 rounded-lg p-0.5 gap-0.5">
               <input type="hidden" id="order-field-thai-medicine" value="ថ្នាំធម្មតា">
               <button type="button" id="btn-thai-med-normal" onclick="setThaiMedicineType('ថ្នាំធម្មតា')"
-                      class="px-2 py-0.5 rounded-md text-[10px] font-bold transition bg-orange-500/25 text-orange-300 border border-orange-500/50 active:scale-95 whitespace-nowrap">
+                      class="thai-med-active-normal px-2 py-0.5 rounded-md text-[10px] font-bold transition bg-orange-500/25 text-orange-300 border border-orange-500/50 active:scale-95 whitespace-nowrap">
                 ថ្នាំធម្មតា
               </button>
               <button type="button" id="btn-thai-med-old" onclick="setThaiMedicineType('ថ្នាំចាស់')"
-                      class="px-2 py-0.5 rounded-md text-[10px] font-bold transition text-slate-400 hover:text-white border border-transparent active:scale-95 whitespace-nowrap">
+                      class="thai-med-inactive px-2 py-0.5 rounded-md text-[10px] font-bold transition text-slate-400 hover:text-white border border-transparent active:scale-95 whitespace-nowrap">
                 ថ្នាំចាស់
               </button>
             </div>
@@ -11324,7 +11351,7 @@
 
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="dataService.js?v=70.56"></script>
-  <script src="app.min.js?v=70.56"></script>
+  <script src="dataService.js?v=70.57"></script>
+  <script src="app.min.js?v=70.57"></script>
 </body>
 </html>
