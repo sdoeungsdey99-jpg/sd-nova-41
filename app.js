@@ -9130,9 +9130,9 @@ function getDashboardViewHTML() {
         </button>
       </div>
 
-      <!-- Expenses List (Show exact latest 3 full rows — zero clipping, fixed card height even with 4+ items) -->
-      <div class="space-y-1.5">
-        ${sortedFilteredExpenses.slice(0, 3).map((e, idx) => {
+      <!-- Expenses List (Exact 3-row visible height max-h-[192px], scrollable inside when 4+ items so card height stays fixed) -->
+      <div class="space-y-1.5 max-h-[192px] overflow-y-auto no-scrollbar">
+        ${sortedFilteredExpenses.slice(0, 15).map((e, idx) => {
           const dotColor = typeof getExpenseCategoryDotColor === 'function' ? getExpenseCategoryDotColor(e.category) : '#6366F1';
           return `
           <div class="p-2.5 rounded-2xl bg-black/25 border border-white/5 flex items-center justify-between text-xs transition select-none">
@@ -24455,7 +24455,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.50';
+const CURRENT_APP_VERSION = '70.51';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
