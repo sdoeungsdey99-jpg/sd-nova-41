@@ -9130,10 +9130,11 @@ function getDashboardViewHTML() {
         </button>
       </div>
 
-      <!-- Expenses List (Exact 3 full visible rows max-h-[202px], scrollable inside when 4+ items so card height stays fixed) -->
-      <div class="space-y-1.5 max-h-[202px] overflow-y-auto no-scrollbar">
+      <!-- Expenses List (Exact 3 full visible rows max-h-[186px], scrollable inside when 4+ items so card height stays fixed) -->
+      <div class="space-y-1.5 max-h-[186px] overflow-y-auto no-scrollbar">
         ${sortedFilteredExpenses.slice(0, 15).map((e, idx) => {
           const dotColor = typeof getExpenseCategoryDotColor === 'function' ? getExpenseCategoryDotColor(e.category) : '#6366F1';
+          const catDisp = e.category ? (typeof formatExpenseCategoryLabel === 'function' ? formatExpenseCategoryLabel(e.category, isEn) : e.category) : '';
           return `
           <div class="p-2.5 rounded-2xl bg-black/25 border border-white/5 flex items-center justify-between text-xs transition select-none">
             <div class="flex items-center gap-2.5 min-w-0 pr-2">
@@ -9141,11 +9142,11 @@ function getDashboardViewHTML() {
                 ${idx + 1}
               </span>
               <div class="min-w-0">
-                <p class="text-white font-medium text-xs truncate leading-tight">${e.description || e.category || 'ចំណាយទូទៅ'}</p>
+                <p class="text-white font-medium text-xs truncate leading-tight">${e.description || catDisp || (isEn ? 'General Expense' : 'ចំណាយទូទៅ')}</p>
                 <div class="flex items-center gap-1.5 text-[10px] text-slate-400 mt-0.5 font-mono">
                   <span>${e.date}</span>
                   ${e.time ? `<span class="text-amber-300">${e.time}</span>` : ''}
-                  ${e.category ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-white/5 text-slate-300 font-sans"><span class="w-1.5 h-1.5 rounded-full shrink-0" style="display:inline-block;background:${dotColor};"></span><span>${e.category}</span></span>` : ''}
+                  ${catDisp ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-white/5 text-slate-300 font-sans"><span class="w-1.5 h-1.5 rounded-full shrink-0" style="display:inline-block;background:${dotColor};"></span><span>${catDisp}</span></span>` : ''}
                 </div>
               </div>
             </div>
@@ -24455,7 +24456,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.54';
+const CURRENT_APP_VERSION = '70.55';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -39965,7 +39966,16 @@ function renderExpensePresetsGrid() {
     editBtn.classList.toggle('text-rose-300', isExpensePresetEditMode);
     editBtn.classList.toggle('border-rose-500/40', isExpensePresetEditMode);
   }
-  if (resetBtn) resetBtn.classList.toggle('hidden', !isExpensePresetEditMode);
+  if (resetBtn) {
+    resetBtn.textContent = isEn ? '↺ Reset' : '↺ ដើម';
+    resetBtn.classList.toggle('hidden', !isExpensePresetEditMode);
+  }
+  const drawerNameInp = document.getElementById('expense-new-preset-name');
+  if (drawerNameInp) drawerNameInp.placeholder = isEn ? 'e.g. Family support, Fuel...' : 'ឧ. ជូនអ្នកផ្ទះ, សាំង...';
+  const drawerCancelBtn = document.getElementById('btn-expense-preset-cancel');
+  if (drawerCancelBtn) drawerCancelBtn.textContent = isEn ? 'Cancel' : 'បោះបង់';
+  const drawerSaveBtn = document.getElementById('btn-expense-preset-save');
+  if (drawerSaveBtn) drawerSaveBtn.textContent = isEn ? '✓ Save' : '✓ រក្សាទុក';
 
   grid.innerHTML = list.map((p, idx) => {
     const col = getExpenseCategoryDotColor(p.cat);
@@ -39979,7 +39989,7 @@ function renderExpensePresetsGrid() {
            role="button"
            class="expense-preset-tile relative py-1.5 px-2 rounded-xl bg-white/5 hover:bg-white/10 border ${isEditingThis ? 'border-rose-400 ring-1 ring-rose-400/50' : 'border-white/10'} text-left active:scale-95 transition flex flex-col gap-0.5 cursor-pointer select-none">
         ${isExpensePresetEditMode
-          ? `<button type="button" onclick="event.stopPropagation(); deleteCustomExpensePreset(${idx})" title="លុប" class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-[9px] font-black flex items-center justify-center shadow active:scale-90">✕</button>`
+          ? `<button type="button" onclick="event.stopPropagation(); deleteCustomExpensePreset(${idx})" title="${isEn ? 'Delete' : 'លុប'}" class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-[9px] font-black flex items-center justify-center shadow active:scale-90">✕</button>`
           : `<span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full" style="background:${col};"></span>`}
         <span class="exp-preset-name font-semibold text-slate-200 truncate pr-2">${p.icon ? p.icon + ' ' : ''}${disp}</span>
         <span class="exp-preset-price text-[10px] text-amber-400 font-mono font-bold">$${priceNum.toFixed(2)}</span>
@@ -39997,7 +40007,7 @@ function renderExpensePresetsGrid() {
   if (dotsWrap) {
     dotsWrap.innerHTML = EXPENSE_SHEET_CATEGORIES.map(c => {
       const active = c.key === newCustomPresetCat;
-      return `<button type="button" onclick="pickNewCustomPresetCat('${c.key}')" title="${c.key}" class="w-5 h-5 rounded-full transition ${active ? 'ring-2 ring-rose-400 scale-110' : 'opacity-75 hover:opacity-100'}" style="background:${c.color};"></button>`;
+      return `<button type="button" onclick="pickNewCustomPresetCat('${c.key}')" title="${isEn ? c.en : c.key}" class="w-5 h-5 rounded-full transition ${active ? 'ring-2 ring-rose-400 scale-110' : 'opacity-75 hover:opacity-100'}" style="background:${c.color};"></button>`;
     }).join('');
   }
   if (catLbl) {
@@ -40021,13 +40031,14 @@ function openEditExpensePreset(idx) {
   const list = getSavedExpensePresets();
   const p = list[idx];
   if (!p) return;
+  const isEn = appState && appState.language === 'en';
   editingExpensePresetIdx = idx;
   newCustomPresetCat = p.cat || 'ផ្សេងៗ';
   const drawer = document.getElementById('expense-preset-add-drawer');
   const titleEl = document.getElementById('expense-preset-drawer-title');
   const nameInp = document.getElementById('expense-new-preset-name');
   const priceInp = document.getElementById('expense-new-preset-price');
-  if (titleEl) titleEl.textContent = '✏️ កែសម្រួលចំណាយញឹកញាប់';
+  if (titleEl) titleEl.textContent = isEn ? '✏️ Edit Preset' : '✏️ កែសម្រួលចំណាយញឹកញាប់';
   if (nameInp) nameInp.value = p.name || '';
   if (priceInp) priceInp.value = Number(p.price || 0).toFixed(2);
   if (drawer) drawer.classList.remove('hidden');
@@ -40066,12 +40077,13 @@ function deleteCustomExpensePreset(idx) {
 window.deleteCustomExpensePreset = deleteCustomExpensePreset;
 
 function resetExpensePresetsToDefault() {
+  const isEn = appState && appState.language === 'en';
   try { localStorage.removeItem(EXPENSE_PRESETS_STORAGE_KEY); } catch (_) {}
   isExpensePresetEditMode = false;
   editingExpensePresetIdx = -1;
   toggleExpensePresetAddDrawer(false);
   renderExpensePresetsGrid();
-  if (typeof showToastNotification === 'function') showToastNotification('បានស្ដារ Preset ដើមវិញ ✓');
+  if (typeof showToastNotification === 'function') showToastNotification(isEn ? 'Default presets restored ✓' : 'បានស្ដារចំណាយរហ័សដើមវិញ ✓');
 }
 window.resetExpensePresetsToDefault = resetExpensePresetsToDefault;
 
@@ -40084,12 +40096,13 @@ window.pickNewCustomPresetCat = pickNewCustomPresetCat;
 function toggleExpensePresetAddDrawer(show) {
   const drawer = document.getElementById('expense-preset-add-drawer');
   if (!drawer) return;
+  const isEn = appState && appState.language === 'en';
   if (show) {
     editingExpensePresetIdx = -1;
     const titleEl = document.getElementById('expense-preset-drawer-title');
     const nameInp = document.getElementById('expense-new-preset-name');
     const priceInp = document.getElementById('expense-new-preset-price');
-    if (titleEl) titleEl.textContent = '➕ បន្ថែមចំណាយញឹកញាប់ផ្ទាល់ខ្លួន';
+    if (titleEl) titleEl.textContent = isEn ? '➕ Add Custom Preset' : '➕ បន្ថែមចំណាយញឹកញាប់ផ្ទាល់ខ្លួន';
     if (nameInp) nameInp.value = '';
     if (priceInp) priceInp.value = '';
     drawer.classList.remove('hidden');
@@ -40103,12 +40116,13 @@ function toggleExpensePresetAddDrawer(show) {
 window.toggleExpensePresetAddDrawer = toggleExpensePresetAddDrawer;
 
 function saveCustomExpensePreset() {
+  const isEn = appState && appState.language === 'en';
   const nameInp = document.getElementById('expense-new-preset-name');
   const priceInp = document.getElementById('expense-new-preset-price');
   const name = (nameInp?.value || '').trim();
   const price = Math.max(0, parseFloat(priceInp?.value || '0') || 0);
   if (!name) {
-    if (typeof showToastNotification === 'function') showToastNotification('សូមបញ្ចូលឈ្មោះចំណាយ!');
+    if (typeof showToastNotification === 'function') showToastNotification(isEn ? 'Please enter expense name!' : 'សូមបញ្ចូលឈ្មោះចំណាយ!');
     return;
   }
   const list = getSavedExpensePresets();
@@ -40124,7 +40138,7 @@ function saveCustomExpensePreset() {
     saveExpensePresetsList(list);
     toggleExpensePresetAddDrawer(false);
     renderExpensePresetsGrid();
-    if (typeof showToastNotification === 'function') showToastNotification('បានកែ Preset រួចរាល់ ✓');
+    if (typeof showToastNotification === 'function') showToastNotification(isEn ? 'Quick preset updated ✓' : 'បានកែចំណាយរហ័សរួចរាល់ ✓');
     return;
   }
   list.push({ icon: '✨', name, cat, price });
@@ -40133,7 +40147,7 @@ function saveCustomExpensePreset() {
   if (priceInp) priceInp.value = '';
   toggleExpensePresetAddDrawer(false);
   renderExpensePresetsGrid();
-  if (typeof showToastNotification === 'function') showToastNotification('បានបន្ថែម Preset ថ្មី ✓');
+  if (typeof showToastNotification === 'function') showToastNotification(isEn ? 'Quick preset added ✓' : 'បានបន្ថែមចំណាយរហ័ស ✓');
 }
 window.saveCustomExpensePreset = saveCustomExpensePreset;
 
