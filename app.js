@@ -24452,7 +24452,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.46';
+const CURRENT_APP_VERSION = '70.47';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -35186,7 +35186,9 @@ const VST2027_FORM_SELLER_ALIASES = {
   'ម៉ិច ច័ន្ទសុជាតា': 'មុិច ច័ន្ទសុជាតា',
   'ស្តី ស្តើង': 'ស្ដី ស្ដើង',
   'ស៊ីម វត្តី': 'សុីម វត្តី',
-  'ជុំ ចាន់រិទ្ធ': 'ជុំ ចាន់ រិទ្ធ'
+  'ជុំ ចាន់រិទ្ធ': 'ជុំ ចាន់ រិទ្ធ',
+  'នឿន សុីវលី': 'នឿន ស៊ីវលី',
+  'ឃឿន ខេម៉ា': 'ឃឿន ខេមា'
 };
 
 const VST2027_FORM_VALID_SELLERS = new Set([
@@ -35195,14 +35197,14 @@ const VST2027_FORM_VALID_SELLERS = new Set([
   '(អ្នកលក់ថ្មី) Nhem Somrith', '(អ្នកលក់ថ្មី) Sarun Chhayhor', '(អ្នកលក់ថ្មី) Sovannary',
   '(អ្នកលក់ថ្មី) Teng Toeun', '(អ្នកលក់ថ្មី) Vann Sitha', '(អ្នកលក់ថ្មី) Vann Theary',
   '(អ្នកលក់ថ្មី) Vann Thida', '(អ្នកលក់ថ្មី) Vireak & Moeuk', 'CEO',
-  'កន សុធារ៉ា', 'ខឹម ស្រីលាប', 'ខែច តូរីតា', 'គិន សុធី', 'គីម ឡាង', 'គឿន រក្សា',
-  'ឃឿន ខេម៉ា', 'ឃឿន ម៉ានោ', 'ឃឿន ស្រីនិ', 'ងី សុខណា', 'ងឿន គន្ធា', 'ងេន សុខា', 'ចាន់ ស្រីនាង',
+  'កន សុធារ៉ា', 'ខឹម ស្រីលាប', 'ខែច តូរីតា', 'គិន សុធារស', 'គិន សុធី', 'គីម ឡាង', 'គឿន រក្សា',
+  'ឃឿន ខេមា', 'ឃឿន ម៉ានោ', 'ឃឿន ស្រីនិ', 'ងី សុខណា', 'ងឿន គន្ធា', 'ងេន សុខា', 'ចាន់ ស្រីនាង',
   'ចាន់ ស្រីពៅ', 'ឆាំ ភឿន', 'ឆេង ចិន្តា', 'ឆេង រ៉ាស៊ុង', 'ឆេង សម្ផស្ស', 'ឆេង សុធី',
   'ជន់ ច័ន្ទវិច្ឆិកា', 'ជា វឌ្ឍនា', 'ជា ស្រីណាត់', 'ជាន ស្រីនិច', 'ជុន ថាវី', 'ជុំ ចាន់ រិទ្ធ',
-  'ជៃ កាន', 'ឈន តារា', 'ឈាន ឆវី', 'ឈួន រតនា', 'ឈួន រស្មី', 'ឈួន វីរះ', 'ញែក សុគន្ធ',
+  'ជៃ កាន', 'ឈន តារា', 'ឈាន ឆវី', 'ឈួន រតនា', 'ឈួន រស្មី', 'ឈួន វីរៈ', 'ឈួន វីរះ', 'ញែក សុគន្ធ',
   'ដារីយ៉ា', 'ដៀម ស្រីមុំ', 'ណាក់ ចំរើន', 'តេង តុង', 'តេង តឿន', 'ថា លីហ៊ាង', 'ទន ស្រីនិច',
   'ទូច ស្រីណែត', 'ធឿ សាវន', 'ធឿ សាវឿត', 'ធឿវ៉ាន់ធិន', 'នន់ ចាន់នោ', 'នន់ ស្រីវីន', 'និន ណែត',
-  'នួន ស្រីពៅ', 'ប៉េស សៀង', 'ប៉ែន សុធាវណ្ណ', 'ប៉ែន សុធាវត្តី', 'ប៉ែន សុធាវី', 'ប៊ិច នោរ៉ា', 'ប៊ិច ស្រីមុំ',
+  'នឿន ស៊ីវលី', 'នួន ស្រីពៅ', 'ប៉េស សៀង', 'ប៉ែន សុធាវណ្ណ', 'ប៉ែន សុធាវត្តី', 'ប៉ែន សុធាវី', 'ប៊ិច នោរ៉ា', 'ប៊ិច ស្រីមុំ',
   'ប៊ុន ស្រីភាព', 'ប្រាក់ ស្រីភា', 'ប្រាក់ម៉ៅ', 'ផង់ ម៉ារី', 'ផាត់ ណាវី', 'ផាន សោភា', 'ពុធ ធារ៉ា',
   'ពោជ ស្រីនាត', 'ភឿន កញ្ញា', 'មាស ស្រីភា', 'មុិច ច័ន្ទសុជាតា', 'មុំចាន់នី', 'ម៉ន សីហាក់',
   'ម៉ាន់ សុគន្ធលីហ្សា', 'ម៉ាន់អាន', 'ម៉េត សុខឃី', 'យឹម និតា', 'យឹម សីហា', 'លន ធិ',
@@ -39495,36 +39497,88 @@ function onExpenseDateTextInput(val) {
   }
 }
 
+const EXPENSE_SHEET_CATEGORIES = [
+  { key: 'ហូបចុក & ប្រចាំថ្ងៃ', color: '#10B981' },
+  { key: 'កម្សាន្ត & ចំណង់', color: '#F59E0B' },
+  { key: 'ចំណាយថេរ', color: '#F43F5E' },
+  { key: 'សុខភាព & ថែទាំ', color: '#EC4899' },
+  { key: 'សង្គ្រោះបន្ទាន់ & ធម៌ទាន', color: '#14B8A6' },
+  { key: 'វិនិយោគ & អភិវឌ្ឍន៍', color: '#06B6D4' },
+  { key: 'ផ្សេងៗ', color: '#6366F1' }
+];
+let openExpenseCatMenuIdx = -1;
+
+function getExpenseCategoryDotColor(catKey) {
+  const found = EXPENSE_SHEET_CATEGORIES.find(c => c.key === catKey);
+  if (found) return found.color;
+  return (typeof getExpenseCategoryStyle === 'function') ? getExpenseCategoryStyle(catKey, 0).color : '#6366F1';
+}
+
+function closeExpenseCatMenus() {
+  if (openExpenseCatMenuIdx !== -1) {
+    openExpenseCatMenuIdx = -1;
+    document.querySelectorAll('.expense-cat-popover').forEach(el => el.classList.add('hidden'));
+    document.querySelectorAll('.expense-cat-dot-btn .expense-cat-chev').forEach(el => el.classList.remove('rotate-180'));
+  }
+}
+
+function toggleExpenseRowCatMenu(event, idx) {
+  if (event) event.stopPropagation();
+  const isSame = (openExpenseCatMenuIdx === idx);
+  closeExpenseCatMenus();
+  if (!isSame) {
+    openExpenseCatMenuIdx = idx;
+    const pop = document.getElementById(`expense-cat-popover-${idx}`);
+    const chev = document.getElementById(`expense-cat-chev-${idx}`);
+    if (pop) pop.classList.remove('hidden');
+    if (chev) chev.classList.add('rotate-180');
+  }
+}
+window.toggleExpenseRowCatMenu = toggleExpenseRowCatMenu;
+
+function selectExpenseRowCategory(event, idx, catKey) {
+  if (event) event.stopPropagation();
+  if (!expenseItems[idx]) return;
+  expenseItems[idx].category = catKey;
+  expenseItems[idx].manualCat = true;
+  openExpenseCatMenuIdx = -1;
+  if (navigator.vibrate) try { navigator.vibrate(10); } catch (_) {}
+  renderExpenseItemRows();
+}
+window.selectExpenseRowCategory = selectExpenseRowCategory;
+
+if (typeof document !== 'undefined' && !window._expenseCatMenuOutsideBound) {
+  window._expenseCatMenuOutsideBound = true;
+  document.addEventListener('click', () => closeExpenseCatMenus());
+}
+
 let expenseItems = [
-  { id: 1, desc: '', amount: '', category: 'ហូបចុក & ប្រចាំថ្ងៃ', currency: 'USD' }
+  { id: 1, desc: '', amount: '', category: 'ផ្សេងៗ', currency: 'USD', manualCat: false }
 ];
 let activeExpenseRowFocusIdx = 0;
 
 function detectExpenseCategory(text) {
-  if (!text) return 'ហូបចុក & ប្រចាំថ្ងៃ';
-  const t = text.toLowerCase();
-  if (/បាយ|កាហ្វេ|ទឹក|នំ|ម្ហូប|ផ្សារ|ផ្លែឈើ|សាច់|តែ|អាហារ|គុយទាវ|បបរ|coffee|food|drink|rice|lunch|dinner|breakfast|cafe|snack|bread/.test(t)) {
-    return 'ហូបចុក & ប្រចាំថ្ងៃ';
-  }
-  if (/កុន|ភាពយន្ត|ដើរលេង|កម្សាន្ត|ច្រៀង|ខារ៉ាអូខេ|game|movie|cinema|party|chill|karaoke|travel|trip/.test(t)) {
+  if (!text || !String(text).trim()) return 'ផ្សេងៗ';
+  const t = String(text).toLowerCase();
+  if (/កាហ្វេ|ទឹកក្រូច|តែគុជ|នំ|ចេកអាំង|សាច់អាំង|ត្រីសាល់ម៉ុង|កុន|ភាពយន្ត|ដើរលេង|កម្សាន្ត|ច្រៀង|ខារ៉ាអូខេ|game|movie|cinema|party|chill|karaoke|travel|trip|coffee|cafe|snack/.test(t)) {
     return 'កម្សាន្ត & ចំណង់';
   }
-  if (/ផ្ទះ|ជួល|ថ្លៃជួល|ទឹកភ្លើង|ភ្លើង|ទឹកស្អាត|wifi|វ៉ាយហ្វាយ|អ៊ីនធឺណិត|internet|rent|bill|room/.test(t)) {
-    return 'ចំណាយថេរ';
+  if (/បាយ|ទឹកសុទ្ធ|ម្ហូប|ផ្សារ|ពង|សាច់|មាន់|បន្លែ|ផ្លែឈើ|តែ|អាហារ|គុយទាវ|បបរ|បោកអ៊ុត|បោកខោអាវ|food|drink|rice|lunch|dinner|breakfast|bread|water/.test(t)) {
+    return 'ហូបចុក & ប្រចាំថ្ងៃ';
   }
-  if (/ថ្នាំ|ពេទ្យ|គ្លីនិក|មន្ទីរពេទ្យ|កាត់សក់|ម៉ាស្សា|ហាត់ប្រាណ|gym|spa|doctor|medicine|clinic|pharmacy|fitness|massage/.test(t)) {
+  if (/ស្ទីម|សោណា|ថ្នាំ|ពេទ្យ|គ្លីនិក|មន្ទីរពេទ្យ|កាត់សក់|ម៉ាស្សា|សាប៊ូ|ហាត់ប្រាណ|gym|spa|workout|doctor|medicine|clinic|pharmacy|fitness|massage/.test(t)) {
     return 'សុខភាព & ថែទាំ';
+  }
+  if (/ផ្ទះ|ជួល|បន្ទប់|ថ្លៃជួល|ទឹកភ្លើង|ភ្លើង|ទឹកស្អាត|កាតទូរស័ព្ទ|ជូនអ្នកផ្ទះ|ផ្ញើលុយ|wifi|វ៉ាយហ្វាយ|អ៊ីនធឺណិត|internet|rent|bill|room/.test(t)) {
+    return 'ចំណាយថេរ';
   }
   if (/បុណ្យ|ការ|អាពាហ៍ពិពាហ៍|ចងដៃ|វត្ត|សង្ឃ|ទាន|ជួយ|បរិច្ចាគ|charity|wedding|funeral|donation/.test(t)) {
     return 'សង្គ្រោះបន្ទាន់ & ធម៌ទាន';
   }
-  if (/រៀន|សៀវភៅ|វគ្គសិក្សា|សាលា|course|book|invest|stock|crypto|study|training|school/.test(t)) {
+  if (/រៀន|សៀវភៅ|វគ្គសិក្សា|សាលា|វិនិយោគ|course|book|invest|stock|crypto|study|training|school/.test(t)) {
     return 'វិនិយោគ & អភិវឌ្ឍន៍';
   }
-  if (/សាំង|passapp|grab|តាក់ស៊ី|កង់បី|ជួសជុល|ឡាន|ម៉ូតូ|gas|taxi|parking|wash|repair/.test(t)) {
-    return 'ផ្សេងៗ';
-  }
-  return 'ហូបចុក & ប្រចាំថ្ងៃ';
+  return 'ផ្សេងៗ';
 }
 
 function updateActiveCurrencyButtons() {
@@ -39559,7 +39613,7 @@ function renderExpenseItemRows(highlightIdx = -1) {
   if (!container) return;
 
   if (!Array.isArray(expenseItems) || expenseItems.length === 0) {
-    expenseItems = [{ id: Date.now(), desc: '', amount: '', category: 'ហូបចុក & ប្រចាំថ្ងៃ', currency: 'USD' }];
+    expenseItems = [{ id: Date.now(), desc: '', amount: '', category: 'ផ្សេងៗ', currency: 'USD', manualCat: false }];
   }
 
   if (activeExpenseRowFocusIdx >= expenseItems.length) {
@@ -39574,18 +39628,34 @@ function renderExpenseItemRows(highlightIdx = -1) {
     const placeholderAmt = isKhr ? '10000' : '0.00';
     const stepAmt = isKhr ? '500' : '0.05';
     const safeDesc = typeof escapeHtml === 'function' ? escapeHtml(item.desc || '') : (item.desc || '');
-    const safeCat = typeof escapeHtml === 'function' ? escapeHtml(item.category || 'ហូបចុក & ប្រចាំថ្ងៃ') : (item.category || 'ហូបចុក & ប្រចាំថ្ងៃ');
+    const curCat = item.category || 'ផ្សេងៗ';
+    const safeCat = typeof escapeHtml === 'function' ? escapeHtml(curCat) : curCat;
+    const dotCol = getExpenseCategoryDotColor(curCat);
+    const isMenuOpen = (openExpenseCatMenuIdx === idx);
 
     return `
       <div class="expense-item-row flex items-center gap-1.5 group rounded-xl transition ${isHighlight ? 'expense-row-flash' : ''}" data-idx="${idx}">
-        <!-- Description input (flex-1) -->
+        <!-- Description input (flex-1) with minimalist [ ● ⌄ ] color-dot category dropdown on right -->
         <div class="flex-1 relative">
           <input type="text" 
                  value="${safeDesc}" 
                  placeholder="${appState.language === 'en' ? 'e.g. Coffee, Lunch, Fuel...' : 'ឧ. កាហ្វេ, បាយ, សាំង...'}" 
                  onfocus="activeExpenseRowFocusIdx = ${idx}; updateActiveCurrencyButtons(); if (typeof ensureExpenseInputAboveKeyboard === 'function') ensureExpenseInputAboveKeyboard(this);"
                  oninput="onExpenseItemRowChange(${idx}, 'desc', this.value)"
-                 class="expense-row-desc-input w-full h-9 bg-black/40 border border-white/10 rounded-xl px-2.5 text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 font-medium text-xs transition">
+                 class="expense-row-desc-input w-full h-9 bg-black/40 border border-white/10 rounded-xl pl-2.5 pr-11 text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 font-medium text-xs transition">
+          <button type="button"
+                  onclick="toggleExpenseRowCatMenu(event, ${idx})"
+                  title="${safeCat}"
+                  class="expense-cat-dot-btn absolute right-1 top-1/2 -translate-y-1/2 h-7 px-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center gap-1 active:scale-90 transition">
+            <span class="expense-cat-dot w-2.5 h-2.5 rounded-full shrink-0" style="background:${dotCol}; box-shadow:0 0 0 2px ${dotCol}33;"></span>
+            <svg id="expense-cat-chev-${idx}" class="expense-cat-chev w-2.5 h-2.5 text-slate-400 transition-transform duration-150 ${isMenuOpen ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="expense-cat-popover-${idx}" class="expense-cat-popover ${isMenuOpen ? '' : 'hidden'} sd-unified-popover absolute right-0 top-full mt-1.5 w-52 p-1.5 rounded-2xl bg-[#0F1B2E]/98 border border-white/15 shadow-2xl backdrop-blur-xl z-[80]">
+            ${EXPENSE_SHEET_CATEGORIES.map(c => {
+              const sel = (c.key === curCat);
+              return `<button type="button" onclick="selectExpenseRowCategory(event, ${idx}, '${c.key}')" class="w-full px-2.5 py-2 rounded-xl text-left text-[11.5px] flex items-center justify-between gap-2 transition ${sel ? 'bg-rose-500/20 text-rose-300 font-bold' : 'text-slate-200 hover:bg-white/10 font-medium'}"><span class="flex items-center gap-2 min-w-0"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${c.color};"></span><span class="truncate">${c.key}</span></span>${sel ? '<span class="text-rose-400 font-bold shrink-0">✓</span>' : ''}</button>`;
+            }).join('')}
+          </div>
           <input type="hidden" class="expense-row-cat-input" value="${safeCat}">
         </div>
 
@@ -39637,13 +39707,14 @@ function renderExpenseItemRows(highlightIdx = -1) {
 }
 
 function addExpenseItemRow(desc = '', amount = '', category = '', currency = 'USD') {
-  const cat = category || (desc ? detectExpenseCategory(desc) : 'ហូបចុក & ប្រចាំថ្ងៃ');
+  const cat = category || (desc ? detectExpenseCategory(desc) : 'ផ្សេងៗ');
   expenseItems.push({
     id: Date.now() + Math.random(),
     desc: desc,
     amount: amount,
     category: cat,
-    currency: currency || 'USD'
+    currency: currency || 'USD',
+    manualCat: Boolean(category)
   });
 
   const newIdx = expenseItems.length - 1;
@@ -39677,8 +39748,9 @@ function removeExpenseItemRow(idx) {
       id: Date.now(),
       desc: '',
       amount: '',
-      category: 'ហូបចុក & ប្រចាំថ្ងៃ',
-      currency: 'USD'
+      category: 'ផ្សេងៗ',
+      currency: 'USD',
+      manualCat: false
     };
     renderExpenseItemRows();
   }
@@ -39689,11 +39761,21 @@ function onExpenseItemRowChange(idx, field, value) {
 
   if (field === 'desc') {
     expenseItems[idx].desc = value;
-    expenseItems[idx].category = detectExpenseCategory(value);
+    if (!expenseItems[idx].manualCat) {
+      expenseItems[idx].category = detectExpenseCategory(value);
+    }
     const rowEl = document.querySelector(`.expense-item-row[data-idx="${idx}"]`);
     if (rowEl) {
       const catInp = rowEl.querySelector('.expense-row-cat-input');
       if (catInp) catInp.value = expenseItems[idx].category;
+      const dotEl = rowEl.querySelector('.expense-cat-dot');
+      const dotBtn = rowEl.querySelector('.expense-cat-dot-btn');
+      const dotCol = getExpenseCategoryDotColor(expenseItems[idx].category);
+      if (dotEl) {
+        dotEl.style.background = dotCol;
+        dotEl.style.boxShadow = `0 0 0 2px ${dotCol}33`;
+      }
+      if (dotBtn) dotBtn.title = expenseItems[idx].category;
     }
   } else if (field === 'amount') {
     const rawVal = parseFloat(value || '0');
@@ -39921,6 +40003,7 @@ function applyExpensePreset(desc, category, amount) {
     expenseItems[0].desc = desc;
     expenseItems[0].amount = finalAmount;
     expenseItems[0].category = category || detectExpenseCategory(desc);
+    expenseItems[0].manualCat = Boolean(category);
     targetIdx = 0;
   } else {
     // Append new row with USD currency by default
@@ -39929,7 +40012,8 @@ function applyExpensePreset(desc, category, amount) {
       desc: desc,
       amount: Number(amount).toFixed(2),
       category: category || detectExpenseCategory(desc),
-      currency: 'USD'
+      currency: 'USD',
+      manualCat: Boolean(category)
     });
     targetIdx = expenseItems.length - 1;
   }

@@ -50,23 +50,41 @@
   ];
 
   const EXPENSE_CATEGORIES = [
-    'Boost Ads / ផ្សព្វផ្សាយ',
-    'ហូបចុក & ប្រចាំថ្ងៃ',
-    'ថ្លៃដឹកជញ្ជូន & ប្រេងសាំង',
-    'ស្តុកទំនិញ & វេចខ្ចប់',
-    'បុគ្គលិក & កម្រៃជើងសា',
-    'ផ្សេងៗ'
+    { key: 'ហូបចុក & ប្រចាំថ្ងៃ', color: '#10B981' },
+    { key: 'កម្សាន្ត & ចំណង់', color: '#F59E0B' },
+    { key: 'ចំណាយថេរ', color: '#F43F5E' },
+    { key: 'សុខភាព & ថែទាំ', color: '#EC4899' },
+    { key: 'សង្គ្រោះបន្ទាន់ & ធម៌ទាន', color: '#14B8A6' },
+    { key: 'វិនិយោគ & អភិវឌ្ឍន៍', color: '#06B6D4' },
+    { key: 'ផ្សេងៗ', color: '#6366F1' }
   ];
+
+  function getDesktopExpenseCatColor(key) {
+    const f = EXPENSE_CATEGORIES.find(c => c.key === key);
+    return f ? f.color : '#6366F1';
+  }
+
+  function detectDesktopExpenseCategory(text) {
+    if (!text || !String(text).trim()) return 'ផ្សេងៗ';
+    const t = String(text).toLowerCase();
+    if (/កាហ្វេ|ទឹកក្រូច|តែគុជ|នំ|ចេកអាំង|សាច់អាំង|ត្រីសាល់ម៉ុង|កុន|ភាពយន្ត|ដើរលេង|កម្សាន្ត|ច្រៀង|ខារ៉ាអូខេ|game|movie|cinema|party|travel|coffee|cafe|snack/.test(t)) return 'កម្សាន្ត & ចំណង់';
+    if (/បាយ|ទឹកសុទ្ធ|ម្ហូប|ផ្សារ|ពង|សាច់|មាន់|បន្លែ|ផ្លែឈើ|គុយទាវ|បបរ|បោកអ៊ុត|បោកខោអាវ|food|rice|lunch|dinner|breakfast|water/.test(t)) return 'ហូបចុក & ប្រចាំថ្ងៃ';
+    if (/ស្ទីម|សោណា|ថ្នាំ|ពេទ្យ|គ្លីនិក|មន្ទីរពេទ្យ|កាត់សក់|ម៉ាស្សា|សាប៊ូ|ហាត់ប្រាណ|gym|spa|workout|doctor|medicine|clinic/.test(t)) return 'សុខភាព & ថែទាំ';
+    if (/ផ្ទះ|ជួល|បន្ទប់|ទឹកភ្លើង|ភ្លើង|កាតទូរស័ព្ទ|ជូនអ្នកផ្ទះ|ផ្ញើលុយ|wifi|internet|rent|bill/.test(t)) return 'ចំណាយថេរ';
+    if (/បុណ្យ|ការ|ចងដៃ|វត្ត|សង្ឃ|ទាន|ជួយ|បរិច្ចាគ|charity|wedding|donation/.test(t)) return 'សង្គ្រោះបន្ទាន់ & ធម៌ទាន';
+    if (/រៀន|សៀវភៅ|វគ្គសិក្សា|សាលា|វិនិយោគ|course|book|invest|study/.test(t)) return 'វិនិយោគ & អភិវឌ្ឍន៍';
+    return 'ផ្សេងៗ';
+  }
 
   const EXPENSE_ACCOUNTS = [
     'ABA Main (USD)', 'ABA Boosting', 'ABA Stock', 'ACLEDA (USD)', 'កាបូបក្រៅ (USD)', 'កាបូបក្រៅ (KHR)'
   ];
 
   const QUICK_EXPENSES = [
-    { label: 'Boost Page', cat: 'Boost Ads / ផ្សព្វផ្សាយ', acc: 'ABA Boosting' },
-    { label: 'ថ្លៃដឹកជញ្ជូន', cat: 'ថ្លៃដឹកជញ្ជូន & ប្រេងសាំង', acc: 'កាបូបក្រៅ (USD)' },
-    { label: 'អាហារថ្ងៃត្រង់', cat: 'ហូបចុក & ប្រចាំថ្ងៃ', acc: 'កាបូបក្រៅ (KHR)' },
-    { label: 'ប្រេងសាំង', cat: 'ថ្លៃដឹកជញ្ជូន & ប្រេងសាំង', acc: 'កាបូបក្រៅ (USD)' }
+    { label: 'កាហ្វេ', cat: 'កម្សាន្ត & ចំណង់', acc: 'កាបូបក្រៅ (KHR)' },
+    { label: 'បាយថ្ងៃត្រង់', cat: 'ហូបចុក & ប្រចាំថ្ងៃ', acc: 'កាបូបក្រៅ (KHR)' },
+    { label: 'ជូនអ្នកផ្ទះ', cat: 'ចំណាយថេរ', acc: 'ABA Main (USD)' },
+    { label: 'ប្រេងសាំង', cat: 'ផ្សេងៗ', acc: 'កាបូបក្រៅ (USD)' }
   ];
 
   const DELIVERY_OPTIONS = [
@@ -302,8 +320,7 @@
       'មានការកុម្ម៉ង់ទំនិញថ្មីចូល', '',
       `Order Row: ${d.orderId.startsWith('#') ? d.orderId : '#' + d.orderId}`,
       `ចំនួនទិញ (Sale): ${sale} ប្រអប់`,
-      `ប្រអប់ថែម (Bonus): ${d.free} ប្រអប់${d.free > 0 ? ` [${d.freeProduct}]` : ''}`,
-      `សរុប (Total): ${sale + d.free} ប្រអប់`, '',
+      `សរុប (Total): ${sale} ប្រអប់`, '',
       `កាលបរិច្ឆេទ (Date): ${d.date}`,
       `ថ្នាក់ដឹកនាំ (Team): ${team}`,
       `ឈ្មោះអ្នកលក់: ${d.seller || 'ស្តី ស្តើង'}${d.sellerPhone ? ` (${d.sellerPhone})` : ''}`
@@ -544,14 +561,18 @@
           fd.append('entry.588604852_day', String(parseInt(dy, 10) || now.getDate()));
           fd.append('entry.295978591', 'Bech Nora');
           const cleanDesktopSeller = String(d.seller || '').replace(/^(លោកស្រី|អ្នកគ្រូ|លោកគ្រូ|កញ្ញា|លោក|បង)\s*/u, '').replace(/\s+/g, ' ').trim();
-          const mappedDesktopSeller = (typeof window.mapSellerNameToVst2027FormOption === 'function')
-            ? window.mapSellerNameToVst2027FormOption(cleanDesktopSeller)
+          const mappedDesktopSeller = (window.BostarCore && typeof window.BostarCore.mapSellerNameToVst2027FormOption === 'function')
+            ? window.BostarCore.mapSellerNameToVst2027FormOption(cleanDesktopSeller)
             : '(អ្នកលក់ថ្មី) Bech Nora';
           fd.append('entry.831619814', mappedDesktopSeller);
           if (mappedDesktopSeller === '(អ្នកលក់ថ្មី) Bech Nora' && cleanDesktopSeller) {
             fd.append('entry.111207172', cleanDesktopSeller);
           }
-          const cleanLatin = String(getProfileObj().latinName || 'Bech Nora').replace(/[^A-Za-z .'-]/g, '').replace(/\s+/g, ' ').trim();
+          const matchedSellerObj = getAllHierarchySellers(null).find(s => s.km === cleanDesktopSeller || s.km === d.seller);
+          const rawLatin = (matchedSellerObj && matchedSellerObj.latin) || getProfileObj().latinName || 'Bech Nora';
+          let cleanLatin = String(rawLatin).replace(/[øØ]/g, m => m === 'Ø' ? 'O' : 'o').replace(/[łŁ]/g, m => m === 'Ł' ? 'L' : 'l');
+          try { cleanLatin = cleanLatin.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch (_) {}
+          cleanLatin = cleanLatin.replace(/[^A-Za-z .'-]/g, '').replace(/\s+/g, ' ').trim();
           fd.append('entry.638963646', /^[A-Za-z][A-Za-z .'-]+$/.test(cleanLatin) ? cleanLatin : 'Bech Nora');
           const spDigits = (sellerPhoneSan.primary || '').replace(/\D/g, '');
           fd.append('entry.2017049727', (spDigits.length >= 8 && spDigits.length <= 12) ? sellerPhoneSan.primary : '000 000 0000');
@@ -625,13 +646,27 @@
             ${QUICK_EXPENSES.map((q, idx) => `<button type="button" class="filter-pill" style="padding:4px 10px; font-size:11.5px;" onclick="DesktopActions.applyQuickExpense(${idx})">${q.label}</button>`).join('')}
           </div>
 
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-            <div><label style="font-size:11.5px; color:var(--text-muted); display:block; margin-bottom:4px;">ប្រភេទចំណាយ</label><select id="de-category" class="erp-input" style="width:100%;">${EXPENSE_CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}</select></div>
-            <div><label style="font-size:11.5px; color:var(--text-muted); display:block; margin-bottom:4px;">គណនីបង់ប្រាក់</label><select id="de-account" class="erp-input" style="width:100%;">${EXPENSE_ACCOUNTS.map(a => `<option value="${a}">${a}</option>`).join('')}</select></div>
+          <div>
+            <label style="font-size:11.5px; color:var(--text-muted); display:block; margin-bottom:4px;">បរិយាយចំណាយ & ប្រភេទ</label>
+            <div style="position:relative;">
+              <input id="de-desc" class="erp-input" oninput="DesktopActions.onExpenseDescInput(this.value)" style="width:100%; padding-right:52px;" placeholder="ឧ. កាហ្វេ, បាយថ្ងៃត្រង់, ជូនអ្នកផ្ទះ, សាំង...">
+              <button type="button" id="de-cat-dot-btn" onclick="DesktopActions.toggleExpenseCatMenu(event)" title="ផ្សេងៗ"
+                      style="position:absolute; right:5px; top:50%; transform:translateY(-50%); height:28px; padding:0 8px; border-radius:999px; border:1px solid var(--border-subtle); background:var(--bg-surface-2); display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
+                <span id="de-cat-dot" style="width:10px; height:10px; border-radius:999px; background:#6366F1; box-shadow:0 0 0 2px #6366F133; display:inline-block;"></span>
+                <svg style="width:11px; height:11px; opacity:0.65;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div id="de-cat-popover" class="hidden" style="position:absolute; right:0; top:calc(100% + 6px); width:230px; padding:6px; border-radius:14px; background:var(--bg-surface); border:1px solid var(--border-strong); box-shadow:0 14px 32px rgba(0,0,0,0.28); z-index:90;">
+                ${EXPENSE_CATEGORIES.map(c => `<button type="button" onclick="DesktopActions.pickExpenseCategory(event, '${c.key}')" style="width:100%; padding:7px 10px; border-radius:9px; border:none; background:transparent; color:var(--text-primary); font-size:12px; font-weight:600; display:flex; align-items:center; gap:8px; cursor:pointer; text-align:left;" onmouseover="this.style.background='var(--bg-surface-2)'" onmouseout="this.style.background='transparent'"><span style="width:9px; height:9px; border-radius:999px; background:${c.color}; flex-shrink:0;"></span><span>${c.key}</span></button>`).join('')}
+              </div>
+              <input type="hidden" id="de-category" value="ផ្សេងៗ">
+              <input type="hidden" id="de-category-manual" value="0">
+            </div>
           </div>
 
-          <div><label style="font-size:11.5px; color:var(--text-muted); display:block; margin-bottom:4px;">ចំនួនទឹកប្រាក់</label><input id="de-amount" type="number" step="0.01" oninput="DesktopActions.onExpenseChange()" class="erp-input mono" style="width:100%; font-size:16px; font-weight:800;" placeholder="0.00"></div>
-          <div><label style="font-size:11.5px; color:var(--text-muted); display:block; margin-bottom:4px;">បរិយាយចំណាយ</label><input id="de-desc" class="erp-input" style="width:100%;" placeholder="ឧ. Boost Page, ថ្លៃបាយថ្ងៃត្រង់, ថ្លៃដឹក..."></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div><label style="font-size:11.5px; color:var(--text-muted); display:block; margin-bottom:4px;">ចំនួនទឹកប្រាក់</label><input id="de-amount" type="number" step="0.01" oninput="DesktopActions.onExpenseChange()" class="erp-input mono" style="width:100%; font-size:16px; font-weight:800;" placeholder="0.00"></div>
+            <div><label style="font-size:11.5px; color:var(--text-muted); display:block; margin-bottom:4px;">គណនីបង់ប្រាក់</label><select id="de-account" class="erp-input" style="width:100%;">${EXPENSE_ACCOUNTS.map(a => `<option value="${a}">${a}</option>`).join('')}</select></div>
+          </div>
           <div><label style="font-size:11.5px; color:var(--text-muted); display:block; margin-bottom:4px;">កំណត់ចំណាំ (Note)</label><input id="de-note" class="erp-input" style="width:100%;" placeholder="ព័ត៌មានបន្ថែម..."></div>
 
           <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-radius:12px; background:var(--bg-surface-2); border:1px solid var(--border-subtle);">
@@ -667,11 +702,40 @@
       const q = QUICK_EXPENSES[idx];
       if (!q) return;
       const desc = document.getElementById('de-desc');
-      const cat = document.getElementById('de-category');
       const acc = document.getElementById('de-account');
       if (desc) desc.value = q.label;
-      if (cat) cat.value = q.cat;
       if (acc) acc.value = q.acc;
+      DesktopActions.pickExpenseCategory(null, q.cat);
+    },
+    onExpenseDescInput: (val) => {
+      if (document.getElementById('de-category-manual')?.value === '1') return;
+      const cat = detectDesktopExpenseCategory(val);
+      const inp = document.getElementById('de-category');
+      const dot = document.getElementById('de-cat-dot');
+      const btn = document.getElementById('de-cat-dot-btn');
+      const col = getDesktopExpenseCatColor(cat);
+      if (inp) inp.value = cat;
+      if (dot) { dot.style.background = col; dot.style.boxShadow = `0 0 0 2px ${col}33`; }
+      if (btn) btn.title = cat;
+    },
+    toggleExpenseCatMenu: (e) => {
+      if (e) e.stopPropagation();
+      const pop = document.getElementById('de-cat-popover');
+      if (pop) pop.classList.toggle('hidden');
+    },
+    pickExpenseCategory: (e, catKey) => {
+      if (e) e.stopPropagation();
+      const inp = document.getElementById('de-category');
+      const man = document.getElementById('de-category-manual');
+      const dot = document.getElementById('de-cat-dot');
+      const btn = document.getElementById('de-cat-dot-btn');
+      const pop = document.getElementById('de-cat-popover');
+      const col = getDesktopExpenseCatColor(catKey);
+      if (inp) inp.value = catKey;
+      if (man) man.value = '1';
+      if (dot) { dot.style.background = col; dot.style.boxShadow = `0 0 0 2px ${col}33`; }
+      if (btn) btn.title = catKey;
+      if (pop) pop.classList.add('hidden');
     },
     onExpenseChange: () => updateExpenseLivePreview(),
     submitExpense: async () => {

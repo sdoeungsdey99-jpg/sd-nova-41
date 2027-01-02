@@ -42,6 +42,10 @@
 
   function calculateStock2027OrderCost(order) {
     if (!order) return 0;
+    const noteStr = String(order.note || '');
+    if (order.isReward || order.isReturn || noteStr.includes('ថ្នាំចាស់') || noteStr.includes('លក់អីវ៉ាន់ត្រឡប់') || noteStr.includes('លក់រង្វាន់')) {
+      return 0;
+    }
     const qYL = Number(order.qtyYL) || 0;
     const qYLP = Number(order.qtyYLP) || 0;
     const qKN = Number(order.qtyKN) || 0;
@@ -49,6 +53,53 @@
     const qSG = Number(order.qtySG) || 0;
     const qEmmi = Number(order.qtyEmmi) || 0;
     return ((qYL + qYLP + qKN + qPDO + qSG) * COST_STANDARD) + (qEmmi * COST_EMMI);
+  }
+
+  // VST 2027 Official Google Form Seller Whitelist (127 sellers — Shared SSOT for Mobile & Desktop)
+  const VST2027_FORM_SELLER_ALIASES = {
+    'ហ៊ួរ យ៉ារិទ្ធ': 'ហួរ យ៉ារិទ្ធ',
+    'ម៉ិច ច័ន្ទសុជាតា': 'មុិច ច័ន្ទសុជាតា',
+    'ស្តី ស្តើង': 'ស្ដី ស្ដើង',
+    'ស៊ីម វត្តី': 'សុីម វត្តី',
+    'ជុំ ចាន់រិទ្ធ': 'ជុំ ចាន់ រិទ្ធ',
+    'នឿន សុីវលី': 'នឿន ស៊ីវលី',
+    'ឃឿន ខេម៉ា': 'ឃឿន ខេមា'
+  };
+
+  const VST2027_FORM_VALID_SELLERS = new Set([
+    '(អ្នកលក់ថ្មី) Bech Nora', '(អ្នកលក់ថ្មី) Chhorn Dara', '(អ្នកលក់ថ្មី) Chhoun Vireak',
+    '(អ្នកលក់ថ្មី) Hong Heng Oeurn', '(អ្នកលក់ថ្មី) Long Vuthy', '(អ្នកលក់ថ្មី) Meng Samoeuk',
+    '(អ្នកលក់ថ្មី) Nhem Somrith', '(អ្នកលក់ថ្មី) Sarun Chhayhor', '(អ្នកលក់ថ្មី) Sovannary',
+    '(អ្នកលក់ថ្មី) Teng Toeun', '(អ្នកលក់ថ្មី) Vann Sitha', '(អ្នកលក់ថ្មី) Vann Theary',
+    '(អ្នកលក់ថ្មី) Vann Thida', '(អ្នកលក់ថ្មី) Vireak & Moeuk', 'CEO',
+    'កន សុធារ៉ា', 'ខឹម ស្រីលាប', 'ខែច តូរីតា', 'គិន សុធារស', 'គិន សុធី', 'គីម ឡាង', 'គឿន រក្សា',
+    'ឃឿន ខេមា', 'ឃឿន ម៉ានោ', 'ឃឿន ស្រីនិ', 'ងី សុខណា', 'ងឿន គន្ធា', 'ងេន សុខា', 'ចាន់ ស្រីនាង',
+    'ចាន់ ស្រីពៅ', 'ឆាំ ភឿន', 'ឆេង ចិន្តា', 'ឆេង រ៉ាស៊ុង', 'ឆេង សម្ផស្ស', 'ឆេង សុធី',
+    'ជន់ ច័ន្ទវិច្ឆិកា', 'ជា វឌ្ឍនា', 'ជា ស្រីណាត់', 'ជាន ស្រីនិច', 'ជុន ថាវី', 'ជុំ ចាន់ រិទ្ធ',
+    'ជៃ កាន', 'ឈន តារា', 'ឈាន ឆវី', 'ឈួន រតនា', 'ឈួន រស្មី', 'ឈួន វីរៈ', 'ឈួន វីរះ', 'ញែក សុគន្ធ',
+    'ដារីយ៉ា', 'ដៀម ស្រីមុំ', 'ណាក់ ចំរើន', 'តេង តុង', 'តេង តឿន', 'ថា លីហ៊ាង', 'ទន ស្រីនិច',
+    'ទូច ស្រីណែត', 'ធឿ សាវន', 'ធឿ សាវឿត', 'ធឿវ៉ាន់ធិន', 'នន់ ចាន់នោ', 'នន់ ស្រីវីន', 'និន ណែត',
+    'នឿន ស៊ីវលី', 'នួន ស្រីពៅ', 'ប៉េស សៀង', 'ប៉ែន សុធាវណ្ណ', 'ប៉ែន សុធាវត្តី', 'ប៉ែន សុធាវី',
+    'ប៊ិច នោរ៉ា', 'ប៊ិច ស្រីមុំ', 'ប៊ុន ស្រីភាព', 'ប្រាក់ ស្រីភា', 'ប្រាក់ម៉ៅ', 'ផង់ ម៉ារី',
+    'ផាត់ ណាវី', 'ផាន សោភា', 'ពុធ ធារ៉ា', 'ពោជ ស្រីនាត', 'ភឿន កញ្ញា', 'មាស ស្រីភា',
+    'មុិច ច័ន្ទសុជាតា', 'មុំចាន់នី', 'ម៉ន សីហាក់', 'ម៉ាន់ សុគន្ធលីហ្សា', 'ម៉ាន់អាន', 'ម៉េត សុខឃី',
+    'យឹម និតា', 'យឹម សីហា', 'លន ធិ', 'លាស ស្រីពៅ', 'វន ស្រីនិច', 'វួច ផាន់នី', 'វ៉ាន់ ធារិទ្ធ',
+    'វ៉ាន់ ធីតា', 'វ៉ាន់់ ធារី', 'សយ កុសល', 'សាត គន្ធា', 'សាត សាន់', 'សាន ស្រីណុច', 'សាប់ លក្ខិណា',
+    'សារិ ច័ន្ទរា', 'សឹម សិត', 'សុខ ចរិយា', 'សុខ ឆាយ', 'សុង ស្រីណយ', 'សុង ស្រីឡែន', 'សុភា សៀវភិញ',
+    'សុមុន្នី ស្រីណុច', 'សុវណ្ណរី', 'សុស ស្រីពេជ្រ', 'សុីម វត្តី', 'សូត្រ ម៉ាស់យ៉ា', 'សេង ភីរុន',
+    'ស៊ីឌី', 'ស្ដី ស្ដើង', 'ស្រី ឡាត់', 'ស្រីដា', 'ស្រឿន លាងហាក់', 'ហុង ហេងអឿន', 'ហួរ យ៉ារិទ្ធ',
+    'ឡុង វុទ្ធី', 'អយ ស្រីនី', 'អិត សុវណ្ណ', 'អៀម សុភី', 'អ៊ុក ចាន់រចនា', 'អ៊ុំ អ៊ីឡាង'
+  ]);
+
+  function mapSellerNameToVst2027FormOption(rawName) {
+    const cleaned = String(rawName || '')
+      .replace(/^(លោកស្រី|អ្នកគ្រូ|លោកគ្រូ|កញ្ញា|លោក|បង)\s*/u, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!cleaned) return '(អ្នកលក់ថ្មី) Bech Nora';
+    const mapped = VST2027_FORM_SELLER_ALIASES[cleaned] || cleaned;
+    if (VST2027_FORM_VALID_SELLERS.has(mapped)) return mapped;
+    return '(អ្នកលក់ថ្មី) Bech Nora';
   }
 
   function is4DayCycleYear(year) {
@@ -646,6 +697,8 @@
     exportElementAsPdf,
     printElementAsVectorPdf,
     formatProductBreakdown,
-    buildInvoiceHtml
+    buildInvoiceHtml,
+    VST2027_FORM_VALID_SELLERS,
+    mapSellerNameToVst2027FormOption
   };
 })(typeof window !== 'undefined' ? window : globalThis);
