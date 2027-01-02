@@ -24455,7 +24455,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.52';
+const CURRENT_APP_VERSION = '70.53';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -39925,14 +39925,15 @@ const DEFAULT_EXPENSE_PRESETS = [
   { icon: '🍚', name: 'បាយព្រឹក', cat: 'ហូបចុក & ប្រចាំថ្ងៃ', price: 1.25 },
   { icon: '🍛', name: 'បាយថ្ងៃត្រង់', cat: 'ហូបចុក & ប្រចាំថ្ងៃ', price: 1.50 },
   { icon: '🥤', name: 'ទឹកសុទ្ធ / ភេសជ្ជៈ', label: 'ទឹកសុទ្ធ', cat: 'ហូបចុក & ប្រចាំថ្ងៃ', price: 0.75 },
-  { icon: '🍲', name: 'បាយល្ងាច', cat: 'ហូបចុក & ប្រចាំថ្ងៃ', price: 1.50 },
   { icon: '☕', name: 'កាហ្វេ', cat: 'កម្សាន្ត & ចំណង់', price: 1.25 },
+  { icon: '🍲', name: 'បាយល្ងាច', cat: 'ហូបចុក & ប្រចាំថ្ងៃ', price: 1.50 },
   { icon: '🧖', name: 'ស្ទីម សោណា', cat: 'សុខភាព & ថែទាំ', price: 6.00 },
   { icon: '🥣', name: 'បបរ', cat: 'ហូបចុក & ប្រចាំថ្ងៃ', price: 1.00 },
   { icon: '🤖', name: 'គណនី Gemini Pro', label: 'Gemini Pro', cat: 'វិនិយោគ & អភិវឌ្ឍន៍', price: 12.49 }
 ];
 const EXPENSE_PRESETS_STORAGE_KEY = 'sd_custom_expense_presets_v1';
 let isExpensePresetEditMode = false;
+let editingExpensePresetIdx = -1;
 let newCustomPresetCat = 'ផ្សេងៗ';
 
 function getSavedExpensePresets() {
@@ -39972,16 +39973,24 @@ function renderExpensePresetsGrid() {
     const safeName = String(p.name || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     const safeCat = String(p.cat || 'ផ្សេងៗ').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
     const priceNum = Number(p.price) || 0;
+    const isEditingThis = isExpensePresetEditMode && editingExpensePresetIdx === idx;
     return `
-      <button type="button"
-              onclick="${isExpensePresetEditMode ? `deleteCustomExpensePreset(${idx})` : `applyExpensePreset('${safeName}', '${safeCat}', ${priceNum})`}"
-              class="expense-preset-tile relative py-1.5 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left active:scale-95 transition flex flex-col gap-0.5">
+      <div onclick="${isExpensePresetEditMode ? `openEditExpensePreset(${idx})` : `applyExpensePreset('${safeName}', '${safeCat}', ${priceNum})`}"
+           role="button"
+           class="expense-preset-tile relative py-1.5 px-2 rounded-xl bg-white/5 hover:bg-white/10 border ${isEditingThis ? 'border-rose-400 ring-1 ring-rose-400/50' : 'border-white/10'} text-left active:scale-95 transition flex flex-col gap-0.5 cursor-pointer select-none">
         ${isExpensePresetEditMode
-          ? `<span class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center shadow">✕</span>`
+          ? `<button type="button" onclick="event.stopPropagation(); deleteCustomExpensePreset(${idx})" title="លុប" class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-[9px] font-black flex items-center justify-center shadow active:scale-90">✕</button>`
           : `<span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full" style="background:${col};"></span>`}
         <span class="exp-preset-name font-semibold text-slate-200 truncate pr-2">${p.icon ? p.icon + ' ' : ''}${disp}</span>
-        <span class="exp-preset-price text-[10px] text-amber-400 font-mono font-bold">$${priceNum.toFixed(2)}</span>
-      </button>`;
+        <div class="flex items-center justify-between gap-1">
+          <span class="exp-preset-price text-[10px] text-amber-400 font-mono font-bold">$${priceNum.toFixed(2)}</span>
+          ${isExpensePresetEditMode ? `
+            <span class="inline-flex items-center gap-0.5 shrink-0">
+              <button type="button" onclick="event.stopPropagation(); moveCustomExpensePreset(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="w-4 h-4 rounded bg-white/10 hover:bg-white/20 disabled:opacity-25 text-[9px] text-slate-200 flex items-center justify-center active:scale-90" title="ទៅឆ្វេង">◀</button>
+              <button type="button" onclick="event.stopPropagation(); moveCustomExpensePreset(${idx}, 1)" ${idx === list.length - 1 ? 'disabled' : ''} class="w-4 h-4 rounded bg-white/10 hover:bg-white/20 disabled:opacity-25 text-[9px] text-slate-200 flex items-center justify-center active:scale-90" title="ទៅស្តាំ">▶</button>
+            </span>` : ''}
+        </div>
+      </div>`;
   }).join('') + `
     <button type="button" onclick="toggleExpensePresetAddDrawer(true)"
             class="expense-preset-add py-1.5 px-2 rounded-xl border border-dashed border-rose-500/45 bg-rose-500/10 hover:bg-rose-500/15 text-rose-400 active:scale-95 transition flex flex-col items-center justify-center gap-0.5">
@@ -40007,13 +40016,57 @@ window.renderExpensePresetsGrid = renderExpensePresetsGrid;
 
 function toggleExpensePresetEditMode() {
   isExpensePresetEditMode = !isExpensePresetEditMode;
+  if (!isExpensePresetEditMode) {
+    editingExpensePresetIdx = -1;
+    toggleExpensePresetAddDrawer(false);
+  }
   renderExpensePresetsGrid();
 }
 window.toggleExpensePresetEditMode = toggleExpensePresetEditMode;
 
+function openEditExpensePreset(idx) {
+  const list = getSavedExpensePresets();
+  const p = list[idx];
+  if (!p) return;
+  editingExpensePresetIdx = idx;
+  newCustomPresetCat = p.cat || 'ផ្សេងៗ';
+  const drawer = document.getElementById('expense-preset-add-drawer');
+  const titleEl = document.getElementById('expense-preset-drawer-title');
+  const nameInp = document.getElementById('expense-new-preset-name');
+  const priceInp = document.getElementById('expense-new-preset-price');
+  if (titleEl) titleEl.textContent = '✏️ កែសម្រួលចំណាយញឹកញាប់';
+  if (nameInp) nameInp.value = p.name || '';
+  if (priceInp) priceInp.value = Number(p.price || 0).toFixed(2);
+  if (drawer) drawer.classList.remove('hidden');
+  renderExpensePresetsGrid();
+  setTimeout(() => { nameInp?.focus(); }, 60);
+}
+window.openEditExpensePreset = openEditExpensePreset;
+
+function moveCustomExpensePreset(idx, delta) {
+  const list = getSavedExpensePresets();
+  const target = idx + delta;
+  if (target < 0 || target >= list.length) return;
+  const tmp = list[idx];
+  list[idx] = list[target];
+  list[target] = tmp;
+  if (editingExpensePresetIdx === idx) editingExpensePresetIdx = target;
+  else if (editingExpensePresetIdx === target) editingExpensePresetIdx = idx;
+  saveExpensePresetsList(list);
+  if (navigator.vibrate) try { navigator.vibrate(10); } catch (_) {}
+  renderExpensePresetsGrid();
+}
+window.moveCustomExpensePreset = moveCustomExpensePreset;
+
 function deleteCustomExpensePreset(idx) {
   const list = getSavedExpensePresets();
   list.splice(idx, 1);
+  if (editingExpensePresetIdx === idx) {
+    editingExpensePresetIdx = -1;
+    toggleExpensePresetAddDrawer(false);
+  } else if (editingExpensePresetIdx > idx) {
+    editingExpensePresetIdx--;
+  }
   saveExpensePresetsList(list);
   renderExpensePresetsGrid();
 }
@@ -40022,6 +40075,8 @@ window.deleteCustomExpensePreset = deleteCustomExpensePreset;
 function resetExpensePresetsToDefault() {
   try { localStorage.removeItem(EXPENSE_PRESETS_STORAGE_KEY); } catch (_) {}
   isExpensePresetEditMode = false;
+  editingExpensePresetIdx = -1;
+  toggleExpensePresetAddDrawer(false);
   renderExpensePresetsGrid();
   if (typeof showToastNotification === 'function') showToastNotification('បានស្ដារ Preset ដើមវិញ ✓');
 }
@@ -40037,10 +40092,18 @@ function toggleExpensePresetAddDrawer(show) {
   const drawer = document.getElementById('expense-preset-add-drawer');
   if (!drawer) return;
   if (show) {
+    editingExpensePresetIdx = -1;
+    const titleEl = document.getElementById('expense-preset-drawer-title');
+    const nameInp = document.getElementById('expense-new-preset-name');
+    const priceInp = document.getElementById('expense-new-preset-price');
+    if (titleEl) titleEl.textContent = '➕ បន្ថែមចំណាយញឹកញាប់ផ្ទាល់ខ្លួន';
+    if (nameInp) nameInp.value = '';
+    if (priceInp) priceInp.value = '';
     drawer.classList.remove('hidden');
     renderExpensePresetsGrid();
-    setTimeout(() => { document.getElementById('expense-new-preset-name')?.focus(); }, 60);
+    setTimeout(() => { nameInp?.focus(); }, 60);
   } else {
+    editingExpensePresetIdx = -1;
     drawer.classList.add('hidden');
   }
 }
@@ -40056,7 +40119,22 @@ function saveCustomExpensePreset() {
     return;
   }
   const list = getSavedExpensePresets();
-  list.push({ icon: '✨', name, cat: newCustomPresetCat || detectExpenseCategory(name), price });
+  const cat = newCustomPresetCat || detectExpenseCategory(name);
+  if (editingExpensePresetIdx >= 0 && list[editingExpensePresetIdx]) {
+    const old = list[editingExpensePresetIdx];
+    list[editingExpensePresetIdx] = {
+      icon: old.icon || '✨',
+      name,
+      cat,
+      price
+    };
+    saveExpensePresetsList(list);
+    toggleExpensePresetAddDrawer(false);
+    renderExpensePresetsGrid();
+    if (typeof showToastNotification === 'function') showToastNotification('បានកែ Preset រួចរាល់ ✓');
+    return;
+  }
+  list.push({ icon: '✨', name, cat, price });
   saveExpensePresetsList(list);
   if (nameInp) nameInp.value = '';
   if (priceInp) priceInp.value = '';
