@@ -9130,9 +9130,11 @@ function getDashboardViewHTML() {
         </button>
       </div>
 
-      <!-- Expenses List (Sorted latest 31 ➔ 01 / Month 12 ➔ 01) -->
-      <div class="space-y-1.5 max-h-52 overflow-y-auto no-scrollbar">
-        ${sortedFilteredExpenses.slice(0, 15).map((e, idx) => `
+      <!-- Expenses List (Exact 3-row compact height max-h-[176px] so card height stays fixed even with 4+ items) -->
+      <div class="space-y-1.5 max-h-[176px] overflow-y-auto no-scrollbar">
+        ${sortedFilteredExpenses.slice(0, 15).map((e, idx) => {
+          const dotColor = typeof getExpenseCategoryDotColor === 'function' ? getExpenseCategoryDotColor(e.category) : '#6366F1';
+          return `
           <div class="p-2.5 rounded-2xl bg-black/25 border border-white/5 flex items-center justify-between text-xs transition select-none">
             <div class="flex items-center gap-2.5 min-w-0 pr-2">
               <span class="w-5 h-5 rounded-lg bg-white/5 text-slate-400 font-mono text-[10px] font-bold flex items-center justify-center shrink-0">
@@ -9140,10 +9142,10 @@ function getDashboardViewHTML() {
               </span>
               <div class="min-w-0">
                 <p class="text-white font-medium text-xs truncate leading-tight">${e.description || e.category || 'ចំណាយទូទៅ'}</p>
-                <div class="flex items-center gap-2 text-[10px] text-slate-400 mt-0.5 font-mono">
+                <div class="flex items-center gap-1.5 text-[10px] text-slate-400 mt-0.5 font-mono">
                   <span>${e.date}</span>
                   ${e.time ? `<span class="text-amber-300">${e.time}</span>` : ''}
-                  ${e.category ? `<span class="px-1.5 py-0.2 rounded bg-white/5 text-slate-300 font-sans">${e.category}</span>` : ''}
+                  ${e.category ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-white/5 text-slate-300 font-sans"><span class="w-1.5 h-1.5 rounded-full shrink-0" style="display:inline-block;background:${dotColor};"></span><span>${e.category}</span></span>` : ''}
                 </div>
               </div>
             </div>
@@ -9151,7 +9153,8 @@ function getDashboardViewHTML() {
               <span class="font-mono text-rose-400 font-bold text-xs whitespace-nowrap">${formatUSD(e.amount)}</span>
             </div>
           </div>
-        `).join('') || `<p class="text-xs text-slate-400 py-6 text-center">${t('noData')}</p>`}
+        `;
+        }).join('') || `<p class="text-xs text-slate-400 py-6 text-center">${t('noData')}</p>`}
       </div>
 
       <!-- Expenses Footer Summary -->
@@ -24452,7 +24455,7 @@ function renderMetaAdsIconSvg(cls = 'w-3 h-3') {
   return `<svg class="${cls} shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M24 9.5L36.2 35.8C37.0 37.5 35.0 39.2 33.3 38.2L24 32.6L14.7 38.2C13.0 39.2 11.0 37.5 11.8 35.8L24 9.5Z" fill="#FFFFFF"/></svg>`;
 }
 
-const CURRENT_APP_VERSION = '70.48';
+const CURRENT_APP_VERSION = '70.49';
 let isUpdateToastShown = false;
 
 function isVersionNewer(remoteVer, currentVer) {
@@ -39646,8 +39649,8 @@ function renderExpenseItemRows(highlightIdx = -1) {
           <button type="button"
                   onclick="toggleExpenseRowCatMenu(event, ${idx})"
                   title="${safeCat}"
-                  class="expense-cat-dot-btn absolute right-1 top-1/2 -translate-y-1/2 h-7 px-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center gap-1 active:scale-90 transition">
-            <span class="expense-cat-dot w-2.5 h-2.5 rounded-full shrink-0" style="background:${dotCol}; box-shadow:0 0 0 2px ${dotCol}33;"></span>
+                  class="expense-cat-dot-btn absolute right-1.5 top-1/2 -translate-y-1/2 h-6 px-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 flex items-center gap-1 active:scale-90 transition">
+            <span class="expense-cat-dot w-2 h-2 rounded-full shrink-0" style="background:${dotCol}; box-shadow:0 0 0 1.5px ${dotCol}33;"></span>
             <svg id="expense-cat-chev-${idx}" class="expense-cat-chev w-2.5 h-2.5 text-slate-400 transition-transform duration-150 ${isMenuOpen ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           <div id="expense-cat-popover-${idx}" class="expense-cat-popover ${isMenuOpen ? '' : 'hidden'} sd-unified-popover absolute left-0 top-full mt-1.5 w-56 p-1.5 rounded-2xl bg-[#0F1B2E]/98 border border-white/15 shadow-2xl backdrop-blur-xl z-[80]">

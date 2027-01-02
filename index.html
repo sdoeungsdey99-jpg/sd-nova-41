@@ -123,7 +123,7 @@
   <link rel="icon" type="image/png" sizes="512x512" href="bostar-icon-512.png">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
   <link rel="shortcut icon" href="bostar-touch-icon-180.png">
-  <link rel="manifest" href="manifest.json?v=70.48">
+  <link rel="manifest" href="manifest.json?v=70.49">
   <meta name="screen-orientation" content="portrait">
   <meta name="x5-orientation" content="portrait">
 
@@ -138,7 +138,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Hanuman:wght@400;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Compiled Tailwind CSS (Zero CDN Runtime Overhead) -->
-  <link rel="stylesheet" href="styles.tailwind.css?v=70.48">
+  <link rel="stylesheet" href="styles.tailwind.css?v=70.49">
 
   <!-- Lucide Icons (Offline-first local bundle with multi-CDN fallbacks) -->
   <script src="lucide.min.js?v=0.469.0"></script>
@@ -10225,40 +10225,49 @@
             <span id="expense-presets-hint" class="text-[10px] text-slate-400">ចុច ១ដើម្បីបំពេញ</span>
           </div>
           <div class="grid grid-cols-3 gap-1.5 text-xs">
-            <button type="button" onclick="applyExpensePreset('កាហ្វេ', 'កម្សាន្ត & ចំណង់', 1.25)" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left active:scale-95 transition flex flex-col gap-0.5">
-              <span id="exp-preset-coffee" class="font-semibold text-slate-200 truncate">☕ កាហ្វេ</span>
+            <button type="button" onclick="applyExpensePreset('កាហ្វេ', 'កម្សាន្ត & ចំណង់', 1.25)" class="relative py-1.5 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left active:scale-95 transition flex flex-col gap-0.5">
+              <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full" style="background:#F59E0B;"></span>
+              <span id="exp-preset-coffee" class="font-semibold text-slate-200 truncate pr-2">☕ កាហ្វេ</span>
               <span class="text-[10px] text-amber-400 font-mono font-bold">$1.25</span>
             </button>
-            <button type="button" onclick="applyExpensePreset('បាយព្រឹក', 'ហូបចុក & ប្រចាំថ្ងៃ', 1.25)" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left active:scale-95 transition flex flex-col gap-0.5">
-              <span id="exp-preset-breakfast" class="font-semibold text-slate-200 truncate">🍚 បាយព្រឹក</span>
+            <button type="button" onclick="applyExpensePreset('បាយព្រឹក', 'ហូបចុក & ប្រចាំថ្ងៃ', 1.25)" class="relative py-1.5 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left active:scale-95 transition flex flex-col gap-0.5">
+              <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full" style="background:#10B981;"></span>
+              <span id="exp-preset-breakfast" class="font-semibold text-slate-200 truncate pr-2">🍚 បាយព្រឹក</span>
               <span class="text-[10px] text-amber-400 font-mono font-bold">$1.25</span>
             </button>
-            <button type="button" onclick="applyExpensePreset('បាយថ្ងៃត្រង់', 'ហូបចុក & ប្រចាំថ្ងៃ', 1.50)" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left active:scale-95 transition flex flex-col gap-0.5">
-              <span id="exp-preset-lunch" class="font-semibold text-slate-200 truncate">🍛 ថ្ងៃត្រង់</span>
+            <button type="button" onclick="applyExpensePreset('បាយថ្ងៃត្រង់', 'ហូបចុក & ប្រចាំថ្ងៃ', 1.50)" class="relative py-1.5 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left active:scale-95 transition flex flex-col gap-0.5">
+              <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full" style="background:#10B981;"></span>
+              <span id="exp-preset-lunch" class="font-semibold text-slate-200 truncate pr-2">🍛 ថ្ងៃត្រង់</span>
               <span class="text-[10px] text-amber-400 font-mono font-bold">$1.50</span>
             </button>
-            <button type="button" onclick="applyExpensePreset('បាយល្ងាច', 'ហូបចុក & ប្រចាំថ្ងៃ', 1.50)" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left active:scale-95 transition flex flex-col gap-0.5">
-              <span id="exp-preset-dinner" class="font-semibold text-slate-200 truncate">🍲 បាយល្ងាច</span>
+            <button type="button" onclick="applyExpensePreset('បាយល្ងាច', 'ហូបចុក & ប្រចាំថ្ងៃ', 1.50)" class="relative py-1.5 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left active:scale-95 transition flex flex-col gap-0.5">
+              <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full" style="background:#10B981;"></span>
+              <span id="exp-preset-dinner" class="font-semibold text-slate-200 truncate pr-2">🍲 បាយល្ងាច</span>
               <span class="text-[10px] text-amber-400 font-mono font-bold">$1.50</span>
             </button>
-            <button type="button" onclick="applyExpensePreset('ចាក់សាំង', 'ផ្សេងៗ', 2.50)" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left active:scale-95 transition flex flex-col gap-0.5">
-              <span id="exp-preset-fuel" class="font-semibold text-slate-200 truncate">⛽ ចាក់សាំង</span>
+            <button type="button" onclick="applyExpensePreset('ចាក់សាំង', 'ផ្សេងៗ', 2.50)" class="relative py-1.5 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left active:scale-95 transition flex flex-col gap-0.5">
+              <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full" style="background:#6366F1;"></span>
+              <span id="exp-preset-fuel" class="font-semibold text-slate-200 truncate pr-2">⛽ ចាក់សាំង</span>
               <span class="text-[10px] text-amber-400 font-mono font-bold">$2.50</span>
             </button>
-            <button type="button" onclick="applyExpensePreset('ថ្លៃកង់បី / PassApp', 'ផ្សេងៗ', 1.50)" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left active:scale-95 transition flex flex-col gap-0.5">
-              <span id="exp-preset-tuktuk" class="font-semibold text-slate-200 truncate">🛺 កង់បី</span>
+            <button type="button" onclick="applyExpensePreset('ថ្លៃកង់បី / PassApp', 'ផ្សេងៗ', 1.50)" class="relative py-1.5 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left active:scale-95 transition flex flex-col gap-0.5">
+              <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full" style="background:#6366F1;"></span>
+              <span id="exp-preset-tuktuk" class="font-semibold text-slate-200 truncate pr-2">🛺 កង់បី</span>
               <span class="text-[10px] text-amber-400 font-mono font-bold">$1.50</span>
             </button>
-            <button type="button" onclick="applyExpensePreset('ទឹកសុទ្ធ / ភេសជ្ជៈ', 'ហូបចុក & ប្រចាំថ្ងៃ', 0.75)" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left active:scale-95 transition flex flex-col gap-0.5">
-              <span id="exp-preset-water" class="font-semibold text-slate-200 truncate">🥤 ទឹកសុទ្ធ</span>
+            <button type="button" onclick="applyExpensePreset('ទឹកសុទ្ធ / ភេសជ្ជៈ', 'ហូបចុក & ប្រចាំថ្ងៃ', 0.75)" class="relative py-1.5 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left active:scale-95 transition flex flex-col gap-0.5">
+              <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full" style="background:#10B981;"></span>
+              <span id="exp-preset-water" class="font-semibold text-slate-200 truncate pr-2">🥤 ទឹកសុទ្ធ</span>
               <span class="text-[10px] text-amber-400 font-mono font-bold">$0.75</span>
             </button>
-            <button type="button" onclick="applyExpensePreset('កាតទូរស័ព្ទ / Net', 'ចំណាយថេរ', 2.00)" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left active:scale-95 transition flex flex-col gap-0.5">
-              <span id="exp-preset-net" class="font-semibold text-slate-200 truncate">📶 កាតទូរស័ព្ទ</span>
+            <button type="button" onclick="applyExpensePreset('កាតទូរស័ព្ទ / Net', 'ចំណាយថេរ', 2.00)" class="relative py-1.5 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left active:scale-95 transition flex flex-col gap-0.5">
+              <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full" style="background:#F43F5E;"></span>
+              <span id="exp-preset-net" class="font-semibold text-slate-200 truncate pr-2">📶 កាតទូរស័ព្ទ</span>
               <span class="text-[10px] text-amber-400 font-mono font-bold">$2.00</span>
             </button>
-            <button type="button" onclick="applyExpensePreset('នំចំណី / អាហារសម្រន់', 'កម្សាន្ត & ចំណង់', 1.00)" class="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left active:scale-95 transition flex flex-col gap-0.5">
-              <span id="exp-preset-snack" class="font-semibold text-slate-200 truncate">🍰 នំចំណី</span>
+            <button type="button" onclick="applyExpensePreset('នំចំណី / អាហារសម្រន់', 'កម្សាន្ត & ចំណង់', 1.00)" class="relative py-1.5 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left active:scale-95 transition flex flex-col gap-0.5">
+              <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full" style="background:#F59E0B;"></span>
+              <span id="exp-preset-snack" class="font-semibold text-slate-200 truncate pr-2">🍰 នំចំណី</span>
               <span class="text-[10px] text-amber-400 font-mono font-bold">$1.00</span>
             </button>
           </div>
@@ -11268,7 +11277,7 @@
 
   <script src="shared/bostarCore.js?v=68.91"></script>
   <script src="shared/gynecologyBook.js?v=68.69"></script>
-  <script src="dataService.js?v=70.48"></script>
-  <script src="app.min.js?v=70.48"></script>
+  <script src="dataService.js?v=70.49"></script>
+  <script src="app.min.js?v=70.49"></script>
 </body>
 </html>

@@ -651,8 +651,8 @@
             <div style="position:relative;">
               <input id="de-desc" class="erp-input" oninput="DesktopActions.onExpenseDescInput(this.value)" style="width:100%; padding-right:52px;" placeholder="ឧ. កាហ្វេ, បាយថ្ងៃត្រង់, ជូនអ្នកផ្ទះ, សាំង...">
               <button type="button" id="de-cat-dot-btn" onclick="DesktopActions.toggleExpenseCatMenu(event)" title="ផ្សេងៗ"
-                      style="position:absolute; right:5px; top:50%; transform:translateY(-50%); height:28px; padding:0 8px; border-radius:999px; border:1px solid var(--border-subtle); background:var(--bg-surface-2); display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
-                <span id="de-cat-dot" style="width:10px; height:10px; border-radius:999px; background:#6366F1; box-shadow:0 0 0 2px #6366F133; display:inline-block;"></span>
+                      style="position:absolute; right:5px; top:50%; transform:translateY(-50%); height:24px; padding:0 7px; border-radius:8px; border:1px solid var(--border-subtle); background:var(--bg-surface-2); display:inline-flex; align-items:center; gap:4px; cursor:pointer;">
+                <span id="de-cat-dot" style="width:8px; height:8px; border-radius:999px; background:#6366F1; box-shadow:0 0 0 1.5px #6366F133; display:inline-block;"></span>
                 <svg style="width:11px; height:11px; opacity:0.65;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="m6 9 6 6 6-6"/></svg>
               </button>
               <div id="de-cat-popover" class="hidden" style="position:absolute; right:0; top:calc(100% + 6px); width:230px; padding:6px; border-radius:14px; background:var(--bg-surface); border:1px solid var(--border-strong); box-shadow:0 14px 32px rgba(0,0,0,0.28); z-index:90;">
